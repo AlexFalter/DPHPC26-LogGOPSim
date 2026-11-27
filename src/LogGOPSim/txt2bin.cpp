@@ -65,7 +65,7 @@ static std::uint32_t run_first_pass(const gengetopt_args_info& args, bool self_d
         std::uint32_t finished = 0;
         parallel_reader->read_all(args.threads_arg, {
             .analyse = [&](int thread, const Goal& graph) { partial[thread].observe_rank(graph); },
-            .finish = [&](int, Goal& graph) {
+            .finish = [&](Goal& graph) {
                 write_legacy(graph, num_ranks);
                 if (args.progress_given) report_progress(++finished, num_ranks, phase, last_progress);
             },
@@ -98,16 +98,18 @@ static void run_second_pass(const gengetopt_args_info& args, const traceschema::
     traceschema::TraceWriter writer(output, schema, num_ranks,
                                     statistics.get_node_index_bits(), custom_fields);
     if (parallel_reader) {
-        const auto threads = ParallelGoalReader::get_thread_count(args.threads_arg);
-        std::vector<traceschema::RankPacker> packers(threads, writer.get_packer());
-        std::vector<traceschema::PackedRankData> packed(threads);
+        std::vector<traceschema::RankPacker> packers(
+            ParallelGoalReader::get_thread_count(args.threads_arg), writer.get_packer());
+        // Packed ranks wait here, indexed by rank, until it is their turn to be written.
+        std::vector<traceschema::PackedRankData> packed(
+            ParallelGoalReader::get_ranks_in_flight(args.threads_arg));
+        const auto slot = [&](const Goal& graph) -> auto& { return packed[graph.GetRank() % packed.size()]; };
         int last_progress = 0;
         std::uint32_t finished = 0;
         parallel_reader->read_all(args.threads_arg, {
-            .analyse = [&](int thread, const Goal& graph) { packed[thread] = packers[thread].pack(graph); },
-            // finish runs on the thread that packed the rank.
-            .finish = [&](int thread, Goal&) {
-                const auto rank = std::move(packed[thread]);
+            .analyse = [&](int thread, const Goal& graph) { slot(graph) = packers[thread].pack(graph); },
+            .finish = [&](Goal& graph) {
+                const auto rank = std::move(slot(graph));
                 writer.write_packed_rank(rank);
                 if (args.progress_given) report_progress(++finished, num_ranks, phase, last_progress);
             },

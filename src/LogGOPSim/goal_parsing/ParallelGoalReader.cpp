@@ -214,7 +214,7 @@ void ParallelGoalReader::read_all(int threads, const RankCallbacks& callbacks) {
     const auto finish = [&](std::uint32_t rank, Goal* graph) {
         if (!graph || !callbacks.finish || skipped(rank)) return;
         try {
-            callbacks.finish(get_thread_number(), *graph);
+            callbacks.finish(*graph);
         } catch (...) {
             fail(rank);
         }
@@ -222,27 +222,49 @@ void ParallelGoalReader::read_all(int threads, const RankCallbacks& callbacks) {
 
     const int team = get_thread_count(threads);
     if (callbacks.finish_in_rank_order) {
-        // Each rank waits until the previous one is finished. Waiting threads sleep: with
-        // `omp ordered` they spin, and when every core runs a thread the spinning starves the
-        // thread that writes. Ranks are handed out in order, so the previous rank is always
-        // already being processed by another thread.
+        // No thread waits for its predecessor: a parsed rank is parked in a ring buffer, and
+        // one thread at a time (the "drainer") finishes every parked rank that is next in
+        // order. Waiting for the predecessor instead put a sleep and a wake-up on the critical
+        // path of every rank, which dominated files with many small ranks. A thread only
+        // sleeps when its rank is a full window ahead of the next rank to finish; that bounds
+        // the graphs held in memory. Spinning (`omp ordered`) is no alternative: with a
+        // thread on every core it starves the thread that writes.
+        const auto window = static_cast<std::int64_t>(get_ranks_in_flight(threads));
+        std::vector<std::unique_ptr<Goal>> parked(window);
+        std::vector<char> arrived(window, 0); // A failed rank arrives without a graph.
         std::mutex order_mutex;
-        std::condition_variable order_changed;
+        std::condition_variable window_moved;
         std::int64_t next_to_finish = 0;
+        int sleeping = 0;
+        bool draining = false;
         #pragma omp parallel for schedule(dynamic, 1) num_threads(team)
         for (std::int64_t rank = 0; rank < count; ++rank) {
-            auto graph = parse(static_cast<std::uint32_t>(rank));
             {
                 std::unique_lock lock(order_mutex);
-                order_changed.wait(lock, [&] { return next_to_finish == rank; });
+                if (rank >= next_to_finish + window) {
+                    ++sleeping;
+                    window_moved.wait(lock, [&] { return rank < next_to_finish + window; });
+                    --sleeping;
+                }
             }
-            // Only this rank can pass the wait until next_to_finish advances.
-            finish(static_cast<std::uint32_t>(rank), graph.get());
-            {
-                const std::lock_guard lock(order_mutex);
-                ++next_to_finish;
+            auto graph = parse(static_cast<std::uint32_t>(rank));
+            std::unique_lock lock(order_mutex);
+            parked[rank % window] = std::move(graph);
+            arrived[rank % window] = 1;
+            if (draining) continue; // The drainer will reach this rank.
+            draining = true;
+            while (arrived[next_to_finish % window]) {
+                const auto next = next_to_finish;
+                arrived[next % window] = 0;
+                auto ready = std::move(parked[next % window]);
+                lock.unlock();
+                finish(static_cast<std::uint32_t>(next), ready.get());
+                ready.reset();
+                lock.lock();
+                next_to_finish = next + 1;
+                if (sleeping != 0) window_moved.notify_all();
             }
-            order_changed.notify_all();
+            draining = false;
         }
     } else {
         #pragma omp parallel for schedule(dynamic, 1) num_threads(team)

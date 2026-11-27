@@ -8,9 +8,13 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <numeric>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 using test_helpers::TemporaryFile;
@@ -72,7 +76,7 @@ Result read_parallel(const std::string& path, const Fields& fields, int threads,
             ParallelGoalReader::get_thread_count(threads), traceschema::TraceAnalysis(fields));
         reader.read_all(threads, {
             .analyse = [&](int thread, const Goal& graph) { partial.at(thread).observe_rank(graph); },
-            .finish = [&](int, Goal& graph) { result.ranks.push_back(describe(graph)); },
+            .finish = [&](Goal& graph) { result.ranks.push_back(describe(graph)); },
             .finish_in_rank_order = ordered,
         });
         traceschema::TraceAnalysis statistics(fields);
@@ -205,20 +209,33 @@ TEST(ParallelGoalReader, RejectsChangedNumRanks) {
     EXPECT_EQ(read_parallel(same.path(), {}, 2, false).error, "");
 }
 
-// txt2bin's second pass hands per-thread packed ranks from analyse to finish.
-TEST(ParallelGoalReader, FinishesOnTheAnalysingThread) {
-    TemporaryFile input(many_ranks(300));
-    for (const bool ordered : {false, true}) {
-        SCOPED_TRACE(ordered ? "ordered" : "unordered");
+// txt2bin's second pass keeps packed ranks in a ring buffer of get_ranks_in_flight slots.
+// Slow ranks make the other threads run a full window ahead and wait.
+TEST(ParallelGoalReader, KeepsOrderedRanksWithinTheWindow) {
+    TemporaryFile input(many_ranks(400));
+    for (const int threads : {1, 2, 4, 8}) {
+        SCOPED_TRACE("threads=" + std::to_string(threads));
         ParallelGoalReader reader(input.path(), {});
-        std::vector<int> analysed_on(reader.get_num_ranks(), -1);
-        std::vector<int> finished_on(reader.get_num_ranks(), -2);
-        reader.read_all(4, {
-            .analyse = [&](int thread, const Goal& graph) { analysed_on.at(graph.GetRank()) = thread; },
-            .finish = [&](int thread, Goal& graph) { finished_on.at(graph.GetRank()) = thread; },
-            .finish_in_rank_order = ordered,
+        const auto window = ParallelGoalReader::get_ranks_in_flight(threads);
+        std::vector<std::atomic<bool>> finished(reader.get_num_ranks());
+        std::atomic<int> outside_window{0};
+        std::vector<std::uint32_t> order;
+        reader.read_all(threads, {
+            .analyse = [&](int, const Goal& graph) {
+                const auto rank = graph.GetRank();
+                if (rank >= window && !finished[rank - window]) ++outside_window;
+                if (rank % 97 == 0) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            },
+            .finish = [&](Goal& graph) {
+                order.push_back(graph.GetRank());
+                finished[graph.GetRank()] = true;
+            },
+            .finish_in_rank_order = true,
         });
-        EXPECT_EQ(finished_on, analysed_on);
+        EXPECT_EQ(outside_window, 0);
+        std::vector<std::uint32_t> expected(reader.get_num_ranks());
+        std::iota(expected.begin(), expected.end(), 0u);
+        EXPECT_EQ(order, expected);
     }
 }
 
@@ -231,7 +248,7 @@ TEST(ParallelGoalReader, ReadsAgainWithTheSameResult) {
         SCOPED_TRACE("pass " + std::to_string(pass));
         std::vector<std::string> ranks;
         reader.read_all(3, {
-            .finish = [&](int, Goal& graph) { ranks.push_back(describe(graph)); },
+            .finish = [&](Goal& graph) { ranks.push_back(describe(graph)); },
             .finish_in_rank_order = true,
         });
         EXPECT_EQ(ranks, expected.ranks);

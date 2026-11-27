@@ -24,10 +24,11 @@ public:
     struct RankCallbacks {
         // Called concurrently for different ranks; `thread` is in [0, get_thread_count(threads)).
         std::function<void(int thread, const Goal& graph)> analyse;
-        // Called for one rank at a time, right after analyse and on the same thread, so
-        // analyse can hand per-thread results to finish; optional.
-        std::function<void(int thread, Goal& graph)> finish;
-        // Call finish in rank order (needed when it writes output sequentially).
+        // Called for one rank at a time after analyse, possibly on another thread; optional.
+        std::function<void(Goal& graph)> finish;
+        // Call finish in rank order (needed when it writes output sequentially). Then rank r
+        // and rank r + get_ranks_in_flight(threads) are never between analyse and finish at
+        // the same time, so per-rank state can live in a ring buffer of that size.
         bool finish_in_rank_order = false;
     };
 
@@ -35,6 +36,10 @@ public:
     [[nodiscard]] static bool supports(const std::string& path);
     // Number of threads read_all uses; `threads` <= 0 selects the OpenMP default.
     [[nodiscard]] static int get_thread_count(int threads);
+    // With finish_in_rank_order, how far parsing may run ahead of the next rank to finish.
+    [[nodiscard]] static std::size_t get_ranks_in_flight(int threads) {
+        return 4 * static_cast<std::size_t>(get_thread_count(threads));
+    }
 
     // Maps the file and parses rank 0, which declares num_ranks.
     ParallelGoalReader(const std::string& path, std::vector<traceschema::FieldValueInfo> custom_fields);
