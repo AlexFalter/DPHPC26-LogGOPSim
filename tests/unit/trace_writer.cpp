@@ -298,13 +298,21 @@ TEST_F(TraceWriterTest, RejectsUnusableStreams) {
 }
 
 TEST_F(TraceWriterTest, ReportsFailedRankWritesAndFlushes) {
-    for (const bool fail_seek : {false, true}) {
+    {
         FailingBuffer buffer;
         std::ostream output(&buffer);
         TraceWriter writer(output, layout, 1, 2, custom_fields);
-        buffer.fail_seek = fail_seek;
-        buffer.fail_write = !fail_seek;
-        EXPECT_THROW(writer.write_rank(first), std::runtime_error) << (fail_seek ? "failed seek" : "failed write");
+        buffer.fail_write = true;
+        EXPECT_THROW(writer.write_rank(first), std::runtime_error) << "failed write";
+    }
+    {
+        // Ranks are appended without seeking; finish() seeks back to write the rank table.
+        FailingBuffer buffer;
+        std::ostream output(&buffer);
+        TraceWriter writer(output, layout, 1, 2, custom_fields);
+        buffer.fail_seek = true;
+        writer.write_rank(first);
+        EXPECT_THROW(writer.finish(), std::runtime_error) << "failed seek";
     }
     FailingBuffer buffer;
     std::ostream output(&buffer);
