@@ -24,8 +24,9 @@ public:
     struct RankCallbacks {
         // Called concurrently for different ranks; `thread` is in [0, get_thread_count(threads)).
         std::function<void(int thread, const Goal& graph)> analyse;
-        // Called for one rank at a time after analyse; optional.
-        std::function<void(Goal& graph)> finish;
+        // Called for one rank at a time, right after analyse and on the same thread, so
+        // analyse can hand per-thread results to finish; optional.
+        std::function<void(int thread, Goal& graph)> finish;
         // Call finish in rank order (needed when it writes output sequentially).
         bool finish_in_rank_order = false;
     };
@@ -42,7 +43,8 @@ public:
     ParallelGoalReader& operator=(const ParallelGoalReader&) = delete;
 
     [[nodiscard]] std::uint32_t get_num_ranks() const { return num_ranks_; }
-    // Parses every rank once. Rethrows the error of the lowest failing rank.
+    // Parses every rank once. Rethrows the error of the lowest failing rank. Can be called
+    // again for another pass; the file is mapped and split into blocks only once.
     void read_all(int threads, const RankCallbacks& callbacks);
 
 private:
@@ -59,8 +61,8 @@ private:
     std::unique_ptr<Goal> first_rank_;
 
     void find_block_ends(std::size_t count);
-    // Not thread-safe for rank 0, which hands out the graph parsed by the constructor;
-    // read_all requests every rank exactly once.
+    // Not thread-safe for rank 0, which hands out the graph parsed by the constructor the
+    // first time; read_all requests every rank exactly once per call.
     [[nodiscard]] std::unique_ptr<Goal> read_rank(std::uint32_t rank);
     [[nodiscard]] goal_parsing::ParsedRankBlock parse_block(std::uint32_t index,
                                                             std::uint32_t num_ranks) const;

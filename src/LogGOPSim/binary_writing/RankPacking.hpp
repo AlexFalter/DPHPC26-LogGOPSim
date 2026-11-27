@@ -21,10 +21,11 @@ struct PackedRankData {
     std::uint32_t dependency_count;
     std::size_t root_indices_offset; // Byte offset within bytes.
     std::uint32_t root_count;
+    std::uint32_t node_count;
 };
 
 // Resolves where each field value comes from and validates the layout once; reuses the value
-// buffer across nodes and ranks.
+// buffer across nodes and ranks. pack() is not thread-safe: give each thread its own copy.
 class RankPacker {
 public:
     RankPacker(RecordLayout layout, std::uint32_t node_index_bits,

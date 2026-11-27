@@ -169,7 +169,8 @@ goal_parsing::ParsedRankBlock ParallelGoalReader::parse_block(std::uint32_t inde
 
 std::unique_ptr<Goal> ParallelGoalReader::read_rank(std::uint32_t rank) {
     if (rank == 0 && first_rank_) return std::move(first_rank_);
-    auto block = parse_block(rank, num_ranks_);
+    // Rank 0 is parsed again as the constructor did: before its block, num_ranks is undeclared.
+    auto block = parse_block(rank, rank == 0 ? 0 : num_ranks_);
     if (block.num_ranks != num_ranks_)
         throw std::invalid_argument("num_ranks is redeclared with a different value inside the schedule");
     if (block.rank != rank) throw std::invalid_argument("Rank blocks must be numbered consecutively from zero");
@@ -213,7 +214,7 @@ void ParallelGoalReader::read_all(int threads, const RankCallbacks& callbacks) {
     const auto finish = [&](std::uint32_t rank, Goal* graph) {
         if (!graph || !callbacks.finish || skipped(rank)) return;
         try {
-            callbacks.finish(*graph);
+            callbacks.finish(get_thread_number(), *graph);
         } catch (...) {
             fail(rank);
         }

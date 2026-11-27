@@ -21,7 +21,12 @@ public:
     TraceWriter(const TraceWriter&) = delete;
     TraceWriter& operator=(const TraceWriter&) = delete;
 
+    // Packs the next rank and appends it.
     void write_rank(const Goal& graph);
+    // Appends the next rank, packed by a copy of get_packer(). This lets ranks be packed on
+    // several threads; they must still be written one at a time, in rank order.
+    void write_packed_rank(const PackedRankData& packed);
+    [[nodiscard]] const RankPacker& get_packer() const { return rank_packer_; }
     void finish();
 
 private:

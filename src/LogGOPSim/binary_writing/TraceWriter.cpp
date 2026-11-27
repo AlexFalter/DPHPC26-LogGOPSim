@@ -53,14 +53,23 @@ TraceWriter::TraceWriter(std::ostream& output, RecordLayout layout,
 void TraceWriter::write_rank(const Goal& graph) {
     if (finished_ || ranks_written_ == rank_count_)
         throw std::logic_error("No more ranks expected by trace writer");
+    write_packed_rank(rank_packer_.pack(graph));
+}
 
-    const auto packed = rank_packer_.pack(graph);
+void TraceWriter::write_packed_rank(const PackedRankData& packed) {
+    if (finished_ || ranks_written_ == rank_count_)
+        throw std::logic_error("No more ranks expected by trace writer");
+    // Catches ranks packed with a different record size.
+    const auto record_size_bytes = rank_packer_.get_layout().get_record_size_bytes();
+    if (packed.dependency_appendix_offset != std::uint64_t{packed.node_count} * record_size_bytes
+        || packed.root_indices_offset > packed.bytes.size())
+        throw std::invalid_argument("Packed rank does not match the trace layout");
+
     const auto end_offset = next_rank_offset_ + packed.bytes.size();
     if (!std::in_range<std::streamoff>(end_offset))
         throw std::invalid_argument("Trace file exceeds stream capacity");
     const RankTableEntry entry{
-        next_rank_offset_, static_cast<std::uint32_t>(graph.GetNodes().size()),
-        packed.dependency_count, packed.root_count};
+        next_rank_offset_, packed.node_count, packed.dependency_count, packed.root_count};
 
     write_bytes(output_, packed.bytes);
     const auto entry_offset = rank_table_offset_ + calculate_rank_table_size_bytes(ranks_written_);

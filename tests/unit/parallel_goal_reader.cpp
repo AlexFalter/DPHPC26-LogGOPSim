@@ -72,7 +72,7 @@ Result read_parallel(const std::string& path, const Fields& fields, int threads,
             ParallelGoalReader::get_thread_count(threads), traceschema::TraceAnalysis(fields));
         reader.read_all(threads, {
             .analyse = [&](int thread, const Goal& graph) { partial.at(thread).observe_rank(graph); },
-            .finish = [&](Goal& graph) { result.ranks.push_back(describe(graph)); },
+            .finish = [&](int, Goal& graph) { result.ranks.push_back(describe(graph)); },
             .finish_in_rank_order = ordered,
         });
         traceschema::TraceAnalysis statistics(fields);
@@ -203,6 +203,39 @@ TEST(ParallelGoalReader, RejectsChangedNumRanks) {
         "num_ranks is redeclared with a different value inside the schedule");
     TemporaryFile same("num_ranks 2\nrank 0 {\n}\nnum_ranks 2\nrank 1 {\n}\n");
     EXPECT_EQ(read_parallel(same.path(), {}, 2, false).error, "");
+}
+
+// txt2bin's second pass hands per-thread packed ranks from analyse to finish.
+TEST(ParallelGoalReader, FinishesOnTheAnalysingThread) {
+    TemporaryFile input(many_ranks(300));
+    for (const bool ordered : {false, true}) {
+        SCOPED_TRACE(ordered ? "ordered" : "unordered");
+        ParallelGoalReader reader(input.path(), {});
+        std::vector<int> analysed_on(reader.get_num_ranks(), -1);
+        std::vector<int> finished_on(reader.get_num_ranks(), -2);
+        reader.read_all(4, {
+            .analyse = [&](int thread, const Goal& graph) { analysed_on.at(graph.GetRank()) = thread; },
+            .finish = [&](int thread, Goal& graph) { finished_on.at(graph.GetRank()) = thread; },
+            .finish_in_rank_order = ordered,
+        });
+        EXPECT_EQ(finished_on, analysed_on);
+    }
+}
+
+// txt2bin runs both passes on one reader.
+TEST(ParallelGoalReader, ReadsAgainWithTheSameResult) {
+    TemporaryFile input(many_ranks(50));
+    const auto expected = read_sequential(input.path(), {});
+    ParallelGoalReader reader(input.path(), {});
+    for (int pass = 0; pass < 3; ++pass) {
+        SCOPED_TRACE("pass " + std::to_string(pass));
+        std::vector<std::string> ranks;
+        reader.read_all(3, {
+            .finish = [&](int, Goal& graph) { ranks.push_back(describe(graph)); },
+            .finish_in_rank_order = true,
+        });
+        EXPECT_EQ(ranks, expected.ranks);
+    }
 }
 
 TEST(ParallelGoalReader, SupportsOnlyRegularFiles) {

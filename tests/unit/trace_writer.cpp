@@ -171,6 +171,34 @@ TEST_F(TraceWriterTest, FileOutputMatchesMemoryOutput) {
     EXPECT_EQ(written, write_ranks());
 }
 
+// txt2bin packs ranks on several threads with copies of the writer's packer.
+TEST_F(TraceWriterTest, WritesRanksPackedByCopiedPackers) {
+    std::ostringstream output(std::ios::out | std::ios::binary);
+    TraceWriter writer(output, layout, 3, 2, custom_fields);
+    RankPacker first_packer = writer.get_packer();
+    RankPacker second_packer = writer.get_packer();
+    // Packed out of order, written in order.
+    const auto packed_empty = first_packer.pack(empty);
+    const auto packed_second = second_packer.pack(second);
+    const auto packed_first = first_packer.pack(first);
+    EXPECT_EQ(packed_first.node_count, 3u);
+    writer.write_packed_rank(packed_first);
+    writer.write_packed_rank(packed_second);
+    writer.write_packed_rank(packed_empty);
+    EXPECT_THROW(writer.write_packed_rank(packed_empty), std::logic_error) << "more ranks than declared";
+    writer.finish();
+    EXPECT_EQ(output.str(), write_ranks());
+}
+
+TEST_F(TraceWriterTest, RejectsRanksPackedForAnotherLayout) {
+    std::ostringstream output(std::ios::out | std::ios::binary);
+    TraceWriter writer(output, layout, 1, 2, custom_fields);
+    RankPacker packer = writer.get_packer();
+    auto packed = packer.pack(first);
+    packed.dependency_appendix_offset += 1;
+    EXPECT_THROW(writer.write_packed_rank(packed), std::invalid_argument);
+}
+
 // Interleaving two writers catches shared file-size or resource state.
 TEST_F(TraceWriterTest, LegacyWritersAreIndependent) {
     const TemporaryFile legacy_file({}, false);
