@@ -41,11 +41,13 @@ static void process_ranks(GoalReader& reader, bool show_progress, std::string_vi
 }
 
 // First pass: field statistics for the schema; legacy output is written in the same pass.
-// Regular files are parsed in parallel (one rank per task, per-thread statistics merged
-// at the end); other inputs such as pipes use the streamed reader. Returns num_ranks.
+// With `parallel_reader` (regular files), ranks are parsed in parallel, one rank per task,
+// and per-thread statistics are merged at the end; otherwise (e.g. pipes) the streamed
+// reader is used. Returns num_ranks.
 static std::uint32_t run_first_pass(const gengetopt_args_info& args, bool self_describing,
                                     const std::vector<traceschema::FieldValueInfo>& custom_fields,
-                                    traceschema::TraceAnalysis& statistics) {
+                                    traceschema::TraceAnalysis& statistics,
+                                    ParallelGoalReader* parallel_reader) {
     const std::string_view phase = self_describing ? "analysed" : "converted";
     std::unique_ptr<traceschema::LegacyTraceWriter> legacy_writer;
     const auto write_legacy = [&](const Goal& graph, std::uint32_t num_ranks) {
@@ -55,14 +57,13 @@ static std::uint32_t run_first_pass(const gengetopt_args_info& args, bool self_d
         legacy_writer->write_rank(graph);
     };
     std::uint32_t num_ranks = 0;
-    if (ParallelGoalReader::supports(args.input_arg)) {
-        ParallelGoalReader reader(args.input_arg, custom_fields);
-        num_ranks = reader.get_num_ranks();
+    if (parallel_reader) {
+        num_ranks = parallel_reader->get_num_ranks();
         std::vector<traceschema::TraceAnalysis> partial(
             ParallelGoalReader::get_thread_count(args.threads_arg), statistics);
         int last_progress = 0;
         std::uint32_t finished = 0;
-        reader.read_all(args.threads_arg, {
+        parallel_reader->read_all(args.threads_arg, {
             .analyse = [&](int thread, const Goal& graph) { partial[thread].observe_rank(graph); },
             .finish = [&](Goal& graph) {
                 write_legacy(graph, num_ranks);
@@ -82,6 +83,49 @@ static std::uint32_t run_first_pass(const gengetopt_args_info& args, bool self_d
     }
     if (legacy_writer) legacy_writer->finish();
     return num_ranks;
+}
+
+// Second pass for self-describing output. With `parallel_reader`, every thread parses and
+// packs ranks with its own copy of the packer; only appending the packed bytes runs in rank
+// order. Otherwise the input is streamed a second time.
+static void run_second_pass(const gengetopt_args_info& args, const traceschema::RecordLayout& schema,
+                            const traceschema::TraceAnalysis& statistics, std::uint32_t num_ranks,
+                            const std::vector<traceschema::FieldValueInfo>& custom_fields,
+                            ParallelGoalReader* parallel_reader) {
+    const std::string_view phase = "written";
+    std::ofstream output(args.output_arg, std::ios::binary | std::ios::trunc);
+    if (!output) throw std::invalid_argument("Cannot open binary output file");
+    traceschema::TraceWriter writer(output, schema, num_ranks,
+                                    statistics.get_node_index_bits(), custom_fields);
+    if (parallel_reader) {
+        std::vector<traceschema::RankPacker> packers(
+            ParallelGoalReader::get_thread_count(args.threads_arg), writer.get_packer());
+        // Packed ranks wait here, indexed by rank, until it is their turn to be written.
+        std::vector<traceschema::PackedRankData> packed(
+            ParallelGoalReader::get_ranks_in_flight(args.threads_arg));
+        const auto slot = [&](const Goal& graph) -> auto& { return packed[graph.GetRank() % packed.size()]; };
+        int last_progress = 0;
+        std::uint32_t finished = 0;
+        parallel_reader->read_all(args.threads_arg, {
+            .analyse = [&](int thread, const Goal& graph) { slot(graph) = packers[thread].pack(graph); },
+            .finish = [&](Goal& graph) {
+                const auto rank = std::move(slot(graph));
+                writer.write_packed_rank(rank);
+                if (args.progress_given) report_progress(++finished, num_ranks, phase, last_progress);
+            },
+            .finish_in_rank_order = true,
+        });
+    } else {
+        GoalReader reader(args.input_arg, custom_fields);
+        process_ranks(reader, args.progress_given, phase, [&](const Goal& graph) {
+            if (reader.get_num_ranks() != num_ranks)
+                throw std::invalid_argument("Rank count changed between input passes");
+            writer.write_rank(graph);
+        });
+    }
+    writer.finish();
+    output.close();
+    if (!output) throw std::runtime_error("Failed to close binary output file");
 }
 
 // An explicitly requested file must exist; the default file is optional, so an installed
@@ -107,24 +151,16 @@ int main(int argc, char** argv) try {
     if (!self_describing && !custom_fields.empty())
         std::fprintf(stderr, "Custom values are parsed and reported; legacy output does not store them.\n");
     if (args.threads_arg < 0) throw std::invalid_argument("--threads must not be negative");
+    // One mapping and one split into rank blocks serve both passes.
+    std::unique_ptr<ParallelGoalReader> parallel_reader;
+    if (ParallelGoalReader::supports(args.input_arg))
+        parallel_reader = std::make_unique<ParallelGoalReader>(args.input_arg, custom_fields);
     traceschema::TraceAnalysis statistics(custom_fields);
-    const auto num_ranks = run_first_pass(args, self_describing, custom_fields, statistics);
+    const auto num_ranks = run_first_pass(args, self_describing, custom_fields, statistics,
+                                          parallel_reader.get());
     const auto schema = statistics.create_schema(num_ranks);
-    if (self_describing) {
-        GoalReader writing_reader(args.input_arg, custom_fields);
-        std::ofstream output(args.output_arg, std::ios::binary | std::ios::trunc);
-        if (!output) throw std::invalid_argument("Cannot open binary output file");
-        traceschema::TraceWriter writer(output, schema, num_ranks,
-                                        statistics.get_node_index_bits(), custom_fields);
-        process_ranks(writing_reader, args.progress_given, "written", [&](const Goal& graph) {
-            if (writing_reader.get_num_ranks() != num_ranks)
-                throw std::invalid_argument("Rank count changed between input passes");
-            writer.write_rank(graph);
-        });
-        writer.finish();
-        output.close();
-        if (!output) throw std::runtime_error("Failed to close binary output file");
-    }
+    if (self_describing)
+        run_second_pass(args, schema, statistics, num_ranks, custom_fields, parallel_reader.get());
     if (args.report_schema_flag)
         statistics.print_report(std::cout, schema, self_describing
             ? traceschema::ReportedLayoutUsage::UsedInOutput

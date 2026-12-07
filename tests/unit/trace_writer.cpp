@@ -171,6 +171,34 @@ TEST_F(TraceWriterTest, FileOutputMatchesMemoryOutput) {
     EXPECT_EQ(written, write_ranks());
 }
 
+// txt2bin packs ranks on several threads with copies of the writer's packer.
+TEST_F(TraceWriterTest, WritesRanksPackedByCopiedPackers) {
+    std::ostringstream output(std::ios::out | std::ios::binary);
+    TraceWriter writer(output, layout, 3, 2, custom_fields);
+    RankPacker first_packer = writer.get_packer();
+    RankPacker second_packer = writer.get_packer();
+    // Packed out of order, written in order.
+    const auto packed_empty = first_packer.pack(empty);
+    const auto packed_second = second_packer.pack(second);
+    const auto packed_first = first_packer.pack(first);
+    EXPECT_EQ(packed_first.node_count, 3u);
+    writer.write_packed_rank(packed_first);
+    writer.write_packed_rank(packed_second);
+    writer.write_packed_rank(packed_empty);
+    EXPECT_THROW(writer.write_packed_rank(packed_empty), std::logic_error) << "more ranks than declared";
+    writer.finish();
+    EXPECT_EQ(output.str(), write_ranks());
+}
+
+TEST_F(TraceWriterTest, RejectsRanksPackedForAnotherLayout) {
+    std::ostringstream output(std::ios::out | std::ios::binary);
+    TraceWriter writer(output, layout, 1, 2, custom_fields);
+    RankPacker packer = writer.get_packer();
+    auto packed = packer.pack(first);
+    packed.dependency_appendix_offset += 1;
+    EXPECT_THROW(writer.write_packed_rank(packed), std::invalid_argument);
+}
+
 // Interleaving two writers catches shared file-size or resource state.
 TEST_F(TraceWriterTest, LegacyWritersAreIndependent) {
     const TemporaryFile legacy_file({}, false);
@@ -270,13 +298,21 @@ TEST_F(TraceWriterTest, RejectsUnusableStreams) {
 }
 
 TEST_F(TraceWriterTest, ReportsFailedRankWritesAndFlushes) {
-    for (const bool fail_seek : {false, true}) {
+    {
         FailingBuffer buffer;
         std::ostream output(&buffer);
         TraceWriter writer(output, layout, 1, 2, custom_fields);
-        buffer.fail_seek = fail_seek;
-        buffer.fail_write = !fail_seek;
-        EXPECT_THROW(writer.write_rank(first), std::runtime_error) << (fail_seek ? "failed seek" : "failed write");
+        buffer.fail_write = true;
+        EXPECT_THROW(writer.write_rank(first), std::runtime_error) << "failed write";
+    }
+    {
+        // Ranks are appended without seeking; finish() seeks back to write the rank table.
+        FailingBuffer buffer;
+        std::ostream output(&buffer);
+        TraceWriter writer(output, layout, 1, 2, custom_fields);
+        buffer.fail_seek = true;
+        writer.write_rank(first);
+        EXPECT_THROW(writer.finish(), std::runtime_error) << "failed seek";
     }
     FailingBuffer buffer;
     std::ostream output(&buffer);

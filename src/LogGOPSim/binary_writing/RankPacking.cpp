@@ -73,7 +73,8 @@ static PackedRankData allocate_packed_rank(
 
     const auto appendix_offset = node_count * record_size_bytes;
     const auto root_indices_offset = appendix_offset + static_cast<std::size_t>(appendix_bytes);
-    return {std::move(bytes), appendix_offset, dependency_count, root_indices_offset, root_count};
+    return {std::move(bytes), appendix_offset, dependency_count, root_indices_offset, root_count,
+            static_cast<std::uint32_t>(node_count)};
 }
 
 using ParsedNodes = decltype(std::declval<const Goal&>().GetNodes());

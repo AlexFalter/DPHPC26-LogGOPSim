@@ -231,7 +231,9 @@ TEST(GoalReader, ReadsCustomValuesAt64BitLimits) {
                               "b: calc 1 gpu_id 0 priority 9223372036854775807\n}\n");
     GoalReader reader(input.path(), custom_fields);
     traceschema::TraceAnalysis statistics(custom_fields);
-    for (const auto* node : reader.read_rank()->GetNodes()) statistics.observe_custom_values(node->custom_values);
+    // Keep the graph alive: a range-for over a member of the temporary would dangle.
+    const auto graph = reader.read_rank();
+    for (const auto* node : graph->GetNodes()) statistics.observe_custom_values(node->custom_values);
     const auto schema = statistics.create_schema(1);
     EXPECT_EQ(schema.find_field("priority")->bit_width, 64u);
     EXPECT_EQ(schema.find_field("gpu_id")->bit_width, 64u);

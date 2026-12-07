@@ -8,9 +8,13 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <numeric>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 using test_helpers::TemporaryFile;
@@ -203,6 +207,52 @@ TEST(ParallelGoalReader, RejectsChangedNumRanks) {
         "num_ranks is redeclared with a different value inside the schedule");
     TemporaryFile same("num_ranks 2\nrank 0 {\n}\nnum_ranks 2\nrank 1 {\n}\n");
     EXPECT_EQ(read_parallel(same.path(), {}, 2, false).error, "");
+}
+
+// txt2bin's second pass keeps packed ranks in a ring buffer of get_ranks_in_flight slots.
+// Slow ranks make the other threads run a full window ahead and wait.
+TEST(ParallelGoalReader, KeepsOrderedRanksWithinTheWindow) {
+    TemporaryFile input(many_ranks(400));
+    for (const int threads : {1, 2, 4, 8}) {
+        SCOPED_TRACE("threads=" + std::to_string(threads));
+        ParallelGoalReader reader(input.path(), {});
+        const auto window = ParallelGoalReader::get_ranks_in_flight(threads);
+        std::vector<std::atomic<bool>> finished(reader.get_num_ranks());
+        std::atomic<int> outside_window{0};
+        std::vector<std::uint32_t> order;
+        reader.read_all(threads, {
+            .analyse = [&](int, const Goal& graph) {
+                const auto rank = graph.GetRank();
+                if (rank >= window && !finished[rank - window]) ++outside_window;
+                if (rank % 97 == 0) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            },
+            .finish = [&](Goal& graph) {
+                order.push_back(graph.GetRank());
+                finished[graph.GetRank()] = true;
+            },
+            .finish_in_rank_order = true,
+        });
+        EXPECT_EQ(outside_window, 0);
+        std::vector<std::uint32_t> expected(reader.get_num_ranks());
+        std::iota(expected.begin(), expected.end(), 0u);
+        EXPECT_EQ(order, expected);
+    }
+}
+
+// txt2bin runs both passes on one reader.
+TEST(ParallelGoalReader, ReadsAgainWithTheSameResult) {
+    TemporaryFile input(many_ranks(50));
+    const auto expected = read_sequential(input.path(), {});
+    ParallelGoalReader reader(input.path(), {});
+    for (int pass = 0; pass < 3; ++pass) {
+        SCOPED_TRACE("pass " + std::to_string(pass));
+        std::vector<std::string> ranks;
+        reader.read_all(3, {
+            .finish = [&](Goal& graph) { ranks.push_back(describe(graph)); },
+            .finish_in_rank_order = true,
+        });
+        EXPECT_EQ(ranks, expected.ranks);
+    }
 }
 
 TEST(ParallelGoalReader, SupportsOnlyRegularFiles) {
