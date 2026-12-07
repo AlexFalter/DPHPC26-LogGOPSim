@@ -89,8 +89,8 @@ Writing the self-describing format
 ```
 
 This reads the input twice: first to infer field ranges and widths, then to write
-the header, rank table, packed records, dependencies and roots. The first pass keeps
-one rank's graph per thread (see below), the second one rank's graph at a time. Custom fields are loaded automatically from
+the header, rank table, packed records, dependencies and roots. Both passes run on
+several threads (see below). Custom fields are loaded automatically from
 `config/custom_fields.toml`; declare their names/types there and supply their
 values on each GOAL operation. Their ranges are inferred from those values.
 Use `--custom-fields <file>` to read the declarations from another file. If the
@@ -111,11 +111,21 @@ merged at the end. Legacy ranks are still written in rank order. Output bytes, r
 and error messages are identical to a sequential pass; when several ranks are invalid,
 the error of the lowest rank is reported. Use `--threads N` (or `OMP_NUM_THREADS`) to
 choose the thread count; inputs that cannot be mapped, such as pipes, are read
-sequentially. Each thread holds one rank's graph at a time. Unlike the sequential reader,
+sequentially. Where ranks are written in rank order, parsing runs at most four ranks per
+thread ahead of the writer, which bounds the graphs held in memory. Unlike the sequential reader,
 the parallel one rejects a second `num_ranks` declaration with a different value.
 
 `first_pass_bench GOAL_FILE THREADS REPETITIONS` times this pass alone; `THREADS=0`
 selects the sequential reader for comparison.
+
+### Parallel second pass
+
+Self-describing output reuses the same mapping and rank blocks for its second pass. Each
+thread parses a rank again and packs its records with its own copy of the packer; only
+appending the packed bytes runs in rank order. The rank table is kept in memory and
+written once at the end. Packed ranks wait for their turn in a window of four ranks per
+thread; no thread waits for its predecessor, only when it is a full window ahead. Pipes
+use the streamed reader for both passes.
 
 Omit `--format` or use `--format legacy` to retain the original output format. Legacy output omits custom
 values and prints a warning when they are declared. Keep the input unchanged
