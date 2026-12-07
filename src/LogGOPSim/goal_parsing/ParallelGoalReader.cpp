@@ -237,8 +237,19 @@ void ParallelGoalReader::read_all(int threads, const RankCallbacks& callbacks) {
         std::int64_t next_to_finish = 0;
         int sleeping = 0;
         bool draining = false;
+        // Finished graphs are freed by whichever thread starts its next rank, not by the
+        // drainer: most come from other threads, and freeing them (other malloc arenas,
+        // cold caches) would lengthen the serial part.
+        std::vector<std::unique_ptr<Goal>> to_free;
         #pragma omp parallel for schedule(dynamic, 1) num_threads(team)
         for (std::int64_t rank = 0; rank < count; ++rank) {
+            {
+                std::vector<std::unique_ptr<Goal>> freeing;
+                {
+                    const std::lock_guard lock(order_mutex);
+                    freeing.swap(to_free);
+                }
+            }
             {
                 std::unique_lock lock(order_mutex);
                 if (rank >= next_to_finish + window) {
@@ -259,8 +270,8 @@ void ParallelGoalReader::read_all(int threads, const RankCallbacks& callbacks) {
                 auto ready = std::move(parked[next % window]);
                 lock.unlock();
                 finish(static_cast<std::uint32_t>(next), ready.get());
-                ready.reset();
                 lock.lock();
+                to_free.push_back(std::move(ready));
                 next_to_finish = next + 1;
                 if (sleeping != 0) window_moved.notify_all();
             }
