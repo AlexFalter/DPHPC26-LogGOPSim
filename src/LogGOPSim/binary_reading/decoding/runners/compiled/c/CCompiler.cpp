@@ -23,12 +23,22 @@ namespace traceschema {
 static const char* const store_types[] = {"", "unsigned char", "unsigned short", "", "unsigned int",
                                           "", "", "", "u64"};
 
-// C source specialized to one plan; it contains only numeric constants from the schema.
+// C source specialized to one plan; it contains only numeric constants from the schema. A
+// dictionary step becomes an array d<step> of its values, so the source, which keys the cache,
+// includes them.
 static std::string generate_decoder_source(const DecodePlan& plan) {
     std::ostringstream out;
-    out << std::hex << "typedef unsigned long long u64;\n"
-        << "int decode(const unsigned char* r, unsigned char* const* t) {\n    u64 w, c";
+    out << std::hex << "typedef unsigned long long u64;\n";
     const auto steps = plan.get_steps();
+    for (std::size_t index = 0; index < steps.size(); ++index) {
+        const auto& source = steps[index].source;
+        if (!source.dictionary) continue;
+        out << "static const u64 d" << index << "[] = {";
+        for (std::uint64_t code = 0; code <= source.maximum_offset; ++code)
+            out << (code % 8 == 0 ? "\n    " : " ") << "0x" << source.dictionary[code] << "ull,";
+        out << "\n};\n";
+    }
+    out << "int decode(const unsigned char* r, unsigned char* const* t) {\n    u64 w, c";
     const auto type_step = plan.get_type_step();
     const auto peer_step = plan.get_peer_step();
     const bool send_check = type_step && peer_step && steps[*peer_step].source.wildcard;
@@ -43,13 +53,18 @@ static std::string generate_decoder_source(const DecodePlan& plan) {
         out << ") & 0x" << source.mask << "ull;\n";
         if (send_check && index == type_step) out << "    type = c;\n";
         if (send_check && index == peer_step) out << "    peer = c;\n";
+        // Turns a valid code into its value.
+        std::ostringstream to_value;
+        to_value << std::hex;
+        if (source.dictionary) to_value << "c = d" << index << "[c];";
+        else if (source.base != 0) to_value << "c += 0x" << source.base << "ull;";
         if (source.maximum_offset != source.mask) {
             out << "    if (c > 0x" << source.maximum_offset << "ull) ";
             if (source.wildcard)
                 out << "{ if (c != 0x" << source.maximum_offset + 1 << "ull) return 0; c = 0x"
-                    << destination.wildcard_value << "ull; } else c += 0x" << source.base << "ull;\n";
-            else out << "return 0;\n    c += 0x" << source.base << "ull;\n";
-        } else if (source.base != 0) out << "    c += 0x" << source.base << "ull;\n";
+                    << destination.wildcard_value << "ull; } else { " << to_value.str() << " }\n";
+            else out << "return 0;\n    " << to_value.str() << "\n";
+        } else if (!to_value.str().empty()) out << "    " << to_value.str() << "\n";
         out << "    { " << store_types[destination.size] << " v = (" << store_types[destination.size] << ")c; "
             << "__builtin_memcpy(t[" << unsigned(std::to_underlying(destination.target)) << "] + 0x"
             << destination.offset << ", &v, " << unsigned(destination.size) << "); }\n";

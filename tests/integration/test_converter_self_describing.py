@@ -40,23 +40,37 @@ def decode_self_describing(data):
     field values with None for ANY. Checks padding, offsets and roots along the way."""
     magic, version, header_size, record_bits, field_count, rank_count, index_bits, table = \
         struct.unpack_from("<8sHQQIIBQ", data)
-    assert magic == b"GOALSD01" and version == 2
+    assert magic == b"GOALSD01" and version == 3
     assert table == header_size and 1 <= index_bits <= 64
     offset = struct.calcsize("<8sHQQIIBQ")
     fields = []
     for _ in range(field_count):
-        kind, value_type, width, wildcard, bit_offset, base, maximum, identity = \
-            struct.unpack_from("<BBBBQQQI", data, offset)
-        offset += struct.calcsize("<BBBBQQQI")
+        kind, value_type, width, wildcard, bit_offset, base, maximum, identity, encoding = \
+            struct.unpack_from("<BBBBQQQIB", data, offset)
+        offset += struct.calcsize("<BBBBQQQIB")
         if kind == 1:
             name = data[offset:offset + identity].decode()
             offset += identity
         else:
             assert kind == 0, "unknown field identity kind"
             name = STANDARD_FIELDS[identity]
-        if value_type == 2 and base >= (1 << 63):
+        if value_type == 2 and base >= 1 << 63:
             base -= 1 << 64
-        fields.append((name, width, bit_offset, base, maximum, wildcard))
+        # A code decodes to base + code (offset encoding) or to its dictionary entry. Entries
+        # are bit-packed relative to the base, the smallest one, in a width given by one byte.
+        values = None
+        if encoding == 1:
+            entry_bits, offset = data[offset], offset + 1
+            entry_bytes = ((maximum + 1) * entry_bits + 7) // 8
+            entries = data[offset:offset + entry_bytes]
+            offset += entry_bytes
+            values = [base + bits(entries, index * entry_bits, entry_bits) for index in range(maximum + 1)]
+            assert int.from_bytes(entries, "little") >> ((maximum + 1) * entry_bits) == 0, "dictionary padding"
+            assert values[0] == base, "dictionary base is not its smallest value"
+        else:
+            assert encoding == 0, "unknown field encoding"
+        assert values is None or values == sorted(set(values)), "dictionary is not ascending"
+        fields.append((name, width, bit_offset, base, maximum, wildcard, values))
     assert offset == header_size, "wrong header extent"
     record_size = record_bits // 8
     next_offset = table + rank_count * 20
@@ -69,13 +83,13 @@ def decode_self_describing(data):
             record = data[start + node_index * record_size:start + (node_index + 1) * record_size]
             assert len(record) == record_size, "truncated node record"
             node = {}
-            for name, width, bit_offset, base, maximum, wildcard in fields:
+            for name, width, bit_offset, base, maximum, wildcard, values in fields:
                 code = bits(record, bit_offset, width)
                 if wildcard and code == maximum + 1:
                     node[name] = None
                 else:
                     assert code <= maximum, f"invalid code for {name}"
-                    node[name] = base + code
+                    node[name] = values[code] if values is not None else base + code
             assert int.from_bytes(record, "little") >> sum(f[1] for f in fields) == 0, "record padding is not zero"
             nodes.append(node)
         appendix_start = start + node_count * record_size
@@ -166,6 +180,105 @@ def test_stores_the_legacy_graph(convert, output):
     assert packed[1][1] == [1]
 
 
+# Every field that can use a dictionary uses one; depcnt and type stay offset-encoded.
+def test_stores_the_legacy_graph_in_dictionaries(convert, output):
+    convert(SCHEDULE)
+    legacy = decode_legacy(output.read_bytes())
+    convert(SCHEDULE, "--encoding", "dictionary", format="self-describing")
+    packed, fields, _ = decode_self_describing(output.read_bytes())
+    assert_same_graphs(legacy, packed)
+    offset = [field[0] for field in fields if field[6] is None]
+    assert offset == ["depcnt", "type"]
+
+
+SPARSE_SIZES = "num_ranks 1\nrank 0 {\n" + "".join(f"l{i}: calc {1 << (10 * (i % 4))}\n" for i in range(200)) + "}\n"
+
+
+# Auto estimates the distinct sizes in the first pass and collects them in a second one.
+def test_auto_collects_dictionaries_in_another_pass(convert, output):
+    result = convert(SPARSE_SIZES, "--report-schema", "--progress", format="self-describing")
+    assert "collected dictionaries of rank 1/1" in result.stdout and "Three passes" in result.stdout
+    _, fields, _ = decode_self_describing(output.read_bytes())
+    assert {field[0]: field for field in fields}["size"][6] == [1, 1 << 10, 1 << 20, 1 << 30]
+    result = convert(SPARSE_SIZES, "--report-schema", "--encoding", "offset", format="self-describing")
+    assert "Two passes" in result.stdout
+    assert all(field[6] is None for field in decode_self_describing(output.read_bytes())[1])
+
+
+def write_config(directory, text):
+    config = directory / "txt2bin.toml"
+    config.write_text(text)
+    return config
+
+
+# By default the first pass keeps the parsed ranks in a temporary file next to the output, which
+# the later passes read; reparse = true parses the text in every pass instead. Both write the same
+# bytes, and the temporary file is gone afterwards.
+def test_parses_the_input_once_or_in_every_pass(convert, output, tmp_path):
+    result = convert(SPARSE_SIZES, "--report-schema", format="self-describing")
+    assert "Input parsed once; the other 2 passes read the parsed ranks from a temporary file" in result.stdout
+    parsed_once = output.read_bytes()
+    reparse = write_config(tmp_path, "[conversion]\nreparse = true\n")
+    result = convert(SPARSE_SIZES, "--report-schema", format="self-describing", config=reparse)
+    assert "Input parsed in each of the 3 passes (reparse = true)." in result.stdout
+    assert output.read_bytes() == parsed_once
+    assert not list(tmp_path.glob("txt2bin-ranks-*"))
+
+
+def test_keeps_the_parsed_ranks_in_the_configured_directory(convert, output, tmp_path):
+    convert(SCHEDULE, format="self-describing")
+    reference = output.read_bytes()
+    directory = tmp_path / "scratch"
+    directory.mkdir()
+    config = write_config(tmp_path, f'[conversion]\ntemporary_directory = "{directory}"\n')
+    result = convert(SCHEDULE, "--report-schema", format="self-describing", config=config)
+    assert "Input parsed once" in result.stdout and output.read_bytes() == reference
+    assert not list(directory.iterdir())
+
+
+# Without a usable temporary directory, a regular file is parsed again in every pass.
+def test_parses_again_when_the_temporary_file_fails(convert, output, tmp_path):
+    convert(SCHEDULE, format="self-describing")
+    reference = output.read_bytes()
+    config = write_config(tmp_path, f'[conversion]\ntemporary_directory = "{tmp_path / "absent"}"\n')
+    result = convert(SCHEDULE, "--report-schema", format="self-describing", config=config)
+    assert "Warning: Cannot create the temporary file in" in result.stderr
+    assert "later passes parse the input again instead" in result.stderr
+    assert "as the temporary file failed: Cannot create the temporary file" in result.stdout
+    assert output.read_bytes() == reference
+
+
+# A pipe can be read only once: the later passes need the temporary file.
+def test_converts_piped_input(converter, convert, output, tmp_path):
+    convert(SPARSE_SIZES, format="self-describing")
+    reference = output.read_bytes()
+    piped = tmp_path / "piped.bin"
+    converter("/dev/stdin", piped, format="self-describing", input=SPARSE_SIZES)
+    assert piped.read_bytes() == reference
+    for text, message in [("[conversion]\nreparse = true\n", "can be read only once"),
+                          (f'[conversion]\ntemporary_directory = "{tmp_path / "absent"}"\n',
+                           "the input is not a regular file, so it cannot be parsed again instead")]:
+        result = converter("/dev/stdin", piped, format="self-describing", config=write_config(tmp_path, text),
+                           input=SPARSE_SIZES, check=False)
+        assert result.returncode != 0 and message in result.stderr, result.stderr
+    # Legacy output takes a single pass, so it needs no temporary file.
+    reparse = write_config(tmp_path, "[conversion]\nreparse = true\n")
+    converter("/dev/stdin", piped, config=reparse, input=SPARSE_SIZES)
+    convert(SPARSE_SIZES)
+    assert piped.read_bytes() == output.read_bytes()
+
+
+def test_reads_standard_field_encodings(convert, output, tmp_path):
+    config = tmp_path / "fields.toml"
+    config.write_text('[standard]\nsize = "offset"\ntag = "dictionary"\n')
+    convert(SPARSE_SIZES, format="self-describing", config=config)
+    by_name = {field[0]: field for field in decode_self_describing(output.read_bytes())[1]}
+    assert by_name["size"][6] is None and by_name["tag"][6] == [0]
+    config.write_text('[standard]\ndepcnt = "dictionary"\n')
+    result = convert(SPARSE_SIZES, format="self-describing", config=config, success=False)
+    assert "'standard:depcnt' cannot use dictionary encoding" in result.stderr
+
+
 def test_stores_the_reference_graph(convert, output, reference_case):
     reference = (reference_case / "schedule.goal").read_text()
     convert(reference)
@@ -177,7 +290,9 @@ def test_stores_the_reference_graph(convert, output, reference_case):
 def test_report_and_progress_leave_the_output_unchanged(convert, output):
     reported = convert(SCHEDULE, "--report-schema", "--progress", format="self-describing")
     with_report = output.read_bytes()
-    for text in ["written to self-describing output", "Two input passes", "analysed rank 3/3", "written rank 3/3"]:
+    # Auto stores size (8..1000, three values) in a dictionary, which takes another pass.
+    for text in ["written to self-describing output", "Three passes", "analysed rank 3/3",
+                 "collected dictionaries of rank 3/3", "written rank 3/3"]:
         assert text in reported.stdout
     assert "proposal only" not in reported.stdout
     convert(SCHEDULE, format="self-describing")
@@ -194,7 +309,7 @@ def test_stores_custom_fields_in_declaration_order(convert, output, custom_field
         return f" priority {priority} gpu_id {gpu}"
 
     result = convert(append_to_operations(SCHEDULE, attributes), "--report-schema",
-                     format="self-describing", fields=custom_fields)
+                     format="self-describing", config=custom_fields)
     assert "legacy output does not store" not in result.stderr
     ranks, fields, _ = decode_self_describing(output.read_bytes())
     assert [(node["gpu_id"], node["priority"]) for nodes, _, _ in ranks for node in nodes] == expected
@@ -209,7 +324,7 @@ rank 0 {
 l1: calc 0 gpu_id 0 priority -9223372036854775808
 l2: calc 18446744073709551615 priority 9223372036854775807 gpu_id 18446744073709551615
 }
-""", format="self-describing", fields=custom_fields)
+""", format="self-describing", config=custom_fields)
     ranks, fields, _ = decode_self_describing(output.read_bytes())
     nodes = ranks[0][0]
     assert nodes[0]["priority"] == -(1 << 63)
@@ -218,9 +333,55 @@ l2: calc 18446744073709551615 priority 9223372036854775807 gpu_id 18446744073709
     assert all(field[1] == 64 for field in fields if field[0] in ["gpu_id", "priority", "size"])
 
 
+def test_stores_dictionary_fields_as_indices(convert, output, tmp_path):
+    fields = tmp_path / "fields.toml"
+    fields.write_text("""[[custom]]
+name = "stream"
+type = "unsigned"
+encoding = "dictionary"
+[[custom]]
+name = "offset"
+type = "signed"
+encoding = "dictionary"
+""")
+    streams = iter([1 << 40, 7, 1 << 40, 123456, 7])
+    offsets = iter([-(1 << 63), 5, 5, (1 << 63) - 1, -1])
+    expected = []
+
+    def attributes(line):
+        expected.append((next(streams), next(offsets)))
+        return f" stream {expected[-1][0]} offset {expected[-1][1]}"
+
+    result = convert(append_to_operations(SCHEDULE, attributes), "--report-schema", "--encoding", "offset",
+                     format="self-describing", config=fields)
+    assert "dictionary (3 values)" in result.stdout and "dictionary (4 values)" in result.stdout
+    ranks, decoded_fields, _ = decode_self_describing(output.read_bytes())
+    assert [(node["stream"], node["offset"]) for nodes, _, _ in ranks for node in nodes] == expected
+    by_name = {field[0]: field for field in decoded_fields}
+    assert by_name["stream"][6] == [7, 123456, 1 << 40] and by_name["stream"][1] == 2
+    assert by_name["offset"][6] == [-(1 << 63), -1, 5, (1 << 63) - 1] and by_name["offset"][1] == 2
+    assert all(field[6] is None for field in decoded_fields if field[0] not in ["stream", "offset"])
+
+
+# Renumbered fields store each value's rank among the field's values; readers see the rank.
+def test_stores_renumbered_fields_as_ranks(convert, output, tmp_path):
+    fields = tmp_path / "fields.toml"
+    fields.write_text('[[custom]]\nname = "stream"\ntype = "signed"\nencoding = "renumber"\n')
+    streams = [1 << 40, -7, 1 << 40, 123456, -7]
+    values = iter(streams)
+    result = convert(append_to_operations(SCHEDULE, lambda line: f" stream {next(values)}"), "--report-schema",
+                     format="self-describing", config=fields)
+    assert "renumber (3 values)" in result.stdout
+    ranks, decoded_fields, _ = decode_self_describing(output.read_bytes())
+    order = sorted(set(streams))
+    assert [node["stream"] for nodes, _, _ in ranks for node in nodes] == [order.index(s) for s in streams]
+    stream = {field[0]: field for field in decoded_fields}["stream"]
+    assert stream[1] == 2 and stream[3] == 0 and stream[6] is None, "an offset field with base 0"
+
+
 def test_requires_every_custom_field_on_every_operation(convert, custom_fields):
     result = convert("num_ranks 1\nrank 0 {\nl1: calc 5 gpu_id 2\n}\n", format="self-describing",
-                     fields=custom_fields, success=False)
+                     config=custom_fields, success=False)
     assert "Missing custom field 'priority'" in result.stderr
 
 

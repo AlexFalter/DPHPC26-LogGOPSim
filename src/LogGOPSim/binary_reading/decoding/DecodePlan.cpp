@@ -7,13 +7,11 @@
 namespace traceschema {
 
 // Reuse the encoding's range checks instead of repeating signed/unsigned overflow arithmetic.
+// The base is the value of code zero; a dictionary does not use it.
 static std::uint64_t get_validated_base_bits(const FieldStorageInfo& field) {
-    const auto& encoding = field.offset_encoding;
     try {
-        // If the largest offset decodes, every smaller numeric offset fits as well.
-        // decode() also checks that ANY has a distinct code when wildcards are enabled.
-        (void)encoding.decode(encoding.maximum_offset);
-        return integer_to_bits(encoding.value_base);
+        field.encoding.validate(field.type);
+        return integer_to_bits(field.encoding.get_minimum());
     } catch (const std::invalid_argument& error) {
         throw std::invalid_argument("Field '" + schema_helpers::get_field_label(field.field) + "': " + error.what());
     }
@@ -24,17 +22,19 @@ FieldSource FieldSource::create(const FieldStorageInfo& field) {
     if (width > 64)
         throw std::invalid_argument("Field '" + schema_helpers::get_field_label(field.field) + "' is wider than 64 bits");
     const auto base_bits = get_validated_base_bits(field);
+    const auto* dictionary = field.encoding.get_stored_dictionary();
 
-    // Constant (0-bit) fields read a zero offset at byte 0 and decode to the base.
+    // Constant (0-bit) fields read code zero at byte 0 and decode to their only value.
     const auto bit_offset = width == 0 ? 0 : field.bit_offset;
     const auto shift = static_cast<std::uint8_t>(bit_offset % bits_per_byte);
     return FieldSource{.first_byte = static_cast<std::uint32_t>(bit_offset / bits_per_byte),
                        .shift = shift,
                        .spill = shift + width > 64,
-                       .wildcard = field.offset_encoding.has_wildcard,
+                       .wildcard = field.encoding.has_wildcard(),
                        .mask = low_bit_mask(width),
                        .base = base_bits,
-                       .maximum_offset = field.offset_encoding.maximum_offset};
+                       .maximum_offset = field.encoding.get_maximum_code(),
+                       .dictionary = dictionary ? dictionary->values->data() : nullptr};
 }
 
 DecodePlan DecodePlan::create(std::span<const FieldStorageInfo> fields,
@@ -51,6 +51,7 @@ DecodePlan DecodePlan::create(std::span<const FieldStorageInfo> fields,
 
         const auto source = FieldSource::create(field);
         plan.steps_.push_back({source, destination});
+        if (const auto* dictionary = field.encoding.get_stored_dictionary()) plan.dictionaries_.push_back(dictionary->values);
 
         // Track the widest read and the two fields needed to reject sends to ANY.
         plan.load_extent_ = std::max(plan.load_extent_, source.load_end());

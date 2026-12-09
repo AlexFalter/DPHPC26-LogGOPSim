@@ -38,8 +38,8 @@ public:
         return maximum == std::numeric_limits<std::uint64_t>::max() ? random_() : random_() % (maximum + 1);
     }
 
-    // Widths 0..64, gaps, signed and unsigned bases, wildcards and fields spilling into a ninth
-    // byte. Type and Peer, which enable the send-to-ANY check, come first when present.
+    // Widths 0..64, gaps, signed and unsigned bases, dictionaries, wildcards and fields spilling
+    // into a ninth byte. Type and Peer, which enable the send-to-ANY check, come first when present.
     RecordLayout layout(std::optional<bool> with_type_and_peer = {}, std::optional<std::size_t> field_count = {}) {
         RecordLayout layout;
         std::uint64_t offset = pick(8);
@@ -48,8 +48,12 @@ public:
                                      OffsetEncoding{FieldValue{std::uint64_t{1}}, 2}});
             offset += 2;
             const auto width = static_cast<std::uint32_t>(2 + pick(19));
+            // Peer may use a dictionary; its ANY code still follows the last value.
+            std::vector<std::uint64_t> peers(1 + pick(std::min<std::uint64_t>(low_bit_mask(width) - 1, 63)));
+            for (auto& peer : peers) peer = random_();
             layout.fields.push_back({FieldId::Peer, FieldType::UnsignedInteger, width, offset,
-                                     OffsetEncoding{FieldValue{std::uint64_t{0}}, low_bit_mask(width) - 1, true}});
+                                     pick(1) == 0 ? FieldEncoding(OffsetEncoding{FieldValue{std::uint64_t{0}}, low_bit_mask(width) - 1, true})
+                                                  : FieldEncoding(create_dictionary_encoding(FieldType::UnsignedInteger, std::move(peers), true))});
             offset += width;
         }
         for (auto count = field_count.value_or(1 + pick(11)); count > 0; --count)
@@ -70,11 +74,11 @@ public:
     }
 
     std::uint64_t code(const FieldStorageInfo& field) {
-        const auto& encoding = field.offset_encoding;
+        const auto& encoding = field.encoding;
         switch (pick(3)) {
-        case 0: return encoding.has_wildcard ? encoding.maximum_offset + 1 : encoding.maximum_offset;
+        case 0: return encoding.get_wildcard_code().value_or(encoding.get_maximum_code());
         case 1: return random_() & low_bit_mask(field.bit_width);
-        default: return pick(encoding.maximum_offset);
+        default: return pick(encoding.get_maximum_code());
         }
     }
 
@@ -89,8 +93,16 @@ private:
         offset += pick(8);
         const auto bit_offset = offset;
         offset += width;
+        const auto type = pick(1) == 0 ? FieldType::UnsignedInteger : FieldType::SignedInteger;
+        // Custom fields may use a dictionary; keep it small so the header stays small.
+        if (std::holds_alternative<std::string>(identity) && pick(3) == 0) {
+            std::vector<std::uint64_t> values(1 + pick(std::min<std::uint64_t>(maximum, 63)));
+            for (auto& value : values) value = random_();
+            auto dictionary = create_dictionary_encoding(type, std::move(values), wildcard);
+            return {std::move(identity), type, width, bit_offset, std::move(dictionary)};
+        }
         const auto base = pick(std::numeric_limits<std::uint64_t>::max() - maximum);
-        if (pick(1) == 0)
+        if (type == FieldType::UnsignedInteger)
             return {std::move(identity), FieldType::UnsignedInteger, width, bit_offset,
                     OffsetEncoding{FieldValue{base}, maximum, wildcard}};
         const auto signed_base = static_cast<std::int64_t>(static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::min()) + base);
@@ -384,7 +396,7 @@ TEST(TryDecrementBits, MatchesBitwiseReference) {
         const auto bit_offset = random.pick(record.size() * 8 - 1 - width);
         const FieldStorageInfo counter{"counter", FieldType::UnsignedInteger, width, bit_offset,
                                        OffsetEncoding{FieldValue{std::uint64_t{0}}, random.pick(low_bit_mask(width))}};
-        const auto maximum = counter.offset_encoding.maximum_offset;
+        const auto maximum = counter.encoding.get_maximum_code();
         for (int sample = 0; sample < 200; ++sample) {
             for (auto& byte : record) byte = std::byte(random());
             const auto code = random.pick(3) == 0 ? 0 : random.code(counter);

@@ -15,19 +15,27 @@
 
 namespace traceschema {
 
-// Where a field's offset lies in a record, prepared so that it can be read with one
-// unaligned 64-bit load starting at the field's first byte.
+// Where a field's code lies in a record, prepared so that it can be read with one
+// unaligned 64-bit load starting at the field's first byte, and how it becomes a value.
 struct FieldSource {
     std::uint32_t first_byte;  // first byte of the field in the record
     std::uint8_t shift;        // position of the field's lowest bit within that byte
     bool spill;                // the field does not fit in the loaded word and continues in the next byte
-    bool wildcard;             // offset maximum_offset + 1 stands for ANY
+    bool wildcard;             // code maximum_offset + 1 stands for ANY
     std::uint64_t mask;        // the field's width as a mask of low bits
-    std::uint64_t base;        // value of offset zero, as 64 bits (two's complement if signed)
-    std::uint64_t maximum_offset;
+    std::uint64_t base;        // value of code zero, as 64 bits (two's complement if signed)
+    std::uint64_t maximum_offset; // largest code of a value
+    // A dictionary field's values, indexed by code, instead of base + code. The DecodePlan keeps
+    // them alive.
+    const std::uint64_t* dictionary = nullptr;
 
     // Rejects fields whose decoded values do not fit in 64 bits.
     [[nodiscard]] static FieldSource create(const FieldStorageInfo& field);
+
+    // The value of a code in 0..maximum_offset, as 64 bits.
+    [[nodiscard]] std::uint64_t get_value(std::uint64_t code) const {
+        return dictionary ? dictionary[code] : base + code;
+    }
 
     // The stored offset; the caller guarantees that load_end() bytes are mapped. Defined here
     // so that it inlines into the plan interpreter's loop, which calls it for every field.
@@ -96,10 +104,10 @@ public:
         FieldSource source;
         FieldDestination destination;
 
-        // The value stored for a loaded offset: base + offset, or the destination's ANY value.
-        // Returns nothing for an invalid stored offset.
+        // The value stored for a loaded code: base + code, the dictionary entry, or the
+        // destination's ANY value. Returns nothing for an invalid stored code.
         [[nodiscard]] std::optional<std::uint64_t> get_value(std::uint64_t offset) const {
-            if (offset <= source.maximum_offset) [[likely]] return source.base + offset;
+            if (offset <= source.maximum_offset) [[likely]] return source.get_value(offset);
             if (source.wildcard && offset == source.maximum_offset + 1) return destination.wildcard_value;
             return std::nullopt;
         }
@@ -127,6 +135,8 @@ public:
 
 private:
     std::vector<Step> steps_;
+    // Owns the dictionaries the steps point to; copies of the plan share them.
+    std::vector<DictionaryEncoding::Values> dictionaries_;
     std::size_t load_extent_ = 0;
     std::optional<std::size_t> type_step_;
     std::optional<std::size_t> peer_step_;

@@ -100,7 +100,7 @@ def test_explicit_fields_match_the_upstream_pipeline(request, traces, build_dir,
             binary = directory / "trace.bin"
             command = [pipeline["converter"], "-i", goal, "-o", binary]
             if mode == "explicit":
-                command += ["--format", "self-describing", "--custom-fields", atlahs_fields]
+                command += ["--format", "self-describing", "--config", atlahs_fields]
             run(f"convert-{mode}", command, directory)
             before = digest(binary)
             log = run(f"simulate-{mode}", [pipeline["simulator"], "-goal", binary, "-topo", topology, "-nodes", nodes,

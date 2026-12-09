@@ -7,10 +7,11 @@ from pathlib import Path
 import pytest
 
 
-def run(command, *, cwd=None, env=None, timeout=30, check=True):
-    """Runs a command and captures its output. With check, a nonzero exit fails the test."""
+def run(command, *, cwd=None, env=None, timeout=30, check=True, input=None):
+    """Runs a command, with input as its standard input, and captures its output. With check, a
+    nonzero exit fails the test."""
     result = subprocess.run([str(part) for part in command], cwd=cwd, env=env, text=True,
-                            capture_output=True, timeout=timeout)
+                            capture_output=True, timeout=timeout, input=input)
     if check:
         assert result.returncode == 0, (
             f"{command} exited {result.returncode}\n{result.stdout}{result.stderr}")
@@ -46,23 +47,23 @@ def append_to_operations(text, attributes):
 
 
 class Converter:
-    """txt2bin with a custom-field declaration file."""
+    """txt2bin with a configuration file (by default one that declares custom fields)."""
 
-    def __init__(self, executable, fields):
+    def __init__(self, executable, config):
         self.executable = executable
-        self.fields = fields
+        self.config = config
 
-    def __call__(self, source, output, *options, format=None, fields=None, check=True, cwd=None):
+    def __call__(self, source, output, *options, format=None, config=None, check=True, cwd=None, input=None):
         command = [self.executable, "-i", source, "-o", output]
         if format:
             command += ["--format", format]
-        command += [*options, "--custom-fields", fields or self.fields]
-        return run(command, check=check, cwd=cwd)
+        command += [*options, "--config", config or self.config]
+        return run(command, check=check, cwd=cwd, input=input)
 
-    def convert_text(self, text, directory, name, **options):
+    def convert_text(self, text, directory, name, *arguments, **options):
         """Writes the GOAL text next to the output and converts it; returns the output path."""
         source = Path(directory) / f"{name}.goal"
         source.write_text(text)
         output = Path(directory) / name
-        self(source, output, **options)
+        self(source, output, *arguments, **options)
         return output

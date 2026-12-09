@@ -1,6 +1,7 @@
 #include "binary_writing/RankPacking.hpp"
 #include "trace_format/BinaryIO.hpp"
 #include "goal_parsing/Goal.hpp"
+#include "conversion/RankSpool.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -26,17 +27,18 @@ RankPacker::RankPacker(RecordLayout layout, std::uint32_t node_index_bits,
     field_values_.reserve(value_origins_.size());
 }
 
-void RankPacker::collect_field_values(const Node& node, std::uint64_t dependency_appendix_index) {
-    if (node.custom_values.size() != custom_field_count_)
-        throw std::invalid_argument("Node custom value count does not match declarations");
+template<RankView View>
+void RankPacker::collect_field_values(const View& rank, std::uint32_t node, std::uint64_t dependency_appendix_index) {
     field_values_.clear();
+    const bool calculation = is_calculation(rank, node);
     for (std::size_t index = 0; index < value_origins_.size(); ++index) {
         const auto& origin = value_origins_[index];
         if (const auto* id = std::get_if<FieldId>(&origin)) {
-            if (node.Type == std::to_underlying(traceschema::OperationType::Calculation) && (*id == FieldId::Peer || *id == FieldId::Tag))
-                field_values_.push_back(get_layout().fields[index].offset_encoding.value_base);
-            else field_values_.push_back(get_node_field_value(node, *id, dependency_appendix_index));
-        } else field_values_.push_back(node.custom_values[std::get<std::size_t>(origin)]);
+            // Calculations have no peer or tag; store whatever code 0 stands for.
+            if (calculation && (*id == FieldId::Peer || *id == FieldId::Tag))
+                field_values_.push_back(get_layout().fields[index].encoding.get_first_value());
+            else field_values_.push_back(get_field_value(rank, node, *id, dependency_appendix_index));
+        } else field_values_.push_back(rank.get_custom_value(node, std::get<std::size_t>(origin)));
     }
 }
 
@@ -76,23 +78,24 @@ static PackedRankData allocate_packed_rank(
     return {std::move(bytes), appendix_offset, dependency_count, root_indices_offset, root_count};
 }
 
-using ParsedNodes = decltype(std::declval<const Goal&>().GetNodes());
-
+// Writes the rank's dependency lists, in node order, into the appendix.
 class DependencyAppendixWriter {
 public:
-    DependencyAppendixWriter(std::span<std::byte> bytes, ParsedNodes nodes,
-                            std::uint32_t index_bits, std::uint32_t entry_count)
-        : bytes_(bytes), nodes_(nodes), index_bits_(index_bits), entry_count_(entry_count) {}
+    DependencyAppendixWriter(std::span<std::byte> bytes, std::uint32_t node_count,
+                             std::uint32_t index_bits, std::uint32_t entry_count)
+        : bytes_(bytes), node_count_(node_count), index_bits_(index_bits), entry_count_(entry_count) {}
 
     std::uint64_t get_entry_index() const { return entry_index_; }
 
-    void append(std::span<Node* const> dependents) {
-        if (dependents.size() > entry_count_ - entry_index_)
+    template<RankView View>
+    void append(const View& rank, std::uint32_t node) {
+        const auto count = rank.get_finish_dependent_count(node) + std::uint64_t{rank.get_start_dependent_count(node)};
+        if (count > entry_count_ - entry_index_)
             throw std::invalid_argument("Dependency count does not match the graph");
-        for (const auto* dependent : dependents) {
-            if (!dependent || dependent->node_index >= nodes_.size() || nodes_[dependent->node_index] != dependent)
-                throw std::invalid_argument("Dependency points outside its rank");
-            bit_packing::write_bits(bytes_, entry_index_ * index_bits_, index_bits_, dependent->node_index);
+        for (std::uint32_t position = 0; position < count; ++position) {
+            const auto dependent = rank.get_dependent(node, position);
+            if (dependent >= node_count_) throw std::invalid_argument("Dependency points outside its rank");
+            bit_packing::write_bits(bytes_, entry_index_ * index_bits_, index_bits_, dependent);
             ++entry_index_;
         }
     }
@@ -104,18 +107,20 @@ public:
 
 private:
     std::span<std::byte> bytes_;
-    ParsedNodes nodes_;
+    std::uint32_t node_count_;
     std::uint32_t index_bits_;
     std::uint32_t entry_count_;
     std::uint64_t entry_index_ = 0;
 };
 
-PackedRankData RankPacker::pack(const Goal& graph) {
+template<RankView View>
+PackedRankData RankPacker::pack(const View& rank) {
     const auto& layout = get_layout();
     const auto node_index_bits = node_index_bits_;
     const auto record_size_bytes = static_cast<std::size_t>(layout.get_record_size_bytes());
-    auto packed_rank = allocate_packed_rank(graph.GetNodes().size(), graph.GetDependencyCount(),
-        graph.GetRootCount(), record_size_bytes, node_index_bits);
+    const auto node_count = rank.get_node_count();
+    auto packed_rank = allocate_packed_rank(node_count, rank.get_dependency_count(),
+        rank.get_root_count(), record_size_bytes, node_index_bits);
 
     const auto rank_bytes = std::span(packed_rank.bytes);
     auto remaining_node_records = rank_bytes.first(packed_rank.dependency_appendix_offset);
@@ -123,31 +128,39 @@ PackedRankData RankPacker::pack(const Goal& graph) {
         packed_rank.dependency_appendix_offset,
         packed_rank.root_indices_offset - packed_rank.dependency_appendix_offset);
     const auto root_indices_bytes = rank_bytes.subspan(packed_rank.root_indices_offset);
-    const auto& nodes = graph.GetNodes();
     DependencyAppendixWriter appendix(
-        dependency_appendix_bytes, nodes, node_index_bits, packed_rank.dependency_count);
+        dependency_appendix_bytes, node_count, node_index_bits, packed_rank.dependency_count);
 
     std::uint64_t root_bit_offset = 0;
-    std::uint64_t node_index = 0;
-    for (const auto* node : nodes) {
-        if (!node) throw std::invalid_argument("Rank contains a null node");
-
-        if (node->is_root()) {
-            bit_packing::write_bits(root_indices_bytes, root_bit_offset, node_index_bits, node_index);
+    for (std::uint32_t node = 0; node < node_count; ++node) {
+        if (rank.get_operation_value(node, FieldId::DependencyCount) == FieldValue{std::uint64_t{0}}) {
+            if (root_bit_offset == std::uint64_t{packed_rank.root_count} * node_index_bits)
+                throw std::invalid_argument("Root count does not match the graph");
+            bit_packing::write_bits(root_indices_bytes, root_bit_offset, node_index_bits, node);
             root_bit_offset += node_index_bits;
         }
-        ++node_index;
-
-        collect_field_values(*node, appendix.get_entry_index());
+        collect_field_values(rank, node, appendix.get_entry_index());
         const auto record_bytes = take_next_bytes(remaining_node_records, record_size_bytes);
         record_packer_.pack(field_values_, record_bytes);
-
         // Finish dependents precede start dependents, matching the record's list indices.
-        appendix.append(node->finish_dependents);
-        appendix.append(node->start_dependents);
+        appendix.append(rank, node);
     }
     appendix.validate_complete();
     return packed_rank;
 }
+
+PackedRankData RankPacker::pack(const Goal& graph) {
+    return pack(GoalRankView(graph));
+}
+
+PackedRankData RankPacker::pack(const GoalRankView& rank) {
+    if (std::ranges::any_of(rank.get_goal().GetNodes(), [&](const Node* node) {
+            return node && node->custom_values.size() != custom_field_count_; }))
+        throw std::invalid_argument("Node custom value count does not match declarations");
+    return pack<GoalRankView>(rank);
+}
+
+template PackedRankData RankPacker::pack<GoalRankView>(const GoalRankView&);
+template PackedRankData RankPacker::pack<SpooledRankView>(const SpooledRankView&);
 
 } // namespace traceschema

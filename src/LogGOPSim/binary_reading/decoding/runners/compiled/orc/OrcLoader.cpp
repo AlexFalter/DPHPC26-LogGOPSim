@@ -28,7 +28,7 @@ CompiledCode compile_with_orc(const DecodePlan& plan) {
         plugin = cached;
     }
     using Compile = int (*)(const DecodePlan*, CompiledCode*);
-    const auto compile = reinterpret_cast<Compile>(dlsym(plugin.get(), "loggopsim_compile_with_orc_v2"));
+    const auto compile = reinterpret_cast<Compile>(dlsym(plugin.get(), "loggopsim_compile_with_orc_v3"));
     if (!compile) {
         const std::lock_guard lock(mutex);
         plugins.erase(path);

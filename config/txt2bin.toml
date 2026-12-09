@@ -1,0 +1,79 @@
+# Configuration for txt2bin (--config selects another file): how the standard fields are stored,
+# which custom fields operations carry, and how the input is read. An empty file keeps all
+# defaults.
+
+# Encodings, for [standard] fields and the encoding property of [[custom]] fields. A field that
+# sets none uses txt2bin --encoding (default: "auto").
+#   "auto"        offset or dictionary, whichever stores the trace in fewer bits, header
+#                 included. The first pass estimates the number of distinct values; if a
+#                 dictionary may win, another pass collects the values and their exact number
+#                 decides. A field with too many values to collect in a quarter of the memory
+#                 uses offset encoding. Auto never picks renumber.
+#   "offset"      stores value - smallest value.
+#   "dictionary"  stores the value's position among the field's sorted distinct values; the
+#                 file header lists the values, so readers get the original value back. Pays off
+#                 for few distinct values spread over a wide range, e.g. message sizes that are
+#                 powers of two.
+#   "renumber"    stores the same position, but the header lists no values: readers get the
+#                 position (0, 1, 2, ...) instead of the value. Only equality and order survive,
+#                 so only tag and custom fields can use it.
+
+# Standard fields. Uncomment [standard] and a line to choose that field's encoding; the values
+# shown are the defaults with --encoding auto.
+#   field     holds                                         allowed encodings
+#   depcnt    dependencies a node waits for (decremented    auto, offset
+#             in place by the simulators)
+#   type      send, recv or calc                            auto, offset
+#   peer      destination or source rank                    auto, offset, dictionary
+#   size      bytes sent or received; cycles computed       auto, offset, dictionary
+#   tag       message tag                                   auto, offset, dictionary, renumber
+#   cpu       CPU the operation runs on                     auto, offset, dictionary
+#   nic       NIC a message uses                            auto, offset, dictionary
+#   nDep      nodes that start when this one finishes       auto, offset, dictionary
+#   depIx     where those dependents start in the list      auto, offset, dictionary
+#   nSDep     nodes that start when this one starts         auto, offset, dictionary
+#   sDepIx    where those dependents start in the list      auto, offset, dictionary
+
+# [standard]
+# depcnt = "auto"
+# type = "auto"
+# peer = "auto"
+# size = "auto"
+# tag = "auto"
+# cpu = "auto"
+# nic = "auto"
+# nDep = "auto"
+# depIx = "auto"
+# nSDep = "auto"
+# sDepIx = "auto"
+
+# Each [[custom]] declares one custom field; declaration order is storage order.
+#   name      unique GOAL identifier, not a standard field name or keyword.
+#   type      "unsigned" (uint64) or "signed" (int64).
+#   encoding  optional, see above.
+# Every operation must supply every declared field, in any order, for example:
+#   l1: calc 1000 gpu_id 3 priority -2
+
+# [[custom]]
+# name = "gpu_id"
+# type = "unsigned"
+
+# ATLAHS --explicit-fields requires eight unsigned declarations. See
+# src/LogGOPSim/simulators/atlahs/README.md for the complete set and example.
+
+# Self-describing output takes two or three passes over the input (statistics, possibly
+# dictionary values, then writing). By default the first pass parses the GOAL text and keeps the
+# parsed ranks in a temporary file, which the later passes read instead of parsing again. The
+# file holds each rank offset-encoded with that rank's own value ranges, so it is about as large
+# as an offset-encoded output (plus a few bytes per field and rank), and it is deleted as soon as
+# txt2bin exits. If it cannot be created or written, txt2bin warns and parses the text in every
+# pass; piped input, which can be read only once, then fails.
+#   reparse              true parses the text in every pass and needs no temporary file
+#                        (default: false). Piped input requires false.
+#   temporary_directory  where the temporary file goes (default: the output file's directory).
+#                        Avoid directories held in memory, such as a tmpfs /tmp: there the
+#                        file takes memory as large as itself. Elsewhere it uses only disk.
+
+# [conversion]
+# reparse = false
+# temporary_directory = "/scratch/txt2bin"

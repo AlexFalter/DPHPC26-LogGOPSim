@@ -1,13 +1,13 @@
 // Times txt2bin's first pass (parse every rank, collect field statistics) without output.
-// usage: first_pass_bench GOAL_FILE THREADS REPETITIONS [CUSTOM_FIELDS_TOML]
+// usage: first_pass_bench GOAL_FILE THREADS REPETITIONS [FIELDS_TOML]
 // THREADS = 0 uses the streamed sequential GoalReader (txt2bin before parallelisation);
 // THREADS >= 1 uses ParallelGoalReader with that many OpenMP threads.
 // Prints CSV rows: repetition,threads,milliseconds,report_hash. Equal hashes mean equal
 // statistics; the first repetition warms the page cache.
-#include "goal_parsing/CustomFields.hpp"
+#include "conversion/ConverterConfig.hpp"
 #include "goal_parsing/GoalReader.hpp"
 #include "goal_parsing/ParallelGoalReader.hpp"
-#include "goal_parsing/TraceAnalysis.hpp"
+#include "conversion/TraceAnalysis.hpp"
 
 #include <chrono>
 #include <cstdio>
@@ -44,7 +44,7 @@ static std::string run_first_pass(const std::string& path, int threads,
 
 int main(int argc, char** argv) try {
     if (argc != 4 && argc != 5) {
-        std::fprintf(stderr, "usage: %s GOAL_FILE THREADS REPETITIONS [CUSTOM_FIELDS_TOML]\n", argv[0]);
+        std::fprintf(stderr, "usage: %s GOAL_FILE THREADS REPETITIONS [FIELDS_TOML]\n", argv[0]);
         return EXIT_FAILURE;
     }
     const std::string path = argv[1];
@@ -54,7 +54,7 @@ int main(int argc, char** argv) try {
     if (argc == 5) {
         std::ifstream declarations(argv[4]);
         if (!declarations) throw std::invalid_argument(std::string("Cannot open ") + argv[4]);
-        fields = traceschema::read_custom_fields(declarations);
+        fields = traceschema::read_converter_config(declarations).custom_fields;
     }
     for (int repetition = 0; repetition < repetitions; ++repetition) {
         const auto start = std::chrono::steady_clock::now();

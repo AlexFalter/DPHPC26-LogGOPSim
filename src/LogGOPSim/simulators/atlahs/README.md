@@ -43,38 +43,38 @@ The backend is compiled as C++23 so that it can include the shared reader. This 
 
 ## Running a trace
 
-The converter must know the eight unsigned ATLAHS fields. Either copy these declarations into `config/custom_fields.toml`, or pass `--custom-fields tests/data/atlahs_custom_fields.toml` to `txt2bin`:
+The converter must know the eight unsigned ATLAHS fields. Either copy these declarations into `config/txt2bin.toml`, or pass `--config tests/data/atlahs_fields.toml` to `txt2bin`:
 
 ```toml
-[[fields]]
+[[custom]]
 name = "gpu_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "communicator_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "channel_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "sequence_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "message_kind"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "chunk_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "stream_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "peer_gpu_id"
 type = "unsigned"
 ```
@@ -109,7 +109,7 @@ The NCCL generator writes the explicit fields when given `--explicit-fields`. It
 build/txt2bin \
   -i /tmp/generated-goal/InterNode_MicroEvents_Dependency.goal \
   -o /tmp/generated.bin --format self-describing \
-  --custom-fields tests/data/atlahs_custom_fields.toml
+  --config tests/data/atlahs_fields.toml
 ```
 
 `--zero-red-copy` sets reduction and copy times to zero, so the example needs no benchmark data; leave it out when you have upstream's benchmark inputs. Only the final `InterNode_MicroEvents_Dependency.goal` is in the new syntax; the intermediate files keep upstream's.

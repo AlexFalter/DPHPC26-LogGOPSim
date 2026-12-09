@@ -57,11 +57,10 @@ Decoder::Decoder(const RecordLayout& layout, const FieldRequirements& requiremen
     for (std::size_t index = 0; index < fields_.size(); ++index) {
         const auto& field = fields_[index];
         if (field.field == FieldIdentity{FieldId::Type}) {
-            const auto& encoding = field.offset_encoding;
-            if (field.type != FieldType::UnsignedInteger || encoding.has_wildcard ||
-                std::get<std::uint64_t>(encoding.value_base) < std::to_underlying(OperationType::Send) ||
-                std::get<std::uint64_t>(encoding.decode(encoding.maximum_offset)) >
-                    std::to_underlying(OperationType::Calculation))
+            const auto& encoding = field.encoding;
+            if (field.type != FieldType::UnsignedInteger || encoding.has_wildcard() ||
+                std::get<std::uint64_t>(encoding.get_minimum()) < std::to_underlying(OperationType::Send) ||
+                std::get<std::uint64_t>(encoding.get_maximum()) > std::to_underlying(OperationType::Calculation))
                 throw std::invalid_argument("Unknown operation code in trace schema");
         }
     }

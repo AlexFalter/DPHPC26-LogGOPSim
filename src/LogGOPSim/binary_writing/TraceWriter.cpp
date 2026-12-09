@@ -48,25 +48,25 @@ TraceWriter::TraceWriter(std::ostream& output, RecordLayout layout,
         throw std::invalid_argument("Rank table exceeds stream capacity");
     write_bytes(output_, header);
     reserve_rank_table(output_, rank_count_);
+    rank_table_.reserve(calculate_rank_table_size_bytes(rank_count_));
 }
 
 void TraceWriter::write_rank(const Goal& graph) {
+    write_packed_rank(rank_packer_.pack(graph), static_cast<std::uint32_t>(graph.GetNodes().size()));
+}
+
+void TraceWriter::write_packed_rank(const PackedRankData& packed, std::uint32_t node_count) {
     if (finished_ || ranks_written_ == rank_count_)
         throw std::logic_error("No more ranks expected by trace writer");
 
-    const auto packed = rank_packer_.pack(graph);
     const auto end_offset = next_rank_offset_ + packed.bytes.size();
     if (!std::in_range<std::streamoff>(end_offset))
         throw std::invalid_argument("Trace file exceeds stream capacity");
-    const RankTableEntry entry{
-        next_rank_offset_, static_cast<std::uint32_t>(graph.GetNodes().size()),
-        packed.dependency_count, packed.root_count};
+    const RankTableEntry entry{next_rank_offset_, node_count, packed.dependency_count, packed.root_count};
 
     write_bytes(output_, packed.bytes);
-    const auto entry_offset = rank_table_offset_ + calculate_rank_table_size_bytes(ranks_written_);
-    seek_to(output_, entry_offset);
-    write_bytes(output_, write_rank_table_entry(entry));
-    seek_to(output_, end_offset);
+    const auto entry_bytes = write_rank_table_entry(entry);
+    rank_table_.insert(rank_table_.end(), entry_bytes.begin(), entry_bytes.end());
 
     next_rank_offset_ = end_offset;
     ++ranks_written_;
@@ -76,6 +76,9 @@ void TraceWriter::finish() {
     if (finished_) return;
     if (ranks_written_ != rank_count_)
         throw std::logic_error("Trace writer has not received every rank");
+    // Seeking flushes the stream, so the table is written once rather than entry by entry.
+    seek_to(output_, rank_table_offset_);
+    write_bytes(output_, rank_table_);
     output_.flush();
     if (!output_) throw std::runtime_error("Failed to flush trace output");
     finished_ = true;

@@ -1,13 +1,16 @@
 #include "TestHelpers.hpp"
-#include "goal_parsing/TraceAnalysis.hpp"
+#include "conversion/TraceAnalysis.hpp"
 #include "trace_format/BinaryIO.hpp"
 #include "trace_format/RecordLayout.hpp"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <bit>
 #include <limits>
+#include <memory>
 #include <sstream>
+#include <tuple>
 #include <string>
 #include <string_view>
 
@@ -27,7 +30,7 @@ FieldStorageInfo layout(FieldIdentity identity, FieldType type, std::uint32_t bi
     const auto maximum = low_bit_mask(bits);
     const auto base = type == FieldType::SignedInteger ? FieldValue{-static_cast<std::int64_t>(maximum >> 1) - 1}
                                                        : FieldValue{std::uint64_t{0}};
-    return {std::move(identity), type, bits, offset, {base, maximum}};
+    return {std::move(identity), type, bits, offset, OffsetEncoding{base, maximum}};
 }
 
 FieldValueInfo tag_with_range() {
@@ -262,7 +265,7 @@ TEST(BuildRecordLayout, ReservesWildcardCodes) {
 
 TEST(OffsetEncoding, EncodesRelativeToTheBase) {
     const auto tags = offset_tags();
-    const auto& encoding = tags.fields[0].offset_encoding;
+    const auto& encoding = *tags.fields[0].encoding.get_offset();
     EXPECT_EQ(std::get<std::uint64_t>(encoding.value_base), 1000u);
     EXPECT_EQ(encoding.encode(std::uint64_t{1000}), 0u);
     EXPECT_EQ(encoding.encode(std::uint64_t{1001}), 1u);
@@ -288,11 +291,11 @@ TEST(OffsetEncoding, RequirementsSeeDecodedValues) {
 
 TEST(OffsetEncoding, RoundTripsBoundaryValues) {
     const auto signed_schema = build_record_layout({full_signed_range()});
-    const auto& signed_encoding = signed_schema.fields[0].offset_encoding;
+    const auto& signed_encoding = signed_schema.fields[0].encoding;
     for (auto value : {int64_min, std::int64_t{-1}, std::int64_t{0}, int64_max})
         EXPECT_EQ(std::get<std::int64_t>(signed_encoding.decode(signed_encoding.encode(value))), value);
     const auto high = high_unsigned();
-    EXPECT_EQ(std::get<std::uint64_t>(high.fields[0].offset_encoding.decode(1)), uint64_max);
+    EXPECT_EQ(std::get<std::uint64_t>(high.fields[0].encoding.decode(1)), uint64_max);
     const OffsetEncoding signed_upper{int64_max, 1};
     const OffsetEncoding signed_negative{std::int64_t{-1}, uint64_max};
     EXPECT_THAT([&] { (void)signed_upper.decode(1); }, RejectsWith("overflows signed"));
@@ -303,7 +306,7 @@ TEST(OffsetEncoding, EncodesWildcardsAfterTheRange) {
     const auto constant_schema = build_record_layout(
         {with_wildcard(FieldValueInfo::create_standard(FieldId::Tag, std::nullopt, UnsignedRange{42, 42}))});
     EXPECT_EQ(constant_schema.fields[0].bit_width, 1u) << "a constant plus ANY needs only two codes";
-    const auto& constant = constant_schema.fields[0].offset_encoding;
+    const auto& constant = constant_schema.fields[0].encoding;
     EXPECT_EQ(constant.get_wildcard_code(), 1u);
     EXPECT_EQ(constant.encode(Wildcard{}), 1u);
     EXPECT_TRUE(std::holds_alternative<Wildcard>(constant.decode(1)));
@@ -312,7 +315,7 @@ TEST(OffsetEncoding, EncodesWildcardsAfterTheRange) {
 
     const auto pair_schema = build_record_layout(
         {with_wildcard(FieldValueInfo::create_standard(FieldId::Tag, std::nullopt, UnsignedRange{1000, 1001}))});
-    const auto& pair = pair_schema.fields[0].offset_encoding;
+    const auto& pair = pair_schema.fields[0].encoding;
     EXPECT_EQ(pair_schema.fields[0].bit_width, 2u);
     EXPECT_EQ(pair.encode(Wildcard{}), 2u);
     EXPECT_TRUE(std::holds_alternative<Wildcard>(pair.decode(2)));
@@ -320,33 +323,117 @@ TEST(OffsetEncoding, EncodesWildcardsAfterTheRange) {
 
     const auto signed_schema = build_record_layout({with_wildcard(
         FieldValueInfo::create_custom("signed_any", FieldType::SignedInteger, std::nullopt, SignedRange{-1, 1}))});
-    EXPECT_TRUE(std::holds_alternative<Wildcard>(signed_schema.fields[0].offset_encoding.decode(3)));
-    EXPECT_EQ(signed_schema.fields[0].offset_encoding.encode(Wildcard{}), 3u);
+    EXPECT_TRUE(std::holds_alternative<Wildcard>(signed_schema.fields[0].encoding.decode(3)));
+    EXPECT_EQ(signed_schema.fields[0].encoding.encode(Wildcard{}), 3u);
+}
+
+// Codes are indices in numeric order, so signed values sort by value, not bit pattern.
+TEST(DictionaryEncoding, EncodesIndicesInNumericOrder) {
+    const auto bits = [](std::int64_t value) { return std::bit_cast<std::uint64_t>(value); };
+    const auto dictionary = create_dictionary_encoding(
+        FieldType::SignedInteger, {bits(int64_max), bits(-5), bits(1000), bits(-5), bits(int64_min)}, true);
+    EXPECT_EQ(dictionary.get_maximum_code(), 3u) << "duplicates are dropped";
+    EXPECT_EQ(dictionary.encode(int64_min), 0u);
+    EXPECT_EQ(dictionary.encode(std::int64_t{-5}), 1u);
+    EXPECT_EQ(dictionary.encode(std::int64_t{1000}), 2u);
+    EXPECT_EQ(dictionary.encode(int64_max), 3u);
+    EXPECT_EQ(dictionary.encode(Wildcard{}), 4u);
+    for (std::uint64_t code = 0; code <= 4; ++code)
+        EXPECT_EQ(dictionary.encode(dictionary.decode(code)), code);
+    EXPECT_THAT([&] { (void)dictionary.encode(std::int64_t{0}); }, RejectsWith("not in the field's dictionary"));
+    EXPECT_THAT([&] { (void)dictionary.encode(std::uint64_t{1000}); }, RejectsWith("type"));
+    EXPECT_THAT([&] { (void)dictionary.decode(5); }, RejectsWith("exceeds"));
+
+    const FieldEncoding encoding = dictionary;
+    EXPECT_EQ(encoding.get_kind(), EncodingKind::Dictionary);
+    EXPECT_EQ(encoding.get_minimum(), FieldValue{int64_min});
+    EXPECT_EQ(encoding.get_maximum(), FieldValue{int64_max});
+}
+
+// Renumbered codes decode to themselves: readers see the index, and the header stores no values.
+TEST(DictionaryEncoding, RenumberedCodesDecodeToThemselves) {
+    const auto bits = [](std::int64_t value) { return std::bit_cast<std::uint64_t>(value); };
+    const FieldEncoding renumbered = create_dictionary_encoding(
+        FieldType::SignedInteger, {bits(1000), bits(-5), bits(int64_min)}, true, true);
+    EXPECT_EQ(renumbered.encode(std::int64_t{-5}), 1u);
+    EXPECT_EQ(renumbered.decode(1), FieldValue{std::int64_t{1}});
+    EXPECT_TRUE(std::holds_alternative<Wildcard>(renumbered.decode(3)));
+    EXPECT_EQ(renumbered.get_minimum(), FieldValue{std::int64_t{0}});
+    EXPECT_EQ(renumbered.get_maximum(), FieldValue{std::int64_t{2}});
+    EXPECT_EQ(renumbered.get_first_value(), FieldValue{int64_min}) << "what code 0 encodes";
+    EXPECT_EQ(renumbered.get_kind(), EncodingKind::Offset) << "stored as offset codes";
+    EXPECT_EQ(renumbered.get_stored_dictionary(), nullptr);
+    EXPECT_EQ(get_encoding_mode(renumbered), EncodingMode::Renumber);
+
+    // Renumbering keeps only equality and order, so only custom fields and tags may use it.
+    for (const auto id : {FieldId::Size, FieldId::Peer, FieldId::DependencyCount, FieldId::FinishDependentsIndex})
+        EXPECT_FALSE(can_use_encoding(id, EncodingMode::Renumber)) << schema_helpers::get_standard_field_name(id);
+    EXPECT_TRUE(can_use_encoding(FieldId::Tag, EncodingMode::Renumber));
+    EXPECT_TRUE(can_use_encoding(std::string("gpu_id"), EncodingMode::Renumber));
+    EXPECT_EQ(parse_encoding_mode("RENUMBER"), EncodingMode::Renumber);
+    EXPECT_EQ(get_encoding_mode_name(EncodingMode::Renumber), "renumber");
+    EXPECT_THAT([] { (void)parse_encoding_mode("index"); }, RejectsWith("index"));
+}
+
+TEST(DictionaryEncoding, RejectsInvalidDictionaries) {
+    using Values = std::vector<std::uint64_t>;
+    const auto shared = [](Values values) { return std::make_shared<const Values>(std::move(values)); };
+    EXPECT_THAT([&] { DictionaryEncoding(u, shared({})); }, RejectsWith("at least one"));
+    EXPECT_THAT([&] { DictionaryEncoding(u, nullptr); }, RejectsWith("at least one"));
+    EXPECT_THAT([&] { DictionaryEncoding(u, shared({2, 1})); }, RejectsWith("ascending"));
+    EXPECT_THAT([&] { DictionaryEncoding(u, shared({1, 1})); }, RejectsWith("distinct"));
+    EXPECT_THAT([&] { DictionaryEncoding(FieldType::SignedInteger, shared({0, uint64_max})); }, RejectsWith("ascending"))
+        << "-1 sorts before 0";
+
+    // The simulators decrement depcnt in place; type needs two bits either way.
+    for (const auto id : {FieldId::DependencyCount, FieldId::Type}) {
+        auto standard = FieldValueInfo::create_standard(id, std::nullopt, UnsignedRange{1, 2});
+        standard.encoding = EncodingMode::Dictionary;
+        EXPECT_THAT([&] { (void)build_record_layout({standard}); }, RejectsWith("cannot use dictionary encoding"));
+    }
+    auto size = FieldValueInfo::create_standard(FieldId::Size, std::nullopt, UnsignedRange{8, 1u << 30});
+    size.encoding = EncodingMode::Dictionary;
+    size.distinct_values = {8, 1u << 30};
+    EXPECT_EQ(build_record_layout({size}).fields[0].bit_width, 1u);
+    auto custom = FieldValueInfo::create_custom("x", u);
+    custom.encoding = EncodingMode::Dictionary;
+    custom.distinct_values = {3, 9, 27};
+    custom.width = 1;
+    EXPECT_THAT([&] { (void)build_record_layout({custom}); }, RejectsWith("too small"));
+    custom.width = std::nullopt;
+    auto layout = build_record_layout({custom});
+    EXPECT_EQ(layout.fields[0].bit_width, 2u);
+    layout.fields[0].type = FieldType::SignedInteger;
+    EXPECT_THAT([&] { layout.validate_layout(); }, RejectsWith("Dictionary type"));
+    layout.fields[0].type = u;
+    layout.fields[0].bit_width = 1;
+    layout.fields[0].encoding = create_dictionary_encoding(u, {3, 9, 27}, false);
+    EXPECT_THAT([&] { layout.validate_layout(); }, RejectsWith("width"));
 }
 
 TEST(RecordLayout, ValidateRejectsInconsistentEncodings) {
     auto mismatched_base = inferred_layout();
-    mismatched_base.fields[0].offset_encoding.value_base = std::int64_t{1};
+    mismatched_base.fields[0].encoding.get_offset()->value_base = std::int64_t{1};
     EXPECT_THAT([&] { mismatched_base.validate_layout(); }, RejectsWith("base type"));
     auto wildcard_base = offset_tags();
-    wildcard_base.fields[0].offset_encoding.value_base = Wildcard{};
+    wildcard_base.fields[0].encoding.get_offset()->value_base = Wildcard{};
     EXPECT_THAT([&] { wildcard_base.validate_layout(); }, RejectsWith("numeric value type"));
 
     auto narrow_wildcard = build_record_layout({with_wildcard(FieldValueInfo::create_standard(FieldId::Peer))}, 8);
     narrow_wildcard.fields[0].bit_width = 3;
     EXPECT_THAT([&] { narrow_wildcard.validate_layout(); }, RejectsWith("width"));
     auto no_wildcard_code = high_unsigned();
-    no_wildcard_code.fields[0].offset_encoding.maximum_offset = uint64_max;
-    no_wildcard_code.fields[0].offset_encoding.has_wildcard = true;
+    no_wildcard_code.fields[0].encoding.get_offset()->maximum_offset = uint64_max;
+    no_wildcard_code.fields[0].encoding.get_offset()->has_wildcard = true;
     EXPECT_THAT([&] { no_wildcard_code.validate_layout(); }, RejectsWith("wildcard"));
 
     auto offset_beyond_width = constant_size();
-    offset_beyond_width.fields[0].offset_encoding.maximum_offset = 2;
+    offset_beyond_width.fields[0].encoding.get_offset()->maximum_offset = 2;
     EXPECT_THAT([&] { offset_beyond_width.validate_layout(); }, RejectsWith("width"));
     auto overflowing = high_unsigned();
     overflowing.fields[0].bit_width = 2;
     overflowing.record_size_bits = 8;
-    overflowing.fields[0].offset_encoding.maximum_offset = 2;
+    overflowing.fields[0].encoding.get_offset()->maximum_offset = 2;
     EXPECT_THAT([&] { overflowing.validate_layout(); }, RejectsWith("overflows"));
 }
 
@@ -379,18 +466,169 @@ TEST(TraceAnalysis, InfersSchemaFromObservedValues) {
     const auto* size = schema.find_field(FieldId::Size);
     ASSERT_NE(size, nullptr);
     EXPECT_EQ(size->bit_width, 1u);
-    EXPECT_EQ(size->offset_encoding.encode(FieldValue{std::uint64_t{1000}}), 0u);
-    EXPECT_EQ(size->offset_encoding.encode(FieldValue{std::uint64_t{1001}}), 1u);
+    EXPECT_EQ(size->encoding.encode(FieldValue{std::uint64_t{1000}}), 0u);
+    EXPECT_EQ(size->encoding.encode(FieldValue{std::uint64_t{1001}}), 1u);
     const auto* tag = schema.find_field(FieldId::Tag);
     ASSERT_NE(tag, nullptr);
-    EXPECT_EQ(tag->offset_encoding.get_wildcard_code(), 1u);
-    EXPECT_EQ(tag->offset_encoding.decode(0), FieldValue{std::uint64_t{42}});
+    EXPECT_EQ(tag->encoding.get_wildcard_code(), 1u);
+    EXPECT_EQ(tag->encoding.decode(0), FieldValue{std::uint64_t{42}});
     EXPECT_EQ(schema.find_field(FieldId::Type)->bit_width, 2u);
-    EXPECT_EQ(schema.find_field(FieldId::Peer)->offset_encoding.maximum_offset, 1u);
+    EXPECT_EQ(schema.find_field(FieldId::Peer)->encoding.get_offset()->maximum_offset, 1u);
 
     std::ostringstream report;
     observed.print_report(report, schema);
     EXPECT_THAT(report.str(), testing::HasSubstr("Proposed node record: " + std::to_string(schema.record_size_bits)));
+}
+
+// Each analysis collects its own distinct values; merging unites them.
+TEST(TraceAnalysis, CollectsDictionaryValues) {
+    auto declared = FieldValueInfo::create_custom("stream", u);
+    declared.encoding = EncodingMode::Dictionary;
+    const std::vector<FieldValueInfo> custom_fields{declared};
+    TraceAnalysis first(custom_fields), second(custom_fields);
+    for (const auto value : {std::uint64_t{1} << 40, std::uint64_t{7}, std::uint64_t{7}})
+        first.observe_custom_values(std::vector{FieldValue{value}});
+    second.observe_custom_values(std::vector{FieldValue{std::uint64_t{123456}}});
+    first.merge(second);
+    const auto schema = first.create_schema(2);
+    const auto* stream = schema.find_field(std::string("stream"));
+    ASSERT_NE(stream, nullptr);
+    ASSERT_NE(stream->encoding.get_dictionary(), nullptr);
+    EXPECT_EQ(*stream->encoding.get_dictionary()->values, (std::vector<std::uint64_t>{7, 123456, std::uint64_t{1} << 40}));
+    EXPECT_EQ(stream->bit_width, 2u) << "an offset encoding would need 41 bits";
+
+    std::ostringstream report;
+    first.print_report(report, schema);
+    EXPECT_THAT(report.str(), testing::HasSubstr("dictionary (3 values)"));
+}
+
+// Observes the values of field "x" and finishes one rank of the given node count.
+TraceAnalysis analyse(TraceAnalysis analysis, const std::vector<std::uint64_t>& values, std::uint64_t nodes) {
+    for (const auto value : values) analysis.observe_custom_values(std::vector{FieldValue{value}});
+    analysis.finish_rank(nodes, 1, 0);
+    return analysis;
+}
+
+// The encoding field "x" gets, given its mode, values and node count, as in txt2bin: a dictionary
+// pass follows when the first pass's estimates call for one.
+EncodingKind chosen_encoding(EncodingMode mode, const std::vector<std::uint64_t>& values, std::uint64_t nodes) {
+    auto declared = FieldValueInfo::create_custom("x", u);
+    declared.encoding = mode;
+    auto analysis = analyse(TraceAnalysis({declared}), values, nodes);
+    if (auto dictionary_pass = analysis.prepare_dictionary_pass(2))
+        analysis = analyse(std::move(*dictionary_pass), values, nodes);
+    return analysis.create_schema(2).find_field(std::string("x"))->encoding.get_kind();
+}
+
+TEST(TraceAnalysis, AutoPicksTheSmallerEncoding) {
+    const std::vector<std::uint64_t> sparse{7, 123456, std::uint64_t{1} << 40}; // 2 bits instead of 40
+    EXPECT_EQ(chosen_encoding(EncodingMode::Auto, sparse, 100), EncodingKind::Dictionary);
+    // The header packs 3 entries of 40 bits (2^40 - 7) after a width byte: 128 bits. 38 bits saved
+    // on each of 3 nodes do not pay for them; 4 nodes do.
+    EXPECT_EQ(chosen_encoding(EncodingMode::Auto, sparse, 3), EncodingKind::Offset);
+    EXPECT_EQ(chosen_encoding(EncodingMode::Auto, sparse, 4), EncodingKind::Dictionary);
+    // Dense values save no bits, so offset keeps the header free of entries.
+    EXPECT_EQ(chosen_encoding(EncodingMode::Auto, {0, 1, 2, 3}, 1000), EncodingKind::Offset);
+    EXPECT_EQ(chosen_encoding(EncodingMode::Auto, {}, 0), EncodingKind::Offset);
+    // Explicit modes are kept.
+    EXPECT_EQ(chosen_encoding(EncodingMode::Offset, sparse, 100), EncodingKind::Offset);
+    EXPECT_EQ(chosen_encoding(EncodingMode::Dictionary, {0, 1, 2, 3}, 1), EncodingKind::Dictionary);
+}
+
+// The first pass only estimates; its schema stores Auto fields as offsets, and the dictionary
+// pass lists exactly the values.
+TEST(TraceAnalysis, AutoCollectsDictionariesInAnotherPass) {
+    const std::vector<std::uint64_t> sparse{7, 123456, std::uint64_t{1} << 40, 7};
+    auto declared = FieldValueInfo::create_custom("x", u);
+    declared.encoding = EncodingMode::Auto;
+    const auto first = analyse(TraceAnalysis({declared}), sparse, 100);
+    EXPECT_EQ(first.create_schema(2).fields.back().encoding.get_kind(), EncodingKind::Offset);
+    auto dictionary_pass = first.prepare_dictionary_pass(2);
+    ASSERT_TRUE(dictionary_pass);
+    EXPECT_FALSE(dictionary_pass->prepare_dictionary_pass(2)) << "no Auto field is left";
+    const auto schema = analyse(std::move(*dictionary_pass), sparse, 100).create_schema(2);
+    ASSERT_NE(schema.fields.back().encoding.get_dictionary(), nullptr);
+    EXPECT_EQ(*schema.fields.back().encoding.get_dictionary()->values,
+              (std::vector<std::uint64_t>{7, 123456, std::uint64_t{1} << 40}));
+    EXPECT_FALSE(analyse(TraceAnalysis({declared}), {0, 1, 2}, 100).prepare_dictionary_pass(2));
+}
+
+// A candidate whose values exceed its share of the memory budget stops collecting them and is
+// stored with offset encoding; the report names it. The budget is split among the partial
+// analyses (threads) and the candidates, at 64 bytes per value.
+TEST(TraceAnalysis, AutoFallsBackToOffsetBeyondTheMemoryBudget) {
+    const std::vector<std::uint64_t> sparse{7, 123456, std::uint64_t{1} << 40};
+    auto declared = FieldValueInfo::create_custom("x", u);
+    declared.encoding = EncodingMode::Auto;
+    const auto first = analyse(TraceAnalysis({declared}), sparse, 100);
+    for (const auto [budget, partials, kind] : {std::tuple{std::uint64_t{3 * 64}, 1u, EncodingKind::Dictionary},
+                                                {std::uint64_t{2 * 64}, 1u, EncodingKind::Offset},
+                                                {std::uint64_t{3 * 64}, 2u, EncodingKind::Offset}}) {
+        SCOPED_TRACE(std::to_string(budget) + " bytes, " + std::to_string(partials) + " partial analyses");
+        auto dictionary_pass = first.prepare_dictionary_pass(2, budget, partials);
+        ASSERT_TRUE(dictionary_pass);
+        // Values split over two partial analyses fit each, but not once merged.
+        auto whole = analyse(*dictionary_pass, {sparse[0], sparse[1]}, 50);
+        whole.merge(analyse(std::move(*dictionary_pass), {sparse[2]}, 50));
+        const auto schema = whole.create_schema(2);
+        EXPECT_EQ(schema.find_field(std::string("x"))->encoding.get_kind(), kind);
+        std::ostringstream report;
+        whole.print_report(report, schema, ReportedLayoutUsage::UsedInOutput);
+        EXPECT_EQ(report.str().find("exceeded the memory for collecting them: x") != std::string::npos,
+                  kind == EncodingKind::Offset) << report.str();
+    }
+}
+
+// Without a size limit, the share of distinct values decides: a dictionary needs
+// distinct values / nodes < saved bits / entry bits. Merged sketches estimate the union.
+TEST(TraceAnalysis, AutoWeighsDistinctValuesAgainstTheSaving) {
+    // 50000 values up to 2^45.6: 16 instead of 46 bits, so it pays below 30/46 distinct values,
+    // above 76,667 nodes; the estimate's 1.6% error keeps 70,000 and 85,000 nodes on either side.
+    std::vector<std::uint64_t> values(50000);
+    for (std::size_t index = 0; index < values.size(); ++index) values[index] = std::uint64_t{index} << 30;
+    EXPECT_EQ(chosen_encoding(EncodingMode::Auto, values, 70000), EncodingKind::Offset) << "71% distinct";
+    EXPECT_EQ(chosen_encoding(EncodingMode::Auto, values, 85000), EncodingKind::Dictionary) << "59% distinct";
+    EXPECT_EQ(chosen_encoding(EncodingMode::Dictionary, values, 100000), EncodingKind::Dictionary);
+
+    auto declared = FieldValueInfo::create_custom("x", u);
+    declared.encoding = EncodingMode::Auto;
+    for (const auto [nodes, gains] : {std::pair{std::uint64_t{70000}, false}, {std::uint64_t{85000}, true}}) {
+        TraceAnalysis first({declared}), second({declared});
+        for (std::size_t index = 0; index < values.size(); ++index)
+            (index % 2 ? first : second).observe_custom_values(std::vector{FieldValue{values[index]}});
+        first.merge(second);
+        first.finish_rank(nodes, 1, 0);
+        EXPECT_EQ(first.prepare_dictionary_pass(2).has_value(), gains) << nodes << " nodes";
+    }
+}
+
+// Standard fields choose too, except depcnt and type; analyses only merge with equal choices.
+TEST(TraceAnalysis, StandardFieldsChooseTheirEncoding) {
+    auto modes = create_standard_encoding_modes(EncodingMode::Dictionary);
+    EXPECT_EQ(modes[std::to_underlying(FieldId::DependencyCount) - 1], EncodingMode::Auto);
+    EXPECT_EQ(modes[std::to_underlying(FieldId::Type) - 1], EncodingMode::Auto);
+    EXPECT_EQ(modes[std::to_underlying(FieldId::Size) - 1], EncodingMode::Dictionary);
+    modes[std::to_underlying(FieldId::Type) - 1] = EncodingMode::Dictionary;
+    EXPECT_THAT([&] { TraceAnalysis({}, modes); }, RejectsWith("'standard:type' cannot use dictionary encoding"));
+
+    const auto observe_sizes = [](TraceAnalysis analysis) {
+        for (const auto size : {std::uint64_t{8}, std::uint64_t{1} << 20, std::uint64_t{1} << 30}) {
+            analysis.observe(FieldId::Size, size);
+            analysis.observe(FieldId::DependencyCount, size);
+        }
+        analysis.finish_rank(1000, 1, 0);
+        return analysis;
+    };
+    const auto first = observe_sizes(TraceAnalysis({}, create_standard_encoding_modes(EncodingMode::Auto)));
+    auto dictionary_pass = first.prepare_dictionary_pass(2);
+    ASSERT_TRUE(dictionary_pass);
+    const auto schema = observe_sizes(std::move(*dictionary_pass)).create_schema(2);
+    EXPECT_EQ(schema.find_field(FieldId::Size)->encoding.get_kind(), EncodingKind::Dictionary);
+    EXPECT_EQ(schema.find_field(FieldId::Size)->bit_width, 2u);
+    EXPECT_EQ(schema.find_field(FieldId::DependencyCount)->encoding.get_kind(), EncodingKind::Offset);
+
+    TraceAnalysis offset_only;
+    EXPECT_THAT([&] { offset_only.merge(first); }, RejectsWith("encodings"));
 }
 
 TEST(TraceAnalysis, EmptyTraceStillYieldsASchema) {

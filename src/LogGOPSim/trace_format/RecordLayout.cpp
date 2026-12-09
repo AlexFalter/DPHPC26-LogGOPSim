@@ -1,7 +1,10 @@
 #include "trace_format/RecordLayout.hpp"
 #include "trace_format/BinaryIO.hpp"
 
+#include <magic_enum/magic_enum.hpp>
+
 #include <algorithm>
+#include <cctype>
 #include <limits>
 #include <stdexcept>
 #include <unordered_set>
@@ -32,13 +35,10 @@ static void validate_field(const FieldStorageInfo& field) {
     validate_field_identity(field.field);
     if (field.bit_width > 64)
         throw std::invalid_argument("Field '" + get_field_label(field.field) + "' must have a width of 0..64 bits");
-    const auto& encoding = field.offset_encoding;
-    if (get_value_type(encoding.value_base) != field.type)
-        throw std::invalid_argument("Offset base type does not match field type");
-    const auto maximum_code = encoding.get_wildcard_code().value_or(encoding.maximum_offset);
-    if (field.bit_width < 64 && maximum_code >= (std::uint64_t{1} << field.bit_width))
-        throw std::invalid_argument("Offset range exceeds field width");
-    (void)encoding.decode(encoding.maximum_offset);
+    const auto& encoding = field.encoding;
+    encoding.validate(field.type);
+    if (encoding.get_code_bits() > field.bit_width) throw std::invalid_argument("Code range exceeds field width");
+    require_encoding(field.field, get_encoding_mode(encoding));
 }
 
 const FieldStorageInfo* RecordLayout::find_field(FieldId id) const {
@@ -86,9 +86,8 @@ void RecordLayout::validate_layout() const {
 }
 
 static bool decoded_values_fit_destination(const FieldStorageInfo& field, std::uint32_t capacity_bits) {
-    const auto& encoding = field.offset_encoding;
-    return integer_range_fits_storage(field.type, encoding.value_base,
-                                      encoding.decode(encoding.maximum_offset), capacity_bits);
+    return integer_range_fits_storage(field.type, field.encoding.get_minimum(), field.encoding.get_maximum(),
+                                      capacity_bits);
 }
 
 void RecordLayout::check_requirements(const FieldRequirements& requirements) const {
@@ -151,7 +150,17 @@ static void validate_layout_input(const FieldValueInfo& input, std::uint64_t num
         throw std::invalid_argument("Explicit width must be 1..64 bits for '" + get_field_label(input.field) + "'");
     if (input.value_range)
         schema_helpers::validate_value_range(input.type, *input.value_range, get_field_label(input.field));
+    require_encoding(input.field, input.encoding);
     validate_standard_field_range(input, num_ranks);
+}
+
+// A dictionary of the observed values, renumbered or not; without observations (no operations),
+// the value zero.
+static DictionaryEncoding create_dictionary(const FieldValueInfo& input) {
+    auto values = input.distinct_values;
+    if (values.empty()) values.push_back(0);
+    return create_dictionary_encoding(input.type, std::move(values), input.has_wildcard,
+                                      input.encoding == EncodingMode::Renumber);
 }
 
 static FieldValueRange resolve_value_range(
@@ -165,11 +174,58 @@ static FieldValueRange resolve_value_range(
     return *input.value_range;
 }
 
+OffsetEncoding create_offset_encoding(const FieldValueInfo& input, std::uint64_t num_ranks) {
+    return create_integer_encoding(input.type, resolve_value_range(input, num_ranks), input.has_wildcard);
+}
+
+EncodingMode parse_encoding_mode(std::string_view name) {
+    if (const auto mode = magic_enum::enum_cast<EncodingMode>(name, magic_enum::case_insensitive)) return *mode;
+    std::string expected;
+    for (const auto mode : magic_enum::enum_values<EncodingMode>())
+        expected += (expected.empty() ? "" : ", ") + get_encoding_mode_name(mode);
+    throw std::invalid_argument("Unknown encoding '" + std::string(name) + "'; expected one of: " + expected);
+}
+
+std::string get_encoding_mode_name(EncodingMode mode) {
+    std::string name(magic_enum::enum_name(mode));
+    std::ranges::transform(name, name.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return name;
+}
+
+EncodingMode get_encoding_mode(const FieldEncoding& encoding) {
+    if (const auto* dictionary = encoding.get_dictionary())
+        return dictionary->renumbered ? EncodingMode::Renumber : EncodingMode::Dictionary;
+    return EncodingMode::Offset;
+}
+
+bool can_use_encoding(const FieldIdentity& field, EncodingMode mode) {
+    const auto* id = std::get_if<FieldId>(&field);
+    switch (mode) {
+    case EncodingMode::Auto:
+    case EncodingMode::Offset: return true;
+    case EncodingMode::Dictionary: return !id || (*id != FieldId::DependencyCount && *id != FieldId::Type);
+    case EncodingMode::Renumber: return !id || *id == FieldId::Tag;
+    }
+    std::unreachable();
+}
+
+EncodingMode require_encoding(const FieldIdentity& field, EncodingMode mode) {
+    if (!can_use_encoding(field, mode))
+        throw std::invalid_argument("'" + get_field_label(field) + "' cannot use " + get_encoding_mode_name(mode) + " encoding");
+    return mode;
+}
+
+StandardEncodingModes create_standard_encoding_modes(EncodingMode mode) {
+    StandardEncodingModes modes;
+    for (const auto& definition : standard_fields)
+        modes[std::to_underlying(definition.id) - 1] = can_use_encoding(definition.id, mode) ? mode : EncodingMode::Auto;
+    return modes;
+}
+
 static std::uint32_t resolve_field_width(
-    const FieldValueInfo& input, const OffsetEncoding& encoding) {
-    const auto maximum_code = encoding.get_wildcard_code().value_or(encoding.maximum_offset);
-    // A constant field needs no bits: every node decodes to the value base.
-    const auto required_bits = static_cast<std::uint32_t>(std::bit_width(maximum_code));
+    const FieldValueInfo& input, const FieldEncoding& encoding) {
+    // A constant field needs no bits: every node decodes to its only value.
+    const auto required_bits = encoding.get_code_bits();
     if (input.width && *input.width < required_bits)
         throw std::invalid_argument("Explicit width is too small for '" + get_field_label(input.field) + "'");
     return input.width.value_or(required_bits);
@@ -181,8 +237,10 @@ RecordLayout build_record_layout(const std::vector<FieldValueInfo>& fields,
     resolved.reserve(fields.size());
     for (const auto& input : fields) {
         validate_layout_input(input, num_ranks);
-        const auto value_range = resolve_value_range(input, num_ranks);
-        const auto encoding = create_integer_encoding(input.type, value_range, input.has_wildcard);
+        // Without statistics to choose with (TraceAnalysis resolves it), Auto means offset.
+        const auto encoding = input.encoding == EncodingMode::Dictionary || input.encoding == EncodingMode::Renumber
+            ? FieldEncoding(create_dictionary(input))
+            : FieldEncoding(create_offset_encoding(input, num_ranks));
         const auto width = resolve_field_width(input, encoding);
         resolved.push_back({input.field, input.type, width, 0, encoding});
     }

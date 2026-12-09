@@ -19,8 +19,8 @@ DependencyGraph::DependencyGraph(TraceFileView& file, const FieldStorageInfo& co
     : file_(file), count_field_(count_field) {
     // With base zero and no wildcard, the stored code is the count itself.
     if (count_field.type != FieldType::UnsignedInteger ||
-        std::get<std::uint64_t>(count_field.offset_encoding.value_base) != 0 ||
-        count_field.offset_encoding.has_wildcard)
+        std::get<std::uint64_t>(count_field.encoding.get_minimum()) != 0 ||
+        count_field.encoding.has_wildcard())
         throw std::invalid_argument("Dependency counter must include zero and have no wildcard");
     file.validate_dependency_indices();
     std::array<FieldSource, 4> fields{};
@@ -29,7 +29,7 @@ DependencyGraph::DependencyGraph(TraceFileView& file, const FieldStorageInfo& co
         const auto* field = std::visit([&](const auto& id) { return file.get_layout().find_field(id); },
                                        bindings[index].requirement.field);
         if (!field) return; // no lists to read; read_dependents rejects the call
-        if (field->type != FieldType::UnsignedInteger || field->offset_encoding.has_wildcard)
+        if (field->type != FieldType::UnsignedInteger || field->encoding.has_wildcard())
             throw std::invalid_argument("Dependency list fields must be unsigned without wildcard");
         fields[index] = FieldSource::create(*field);
     }
@@ -40,10 +40,10 @@ DependencyGraph::DependencyGraph(TraceFileView& file, const FieldStorageInfo& co
 // no record access; mapping tails use bounded reads, as in the full-node decoder.
 static std::uint64_t read_list_field(const FieldSource& source, std::span<const std::byte> record,
                                      std::size_t readable_bytes) {
-    if (source.mask == 0) return source.base;
+    if (source.mask == 0) return source.get_value(0);
     const auto code = source.load(record, readable_bytes);
     if (code > source.maximum_offset) throw std::invalid_argument("Invalid node record");
-    return source.base + code;
+    return source.get_value(code);
 }
 
 DependencyListView DependencyGraph::read_dependents(
@@ -57,7 +57,7 @@ DependencyListView DependencyGraph::read_dependents(
     // Constant positions need no record loads; get_node_record_bytes above still validates
     // the node, and get_dependents still checks the slice against this rank's appendix.
     if (begin.mask == 0 && count.mask == 0)
-        return file_.get_dependents(rank, begin.base, count.base);
+        return file_.get_dependents(rank, begin.get_value(0), count.get_value(0));
     return file_.get_dependents(
         rank, read_list_field(begin, record, readable), read_list_field(count, record, readable));
 }
@@ -72,7 +72,7 @@ std::uint64_t DependencyGraph::decrement(std::uint32_t rank, std::uint32_t index
     const auto record = file_.get_node_record_bytes(rank, index);
     const auto count = bit_packing::try_decrement_bits(
         std::span(record.data(), file_.get_readable_bytes(record)), count_field_.bit_offset,
-        count_field_.bit_width, count_field_.offset_encoding.maximum_offset);
+        count_field_.bit_width, count_field_.encoding.get_maximum_code());
     if (!count) throw std::invalid_argument("Dependency counter is already zero or invalid");
     return *count;
 }

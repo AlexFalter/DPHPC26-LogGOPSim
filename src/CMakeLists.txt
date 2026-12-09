@@ -12,25 +12,38 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/../cmake" ${CMAKE_MODULE_PATH})
 
+include(FetchContent)
 find_package(tomlplusplus 3.4.0 QUIET)
 if(NOT tomlplusplus_FOUND)
-  include(FetchContent)
   FetchContent_Declare(tomlplusplus
     URL https://codeload.github.com/marzer/tomlplusplus/tar.gz/refs/tags/v3.4.0
     URL_HASH SHA256=8517f65938a4faae9ccf8ebb36631a38c1cadfb5efa85d9a72e15b9e97d25155)
   FetchContent_MakeAvailable(tomlplusplus)
 endif()
 
+# Enum <-> name and code conversions (header-only).
+find_package(magic_enum 0.9.7 QUIET)
+if(NOT magic_enum_FOUND)
+  FetchContent_Declare(magic_enum
+    URL https://github.com/Neargye/magic_enum/archive/refs/tags/v0.9.7.tar.gz
+    URL_HASH SHA256=b403d3dad4ef542fdc3024fa37d3a6cedb4ad33c72e31b6d9bab89dcaf69edf7)
+  FetchContent_MakeAvailable(magic_enum)
+endif()
+
 add_library(trace_schema STATIC
-  LogGOPSim/goal_parsing/CustomFields.cpp
+  LogGOPSim/conversion/ConverterConfig.cpp
   LogGOPSim/trace_format/FieldIdentity.cpp
   LogGOPSim/trace_format/FieldTypes.cpp
   LogGOPSim/trace_format/OffsetEncoding.cpp
+  LogGOPSim/trace_format/DictionaryEncoding.cpp
+  LogGOPSim/trace_format/FieldEncoding.cpp
   LogGOPSim/trace_format/RecordLayout.cpp
   LogGOPSim/trace_format/BinaryFormat.cpp
-  LogGOPSim/goal_parsing/TraceAnalysis.cpp
+  LogGOPSim/conversion/TraceAnalysis.cpp
+  LogGOPSim/conversion/HyperLogLog.cpp
   LogGOPSim/binary_writing/RecordPacking.cpp
   LogGOPSim/binary_writing/RankPacking.cpp
+  LogGOPSim/conversion/RankSpool.cpp
   LogGOPSim/binary_writing/TraceWriter.cpp
   LogGOPSim/binary_writing/LegacyTraceWriter.cpp
   LogGOPSim/binary_reading/MappedTraceFile.cpp
@@ -43,7 +56,7 @@ add_library(trace_schema STATIC
   LogGOPSim/simulators/loggopsim/LogGOPSimAdapter.cpp
   LogGOPSim/simulators/atlahs/AtlahsAdapter.cpp)
 target_include_directories(trace_schema PUBLIC ${PROJECT_SOURCE_DIR}/LogGOPSim)
-target_link_libraries(trace_schema PRIVATE tomlplusplus::tomlplusplus ${CMAKE_DL_LIBS})
+target_link_libraries(trace_schema PRIVATE tomlplusplus::tomlplusplus magic_enum::magic_enum ${CMAKE_DL_LIBS})
 
 # The plan runners add their own sources to trace_schema.
 add_subdirectory(LogGOPSim/binary_reading/decoding/runners ${CMAKE_CURRENT_BINARY_DIR}/runners)
@@ -110,22 +123,40 @@ add_custom_command(
   COMMENT "Generating GOAL reader"
   VERBATIM)
 add_library(goal_reader STATIC ${CMAKE_CURRENT_BINARY_DIR}/GoalReader.cpp
-  LogGOPSim/goal_parsing/ParallelGoalReader.cpp)
+  LogGOPSim/goal_parsing/ParallelGoalReader.cpp
+  LogGOPSim/conversion/RankTasks.cpp
+  LogGOPSim/conversion/RankSource.cpp)
 target_include_directories(goal_reader PUBLIC ${PROJECT_SOURCE_DIR}/LogGOPSim)
 target_link_libraries(goal_reader PUBLIC trace_schema)
-# The converter's first pass parses rank blocks in parallel; without OpenMP it runs serially.
-find_package(OpenMP COMPONENTS CXX)
-if(OpenMP_CXX_FOUND)
+# txt2bin runs each pass over the ranks in parallel with OpenMP (txt2bin --threads picks the thread count).
+# Apple's compilers ship without OpenMP and Homebrew installs libomp outside the default search
+# paths, so its prefix is passed to FindOpenMP unless OpenMP_ROOT is set.
+option(LOGGOPSIM_OPENMP "Convert GOAL input in parallel with OpenMP; OFF builds a serial txt2bin" ON)
+if(LOGGOPSIM_OPENMP)
+  if(APPLE AND NOT OpenMP_ROOT AND NOT DEFINED ENV{OpenMP_ROOT})
+    find_program(HOMEBREW brew)
+    if(HOMEBREW)
+      execute_process(COMMAND ${HOMEBREW} --prefix --installed libomp
+                      OUTPUT_VARIABLE homebrew_libomp OUTPUT_STRIP_TRAILING_WHITESPACE
+                      RESULT_VARIABLE homebrew_result ERROR_QUIET)
+      if(homebrew_result EQUAL 0 AND IS_DIRECTORY "${homebrew_libomp}")
+        set(OpenMP_ROOT "${homebrew_libomp}")
+      endif()
+    endif()
+  endif()
+  find_package(OpenMP COMPONENTS CXX)
+  if(NOT OpenMP_CXX_FOUND)
+    message(FATAL_ERROR "OpenMP not found. Install it (macOS: brew install libomp), point OpenMP_ROOT "
+                        "at it, or configure with -DLOGGOPSIM_OPENMP=OFF for a serial txt2bin.")
+  endif()
   target_link_libraries(goal_reader PUBLIC OpenMP::OpenMP_CXX)
-else()
-  message(WARNING "OpenMP not found: txt2bin's first pass will run on one thread")
 endif()
 add_executable(txt2bin LogGOPSim/txt2bin.cpp LogGOPSim/txt2bin_cmdline.c)
 target_link_libraries(txt2bin PRIVATE goal_reader)
 add_executable(first_pass_bench LogGOPSim/first_pass_bench.cpp)
 target_link_libraries(first_pass_bench PRIVATE goal_reader)
 target_compile_definitions(txt2bin PRIVATE
-  DEFAULT_CUSTOM_FIELDS_CONFIG_PATH="${PROJECT_SOURCE_DIR}/../config/custom_fields.toml")
+  DEFAULT_CONFIG_PATH="${PROJECT_SOURCE_DIR}/../config/txt2bin.toml")
 
 # build Schedgen1 (Schedgen2 is pure python)
 add_gengetopt_files(Schedgen/schedgen_cmdline)
@@ -172,7 +203,7 @@ include(CTest)
 if(BUILD_TESTING)
   # Legacy fixtures have no custom attributes; the toolchain tests below convert them with an
   # empty declaration file, independent of config/.
-  set(TEST_PLAIN_FIELDS "${PROJECT_SOURCE_DIR}/../tests/data/empty_custom_fields.toml")
+  set(TEST_PLAIN_FIELDS "${PROJECT_SOURCE_DIR}/../tests/data/empty_fields.toml")
   find_package(GTest 1.15 QUIET)
   if(NOT GTest_FOUND)
     include(FetchContent)

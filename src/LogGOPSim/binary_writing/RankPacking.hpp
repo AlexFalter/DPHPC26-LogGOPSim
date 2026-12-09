@@ -1,6 +1,7 @@
 #ifndef LOGGOPSIM_RANKPACKING_HPP
 #define LOGGOPSIM_RANKPACKING_HPP
 
+#include "conversion/RankView.hpp"
 #include "trace_format/RecordLayout.hpp"
 #include "binary_writing/RecordPacking.hpp"
 
@@ -11,9 +12,10 @@
 #include <variant>
 
 class Goal;
-struct Node;
 
 namespace traceschema {
+
+class GoalRankView;
 
 struct PackedRankData {
     std::vector<std::byte> bytes; // Node records, dependency appendix, then root indices.
@@ -24,11 +26,16 @@ struct PackedRankData {
 };
 
 // Resolves where each field value comes from and validates the layout once; reuses the value
-// buffer across nodes and ranks.
+// buffer across nodes and ranks, so each thread needs its own packer.
 class RankPacker {
 public:
     RankPacker(RecordLayout layout, std::uint32_t node_index_bits,
                std::span<const FieldValueInfo> custom_fields = {});
+    // Instantiated for GoalRankView and SpooledRankView.
+    template<RankView View>
+    [[nodiscard]] PackedRankData pack(const View& rank);
+    // Also check that every node carries one value per declared custom field.
+    [[nodiscard]] PackedRankData pack(const GoalRankView& rank);
     [[nodiscard]] PackedRankData pack(const Goal& graph);
     [[nodiscard]] const RecordLayout& get_layout() const { return record_packer_.get_layout(); }
 
@@ -39,7 +46,8 @@ private:
     std::size_t custom_field_count_;
     std::vector<ValueOrigin> value_origins_;
     RecordValues field_values_;
-    void collect_field_values(const Node& node, std::uint64_t dependency_appendix_index);
+    template<RankView View>
+    void collect_field_values(const View& rank, std::uint32_t node, std::uint64_t dependency_appendix_index);
 };
 
 } // namespace traceschema

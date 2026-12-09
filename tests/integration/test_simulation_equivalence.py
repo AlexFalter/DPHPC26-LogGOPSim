@@ -6,6 +6,7 @@ randomized schedules, the eager/rendezvous regression and the mmap modes.
 
 import json
 import random
+import re
 import struct
 
 import pytest
@@ -97,7 +98,7 @@ def test_formats_give_the_same_host_times(converter, simulate, custom_fields, tm
     legacy = converter.convert_text(schedule, tmp_path, "legacy.bin", format="legacy")
     packed = converter.convert_text(schedule, tmp_path, "packed.bin", format="self-describing")
     custom = converter.convert_text(append_to_operations(schedule, " priority -2 gpu_id 1"), tmp_path,
-                                    "custom.bin", format="self-describing", fields=custom_fields)
+                                    "custom.bin", format="self-describing", config=custom_fields)
     expected = host_times(simulate(legacy, "-S", threshold).stdout)
     assert len(expected) == 3
     for trace in [packed, custom]:
@@ -172,7 +173,10 @@ PARAMETER_SETS = [[], ["-S", "100"], ["-L", "0", "-o", "0", "-g", "0", "-G", "0"
                   ["-L", "7", "-o", "3", "-g", "11", "-G", "2", "-O", "1"]]
 
 
-# Every format and parameter set gives the same output, except for the wall-clock line.
+# Every format and parameter set gives the same output, except for the wall-clock line. The
+# dictionary trace stores every field that can use a dictionary in one, the dependency lists
+# included; the renumbered trace stores tags and custom fields as their ranks among the values, so
+# its diagnostics print tag ranks, which are masked.
 @pytest.mark.parametrize("case", range(60))
 def test_random_schedules_simulate_identically(converter, simulate, custom_fields, tmp_path, case):
     rng = random.Random(20261022 + case)
@@ -181,11 +185,17 @@ def test_random_schedules_simulate_identically(converter, simulate, custom_field
     traces = [converter.convert_text(text, tmp_path, "random.legacy", format="legacy"),
               converter.convert_text(text, tmp_path, "random.sd", format="self-describing"),
               converter.convert_text(custom_text, tmp_path, "random.custom", format="self-describing",
-                                     fields=custom_fields)]
+                                     config=custom_fields),
+              converter.convert_text(custom_text, tmp_path, "random.dictionary", "--encoding", "dictionary",
+                                     format="self-describing", config=custom_fields),
+              converter.convert_text(custom_text, tmp_path, "random.renumber", "--encoding", "renumber",
+                                     format="self-describing", config=custom_fields)]
+    mask_tags = lambda output: [re.sub(r"tag: -?\d+", "tag: <tag>", line) for line in output]
     for parameters in PARAMETER_SETS:
-        outputs = [[line for line in simulate(trace, *parameters).stdout.splitlines() if not line.startswith("PERFORMANCE")]
-                   for trace in traces]
-        assert outputs[0] == outputs[1] == outputs[2], f"parameters {parameters}, schedule:\n{text}"
+        *outputs, renumbered = [[line for line in simulate(trace, *parameters).stdout.splitlines()
+                              if not line.startswith("PERFORMANCE")] for trace in traces]
+        assert all(output == outputs[0] for output in outputs), f"parameters {parameters}, schedule:\n{text}"
+        assert mask_tags(renumbered) == mask_tags(outputs[0]), f"renumbered, parameters {parameters}, schedule:\n{text}"
 
 
 @pytest.mark.parametrize("length", [0, 1, 7, 8, 20, 42])

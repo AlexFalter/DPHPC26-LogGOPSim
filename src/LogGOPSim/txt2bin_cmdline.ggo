@@ -8,5 +8,6 @@ option "progress"   p "Print progress information while parsing the schedule" fl
 
 option "format" - "Binary output format" values="legacy","self-describing" default="legacy" string optional
 option "report-schema" - "Print observed ranges and the selected packed schema (a proposal for legacy output)" flag off
-option "custom-fields" - "TOML file declaring custom fields (default: config/custom_fields.toml in the source tree; no custom fields if that file is absent)" string typestr="filename" optional
-option "threads"    t "Threads for the first (statistics) pass; 0 uses OMP_NUM_THREADS or all cores. Pipes are read sequentially" int default="0" optional
+option "encoding" - "Encoding of the fields that do not set one, as listed in config/txt2bin.toml" string typestr="mode" default="auto" optional
+option "config" c "TOML file with the standard fields' encodings, the custom field declarations and how the input is read (default: config/txt2bin.toml in the source tree; defaults and no custom fields if that file is absent)" string typestr="filename" optional
+option "threads"    t "Threads for every pass (one rank each); 0 uses OMP_NUM_THREADS or all cores, 1 runs serially. Pipes are parsed serially, and builds without OpenMP run serially" int default="0" optional

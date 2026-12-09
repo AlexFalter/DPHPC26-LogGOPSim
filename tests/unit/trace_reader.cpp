@@ -411,7 +411,7 @@ TEST_F(TraceReaderTest, CountsResources) {
     for (auto& field : large_layout.fields)
         if (field.field == FieldIdentity{FieldId::Cpu}) {
             field.bit_width = 64;
-            field.offset_encoding = OffsetEncoding{std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max()};
+            field.encoding = OffsetEncoding{std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max()};
         }
     auto large = make_file(create_packed_schema(std::move(large_layout.fields)));
     EXPECT_THROW((void)TraceReader(large, std::vector<FieldBinding<AnalysisNode>>{}).get_resource_count(FieldId::Cpu), std::invalid_argument)
@@ -534,7 +534,7 @@ TEST_F(LogGOPSimAdapterTest, ValidatesConstantEmptyDependencySlices) {
             field.bit_width = 0;
             const auto base = field.field == FieldIdentity{FieldId::StartDependentsIndex}
                 ? std::uint64_t{rank0.dependency_count} + 1 : 0;
-            field.offset_encoding = OffsetEncoding{base, 0};
+            field.encoding = OffsetEncoding{base, 0};
         }
     }
     const auto updated_header = write_binary_header(constant_layout, header.rank_count, header.node_index_bits);
@@ -811,7 +811,7 @@ TEST_F(LogGOPSimAdapterTest, RejectsUnsupportedLayouts) {
     EXPECT_THROW(LogGOPSimAdapter{wide_cpu}, std::invalid_argument) << "CPU IDs beyond 8 bits";
 
     auto counter_with_base = layout;
-    counter_with_base.fields.front().offset_encoding = OffsetEncoding{std::uint64_t{1}, 1};
+    counter_with_base.fields.front().encoding = OffsetEncoding{std::uint64_t{1}, 1};
     auto header_bytes = write_binary_header(counter_with_base);
     EXPECT_THROW(LogGOPSimAdapter{header_bytes}, std::invalid_argument) << "a dependency count without zero";
 }
@@ -844,7 +844,7 @@ TEST_F(TraceReaderTest, DecodesOnlyTheSelectedFields) {
 
 TEST_F(TraceReaderTest, RejectsSendsToAny) {
     auto bytes = original;
-    write_field(bytes, 1, FieldId::Peer, *layout.find_field(FieldId::Peer)->offset_encoding.get_wildcard_code());
+    write_field(bytes, 1, FieldId::Peer, *layout.find_field(FieldId::Peer)->encoding.get_wildcard_code());
     LogGOPSimAdapter adapter(bytes);
     EXPECT_THROW((void)adapter.read_node(0, 1), std::invalid_argument);
     TraceReader fields(bytes, {bind_field(FieldId::Peer, &MatchingNode::source, UINT32_MAX), bind_field(FieldId::Type, &MatchingNode::type)});
@@ -858,13 +858,13 @@ TEST_F(TraceReaderTest, ChecksPeerAndOperationRanges) {
     const std::vector<FieldBinding<MatchingNode>> message{bind_field(FieldId::Peer, &MatchingNode::source, UINT32_MAX), bind_field(FieldId::Type, &MatchingNode::type)};
     auto peers_beyond_ranks = layout;
     for (auto& field : peers_beyond_ranks.fields)
-        if (field.field == FieldIdentity{FieldId::Peer}) field.offset_encoding.maximum_offset = 2;
+        if (field.field == FieldIdentity{FieldId::Peer}) field.encoding.get_offset()->maximum_offset = 2;
     auto peer_bytes = make_file(peers_beyond_ranks);
     EXPECT_THROW((TraceReader{peer_bytes, message}), std::invalid_argument) << "peers beyond the rank count";
 
     auto unknown_operations = layout;
     for (auto& field : unknown_operations.fields)
-        if (field.field == FieldIdentity{FieldId::Type}) field.offset_encoding = OffsetEncoding{std::uint64_t{0}, 3};
+        if (field.field == FieldIdentity{FieldId::Type}) field.encoding = OffsetEncoding{std::uint64_t{0}, 3};
     auto operation_bytes = make_file(unknown_operations);
     EXPECT_THROW((TraceReader{operation_bytes, message}), std::invalid_argument) << "operation code 0";
 }

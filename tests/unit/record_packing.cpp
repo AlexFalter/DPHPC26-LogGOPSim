@@ -131,7 +131,7 @@ TEST(RecordPacker, RoundTripsEveryWidthAndAlignment) {
             }
             auto signed_layout = unsigned_layout;
             signed_layout.fields[0].type = s;
-            signed_layout.fields[0].offset_encoding = OffsetEncoding{-signed_max - 1, mask};
+            signed_layout.fields[0].encoding = OffsetEncoding{-signed_max - 1, mask};
             const RecordPacker signed_packer(signed_layout);
             for (auto number : {-signed_max - 1, std::int64_t{-1}, std::int64_t{0}, signed_max}) {
                 const RecordValues values{FieldValue{number}};
@@ -144,9 +144,9 @@ TEST(RecordPacker, RoundTripsEveryWidthAndAlignment) {
 
 TEST(RecordPacker, SharesBoundaryBytesBetweenFields) {
     const RecordPacker packer(create_packed_schema({
-        {std::string("before"), u, 7, 0, {std::uint64_t{0}, 127}},
-        {std::string("wide"), u, 64, 0, {std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max()}},
-        {std::string("after"), u, 1, 0, {std::uint64_t{0}, 1}}}));
+        {std::string("before"), u, 7, 0, OffsetEncoding{std::uint64_t{0}, 127}},
+        {std::string("wide"), u, 64, 0, OffsetEncoding{std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max()}},
+        {std::string("after"), u, 1, 0, OffsetEncoding{std::uint64_t{0}, 1}}}));
     const RecordValues values{FieldValue{std::uint64_t{0x55}}, FieldValue{std::uint64_t{0x0123456789abcdef}},
                               FieldValue{std::uint64_t{1}}};
     const std::vector<std::byte> bytes{std::byte{0xd5}, std::byte{0xf7}, std::byte{0xe6}, std::byte{0xd5}, std::byte{0xc4},

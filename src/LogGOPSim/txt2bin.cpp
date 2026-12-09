@@ -1,99 +1,103 @@
-#include "goal_parsing/GoalReader.hpp"
-#include "goal_parsing/ParallelGoalReader.hpp"
-#include "goal_parsing/TraceAnalysis.hpp"
-#include "goal_parsing/CustomFields.hpp"
-#include "binary_writing/TraceWriter.hpp"
+#include "conversion/ConverterConfig.hpp"
+#include "conversion/RankSource.hpp"
+#include "conversion/TraceAnalysis.hpp"
 #include "binary_writing/LegacyTraceWriter.hpp"
+#include "binary_writing/TraceWriter.hpp"
 #include "txt2bin_cmdline.h"
 
-#include <cmath>
+#include <unistd.h>
+
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
-#include <fstream>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <variant>
 #include <vector>
 
-static void report_progress(std::uint32_t completed, std::uint32_t total,
-                            std::string_view phase, int& last_progress) {
-    const auto progress = static_cast<int>(std::round(static_cast<double>(completed) / total * 100));
-    if (progress > last_progress) {
-        last_progress = progress;
-        std::cout << "Progress " << progress << "% - " << phase << " rank "
-                  << completed << '/' << total << '\n';
-    }
-}
+using traceschema::AnyRankView;
+using traceschema::RankSource;
+using traceschema::TraceAnalysis;
 
-template<class ProcessRank>
-static void process_ranks(GoalReader& reader, bool show_progress, std::string_view phase,
-                          ProcessRank process_rank) {
-    int last_progress = 0;
-    std::uint32_t rank_count = 0;
-    while (auto graph = reader.read_rank()) {
-        process_rank(*graph);
-        ++rank_count;
-        if (show_progress) report_progress(rank_count, reader.get_num_ranks(), phase, last_progress);
-    }
-}
-
-// First pass: field statistics for the schema; legacy output is written in the same pass.
-// Regular files are parsed in parallel (one rank per task, per-thread statistics merged
-// at the end); other inputs such as pipes use the streamed reader. Returns num_ranks.
-static std::uint32_t run_first_pass(const gengetopt_args_info& args, bool self_describing,
-                                    const std::vector<traceschema::FieldValueInfo>& custom_fields,
-                                    traceschema::TraceAnalysis& statistics) {
-    const std::string_view phase = self_describing ? "analysed" : "converted";
+// Collects field statistics, on the source's threads with one partial analysis each. If
+// legacy_output is set, also writes that legacy trace; only the first pass parses the text, which
+// it needs.
+static std::uint32_t run_analysis_pass(RankSource& source, TraceAnalysis& statistics, const char* legacy_output,
+                                       std::string_view phase) {
+    std::vector<TraceAnalysis> partial(source.get_thread_count(), statistics);
     std::unique_ptr<traceschema::LegacyTraceWriter> legacy_writer;
-    const auto write_legacy = [&](const Goal& graph, std::uint32_t num_ranks) {
-        if (self_describing) return;
-        if (!legacy_writer)
-            legacy_writer = std::make_unique<traceschema::LegacyTraceWriter>(args.output_arg, num_ranks);
-        legacy_writer->write_rank(graph);
-    };
-    std::uint32_t num_ranks = 0;
-    if (ParallelGoalReader::supports(args.input_arg)) {
-        ParallelGoalReader reader(args.input_arg, custom_fields);
-        num_ranks = reader.get_num_ranks();
-        std::vector<traceschema::TraceAnalysis> partial(
-            ParallelGoalReader::get_thread_count(args.threads_arg), statistics);
-        int last_progress = 0;
-        std::uint32_t finished = 0;
-        reader.read_all(args.threads_arg, {
-            .analyse = [&](int thread, const Goal& graph) { partial[thread].observe_rank(graph); },
-            .finish = [&](Goal& graph) {
-                write_legacy(graph, num_ranks);
-                if (args.progress_given) report_progress(++finished, num_ranks, phase, last_progress);
-            },
-            // Legacy ranks are written sequentially, so they must arrive in order.
-            .finish_in_rank_order = !self_describing,
-        });
-        for (const auto& part : partial) statistics.merge(part);
-    } else {
-        GoalReader reader(args.input_arg, custom_fields);
-        process_ranks(reader, args.progress_given, phase, [&](Goal& graph) {
-            statistics.observe_rank(graph);
-            write_legacy(graph, reader.get_num_ranks());
-        });
-        num_ranks = reader.get_num_ranks();
+    RankSource::Callbacks callbacks{.analyse = [&](std::uint32_t, int thread, const AnyRankView& view) {
+        std::visit([&](const auto& rank) { partial[thread].observe_rank(rank); }, view);
+    }};
+    if (legacy_output) {
+        callbacks.finish = [&](std::uint32_t, const AnyRankView& view) {
+            const auto& graph = std::get<traceschema::GoalRankView>(view).get_goal();
+            if (!legacy_writer)
+                legacy_writer = std::make_unique<traceschema::LegacyTraceWriter>(legacy_output, graph.GetNumRanks());
+            legacy_writer->write_rank(graph);
+        };
+        // Legacy ranks are written sequentially, so they must arrive in order.
+        callbacks.finish_in_rank_order = true;
     }
+    const auto num_ranks = source.read_all(callbacks, phase);
+    for (const auto& part : partial) statistics.merge(part);
     if (legacy_writer) legacy_writer->finish();
     return num_ranks;
 }
 
-// An explicitly requested file must exist; the default file is optional, so an installed
-// converter without the source tree simply has no custom fields.
-static std::vector<traceschema::FieldValueInfo> load_custom_fields(const char* requested_path) {
-    const auto* path = requested_path ? requested_path : DEFAULT_CUSTOM_FIELDS_CONFIG_PATH;
-    std::ifstream definitions(path);
-    if (!definitions) {
-        if (!requested_path && !std::filesystem::exists(path)) return {};
-        throw std::invalid_argument(std::string("Cannot open custom fields TOML: ") + path);
+// Packs the ranks on the source's threads, one packer each, and writes them in rank order.
+static void write_self_describing(RankSource& source, const TraceAnalysis& statistics,
+                                  const traceschema::RecordLayout& schema, std::uint32_t num_ranks,
+                                  const std::vector<traceschema::FieldValueInfo>& custom_fields, const char* path) {
+    std::ofstream output(path, std::ios::binary | std::ios::trunc);
+    if (!output) throw std::invalid_argument("Cannot open binary output file");
+    const auto node_index_bits = statistics.get_node_index_bits();
+    traceschema::TraceWriter writer(output, schema, num_ranks, node_index_bits, custom_fields);
+    std::vector<traceschema::RankPacker> packers;
+    for (int thread = 0; thread < source.get_thread_count(); ++thread)
+        packers.emplace_back(schema, node_index_bits, custom_fields);
+    // A rank's packed bytes live from its packing until it is written.
+    std::vector<traceschema::PackedRankData> packed(num_ranks);
+    source.read_all({
+        .analyse = [&](std::uint32_t rank, int thread, const AnyRankView& view) {
+            packed[rank] = std::visit([&](const auto& ranked) { return packers[thread].pack(ranked); }, view);
+        },
+        .finish = [&](std::uint32_t rank, const AnyRankView& view) {
+            const auto node_count = std::visit([](const auto& ranked) { return ranked.get_node_count(); }, view);
+            writer.write_packed_rank(std::exchange(packed[rank], {}), node_count);
+        },
+        .finish_in_rank_order = true,
+    }, "written");
+    writer.finish();
+    output.close();
+    if (!output) throw std::runtime_error("Failed to close binary output file");
+}
+
+// Memory the dictionary pass may spend on collecting values: a quarter of the physical memory.
+static std::uint64_t get_dictionary_memory_budget() {
+    const auto pages = sysconf(_SC_PHYS_PAGES), page_size = sysconf(_SC_PAGE_SIZE);
+    if (pages <= 0 || page_size <= 0) return std::uint64_t{1} << 30;
+    return static_cast<std::uint64_t>(pages) * static_cast<std::uint64_t>(page_size) / 4;
+}
+
+// Reads a configuration file with read. An explicitly requested file must exist; the default
+// file is optional, so an installed converter without the source tree uses fallback.
+template<class Read, class Fallback>
+static auto load_config(const char* requested_path, const char* default_path, std::string_view what,
+                        Read read, Fallback fallback) {
+    const auto* path = requested_path ? requested_path : default_path;
+    std::ifstream file(path);
+    if (!file) {
+        if (!requested_path && !std::filesystem::exists(path)) return fallback();
+        throw std::invalid_argument("Cannot open " + std::string(what) + ": " + path);
     }
-    return traceschema::read_custom_fields(definitions);
+    return read(file);
 }
 
 int main(int argc, char** argv) try {
@@ -103,32 +107,44 @@ int main(int argc, char** argv) try {
     if (std::filesystem::equivalent(args.input_arg, args.output_arg, path_error))
         throw std::invalid_argument("Input and output must be different files");
     const bool self_describing = std::string_view(args.format_arg) == "self-describing";
-    const auto custom_fields = load_custom_fields(args.custom_fields_given ? args.custom_fields_arg : nullptr);
+    const auto default_encoding = traceschema::parse_encoding_mode(args.encoding_arg);
+    const auto [standard_encodings, custom_fields, conversion] = load_config(
+        args.config_given ? args.config_arg : nullptr, DEFAULT_CONFIG_PATH, "converter configuration TOML",
+        [&](std::istream& file) { return traceschema::read_converter_config(file, default_encoding); },
+        [&] { return traceschema::ConverterConfig{traceschema::create_standard_encoding_modes(default_encoding)}; });
     if (!self_describing && !custom_fields.empty())
         std::fprintf(stderr, "Custom values are parsed and reported; legacy output does not store them.\n");
     if (args.threads_arg < 0) throw std::invalid_argument("--threads must not be negative");
-    traceschema::TraceAnalysis statistics(custom_fields);
-    const auto num_ranks = run_first_pass(args, self_describing, custom_fields, statistics);
-    const auto schema = statistics.create_schema(num_ranks);
-    if (self_describing) {
-        GoalReader writing_reader(args.input_arg, custom_fields);
-        std::ofstream output(args.output_arg, std::ios::binary | std::ios::trunc);
-        if (!output) throw std::invalid_argument("Cannot open binary output file");
-        traceschema::TraceWriter writer(output, schema, num_ranks,
-                                        statistics.get_node_index_bits(), custom_fields);
-        process_ranks(writing_reader, args.progress_given, "written", [&](const Goal& graph) {
-            if (writing_reader.get_num_ranks() != num_ranks)
-                throw std::invalid_argument("Rank count changed between input passes");
-            writer.write_rank(graph);
-        });
-        writer.finish();
-        output.close();
-        if (!output) throw std::runtime_error("Failed to close binary output file");
+
+    // Self-describing output takes several passes over the input; unless configured otherwise,
+    // the first keeps the parsed ranks in a temporary file for the others. Legacy output takes one.
+    std::optional<std::filesystem::path> spool_directory;
+    if (self_describing && !conversion.reparse) {
+        const auto output_directory = std::filesystem::path(args.output_arg).parent_path();
+        spool_directory = conversion.temporary_directory.value_or(output_directory.empty() ? "." : output_directory);
     }
-    if (args.report_schema_flag)
+    RankSource source(args.input_arg, custom_fields, args.threads_arg, args.progress_given, spool_directory);
+
+    TraceAnalysis statistics(custom_fields, standard_encodings);
+    const auto num_ranks = run_analysis_pass(source, statistics, self_describing ? nullptr : args.output_arg,
+                                             self_describing ? "analysed" : "converted");
+    // The first pass only estimated how many distinct values the auto fields have; a dictionary
+    // must list them, so the fields that may get one are analysed again.
+    if (self_describing) {
+        if (auto dictionary_pass = statistics.prepare_dictionary_pass(
+                num_ranks, get_dictionary_memory_budget(), static_cast<std::uint32_t>(source.get_thread_count()))) {
+            statistics = std::move(*dictionary_pass);
+            run_analysis_pass(source, statistics, nullptr, "collected dictionaries of");
+        }
+    }
+    const auto schema = statistics.create_schema(num_ranks);
+    if (self_describing) write_self_describing(source, statistics, schema, num_ranks, custom_fields, args.output_arg);
+    if (args.report_schema_flag) {
         statistics.print_report(std::cout, schema, self_describing
             ? traceschema::ReportedLayoutUsage::UsedInOutput
             : traceschema::ReportedLayoutUsage::ProposedOnly);
+        std::cout << source.describe() << '\n';
+    }
     cmdline_parser_free(&args);
     return EXIT_SUCCESS;
 } catch (const std::exception& error) {

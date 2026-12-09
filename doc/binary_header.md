@@ -1,6 +1,6 @@
-# Binary header, version 2
+# Binary header, version 3
 
-The header serializes a `RecordLayout`, rank count, file-wide node-index width and absolute rank-table offset. `txt2bin --format self-describing` uses `TraceWriter` to join the header, table and rank data after a statistics pass. Legacy output remains the default. `TraceReader` detects either format from the magic number and holds a `SelfDescribingTraceReader` or a `LegacyTraceReader`; both take the same field bindings, so `LogGOPSimAdapter` and `AtlahsAdapter` read both formats without branches of their own. Metadata, schema hashes, operation applicability and defaults are not encoded yet. Version 2 replaces the experimental version-1 layout-only header; the current reader rejects version 1. The legacy format itself is unchanged.
+The header serializes a `RecordLayout`, rank count, file-wide node-index width and absolute rank-table offset. `txt2bin --format self-describing` uses `TraceWriter` to join the header, table and rank data after a statistics pass. Legacy output remains the default. `TraceReader` detects either format from the magic number and holds a `SelfDescribingTraceReader` or a `LegacyTraceReader`; both take the same field bindings, so `LogGOPSimAdapter` and `AtlahsAdapter` read both formats without branches of their own. Metadata, schema hashes, operation applicability and defaults are not encoded yet. Version 3 adds a per-field encoding (offset or dictionary); the reader still accepts version 2, whose fields are all offset-encoded, and rejects the experimental version-1 layout-only header. The legacy format itself is unchanged.
 
 All multibyte integers are little-endian. Fields below are written consecutively, without native structure padding. Node records use the bit order implemented by `trace_format/BinaryIO.hpp`: bit zero is the least significant bit of byte zero.
 
@@ -9,7 +9,7 @@ All multibyte integers are little-endian. Fields below are written consecutively
 | Byte offset | Bytes | Value |
 |---|---:|---|
 | 0 | 8 | ASCII `GOALSD01`; distinct from legacy magic 4223 and invalidated magic 2342 |
-| 8 | 2 | Format version: 2 |
+| 8 | 2 | Format version: 3 (2 is still read) |
 | 10 | 8 | Total header length in bytes, including prefix and descriptors |
 | 18 | 8 | Node record size in bits, including byte padding |
 | 26 | 4 | Number of field descriptors |
@@ -17,9 +17,9 @@ All multibyte integers are little-endian. Fields below are written consecutively
 | 34 | 1 | File-wide node-index width: 1–64 bits |
 | 35 | 8 | Absolute file offset of the rank table |
 
-The magic is a fixed signature; the separate version identifies layout revisions. Version 2 fixes little-endian byte order, so it has no byte-order flag. The header length identifies the first byte after the header. The writer places the rank table at that offset; the reader also accepts a later table location. Table entries occupy `rank_count × 20` bytes.
+The magic is a fixed signature; the separate version identifies layout revisions. Versions 2 and 3 fix little-endian byte order, so it has no byte-order flag. The header length identifies the first byte after the header. The writer places the rank table at that offset; the reader also accepts a later table location. Table entries occupy `rank_count × 20` bytes.
 
-## Each field descriptor: 32 bytes plus any custom name
+## Each field descriptor: 33 bytes plus any custom name and dictionary
 
 Descriptors retain the layout's field order. Their bit offsets may specify gaps or a different physical order.
 
@@ -27,15 +27,24 @@ Descriptors retain the layout's field order. Their bit offsets may specify gaps 
 |---|---:|---|
 | 0 | 1 | Identity kind: 0 standard ID, 1 custom name |
 | 1 | 1 | Logical type: 1 unsigned integer, 2 signed integer |
-| 2 | 1 | Field bit width: 0–64. A width of 0 means the field has the same value on every node, which decodes to the value base. |
+| 2 | 1 | Field bit width: 0–64. A width of 0 means the field has the same value on every node, which code 0 decodes to. |
 | 3 | 1 | Wildcard flag: 0 or 1 |
 | 4 | 8 | Bit offset within the node record |
-| 12 | 8 | Numeric base; signed bases use two's-complement bits |
-| 20 | 8 | Maximum numeric offset from that base |
+| 12 | 8 | Base: the offset encoding's numeric base, or the smallest dictionary entry; signed bases use two's-complement bits |
+| 20 | 8 | Maximum code: the maximum offset from the base, or the dictionary size − 1 |
 | 28 | 4 | Standard field ID, or custom-name length in bytes |
-| 32 | variable | Custom name bytes, only for identity kind 1; no terminator |
+| 32 | 1 | Encoding: 0 offset, 1 dictionary (absent in version 2, where every field uses offset) |
+| 33 | variable | Custom name bytes, only for identity kind 1; no terminator |
+| after the name | 1 | Dictionary entry width *w*: 0–64 bits, only for encoding 1 |
+| after the width | ⌈(maximum code + 1) × *w* / 8⌉ | Dictionary entries, only for encoding 1: entry − base in *w* bits each, packed LSB-first like record fields, in ascending order; the first is 0 and padding bits are 0 |
 
-Version 2 supports offset encoding only: numeric code = value − base. If enabled, ANY uses maximum numeric offset + 1. It is checked before reconstructing the numeric value. The full reconstructed range must fit the logical integer type. No width or encoding is inferred from record data by the reader.
+Each field is decoded with the encoding its own descriptor names, so one file can mix both. The codes are `EncodingKind` in `trace_format/FieldEncoding.hpp`; the writer and the reader share that enum, and its values must not change.
+
+- **Offset** (`OffsetEncoding`): code = value − base. The full reconstructed range must fit the logical integer type.
+- **Dictionary** (`DictionaryEncoding`): code = index of the value in the entries, which are the field's distinct values, distinct and ascending in numeric order. Each entry is stored relative to the smallest one, in as many bits as the largest difference needs, so a dictionary of small values stays small. It suits fields with few distinct values spread over a wide range. Every field except `depcnt` and `type` can use it: the simulators decrement `depcnt` in place, which needs its code to be the count itself, and the three operation types need two bits either way. txt2bin chooses each field's encoding as the README describes.
+- **Renumber** is not a header encoding: txt2bin encodes the value's index as for a dictionary but stores the field as offset-encoded with base 0, so readers see the index itself (0, 1, 2, …) and the header lists no values. Only equality and order of the values survive, so only custom fields and `tag` may use it.
+
+If enabled, ANY uses maximum code + 1 in both encodings. It is checked before decoding the value. No width or encoding is inferred from record data by the reader.
 
 Logical type IDs are the explicit numeric values of `FieldType` in `trace_format/FieldTypes.hpp` and must remain stable. Unknown type codes are rejected on read.
 
@@ -59,7 +68,7 @@ auto header = traceschema::read_binary_header(bytes);
 // header.rank_count and header.node_index_bits describe the rank sections.
 ```
 
-The reader accepts a header alone or a span containing further file data. It rejects unknown versions, identity/type codes and flags, truncation, inconsistent lengths/counts, extra bytes inside the version-2 header, and invalid record layouts. It bounds names and descriptor counts by the advertised header extent before allocating them. It also rejects index widths outside 1–64, table/header overlap and overflowing table extents. Because the API accepts a header alone, it does not require the actual table or rank payload to be present; `TraceFileView` validates those against file size. `RecordLayout::validate_layout()` handles duplicate identities, overlaps, invalid widths, encoding ranges and record boundaries.
+The reader accepts a header alone or a span containing further file data. It rejects unknown versions, identity/type codes and flags, truncation, inconsistent lengths/counts, unknown encodings, dictionaries whose entry width exceeds 64 bits (or is 0 for several entries), whose first entry is not 0, whose padding bits are not 0, or whose entries are not distinct and ascending or overflow the field's type, extra bytes inside the header, and invalid record layouts. It bounds names, dictionaries and descriptor counts by the advertised header extent before allocating them. It also rejects index widths outside 1–64, table/header overlap and overflowing table extents. Because the API accepts a header alone, it does not require the actual table or rank payload to be present; `TraceFileView` validates those against file size. `RecordLayout::validate_layout()` handles duplicate identities, overlaps, invalid widths, encoding ranges and record boundaries.
 
 ## Rank table entry (written separately from the header)
 
@@ -119,7 +128,7 @@ same plan and reads only the record's own bits. Invalid codes and sends to ANY t
 `Invalid node record` without retrying the decode.
 
 The `DecodePlan` (`DecodePlan.hpp`) is only data: one step per selected field, a `FieldSource` (where the field's bits
-are: first byte, shift, mask, base, maximum offset) and a `FieldDestination` (output struct, member
+are: first byte, shift, mask, base or dictionary, maximum code) and a `FieldDestination` (output struct, member
 offset and size, value written for ANY). `DependencyGraph` decrements counters in place with
 `bit_packing::try_decrement_bits`, which updates one 64-bit word when the field fits in it.
 
@@ -145,6 +154,11 @@ offset and size, value written for ANY). `DependencyGraph` decrements counters i
 - `templated_schema` (`TemplatedSchemaRunner`) takes every step as a template argument, so the whole plan is
   constant, as in the generated C. `KnownSchemas.hpp` lists the compiled-in layouts; on a trace
   without one, it reports the missing match once and falls back to `plan`.
+
+A dictionary field adds one table lookup after the range check: `plan` and `templated_node` index
+the dictionary the plan shares with the layout, and `jit`/`orc` embed it as a constant array in the
+generated code (the dictionary is part of their cache key). `templated_schema` compiles in no
+dictionary, so a dictionary plan never matches it.
 
 If compilation fails or no template instantiation matches, the decoder uses `InterpretedRunner`.
 `SimulatorAdapter::get_runner_name` reports the runner in use.

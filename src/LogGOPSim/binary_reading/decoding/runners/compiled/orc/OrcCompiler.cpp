@@ -1,6 +1,6 @@
 // The loggopsim_orc plugin: builds the decode plan as LLVM IR and compiles it in-process with
 // LLVM ORC. It is a separate library so that only runs selecting orc load LLVM; OrcLoader.cpp
-// opens it and calls loggopsim_compile_with_orc_v2.
+// opens it and calls loggopsim_compile_with_orc_v3, versioned with the DecodePlan it reads.
 #include "binary_reading/decoding/runners/compiled/CompiledRunner.hpp"
 
 #include <llvm/Config/llvm-config.h>
@@ -26,7 +26,8 @@
 namespace traceschema {
 
 // The same function as the C compiler's: per step one unaligned load, shift, mask, range check
-// and store; returns 0 for records the exact decoder must handle.
+// and store; returns 0 for records the exact decoder must handle. A dictionary becomes a constant
+// of the module, as the compiled code may outlive the plan in the reuse cache.
 static void build_decoder(llvm::Module& module, const DecodePlan& plan) {
     auto& context = module.getContext();
     llvm::IRBuilder<> builder(context);
@@ -68,16 +69,32 @@ static void build_decoder(llvm::Module& module, const DecodePlan& plan) {
         }
         offset = builder.CreateAnd(offset, constant(source.mask));
         offsets.push_back(offset);
-        llvm::Value* value = builder.CreateAdd(offset, constant(source.base));
+        // The value of a code that passed the range check, or, with a wildcard, of the ANY code,
+        // which the select below then replaces.
+        const auto to_value = [&, &source = source]() -> llvm::Value* {
+            if (!source.dictionary) return builder.CreateAdd(offset, constant(source.base));
+            std::vector<std::uint64_t> values(source.dictionary, source.dictionary + source.maximum_offset + 1);
+            if (source.wildcard) values.push_back(0); // Keeps the load of the ANY code in bounds.
+            auto* entries = llvm::ConstantDataArray::get(context, llvm::ArrayRef<std::uint64_t>(values));
+            auto* table = new llvm::GlobalVariable(module, entries->getType(), true,
+                                                   llvm::GlobalValue::PrivateLinkage, entries);
+            return builder.CreateAlignedLoad(
+                word, builder.CreateInBoundsGEP(entries->getType(), table, {constant(0), offset}),
+                llvm::MaybeAlign(alignof(std::uint64_t)));
+        };
+        llvm::Value* value = nullptr;
         if (source.maximum_offset != source.mask) {
             auto* in_range = builder.CreateICmpULE(offset, constant(source.maximum_offset));
             if (source.wildcard) {
                 auto* any = builder.CreateICmpEQ(offset, constant(source.maximum_offset + 1));
                 require(builder.CreateOr(in_range, any));
-                value = builder.CreateSelect(in_range, value, constant(destination.wildcard_value));
+                value = builder.CreateSelect(in_range, to_value(), constant(destination.wildcard_value));
             } else {
                 require(in_range);
+                value = to_value();
             }
+        } else {
+            value = to_value();
         }
         auto* target = builder.CreateAlignedLoad(
             pointer, builder.CreateConstInBoundsGEP1_64(pointer, targets, std::to_underlying(destination.target)),
@@ -113,7 +130,7 @@ static void optimize(llvm::Module& module) {
     passes.buildPerModuleDefaultPipeline(llvm::OptimizationLevel::O2).run(module, modules);
 }
 
-// Everything the generated function depends on: every step and the send-to-ANY check.
+// Everything the generated function depends on: every step, its dictionary and the send-to-ANY check.
 static std::string get_plan_key(const DecodePlan& plan) {
     std::string key;
     const auto append = [&key](std::uint64_t value) { key.append(reinterpret_cast<const char*>(&value), sizeof value); };
@@ -125,6 +142,9 @@ static std::string get_plan_key(const DecodePlan& plan) {
                                  std::uint64_t{std::to_underlying(destination.target)}, std::uint64_t{destination.offset},
                                  std::uint64_t{destination.size}, destination.wildcard_value})
             append(value);
+        append(source.dictionary != nullptr);
+        if (source.dictionary)
+            for (std::uint64_t code = 0; code <= source.maximum_offset; ++code) append(source.dictionary[code]);
     }
     return key;
 }
@@ -186,7 +206,7 @@ static CompiledCode compile_new(const DecodePlan& plan) {
 } // namespace traceschema
 
 // Versioned plugin entry point: the caller receives ownership as well as the address.
-extern "C" int loggopsim_compile_with_orc_v2(const traceschema::DecodePlan* plan,
+extern "C" int loggopsim_compile_with_orc_v3(const traceschema::DecodePlan* plan,
                                             traceschema::CompiledCode* result) {
     *result = traceschema::compile(*plan);
     return static_cast<bool>(*result);

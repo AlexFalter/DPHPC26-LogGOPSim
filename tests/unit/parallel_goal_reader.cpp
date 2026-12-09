@@ -1,9 +1,9 @@
 // ParallelGoalReader must produce the same graphs, statistics and errors as GoalReader.
 #include "TestHelpers.hpp"
-#include "goal_parsing/CustomFields.hpp"
+#include "conversion/ConverterConfig.hpp"
 #include "goal_parsing/GoalReader.hpp"
 #include "goal_parsing/ParallelGoalReader.hpp"
-#include "goal_parsing/TraceAnalysis.hpp"
+#include "conversion/TraceAnalysis.hpp"
 
 #include <gtest/gtest.h>
 
@@ -131,8 +131,8 @@ std::string replace_all(std::string text, const std::string& from, const std::st
 
 Fields custom_declarations() {
     std::istringstream declarations(
-        "[[fields]]\nname = 'gpu_id'\ntype = 'unsigned'\n[[fields]]\nname = 'priority'\ntype = 'signed'\n");
-    return traceschema::read_custom_fields(declarations);
+        "[[custom]]\nname = 'gpu_id'\ntype = 'unsigned'\n[[custom]]\nname = 'priority'\ntype = 'signed'\n");
+    return traceschema::read_converter_config(declarations).custom_fields;
 }
 
 std::string custom_ranks() {

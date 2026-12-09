@@ -29,13 +29,15 @@ def convert(converter, directory, text, report=True, name="output"):
 
 
 def report_rows(output):
-    """name -> (range, wildcard, base, bits, offset) for every field row of the report."""
+    """name -> (range, wildcard, encoding, bits, offset) for every field row of the report; the
+    encoding is "base <value>", "dictionary (<n> values)" or "renumber (<n> values)"."""
     rows = {}
     for line in output.splitlines():
-        match = re.fullmatch(r"(\w+)\s+(\d+\.\.\d+|none)\s+(yes|no)\s+(\d+)\s+(\d+)\s+(\d+)", line)
+        match = re.fullmatch(r"(\w+)\s+(\d+\.\.\d+|none)\s+(yes|no)\s+(base \d+|(?:dictionary|renumber) \(\d+ values\))"
+                             r"\s+(\d+)\s+(\d+)", line)
         if match:
-            name, numeric_range, wildcard, base, bits, offset = match.groups()
-            rows[name] = (numeric_range, wildcard, int(base), int(bits), int(offset))
+            name, numeric_range, wildcard, encoding, bits, offset = match.groups()
+            rows[name] = (numeric_range, wildcard, encoding, int(bits), int(offset))
     return rows
 
 
@@ -51,14 +53,14 @@ def test_report_leaves_the_legacy_binary_unchanged(converter, tmp_path):
 def test_report_lists_ranges_widths_and_offsets(converter, tmp_path):
     reported, _ = convert(converter, tmp_path, SCHEDULE)
     assert reported.returncode == 0, reported.stderr
-    # (range, wildcard, base, bits); fields are packed in this order from offset 0.
+    # (range, wildcard, encoding, bits); fields are packed in this order from offset 0.
     expected = {
-        "depcnt": ("0..1", "no", 0, 1), "type": ("1..3", "no", 1, 2),
-        "peer": ("1..1", "yes", 0, 2), "size": ("8..2000", "no", 8, 11),
-        "tag": ("42..42", "yes", 42, 1), "cpu": ("0..2", "no", 0, 2),
-        "nic": ("0..1", "no", 0, 1), "nDep": ("0..1", "no", 0, 1),
-        "depIx": ("0..1", "no", 0, 1), "nSDep": ("0..1", "no", 0, 1),
-        "sDepIx": ("0..1", "no", 0, 1),
+        "depcnt": ("0..1", "no", "base 0", 1), "type": ("1..3", "no", "base 1", 2),
+        "peer": ("1..1", "yes", "base 0", 2), "size": ("8..2000", "no", "base 8", 11),
+        "tag": ("42..42", "yes", "base 42", 1), "cpu": ("0..2", "no", "base 0", 2),
+        "nic": ("0..1", "no", "base 0", 1), "nDep": ("0..1", "no", "base 0", 1),
+        "depIx": ("0..1", "no", "base 0", 1), "nSDep": ("0..1", "no", "base 0", 1),
+        "sDepIx": ("0..1", "no", "base 0", 1),
     }
     offsets = [0]
     for row in expected.values():
@@ -90,8 +92,8 @@ def test_keeps_boundary_values(converter, tmp_path):
                 .replace("tag 42 cpu 2 nic 1", "tag 4294967294 cpu 255 nic 255"))
     result, _ = convert(converter, tmp_path, boundary)
     assert result.returncode == 0, result.stderr
-    assert re.search(r"^size\s+8\.\.18446744073709551615\s+no\s+8\s+64\s+", result.stdout, re.M), result.stdout
-    assert re.search(r"^tag\s+4294967294\.\.4294967294\s+yes\s+4294967294\s+1\s+", result.stdout, re.M), result.stdout
+    assert re.search(r"^size\s+8\.\.18446744073709551615\s+no\s+base 8\s+64\s+", result.stdout, re.M), result.stdout
+    assert re.search(r"^tag\s+4294967294\.\.4294967294\s+yes\s+base 4294967294\s+1\s+", result.stdout, re.M), result.stdout
 
 
 @pytest.mark.parametrize("text, index_bits", [
@@ -104,7 +106,7 @@ def test_sizes_indices_for_the_largest_rank(converter, tmp_path, text, index_bit
     assert f"Proposed root/dependency node indices: {index_bits} bits each" in result.stdout
 
 
-# Without --custom-fields, the converter loads the project configuration, also from another
+# Without --config, the converter loads the project configuration, also from another
 # working directory. An empty rank works with any project declarations.
 def test_uses_the_project_configuration_by_default(converter, tmp_path):
     source = tmp_path / "default_config.goal"
@@ -114,9 +116,9 @@ def test_uses_the_project_configuration_by_default(converter, tmp_path):
     assert "nodes: 0" in result.stdout
 
 
-def test_requires_an_explicit_custom_field_file_to_exist(converter, tmp_path):
+def test_requires_an_explicit_configuration_to_exist(converter, tmp_path):
     source = tmp_path / "input.goal"
     source.write_text("num_ranks 1\nrank 0 {\n}\n")
-    result = converter(source, tmp_path / "missing.bin", fields=tmp_path / "absent.toml", check=False)
+    result = converter(source, tmp_path / "missing.bin", config=tmp_path / "absent.toml", check=False)
     assert result.returncode != 0
-    assert "Cannot open custom fields TOML" in result.stderr
+    assert "Cannot open converter configuration TOML" in result.stderr

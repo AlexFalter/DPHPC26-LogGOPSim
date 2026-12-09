@@ -189,4 +189,46 @@ inline FieldValue get_node_field_value(
     throw std::invalid_argument("Unknown standard node field");
 }
 
+// A parsed rank as a RankView. Rejects dependents that are not nodes of this rank.
+class GoalRankView {
+public:
+    explicit GoalRankView(const Goal& goal) : goal_(goal), nodes_(goal.GetNodes()) {}
+
+    [[nodiscard]] const Goal& get_goal() const { return goal_; }
+    [[nodiscard]] std::uint32_t get_node_count() const { return static_cast<std::uint32_t>(nodes_.size()); }
+    [[nodiscard]] std::uint32_t get_dependency_count() const { return goal_.GetDependencyCount(); }
+    [[nodiscard]] std::uint32_t get_root_count() const { return goal_.GetRootCount(); }
+    [[nodiscard]] FieldValue get_operation_value(std::uint32_t node, FieldId id) const {
+        return get_node_field_value(get_node(node), id, 0);
+    }
+    [[nodiscard]] FieldValue get_custom_value(std::uint32_t node, std::size_t custom) const {
+        return get_node(node).custom_values.at(custom);
+    }
+    [[nodiscard]] std::uint32_t get_finish_dependent_count(std::uint32_t node) const {
+        return static_cast<std::uint32_t>(get_node(node).finish_dependents.size());
+    }
+    [[nodiscard]] std::uint32_t get_start_dependent_count(std::uint32_t node) const {
+        return static_cast<std::uint32_t>(get_node(node).start_dependents.size());
+    }
+    [[nodiscard]] std::uint32_t get_dependent(std::uint32_t node, std::uint32_t position) const {
+        const auto& parsed = get_node(node);
+        const auto finish = parsed.finish_dependents.size();
+        const auto* dependent = position < finish ? parsed.finish_dependents[position]
+                                                  : parsed.start_dependents.at(position - finish);
+        if (!dependent || dependent->node_index >= nodes_.size() || nodes_[dependent->node_index] != dependent)
+            throw std::invalid_argument("Dependency points outside its rank");
+        return dependent->node_index;
+    }
+
+private:
+    const Goal& goal_;
+    decltype(std::declval<const Goal&>().GetNodes()) nodes_;
+
+    [[nodiscard]] const Node& get_node(std::uint32_t node) const {
+        const auto* parsed = nodes_[node];
+        if (!parsed) throw std::invalid_argument("Rank contains a null node");
+        return *parsed;
+    }
+};
+
 } // namespace traceschema

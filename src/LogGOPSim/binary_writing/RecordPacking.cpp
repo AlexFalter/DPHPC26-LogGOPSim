@@ -31,7 +31,7 @@ void RecordPacker::pack(std::span<const FieldValue> values, std::span<std::byte>
     for (std::size_t index = 0; index < schema_.fields.size(); ++index) {
         const auto& field = schema_.fields[index];
         bit_packing::write_bits(bytes, field.bit_offset, field.bit_width,
-                                field.offset_encoding.encode(values[index]));
+                                field.encoding.encode(values[index]));
     }
 }
 

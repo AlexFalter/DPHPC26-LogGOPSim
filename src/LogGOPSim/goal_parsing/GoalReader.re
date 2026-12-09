@@ -1,7 +1,7 @@
 #include <map>
 #include <unordered_map>
 #include <unordered_set>
-#include "goal_parsing/CustomFields.hpp"
+#include "conversion/ConverterConfig.hpp"
 #include <stdexcept>
 #include <string>
 #include <limits>

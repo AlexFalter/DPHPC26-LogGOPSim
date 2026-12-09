@@ -49,15 +49,17 @@ The trace pipeline lives under `src/LogGOPSim/`:
 
 | Directory | Responsibility |
 |---|---|
-| `goal_parsing/` | Parse GOAL rank graphs and TOML field declarations; collect trace statistics. |
+| `goal_parsing/` | Parse GOAL rank graphs, sequentially or in parallel. |
+| `conversion/` | The converter's passes: configuration, the rank interface they share (`RankView`), reading ranks from the text or the temporary file, trace statistics and the encoding choice. |
 | `binary_writing/` | Pack individual records and rank graphs, and write the binary trace. |
 | `binary_reading/` | Access mapped binary traces and decode fields for consumers. |
 | `trace_format/` | Shared types, layouts, encodings, binary metadata, and bit/byte helpers. |
 | `simulators/` | Simulator adapters and simulator-specific execution code. |
 
 `txt2bin.cpp` coordinates GOAL parsing, layout construction, and binary writing.
-The two parsing passes use the same `GoalReader`; simulator adapters use the
-binary reader. Both sides use the definitions in `trace_format/`.
+Its passes see each rank through `conversion/RankView.hpp`, whether parsed from the text
+or read back from the temporary file; simulator adapters use the binary reader. Both sides
+use the definitions in `trace_format/`.
 
 Each simulator runs as its own program. `simulators/loggopsim/LogGOPSim.cpp`
 contains LogGOPSim's `main`, command-line setup and event loop; its adapter
@@ -88,13 +90,34 @@ Writing the self-describing format
 ./txt2bin -i example.goal -o example.sd.bin --format self-describing --report-schema
 ```
 
-This reads the input twice: first to infer field ranges and widths, then to write
-the header, rank table, packed records, dependencies and roots. The first pass keeps
-one rank's graph per thread (see below), the second one rank's graph at a time. Custom fields are loaded automatically from
-`config/custom_fields.toml`; declare their names/types there and supply their
-values on each GOAL operation. Their ranges are inferred from those values.
-Use `--custom-fields <file>` to read the declarations from another file. If the
-default file does not exist, no custom fields are declared.
+This takes two passes over the input (three when `auto` may pick a dictionary, see below):
+first to infer field ranges and widths, then to write the header, rank table, packed records,
+dependencies and roots. Only the first pass parses the GOAL text; it keeps the parsed ranks in
+a temporary file, which the later passes read (see [Reading the input](#reading-the-input)).
+
+`config/txt2bin.toml` configures the conversion (`--config <file>` reads another file; without
+the default file, all defaults apply and no custom fields are declared). Its `[[custom]]`
+entries declare custom fields by name and type; every GOAL operation then supplies their
+values, from which their ranges are inferred. Its `[standard]` table chooses encodings for
+standard fields by name, and a custom field's `encoding` property chooses its own; fields
+without one use `--encoding` (default `auto`). The file documents each choice:
+
+- `offset` stores value − minimum.
+- `dictionary` stores the value's index among the field's distinct values, which the header
+  lists bit-packed relative to the smallest one.
+- `renumber` stores the same index but the header lists no values, so readers get the index
+  itself (0, 1, 2, …). Only custom fields and `tag` can use it, since only equality and order
+  survive.
+- `auto` picks offset or dictionary per field: a dictionary when the bits it saves over all
+  nodes exceed its header entries. The first pass estimates each field's number of distinct
+  values in constant memory (HyperLogLog, 4 KiB per field). Fields that may gain even for a
+  count three standard errors below the estimate collect their values in another pass, and
+  the exact count then decides. Collecting stops for a field whose values exceed its share of
+  a quarter of the physical memory (split among threads and fields); that field uses offset
+  encoding, and the schema report names it. Table lookups cost no measurable decode time (see
+  `prefers_dictionary` in `conversion/TraceAnalysis.cpp`), so they carry no penalty.
+
+`depcnt` and `type` cannot use a dictionary or renumbered codes.
 
 The simulator detects both formats automatically:
 
@@ -102,17 +125,34 @@ The simulator detects both formats automatically:
 ./LogGOPSim -f example.sd.bin
 ```
 
-### Parallel first pass
+### Reading the input
 
-The first pass (parsing and field statistics, plus writing for legacy output) runs on
-several OpenMP threads. The input is memory-mapped and split after each rank block's
-closing brace; each thread parses whole ranks and keeps its own statistics, which are
-merged at the end. Legacy ranks are still written in rank order. Output bytes, reports
-and error messages are identical to a sequential pass; when several ranks are invalid,
-the error of the lowest rank is reported. Use `--threads N` (or `OMP_NUM_THREADS`) to
-choose the thread count; inputs that cannot be mapped, such as pipes, are read
-sequentially. Each thread holds one rank's graph at a time. Unlike the sequential reader,
-the parallel one rejects a second `num_ranks` declaration with a different value.
+Parsing dominates conversion time, so only the first pass parses the GOAL text. It stores
+each parsed rank in a temporary file, offset-encoded with that rank's own value ranges, and
+the later passes read the ranks from there. The file is about as large as an offset-encoded
+output (plus a few bytes per field and rank) and is deleted when `txt2bin` exits, also after a
+crash. The `[conversion]` table of the configuration chooses where it goes
+(`temporary_directory`, default: the output's directory; avoid directories held in memory,
+such as a tmpfs `/tmp`) or turns it off (`reparse = true` parses the text in every pass
+instead). Both ways write identical output. If the file cannot
+be created or written, `txt2bin` warns and parses the text again in the later passes; piped
+input, which can be read only once, needs the file. `--report-schema` states how the input
+was read.
+
+Every pass runs on several OpenMP threads, one rank at a time per thread. The input is
+memory-mapped and split after each rank block's closing brace; each thread parses whole
+ranks and keeps its own statistics, which are merged at the end. The writing pass packs
+ranks in parallel and writes them in rank order, as does the legacy writer. Output bytes,
+reports and error messages are identical to a sequential pass; when several ranks are
+invalid, the error of the lowest rank is reported. Use `--threads N` (or `OMP_NUM_THREADS`)
+to choose the thread count; inputs that cannot be mapped, such as pipes, are parsed
+sequentially. Each thread holds one rank at a time. Unlike the sequential reader, the
+parallel one rejects a second `num_ranks` declaration with a different value. Ranks are the
+unit of work, so a trace uses at most as many threads as it has ranks.
+
+The build requires OpenMP unless configured with `-DLOGGOPSIM_OPENMP=OFF`, which builds a
+serial `txt2bin`. Apple's compilers ship without it: install `libomp` with Homebrew, which
+CMake then finds by itself, or point `OpenMP_ROOT` at another installation.
 
 `first_pass_bench GOAL_FILE THREADS REPETITIONS` times this pass alone; `THREADS=0`
 selects the sequential reader for comparison.

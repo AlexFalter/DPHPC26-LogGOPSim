@@ -9,9 +9,8 @@ namespace traceschema {
 void SelfDescribingTraceReader::check_peer_range() const {
     for (const auto& field : get_selected_fields()) {
         if (field.field != FieldIdentity{FieldId::Peer}) continue;
-        const auto& encoding = field.offset_encoding;
         if (field.type != FieldType::UnsignedInteger || (file_.get_rank_count() != 0 &&
-            std::get<std::uint64_t>(encoding.decode(encoding.maximum_offset)) >= file_.get_rank_count()))
+            std::get<std::uint64_t>(field.encoding.get_maximum()) >= file_.get_rank_count()))
             throw std::invalid_argument("Peer range exceeds rank count");
     }
 }
@@ -33,8 +32,7 @@ std::uint64_t SelfDescribingTraceReader::decrement_dependency_count(std::uint32_
 }
 
 std::uint64_t SelfDescribingTraceReader::get_resource_count(FieldIdentity identity) const {
-    const auto& encoding = require_unsigned_field(identity).offset_encoding;
-    const auto maximum = std::get<std::uint64_t>(encoding.decode(encoding.maximum_offset));
+    const auto maximum = std::get<std::uint64_t>(require_unsigned_field(identity).encoding.get_maximum());
     if (maximum == std::numeric_limits<std::uint64_t>::max())
         throw std::invalid_argument("Resource count exceeds uint64 capacity");
     return maximum + 1;

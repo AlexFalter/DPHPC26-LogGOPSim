@@ -3,7 +3,7 @@
 #include "binary_writing/LegacyTraceWriter.hpp"
 #include "binary_writing/TraceWriter.hpp"
 #include "goal_parsing/Goal.hpp"
-#include "goal_parsing/TraceAnalysis.hpp"
+#include "conversion/TraceAnalysis.hpp"
 
 #include <gtest/gtest.h>
 

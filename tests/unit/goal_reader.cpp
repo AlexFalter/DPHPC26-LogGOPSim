@@ -1,8 +1,8 @@
 #include "TestHelpers.hpp"
 #include "binary_writing/RecordPacking.hpp"
-#include "goal_parsing/CustomFields.hpp"
+#include "conversion/ConverterConfig.hpp"
 #include "goal_parsing/GoalReader.hpp"
-#include "goal_parsing/TraceAnalysis.hpp"
+#include "conversion/TraceAnalysis.hpp"
 
 #include <gtest/gtest.h>
 
@@ -95,9 +95,9 @@ void read_all(const std::string& path, const std::vector<traceschema::FieldValue
 
 std::vector<traceschema::FieldValueInfo> gpu_and_priority() {
     std::istringstream declarations(
-        "[[fields]]\nname = 'gpu_id'\ntype = 'unsigned'\n"
-        "[[fields]]\nname = 'priority'\ntype = 'signed'\n");
-    return traceschema::read_custom_fields(declarations);
+        "[[custom]]\nname = 'gpu_id'\ntype = 'unsigned'\n"
+        "[[custom]]\nname = 'priority'\ntype = 'signed'\n");
+    return traceschema::read_converter_config(declarations).custom_fields;
 }
 
 } // namespace

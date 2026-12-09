@@ -1,7 +1,7 @@
-[[fields]]
+[[custom]]
 name = "gpu_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "priority"
 type = "signed"

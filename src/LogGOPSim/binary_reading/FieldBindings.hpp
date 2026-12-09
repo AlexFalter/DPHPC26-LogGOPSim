@@ -48,16 +48,17 @@ void validate_field_bindings(std::span<const FieldBinding<Output>> bindings,
                              std::span<const FieldStorageInfo> fields) {
     for (std::size_t index = 0; index < bindings.size(); ++index) {
         const auto& binding = bindings[index];
-        if (fields[index].offset_encoding.has_wildcard && !binding.wildcard_destination)
+        if (fields[index].encoding.has_wildcard() && !binding.wildcard_destination)
             throw std::invalid_argument("Missing wildcard destination for '" +
                 schema_helpers::get_field_label(binding.requirement.field) + "'");
         if (binding.wildcard_destination) {
-            const auto& encoding = fields[index].offset_encoding;
-            const auto maximum = encoding.decode(encoding.maximum_offset);
+            const auto& encoding = fields[index].encoding;
+            const auto minimum = encoding.get_minimum();
+            const auto maximum = encoding.get_maximum();
             const auto& sentinel = *binding.wildcard_destination;
             const bool collision = schema_helpers::visit_field_type(fields[index].type, [&]<class Value> {
                 const auto number = std::get<Value>(sentinel);
-                return number >= std::get<Value>(encoding.value_base) && number <= std::get<Value>(maximum);
+                return number >= std::get<Value>(minimum) && number <= std::get<Value>(maximum);
             });
             if (collision)
                 throw std::invalid_argument("Numeric range collides with wildcard destination for '" +

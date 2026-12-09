@@ -1,12 +1,9 @@
 #include "goal_parsing/ParallelGoalReader.hpp"
+#include "conversion/RankTasks.hpp"
 
 #include <algorithm>
-#include <atomic>
-#include <condition_variable>
 #include <cstdio>
 #include <exception>
-#include <limits>
-#include <mutex>
 #include <stdexcept>
 #include <system_error>
 
@@ -15,9 +12,6 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#ifdef _OPENMP
-#include <omp.h>
-#endif
 
 namespace {
 
@@ -53,14 +47,6 @@ std::size_t find_block_end(std::string_view text, std::size_t position) {
         if (close < position) close = text.find('}', position);
     }
     return npos;
-}
-
-int get_thread_number() {
-#ifdef _OPENMP
-    return omp_get_thread_num();
-#else
-    return 0;
-#endif
 }
 
 // Prints a syntax error's source excerpt, as the sequential reader does, then rethrows.
@@ -111,12 +97,7 @@ bool ParallelGoalReader::supports(const std::string& path) {
 }
 
 int ParallelGoalReader::get_thread_count(int threads) {
-    if (threads > 0) return threads;
-#ifdef _OPENMP
-    return omp_get_max_threads();
-#else
-    return 1;
-#endif
+    return rank_tasks::get_thread_count(threads);
 }
 
 ParallelGoalReader::ParallelGoalReader(const std::string& path,
@@ -181,79 +162,25 @@ std::unique_ptr<Goal> ParallelGoalReader::read_rank(std::uint32_t rank) {
 void ParallelGoalReader::read_all(int threads, const RankCallbacks& callbacks) {
     // Blocks past the last closing brace are all the incomplete tail; parsing it once
     // reports the same error the sequential reader hits there.
-    const auto count = static_cast<std::int64_t>(
-        std::min<std::size_t>(num_ranks_, block_ends_.size() + 1));
-
-    // Ranks above the lowest failure so far are skipped; ranks below it still run, so the
-    // reported error is the first one in rank order, as in a sequential pass.
-    std::atomic<std::uint32_t> first_failure{std::numeric_limits<std::uint32_t>::max()};
-    std::mutex error_mutex;
-    std::exception_ptr error;
-    const auto fail = [&](std::uint32_t rank) {
-        const std::lock_guard lock(error_mutex);
-        if (rank < first_failure.load()) {
-            error = std::current_exception();
-            first_failure.store(rank);
-        }
-    };
-    const auto skipped = [&](std::uint32_t rank) {
-        return rank > first_failure.load(std::memory_order_relaxed);
-    };
-    const auto parse = [&](std::uint32_t rank) -> std::unique_ptr<Goal> {
-        if (skipped(rank)) return nullptr;
-        try {
-            auto graph = read_rank(rank);
-            if (callbacks.analyse) callbacks.analyse(get_thread_number(), *graph);
-            return graph;
-        } catch (...) {
-            fail(rank);
-            return nullptr;
-        }
-    };
-    const auto finish = [&](std::uint32_t rank, Goal* graph) {
-        if (!graph || !callbacks.finish || skipped(rank)) return;
-        try {
-            callbacks.finish(*graph);
-        } catch (...) {
-            fail(rank);
-        }
-    };
-
-    const int team = get_thread_count(threads);
-    if (callbacks.finish_in_rank_order) {
-        // Each rank waits until the previous one is finished. Waiting threads sleep: with
-        // `omp ordered` they spin, and when every core runs a thread the spinning starves the
-        // thread that writes. Ranks are handed out in order, so the previous rank is always
-        // already being processed by another thread.
-        std::mutex order_mutex;
-        std::condition_variable order_changed;
-        std::int64_t next_to_finish = 0;
-        #pragma omp parallel for schedule(dynamic, 1) num_threads(team)
-        for (std::int64_t rank = 0; rank < count; ++rank) {
-            auto graph = parse(static_cast<std::uint32_t>(rank));
-            {
-                std::unique_lock lock(order_mutex);
-                order_changed.wait(lock, [&] { return next_to_finish == rank; });
-            }
-            // Only this rank can pass the wait until next_to_finish advances.
-            finish(static_cast<std::uint32_t>(rank), graph.get());
-            {
-                const std::lock_guard lock(order_mutex);
-                ++next_to_finish;
-            }
-            order_changed.notify_all();
-        }
-    } else {
-        #pragma omp parallel for schedule(dynamic, 1) num_threads(team)
-        for (std::int64_t rank = 0; rank < count; ++rank) {
-            auto graph = parse(static_cast<std::uint32_t>(rank));
-            if (graph && callbacks.finish) {
-                #pragma omp critical(parallel_goal_reader_finish)
-                finish(static_cast<std::uint32_t>(rank), graph.get());
-            }
-        }
+    const auto count = static_cast<std::uint32_t>(std::min<std::size_t>(num_ranks_, block_ends_.size() + 1));
+    // Each rank's graph lives from its parse until it is finished.
+    std::vector<std::unique_ptr<Goal>> graphs(count);
+    try {
+        rank_tasks::run(
+            count, threads,
+            [&](std::uint32_t rank, int thread) {
+                auto graph = read_rank(rank);
+                if (callbacks.analyse) callbacks.analyse(thread, *graph);
+                if (callbacks.finish) graphs[rank] = std::move(graph);
+            },
+            callbacks.finish ? std::function<void(std::uint32_t)>([&](std::uint32_t rank) {
+                const auto graph = std::move(graphs[rank]);
+                callbacks.finish(*graph);
+            }) : std::function<void(std::uint32_t)>{},
+            callbacks.finish_in_rank_order);
+    } catch (...) {
+        rethrow_reported(std::current_exception());
     }
-    if (error) rethrow_reported(error);
     if (count < num_ranks_)
         throw std::invalid_argument("Unexpected end of input: missing rank or closing bracket");
 }

@@ -1,31 +1,31 @@
-[[fields]]
+[[custom]]
 name = "gpu_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "communicator_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "channel_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "sequence_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "message_kind"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "chunk_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "stream_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "peer_gpu_id"
 type = "unsigned"

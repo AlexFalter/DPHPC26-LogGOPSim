@@ -60,19 +60,19 @@ def build_dir(request):
 @pytest.fixture(scope="session")
 def plain_fields():
     """No custom fields, for plain GOAL traces."""
-    return DATA / "empty_custom_fields.toml"
+    return DATA / "empty_fields.toml"
 
 
 @pytest.fixture(scope="session")
 def custom_fields():
     """gpu_id and priority."""
-    return DATA / "converter_custom_fields.toml"
+    return DATA / "converter_fields.toml"
 
 
 @pytest.fixture(scope="session")
 def atlahs_fields():
     """The eight ATLAHS message-identity fields."""
-    return DATA / "atlahs_custom_fields.toml"
+    return DATA / "atlahs_fields.toml"
 
 
 @pytest.fixture(scope="session")

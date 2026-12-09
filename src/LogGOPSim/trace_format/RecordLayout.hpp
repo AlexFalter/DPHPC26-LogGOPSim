@@ -2,18 +2,44 @@
 #define LOGGOPSIM_RECORDLAYOUT_HPP
 
 #include "trace_format/FieldIdentity.hpp"
-#include "trace_format/OffsetEncoding.hpp"
+#include "trace_format/FieldEncoding.hpp"
 
+#include <array>
 #include <concepts>
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
 namespace traceschema {
+
+// How a field's encoding is chosen. Dictionary and Renumber need distinct_values; Auto lets
+// TraceAnalysis pick offset or dictionary, whichever stores the trace in fewer bits, and is
+// offset without trace statistics. The chosen encoding is a FieldEncoding.
+enum class EncodingMode : std::uint8_t { Auto, Offset, Dictionary, Renumber };
+
+// Configuration spells the modes in lower case: "auto", "offset", "dictionary", "renumber".
+[[nodiscard]] EncodingMode parse_encoding_mode(std::string_view name);
+[[nodiscard]] std::string get_encoding_mode_name(EncodingMode mode);
+// The mode a chosen encoding corresponds to: Offset, Dictionary or Renumber.
+[[nodiscard]] EncodingMode get_encoding_mode(const FieldEncoding& encoding);
+
+// Whether a field may use a mode. Not a dictionary for the dependency count, which the simulators
+// decrement in place and so must store the count itself, nor for the three operation types, which
+// need two bits either way. Renumbered codes keep only equality and order of the values, so only
+// custom fields, whose meaning the user knows, and tags, which are only matched, use them.
+[[nodiscard]] bool can_use_encoding(const FieldIdentity& field, EncodingMode mode);
+// Throws std::invalid_argument naming the field unless it can use mode; returns mode.
+EncodingMode require_encoding(const FieldIdentity& field, EncodingMode mode);
+
+// How each standard field's encoding is chosen, indexed by FieldId - 1.
+using StandardEncodingModes = std::array<EncodingMode, standard_fields.size()>;
+// Every standard field uses mode where it can, and Auto otherwise.
+[[nodiscard]] StandardEncodingModes create_standard_encoding_modes(EncodingMode mode);
 
 // Information about one field across the trace, not a single node value.
 // Used to choose its width, offset, and encoding.
@@ -24,6 +50,10 @@ struct FieldValueInfo {
     std::optional<std::uint32_t> width; // nullopt = infer; explicit widths: 1..64 bits.
     // Reserve maximum_offset + 1 for ANY; requires a known numeric range.
     bool has_wildcard = false;
+    // Only modes that can_use_encoding allows.
+    EncodingMode encoding = EncodingMode::Offset;
+    // Dictionary fields: the distinct values observed, as 64-bit patterns in any order.
+    std::vector<std::uint64_t> distinct_values;
 
     [[nodiscard]] static FieldValueInfo create_standard(
         FieldId id, std::optional<std::uint32_t> requested_width = std::nullopt,
@@ -61,7 +91,7 @@ struct FieldStorageInfo {
     FieldType type;
     std::uint32_t bit_width; // Bits occupied by the value in the trace record.
     std::uint64_t bit_offset; // Relative to the beginning of each node record.
-    OffsetEncoding offset_encoding; // Store value - value_base as unsigned.
+    FieldEncoding encoding;
 };
 
 struct RecordLayout {
@@ -84,9 +114,12 @@ struct RecordLayout {
 // Reassign offsets consecutively and pad the record to a whole byte.
 [[nodiscard]] RecordLayout create_packed_schema(std::vector<FieldStorageInfo> fields);
 
-// Resolve supplied ranges or built-in Type/Peer bounds; a range is required even
-// with an explicit width, so every resulting field has a known offset encoding.
-// Checks explicit widths too. num_ranks = 0 means unknown.
+// The offset encoding build_record_layout gives a field: its supplied range, or the built-in
+// Type/Peer bounds. num_ranks = 0 means unknown.
+[[nodiscard]] OffsetEncoding create_offset_encoding(const FieldValueInfo& input, std::uint64_t num_ranks);
+
+// Offset fields use create_offset_encoding, so a range is required even with an explicit width;
+// dictionary fields use distinct_values. Checks explicit widths too. num_ranks = 0 means unknown.
 // Does not scan trace data or validate actual values.
 [[nodiscard]] RecordLayout build_record_layout(const std::vector<FieldValueInfo>& fields,
                            std::uint64_t num_ranks = 0);

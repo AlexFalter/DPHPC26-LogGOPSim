@@ -114,18 +114,19 @@ inline std::vector<traceschema::FieldValue> decode_record(
             if ((std::to_integer<unsigned>(bytes[position / 8]) >> (position % 8)) & 1u)
                 code |= std::uint64_t{1} << bit;
         }
-        const auto& encoding = field.offset_encoding;
         FieldValue value;
-        if (code > encoding.maximum_offset) {
-            if (!encoding.has_wildcard || encoding.maximum_offset == UINT64_MAX || code != encoding.maximum_offset + 1)
-                throw std::invalid_argument("Invalid reference field code");
+        if (code > field.encoding.get_maximum_code()) {
+            if (field.encoding.get_wildcard_code() != code) throw std::invalid_argument("Invalid reference field code");
             value = Wildcard{};
+        } else if (const auto* dictionary = field.encoding.get_dictionary()) {
+            value = integer_from_bits(field.type, (*dictionary->values)[code]);
         } else if (field.type == FieldType::UnsignedInteger) {
+            const auto& encoding = *field.encoding.get_offset();
             const auto base = std::get<std::uint64_t>(encoding.value_base);
             if (code > UINT64_MAX - base) throw std::invalid_argument("Reference unsigned overflow");
             value = base + code;
         } else {
-            const auto base = std::get<std::int64_t>(encoding.value_base);
+            const auto base = std::get<std::int64_t>(field.encoding.get_offset()->value_base);
             if (code > std::uint64_t{INT64_MAX} - static_cast<std::uint64_t>(base))
                 throw std::invalid_argument("Reference signed overflow");
             value = std::bit_cast<std::int64_t>(static_cast<std::uint64_t>(base) + code);
