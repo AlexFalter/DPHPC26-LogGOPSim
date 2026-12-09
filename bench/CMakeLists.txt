@@ -19,10 +19,10 @@ endif()
 find_program(BENCH_PYTHON NAMES python3 REQUIRED)
 set(BENCH_TRACE_DIR "${CMAKE_CURRENT_BINARY_DIR}/traces")
 set(BENCH_TRACE_FILES)
-# add_bench_trace(name pattern ranks [VARY wide|atlahs])
+# add_bench_trace(name pattern ranks [VARY wide|sparse|atlahs])
 function(add_bench_trace name pattern ranks)
   cmake_parse_arguments(TRACE "" "VARY" "" ${ARGN})
-  set(fields "${PROJECT_SOURCE_DIR}/../tests/data/empty_custom_fields.toml")
+  set(fields "${PROJECT_SOURCE_DIR}/../tests/data/empty_fields.toml")
   set(goal "${BENCH_TRACE_DIR}/${name}.goal")
   set(generated "${goal}")
   set(vary_command)
@@ -32,7 +32,7 @@ function(add_bench_trace name pattern ranks)
                              ${generated} ${goal}
                      COMMAND ${CMAKE_COMMAND} -E remove ${generated})
     if(TRACE_VARY STREQUAL "atlahs")
-      set(fields "${PROJECT_SOURCE_DIR}/../tests/data/atlahs_custom_fields.toml")
+      set(fields "${PROJECT_SOURCE_DIR}/../tests/data/atlahs_fields.toml")
     endif()
   endif()
   set(legacy "${BENCH_TRACE_DIR}/${name}.legacy.bin")
@@ -41,14 +41,14 @@ function(add_bench_trace name pattern ranks)
   set(legacy_command)
   if(NOT TRACE_VARY STREQUAL "atlahs") # the legacy format has no custom fields
     list(APPEND outputs ${legacy})
-    set(legacy_command COMMAND $<TARGET_FILE:txt2bin> -i ${goal} -o ${legacy} --format legacy --custom-fields ${fields})
+    set(legacy_command COMMAND $<TARGET_FILE:txt2bin> -i ${goal} -o ${legacy} --format legacy --config ${fields})
   endif()
   add_custom_command(OUTPUT ${outputs}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${BENCH_TRACE_DIR}
     COMMAND $<TARGET_FILE:schedgen> --ptrn ${pattern} --commsize ${ranks} -o ${generated}
     ${vary_command}
     ${legacy_command}
-    COMMAND $<TARGET_FILE:txt2bin> -i ${goal} -o ${packed} --format self-describing --custom-fields ${fields}
+    COMMAND $<TARGET_FILE:txt2bin> -i ${goal} -o ${packed} --config ${fields}
     COMMAND ${CMAKE_COMMAND} -E remove ${goal}
     DEPENDS schedgen txt2bin ${CMAKE_CURRENT_SOURCE_DIR}/traces/vary_fields.py
     COMMENT "Generating benchmark trace ${name}"
@@ -62,6 +62,7 @@ add_bench_trace(dissem_16k dissemination 16384)
 add_bench_trace(ring_256 allreduce_ring 256)
 add_bench_trace(alltoall_256 linear_alltoall 256)
 add_bench_trace(wide_64k binomialtreebcast 65536 VARY wide)
+add_bench_trace(sparse_64k binomialtreebcast 65536 VARY sparse)
 add_bench_trace(atlahs_64k binomialtreebcast 65536 VARY atlahs)
 add_custom_target(bench_traces DEPENDS ${BENCH_TRACE_FILES})
 

@@ -32,7 +32,7 @@ def main():
     build = args.build_dir.resolve()
     output = (args.output or build / "bench/results/writing/conversion.json").resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
-    fields = REPOSITORY / "tests/data/empty_custom_fields.toml"
+    fields = REPOSITORY / "tests/data/empty_fields.toml"
     results = {name: {kind: {"samples_ms": []} for kind in FORMATS} for name in SCENARIOS}
     with tempfile.TemporaryDirectory(prefix="conversion-", dir=output.parent) as directory:
         scratch = Path(directory)
@@ -46,7 +46,7 @@ def main():
             destination = scratch / f"{name}.{kind}.bin"
             start = time.perf_counter_ns()
             subprocess.run([build / "txt2bin", "-i", inputs[name], "-o", destination,
-                            "--format", FORMATS[kind], "--custom-fields", fields],
+                            "--format", FORMATS[kind], "--config", fields],
                            check=True, stdout=subprocess.DEVNULL)
             elapsed_ms = (time.perf_counter_ns() - start) / 1e6
             return elapsed_ms, destination.stat().st_size

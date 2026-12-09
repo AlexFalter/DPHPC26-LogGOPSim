@@ -36,6 +36,7 @@ that favours a different runner:
 | `ring_256` | `allreduce_ring`, 256 ranks | 261,120 | long dependency chains |
 | `alltoall_256` | `linear_alltoall`, 256 ranks | 130,560 | no dependencies, many peers |
 | `wide_64k` | `bcast_64k`, `vary_fields.py wide` | 131,070 | no constant fields; random 64-bit sizes and tags, CPUs and NICs up to 255 |
+| `sparse_64k` | `bcast_64k`, `vary_fields.py sparse` | 131,070 | few distinct but widely spread sizes, tags, CPUs and NICs, as in recorded MPI traces: what dictionaries are for |
 | `atlahs_64k` | `bcast_64k`, `vary_fields.py atlahs` | 131,070 | ATLAHS message identities: 19 fields per node instead of 11, read with the ATLAHS adapter; no legacy file |
 
 A new scenario is one `add_bench_trace` line in `CMakeLists.txt`. Their plans are compiled into
