@@ -1,6 +1,5 @@
 #include <map>
 #include <unordered_map>
-#include <unordered_set>
 #include "conversion/ConverterConfig.hpp"
 #include <stdexcept>
 #include <string>
@@ -43,12 +42,13 @@ typedef struct Scanner {
 	int			rank;
 	uint32_t 	num_ranks;
 	Goal*		schedule;
-	std::map<std::string, goalop_t> idtbl;
+	std::unordered_map<std::string, goalop_t> idtbl;
 } Scanner;
 
+// One statement. The scanner reuses it for every statement, so that reading one allocates
+// nothing once the strings and the custom values have grown to size.
 typedef struct Item {
     std::vector<std::optional<traceschema::FieldValue>> custom_values;
-    std::unordered_set<std::string> attributes;
     std::string attribute;
 	char type;
 	std::string label1;
@@ -58,6 +58,18 @@ typedef struct Item {
 	uint64_t tag;
 	uint64_t cpu;
 	uint64_t nic;
+    // Whether the statement gave cpu, nic or tag; a custom field was given if its value is set.
+    bool has_cpu, has_nic, has_tag;
+
+    void reset(std::size_t custom_field_count) {
+        custom_values.assign(custom_field_count, std::nullopt);
+        attribute.clear();
+        label1.clear();
+        label2.clear();
+        type = 0;
+        size = target = tag = cpu = nic = 0;
+        has_cpu = has_nic = has_tag = false;
+    }
 } Item;
 
 enum OpTypes {
@@ -148,21 +160,31 @@ static std::string add_label(const uchar* start, const uchar* end) {
 
 static void set_attribute(Scanner* scanner, Item& item, std::string_view text) {
     const auto& name = item.attribute;
-    if (!item.attributes.insert(name).second)
-        throw std::invalid_argument("Duplicate attribute '" + name + "'");
+    // Marks the attribute as given; a second one is an error.
+    const auto give = [&](bool& given) {
+        if (given) throw std::invalid_argument("Duplicate attribute '" + name + "'");
+        given = true;
+    };
     const auto parse_unsigned = [&] {
         return std::get<std::uint64_t>(traceschema::schema_helpers::parse_field_value(
             traceschema::FieldType::UnsignedInteger, text, name));
     };
-    if (name == "cpu") item.cpu = parse_unsigned();
-    else if (name == "nic") item.nic = parse_unsigned();
-    else if (name == "tag" && item.type != LoclOp)
+    if (name == "cpu") {
+        give(item.has_cpu);
+        item.cpu = parse_unsigned();
+    } else if (name == "nic") {
+        give(item.has_nic);
+        item.nic = parse_unsigned();
+    } else if (name == "tag" && item.type != LoclOp) {
+        give(item.has_tag);
         item.tag = text == "-1" ? Node::any_tag : parse_unsigned();
-    else {
+    } else {
         const auto* found = scanner->fields->find(name);
         if (!found)
             throw std::invalid_argument("Unknown operation attribute '" + name + "'");
         const auto index = *found;
+        if (item.custom_values[index])
+            throw std::invalid_argument("Duplicate attribute '" + name + "'");
         item.custom_values[index] = traceschema::schema_helpers::parse_field_value(
             scanner->fields->get_fields()[index].type, text, name);
     }
@@ -225,8 +247,7 @@ s_0:
 	s->tok = cursor;
 	state = 0;
 
-	item = Item{};
-    item.custom_values.resize(s->fields->get_fields().size());
+	item.reset(s->fields->get_fields().size());
 
 /*!re2c
 	re2c:indent:top = 2;

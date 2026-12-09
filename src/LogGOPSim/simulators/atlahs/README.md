@@ -84,7 +84,7 @@ Every operation, including calculations, carries all eight. Sends and receives u
 ```sh
 build/txt2bin \
   -i src/LogGOPSim/simulators/atlahs/examples/two_rank_four_gpu.goal \
-  -o /tmp/gpu-example.bin --format self-describing
+  -o /tmp/gpu-example.bin
 
 build/atlahs-htsim/datacenter/htsim_ndp \
   -goal /tmp/gpu-example.bin \
@@ -108,7 +108,7 @@ The NCCL generator writes the explicit fields when given `--explicit-fields`. It
 
 build/txt2bin \
   -i /tmp/generated-goal/InterNode_MicroEvents_Dependency.goal \
-  -o /tmp/generated.bin --format self-describing \
+  -o /tmp/generated.bin \
   --config tests/data/atlahs_fields.toml
 ```
 

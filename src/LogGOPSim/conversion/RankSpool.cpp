@@ -3,14 +3,8 @@
 #include "goal_parsing/Goal.hpp"
 #include "trace_format/BinaryIO.hpp"
 
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <unistd.h>
-
 #include <algorithm>
 #include <bit>
-#include <cerrno>
-#include <cstring>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -24,11 +18,6 @@ namespace {
 
 using StoredField = SpooledRankView::StoredField;
 constexpr auto& stored_standard_fields = SpooledRankView::stored_standard_fields;
-
-[[noreturn]] void throw_file_error(std::string_view action, const std::filesystem::path& directory) {
-    const std::string reason = std::strerror(errno);
-    throw std::runtime_error(std::string(action) + " the temporary file in " + directory.string() + ": " + reason);
-}
 
 // Where each standard field is in storage order, by FieldId; none for fields that are not stored.
 constexpr auto stored_positions = [] {
@@ -149,19 +138,8 @@ std::uint64_t get_byte_count(std::uint64_t bits) { return round_up_to_byte(bits)
 
 RankSpool::RankSpool(const std::filesystem::path& directory, std::span<const FieldValueInfo> custom_fields,
                      int threads, std::size_t write_block_bytes)
-    : directory_(directory), write_block_bytes_(write_block_bytes),
-      buffers_(static_cast<std::size_t>(std::max(threads, 1))) {
+    : file_(directory), write_block_bytes_(write_block_bytes), buffers_(static_cast<std::size_t>(std::max(threads, 1))) {
     for (const auto& field : custom_fields) custom_types_.push_back(field.type);
-    auto pattern = (directory_ / "txt2bin-ranks-XXXXXX").string();
-    file_ = mkstemp(pattern.data());
-    if (file_ < 0) throw_file_error("Cannot create", directory_);
-    // Unlinked right away, so that the file disappears with its descriptor, whatever happens.
-    std::filesystem::remove(pattern);
-}
-
-RankSpool::~RankSpool() {
-    if (mapping_) munmap(const_cast<std::byte*>(mapping_), static_cast<std::size_t>(size_bytes_.load()));
-    if (file_ >= 0) close(file_);
 }
 
 void RankSpool::append(const Goal& graph, int thread) {
@@ -247,16 +225,7 @@ void RankSpool::append(const Goal& graph, int thread) {
 void RankSpool::write(ThreadBuffer& buffer) {
     if (buffer.bytes.empty()) return;
     // Threads reserve their blocks in completion order and write them independently.
-    const auto offset = size_bytes_.fetch_add(buffer.bytes.size());
-    for (std::size_t written = 0; written < buffer.bytes.size();) {
-        const auto result = pwrite(file_, buffer.bytes.data() + written, buffer.bytes.size() - written,
-                                   static_cast<off_t>(offset + written));
-        if (result < 0) {
-            if (errno == EINTR) continue;
-            throw_file_error("Cannot write", directory_);
-        }
-        written += static_cast<std::size_t>(result);
-    }
+    const auto offset = file_.append(buffer.bytes);
     {
         const std::lock_guard lock(extents_mutex_);
         for (const auto& [rank, extent] : buffer.ranks) {
@@ -274,20 +243,23 @@ void RankSpool::finish_writing() {
     for (auto& buffer : buffers_) write(buffer);
     buffers_ = {};
     finished_ = true;
-    const auto size = size_bytes_.load();
-    if (size == 0) return;
-    void* mapping = mmap(nullptr, static_cast<std::size_t>(size), PROT_READ, MAP_PRIVATE, file_, 0);
-    if (mapping == MAP_FAILED) throw_file_error("Cannot map", directory_);
-    mapping_ = static_cast<const std::byte*>(mapping);
+    mapping_ = FileMapping(file_);
 }
 
-SpooledRankView RankSpool::load(std::uint32_t rank) const {
+std::span<const std::byte> RankSpool::get_stored(std::uint32_t rank) const {
     // The extents no longer change once writing finished.
     if (!finished_) throw std::logic_error("The spool is still being written");
     if (rank >= extents_.size() || !extents_[rank]) throw std::logic_error("Rank was not spooled");
     const auto& extent = *extents_[rank];
-    return SpooledRankView(std::span(mapping_ + extent.offset, static_cast<std::size_t>(extent.size)),
-                           custom_types_.size());
+    return mapping_.get_bytes().subspan(static_cast<std::size_t>(extent.offset), static_cast<std::size_t>(extent.size));
+}
+
+SpooledRankView RankSpool::load(std::uint32_t rank) const {
+    return SpooledRankView(get_stored(rank), custom_types_.size());
+}
+
+std::uint32_t RankSpool::get_node_count(std::uint32_t rank) const {
+    return StoredReader(get_stored(rank)).read_count(); // A rank's stored bytes start with its node count.
 }
 
 SpooledRankView::SpooledRankView(std::span<const std::byte> stored, std::size_t custom_count) {

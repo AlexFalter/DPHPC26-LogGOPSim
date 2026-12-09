@@ -31,12 +31,25 @@ class RankPacker {
 public:
     RankPacker(RecordLayout layout, std::uint32_t node_index_bits,
                std::span<const FieldValueInfo> custom_fields = {});
-    // Instantiated for GoalRankView and SpooledRankView.
+    // A whole rank: allocate, then pack_nodes over all nodes and pack_dependencies. The
+    // templates are instantiated for GoalRankView, SpooledRankView and ScannedRankView.
     template<RankView View>
     [[nodiscard]] PackedRankData pack(const View& rank);
-    // Also check that every node carries one value per declared custom field.
-    [[nodiscard]] PackedRankData pack(const GoalRankView& rank);
     [[nodiscard]] PackedRankData pack(const Goal& graph);
+
+    // A rank can also be packed in parts, on several threads with a packer each: allocate its
+    // bytes once, then pack its dependency lists and roots, and ranges of its nodes that cover
+    // each node once, in any order and concurrently. Each part writes bytes of its own.
+    template<RankView View>
+    [[nodiscard]] PackedRankData allocate(const View& rank) const;
+    // Also check that every node carries one value per declared custom field.
+    [[nodiscard]] PackedRankData allocate(const GoalRankView& rank) const;
+    // The records of these nodes.
+    template<RankView View>
+    void pack_nodes(const View& rank, NodeRange nodes, PackedRankData& packed);
+    // The dependency appendix and the root indices.
+    template<RankView View>
+    void pack_dependencies(const View& rank, PackedRankData& packed) const;
     [[nodiscard]] const RecordLayout& get_layout() const { return record_packer_.get_layout(); }
 
 private:

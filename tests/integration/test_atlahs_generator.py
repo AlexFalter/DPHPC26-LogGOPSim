@@ -143,7 +143,7 @@ def test_explicit_traces_simulate_like_legacy(atlahs_generator, converter, atlah
         if mode == "legacy":
             converter(goal, binary, format="legacy")
         else:
-            atlahs_converter(goal, binary, format="self-describing")
+            atlahs_converter(goal, binary)
         original = binary.read_bytes()
         output = simulate_ndp(htsim, topology, binary, cwd=tmp_path).stdout
         times[mode] = finishing_times(output, ranks=2)

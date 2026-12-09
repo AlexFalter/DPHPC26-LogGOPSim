@@ -1,11 +1,11 @@
 #ifndef LOGGOPSIM_RANKSPOOL_HPP
 #define LOGGOPSIM_RANKSPOOL_HPP
 
+#include "conversion/TemporaryFile.hpp"
 #include "trace_format/FieldTypes.hpp"
 #include "trace_format/RecordLayout.hpp"
 
 #include <array>
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -28,16 +28,14 @@ class SpooledRankView;
 //
 // Storing and loading a rank cost no system call each, which matters for traces of many small
 // ranks: every thread collects its ranks in a buffer that is written in large blocks, and once
-// written, the file is mapped into memory, so a loaded rank refers to the mapping. The file is
-// unlinked as soon as it is created, so it disappears when the spool is destroyed, also after a
-// crash.
+// written, the file is mapped into memory, so a loaded rank refers to the mapping. The file
+// disappears when the spool is destroyed, also after a crash (see TemporaryFile).
 class RankSpool {
 public:
     // custom_fields: the declarations, in order. append is called on threads 0..threads - 1, each
     // of which writes its ranks once they fill write_block_bytes.
     RankSpool(const std::filesystem::path& directory, std::span<const FieldValueInfo> custom_fields, int threads,
               std::size_t write_block_bytes = std::size_t{1} << 20);
-    ~RankSpool();
     RankSpool(const RankSpool&) = delete;
     RankSpool& operator=(const RankSpool&) = delete;
 
@@ -48,7 +46,9 @@ public:
     void finish_writing();
     // A stored rank, valid as long as the spool. Thread-safe.
     [[nodiscard]] SpooledRankView load(std::uint32_t rank) const;
-    [[nodiscard]] std::uint64_t get_size_bytes() const { return size_bytes_.load(); }
+    // A stored rank's node count, without loading it. Thread-safe.
+    [[nodiscard]] std::uint32_t get_node_count(std::uint32_t rank) const;
+    [[nodiscard]] std::uint64_t get_size_bytes() const { return file_.get_size(); }
 
 private:
     struct Extent {
@@ -60,18 +60,17 @@ private:
         std::vector<std::byte> bytes;
         std::vector<std::pair<std::uint32_t, Extent>> ranks;
     };
-    int file_ = -1;
-    std::filesystem::path directory_;
+    TemporaryFile file_;
     std::vector<FieldType> custom_types_;
     std::size_t write_block_bytes_;
     std::vector<ThreadBuffer> buffers_;
-    std::atomic<std::uint64_t> size_bytes_{0};
     std::mutex extents_mutex_;
     std::vector<std::optional<Extent>> extents_; // By rank.
     bool finished_ = false;
-    const std::byte* mapping_ = nullptr;
+    FileMapping mapping_;
 
     void write(ThreadBuffer& buffer);
+    [[nodiscard]] std::span<const std::byte> get_stored(std::uint32_t rank) const;
 };
 
 // A spooled rank as a RankView. It refers to the spool's mapped file.
@@ -96,6 +95,9 @@ public:
         return static_cast<std::uint32_t>(decode_unsigned(get_standard_field(FieldId::StartDependentsCount), node));
     }
     [[nodiscard]] std::uint32_t get_dependent(std::uint32_t node, std::uint32_t position) const;
+    [[nodiscard]] std::uint64_t get_first_dependent_entry(std::uint32_t node) const {
+        return decode_unsigned(get_standard_field(FieldId::FinishDependentsIndex), node);
+    }
 
     // The standard fields a spooled rank stores, in storage order: all but the start dependents'
     // list index, which follows from the finish dependents'.

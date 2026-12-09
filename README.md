@@ -68,14 +68,14 @@ executable and calls the same binary reader through `AtlahsAdapter`. Generate
 and convert the GOAL workload first, then invoke the desired simulator on the
 binary file. Node decoding takes place inside that simulator process.
 
-Inspecting a proposed schema
-============================
+Inspecting a proposed schema for legacy output
+==============================================
 
 ```sh
-./txt2bin -i example.goal -o example.bin --report-schema
+./txt2bin -i example.goal -o example.bin --format legacy --report-schema
 ```
 
-This still writes the legacy binary. After conversion, it prints observed field
+This writes the legacy binary. After conversion, it prints observed field
 ranges, wildcard presence, value bases, suggested widths/bit offsets, and the
 proposed padded node record size. Numeric values are proposed as unsigned offsets
 from each field’s minimum; a field with the same value on every node uses no bits. Statistics are gathered in the normal pass, keeping one rank's graph
@@ -87,7 +87,7 @@ Writing the self-describing format
 =================================
 
 ```sh
-./txt2bin -i example.goal -o example.sd.bin --format self-describing --report-schema
+./txt2bin -i example.goal -o example.sd.bin --report-schema
 ```
 
 This takes two passes over the input (three when `auto` may pick a dictionary, see below):
@@ -127,17 +127,67 @@ The simulator detects both formats automatically:
 
 ### Reading the input
 
-Parsing dominates conversion time, so only the first pass parses the GOAL text. It stores
-each parsed rank in a temporary file, offset-encoded with that rank's own value ranges, and
-the later passes read the ranks from there. The file is about as large as an offset-encoded
-output (plus a few bytes per field and rank) and is deleted when `txt2bin` exits, also after a
-crash. The `[conversion]` table of the configuration chooses where it goes
-(`temporary_directory`, default: the output's directory; avoid directories held in memory,
-such as a tmpfs `/tmp`) or turns it off (`reparse = true` parses the text in every pass
-instead). Both ways write identical output. If the file cannot
-be created or written, `txt2bin` warns and parses the text again in the later passes; piped
-input, which can be read only once, needs the file. `--report-schema` states how the input
-was read.
+The configuration file says what the output holds (encodings and custom fields); command-line
+options say how a run executes, which never changes the output bytes. Self-describing output
+takes two or three passes over the input, and `--read` chooses how they read it:
+
+| `--read` | What happens | Costs |
+|---|---|---|
+| `auto` (default) | `scan-cpu`, or `parse-once` if the input cannot be scanned (for example a pipe, or lines the scan does not read) or its columns could need more than a quarter of the physical memory. Falling back does not warn. | Those of the mode it picks. |
+| `parse-once` | The first pass parses the text and keeps each parsed rank in a temporary file, offset-encoded with that rank's own value ranges; the later passes read it. | Disk about the size of an offset-encoded output; one rank per thread in memory. Works for pipes. |
+| `parse-each-pass` | Every pass parses the text. | No file, but two or three parses; needs a regular file. |
+| `scan-cpu` | The first pass scans the text on all CPU threads into columns of the whole trace; every pass reads the ranks from them. | The columns stay in memory (about 0.9 GB for a 1 GB trace); the fastest way for traces with few, large ranks. |
+| `scan-gpu` | The same scan on the GPU (Metal or CUDA). | As `scan-cpu`, plus a GPU. |
+
+Parsing runs one rank per thread, so a trace with fewer ranks than cores leaves cores idle; the
+scan splits the work by line instead. The scan reads the common forms of GOAL lines; for any
+other input, including invalid input and pipes, `txt2bin` parses once instead (with a warning
+when `scan-cpu` or `scan-gpu` was asked for), so the output and the errors stay those of the
+parser. The temporary file goes next to the output
+unless `--temporary-directory` says otherwise (avoid directories held in memory, such as a tmpfs
+`/tmp`). It is deleted when `txt2bin` exits, also after a crash. If it cannot be created or
+written, `txt2bin` warns and parses the text again in the later passes; piped input, which can be
+read only once, then fails. `--report-schema` states how the input was read. Legacy output takes
+a single pass, which parses.
+
+The GPU scan runs on Metal (macOS) or CUDA, chosen at build time by `LOGGOPSIM_GPU_SCAN`
+(`AUTO`, `METAL`, `CUDA` or `OFF`; `AUTO` takes Metal on macOS, else CUDA if `nvcc` is found).
+The kernels are in `conversion/goal_scan/ScanKernels.h`, shared by the CPU and both GPU APIs.
+
+#### Testing the GPU scan on a CUDA machine
+
+The CUDA backend is built when CMake finds `nvcc`; `-DLOGGOPSIM_GPU_SCAN=CUDA` makes a missing
+`nvcc` an error instead of a silent build without the scan. It compiles for the GPU of the
+build machine (CMake 3.24+, otherwise for compute capabilities 7.0,
+8.0 and 9.0; set `CMAKE_CUDA_ARCHITECTURES` to change that).
+
+```bash
+cmake -S src -B build -DLOGGOPSIM_GPU_SCAN=CUDA        # prints "txt2bin GPU scan: CUDA"
+cmake --build build --target txt2bin schedgen test_rank_source test_converter_config -j
+# Unit tests (scanned ranks equal parsed ones) and the integration test (output equal to
+# parsing, and the input really was scanned on CPU threads and the GPU):
+ctest --test-dir build -R "Scan|ScannedLines|RankSource|ConverterConfig" --output-on-failure
+ctest --test-dir build -L gpu --output-on-failure
+# Per-pass times of each way to read the input (--read), on a generated or a recorded trace:
+build/schedgen --ptrn binomialtreebcast --commsize 65536 -o /tmp/bcast_64k.goal
+python3 bench/traces/vary_fields.py sparse /tmp/bcast_64k.goal /tmp/sparse_64k.goal
+python3 bench/writing/conversion_passes.py /tmp/sparse_64k.goal --threads 1,8
+python3 bench/writing/conversion_passes.py InterNode_MicroEvents_Dependency.goal \
+    --config tests/data/atlahs_fields.toml --threads 1,8
+```
+
+On the student cluster, `cluster/run.sh [GOAL]` does all of this from your machine. It needs an
+SSH host alias `student-cluster` for `student-cluster.inf.ethz.ch`. It copies the checkout to
+`~/LogGOPSim` there and, once, installs the tools the cluster lacks (gengetopt, re2c, Graphviz
+and pytest) into a conda-forge environment, `~/loggopsim-env` (`cluster/setup.sh`). Then it
+runs `cluster/job.sh` on an RTX 5060 Ti node (Slurm account `dphpc`), which builds with CUDA,
+runs the tests above, times the passes on sparse_64k and, if given, on GOAL, a trace on the
+cluster such as the Llama recording, and prints the results.
+
+A unit test that prints `[  SKIPPED ]` with "no GPU scan" means the build or the machine has
+no usable GPU; the integration test and the benchmark fail in that case instead of passing
+silently. If txt2bin warns that the GPU scan failed, the warning says why (e.g. no CUDA GPU,
+or a CUDA error).
 
 Every pass runs on several OpenMP threads, one rank at a time per thread. The input is
 memory-mapped and split after each rank block's closing brace; each thread parses whole
@@ -157,7 +207,7 @@ CMake then finds by itself, or point `OpenMP_ROOT` at another installation.
 `first_pass_bench GOAL_FILE THREADS REPETITIONS` times this pass alone; `THREADS=0`
 selects the sequential reader for comparison.
 
-Omit `--format` or use `--format legacy` to retain the original output format. Legacy output omits custom
+Use `--format legacy` to write the original output format instead. Legacy output omits custom
 values and prints a warning when they are declared. Keep the input unchanged
 between passes, and use a different output file. A failure while writing may
 leave partial output.

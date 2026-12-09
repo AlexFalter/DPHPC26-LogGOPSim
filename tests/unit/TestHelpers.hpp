@@ -30,20 +30,20 @@ inline auto RejectsWith(std::string text) {
 
 // A file in GoogleTest's temporary directory, named after the running test and removed when the
 // object goes out of scope. Pass contents to create it, or leave it for the code under test.
-class TemporaryFile {
+class TestFile {
 public:
-    explicit TemporaryFile(const std::string& contents = {}, bool create = true) : path_(make_path()) {
+    explicit TestFile(const std::string& contents = {}, bool create = true) : path_(make_path()) {
         if (!create) return;
         std::ofstream output(path_, std::ios::binary);
         output << contents;
         if (!output) throw std::runtime_error("Cannot write " + path_);
     }
-    ~TemporaryFile() {
+    ~TestFile() {
         std::error_code ignored;
         std::filesystem::remove(path_, ignored);
     }
-    TemporaryFile(const TemporaryFile&) = delete;
-    TemporaryFile& operator=(const TemporaryFile&) = delete;
+    TestFile(const TestFile&) = delete;
+    TestFile& operator=(const TestFile&) = delete;
 
     [[nodiscard]] const std::string& path() const { return path_; }
 

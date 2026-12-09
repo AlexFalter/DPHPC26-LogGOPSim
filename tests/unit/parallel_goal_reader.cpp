@@ -7,13 +7,12 @@
 
 #include <gtest/gtest.h>
 
-#include <algorithm>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-using test_helpers::TemporaryFile;
+using test_helpers::TestFile;
 using Fields = std::vector<traceschema::FieldValueInfo>;
 
 namespace {
@@ -64,7 +63,7 @@ Result read_sequential(const std::string& path, const Fields& fields) {
     return result;
 }
 
-Result read_parallel(const std::string& path, const Fields& fields, int threads, bool ordered) {
+Result read_parallel(const std::string& path, const Fields& fields, int threads) {
     Result result;
     try {
         ParallelGoalReader reader(path, fields);
@@ -73,7 +72,6 @@ Result read_parallel(const std::string& path, const Fields& fields, int threads,
         reader.read_all(threads, {
             .analyse = [&](int thread, const Goal& graph) { partial.at(thread).observe_rank(graph); },
             .finish = [&](Goal& graph) { result.ranks.push_back(describe(graph)); },
-            .finish_in_rank_order = ordered,
         });
         traceschema::TraceAnalysis statistics(fields);
         for (const auto& part : partial) statistics.merge(part);
@@ -85,22 +83,15 @@ Result read_parallel(const std::string& path, const Fields& fields, int threads,
 }
 
 void expect_same_as_sequential(const std::string& text, const Fields& fields = {}) {
-    TemporaryFile input(text);
+    TestFile input(text);
     const auto expected = read_sequential(input.path(), fields);
     for (const int threads : {1, 2, 3, 8}) {
-        for (const bool ordered : {false, true}) {
-            SCOPED_TRACE("threads=" + std::to_string(threads) + (ordered ? ", ordered" : ""));
-            auto actual = read_parallel(input.path(), fields, threads, ordered);
-            EXPECT_EQ(actual.error, expected.error);
-            // Ordered finishing stops at the failing rank, like the sequential pass.
-            if (ordered) EXPECT_EQ(actual.ranks, expected.ranks);
-            if (!expected.error.empty()) continue;
-            EXPECT_EQ(actual.statistics, expected.statistics);
-            auto sorted = expected.ranks;
-            std::ranges::sort(sorted);
-            std::ranges::sort(actual.ranks);
-            EXPECT_EQ(actual.ranks, sorted);
-        }
+        SCOPED_TRACE("threads=" + std::to_string(threads));
+        const auto actual = read_parallel(input.path(), fields, threads);
+        EXPECT_EQ(actual.error, expected.error);
+        // Ranks finish in rank order and stop at the failing rank, like the sequential pass.
+        EXPECT_EQ(actual.ranks, expected.ranks);
+        if (expected.error.empty()) EXPECT_EQ(actual.statistics, expected.statistics);
     }
 }
 
@@ -198,11 +189,11 @@ TEST(ParallelGoalReader, ReportsSameStructuralErrors) {
 // The sequential reader would apply a second declaration to later ranks; the parallel
 // reader parses ranks independently and rejects a changed value.
 TEST(ParallelGoalReader, RejectsChangedNumRanks) {
-    TemporaryFile changed("num_ranks 2\nrank 0 {\n}\nnum_ranks 3\nrank 1 {\n}\n");
-    EXPECT_EQ(read_parallel(changed.path(), {}, 2, false).error,
+    TestFile changed("num_ranks 2\nrank 0 {\n}\nnum_ranks 3\nrank 1 {\n}\n");
+    EXPECT_EQ(read_parallel(changed.path(), {}, 2).error,
         "num_ranks is redeclared with a different value inside the schedule");
-    TemporaryFile same("num_ranks 2\nrank 0 {\n}\nnum_ranks 2\nrank 1 {\n}\n");
-    EXPECT_EQ(read_parallel(same.path(), {}, 2, false).error, "");
+    TestFile same("num_ranks 2\nrank 0 {\n}\nnum_ranks 2\nrank 1 {\n}\n");
+    EXPECT_EQ(read_parallel(same.path(), {}, 2).error, "");
 }
 
 TEST(ParallelGoalReader, SupportsOnlyRegularFiles) {

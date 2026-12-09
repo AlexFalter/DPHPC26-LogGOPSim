@@ -162,17 +162,19 @@ def output(tmp_path):
     return tmp_path / "output.bin"
 
 
-def test_legacy_is_the_default_format(convert, output):
+def test_self_describing_is_the_default_format(convert, output):
     convert(SCHEDULE)
     default = output.read_bytes()
-    convert(SCHEDULE, format="legacy")
+    convert(SCHEDULE, format="self-describing")
     assert output.read_bytes() == default
+    convert(SCHEDULE, format="legacy")
+    assert output.read_bytes() != default
 
 
 def test_stores_the_legacy_graph(convert, output):
-    convert(SCHEDULE)
+    convert(SCHEDULE, format="legacy")
     legacy = decode_legacy(output.read_bytes())
-    convert(SCHEDULE, format="self-describing")
+    convert(SCHEDULE)
     packed, _, index_bits = decode_self_describing(output.read_bytes())
     assert_same_graphs(legacy, packed)
     assert index_bits == 2
@@ -182,9 +184,9 @@ def test_stores_the_legacy_graph(convert, output):
 
 # Every field that can use a dictionary uses one; depcnt and type stay offset-encoded.
 def test_stores_the_legacy_graph_in_dictionaries(convert, output):
-    convert(SCHEDULE)
+    convert(SCHEDULE, format="legacy")
     legacy = decode_legacy(output.read_bytes())
-    convert(SCHEDULE, "--encoding", "dictionary", format="self-describing")
+    convert(SCHEDULE, "--encoding", "dictionary")
     packed, fields, _ = decode_self_describing(output.read_bytes())
     assert_same_graphs(legacy, packed)
     offset = [field[0] for field in fields if field[6] is None]
@@ -196,106 +198,106 @@ SPARSE_SIZES = "num_ranks 1\nrank 0 {\n" + "".join(f"l{i}: calc {1 << (10 * (i %
 
 # Auto estimates the distinct sizes in the first pass and collects them in a second one.
 def test_auto_collects_dictionaries_in_another_pass(convert, output):
-    result = convert(SPARSE_SIZES, "--report-schema", "--progress", format="self-describing")
+    result = convert(SPARSE_SIZES, "--report-schema", "--progress")
     assert "collected dictionaries of rank 1/1" in result.stdout and "Three passes" in result.stdout
     _, fields, _ = decode_self_describing(output.read_bytes())
     assert {field[0]: field for field in fields}["size"][6] == [1, 1 << 10, 1 << 20, 1 << 30]
-    result = convert(SPARSE_SIZES, "--report-schema", "--encoding", "offset", format="self-describing")
+    result = convert(SPARSE_SIZES, "--report-schema", "--encoding", "offset")
     assert "Two passes" in result.stdout
     assert all(field[6] is None for field in decode_self_describing(output.read_bytes())[1])
 
 
-def write_config(directory, text):
-    config = directory / "txt2bin.toml"
-    config.write_text(text)
-    return config
-
-
-# By default the first pass keeps the parsed ranks in a temporary file next to the output, which
-# the later passes read; reparse = true parses the text in every pass instead. Both write the same
+# --read=parse-once keeps the parsed ranks in a temporary file next to the output, which the later
+# passes read; --read=parse-each-pass parses the text in every pass instead. Both write the same
 # bytes, and the temporary file is gone afterwards.
 def test_parses_the_input_once_or_in_every_pass(convert, output, tmp_path):
-    result = convert(SPARSE_SIZES, "--report-schema", format="self-describing")
+    result = convert(SPARSE_SIZES, "--report-schema", "--read", "parse-once")
     assert "Input parsed once; the other 2 passes read the parsed ranks from a temporary file" in result.stdout
     parsed_once = output.read_bytes()
-    reparse = write_config(tmp_path, "[conversion]\nreparse = true\n")
-    result = convert(SPARSE_SIZES, "--report-schema", format="self-describing", config=reparse)
-    assert "Input parsed in each of the 3 passes (reparse = true)." in result.stdout
+    result = convert(SPARSE_SIZES, "--report-schema", "--read", "parse-each-pass")
+    assert "Input parsed in each of the 3 passes (--read=parse-each-pass)." in result.stdout
     assert output.read_bytes() == parsed_once
     assert not list(tmp_path.glob("txt2bin-ranks-*"))
 
 
 def test_keeps_the_parsed_ranks_in_the_configured_directory(convert, output, tmp_path):
-    convert(SCHEDULE, format="self-describing")
+    convert(SCHEDULE)
     reference = output.read_bytes()
     directory = tmp_path / "scratch"
     directory.mkdir()
-    config = write_config(tmp_path, f'[conversion]\ntemporary_directory = "{directory}"\n')
-    result = convert(SCHEDULE, "--report-schema", format="self-describing", config=config)
+    result = convert(SCHEDULE, "--report-schema", "--read", "parse-once", "--temporary-directory", str(directory))
     assert "Input parsed once" in result.stdout and output.read_bytes() == reference
     assert not list(directory.iterdir())
 
 
+# Only parsing once keeps a temporary file, so only it takes a directory for it.
+@pytest.mark.parametrize("options", [["--read", "parse-each-pass"], ["--format", "legacy"]])
+def test_rejects_a_temporary_directory_without_a_temporary_file(convert, tmp_path, options):
+    result = convert(SCHEDULE, "--temporary-directory", str(tmp_path), *options, success=False)
+    assert "--temporary-directory needs" in result.stderr, result.stderr
+
+
 # Without a usable temporary directory, a regular file is parsed again in every pass.
 def test_parses_again_when_the_temporary_file_fails(convert, output, tmp_path):
-    convert(SCHEDULE, format="self-describing")
+    convert(SCHEDULE)
     reference = output.read_bytes()
-    config = write_config(tmp_path, f'[conversion]\ntemporary_directory = "{tmp_path / "absent"}"\n')
-    result = convert(SCHEDULE, "--report-schema", format="self-describing", config=config)
-    assert "Warning: Cannot create the temporary file in" in result.stderr
+    result = convert(SCHEDULE, "--report-schema", "--read", "parse-once", "--temporary-directory", str(tmp_path / "absent"))
+    assert "Warning: Cannot create a temporary file in" in result.stderr
     assert "later passes parse the input again instead" in result.stderr
-    assert "as the temporary file failed: Cannot create the temporary file" in result.stdout
+    assert "as the temporary file failed: Cannot create a temporary file" in result.stdout
     assert output.read_bytes() == reference
 
 
 # A pipe can be read only once: the later passes need the temporary file.
 def test_converts_piped_input(converter, convert, output, tmp_path):
-    convert(SPARSE_SIZES, format="self-describing")
+    convert(SPARSE_SIZES)
     reference = output.read_bytes()
     piped = tmp_path / "piped.bin"
-    converter("/dev/stdin", piped, format="self-describing", input=SPARSE_SIZES)
+    converter("/dev/stdin", piped, input=SPARSE_SIZES)
     assert piped.read_bytes() == reference
-    for text, message in [("[conversion]\nreparse = true\n", "can be read only once"),
-                          (f'[conversion]\ntemporary_directory = "{tmp_path / "absent"}"\n',
-                           "the input is not a regular file, so it cannot be parsed again instead")]:
-        result = converter("/dev/stdin", piped, format="self-describing", config=write_config(tmp_path, text),
-                           input=SPARSE_SIZES, check=False)
+    for options, message in [(["--read", "parse-each-pass"], "can be read only once"),
+                             (["--temporary-directory", str(tmp_path / "absent")],
+                              "the input is not a regular file, so it cannot be parsed again instead")]:
+        result = converter("/dev/stdin", piped, *options, input=SPARSE_SIZES, check=False)
         assert result.returncode != 0 and message in result.stderr, result.stderr
+    # A scan needs a regular file too, so it parses the pipe once instead, with the same output.
+    result = converter("/dev/stdin", piped, "--read", "scan-cpu", "--report-schema", input=SPARSE_SIZES)
+    assert "The scan was given up: the input is not a regular file." in result.stdout
+    assert piped.read_bytes() == reference
     # Legacy output takes a single pass, so it needs no temporary file.
-    reparse = write_config(tmp_path, "[conversion]\nreparse = true\n")
-    converter("/dev/stdin", piped, config=reparse, input=SPARSE_SIZES)
-    convert(SPARSE_SIZES)
+    converter("/dev/stdin", piped, "--read", "parse-each-pass", format="legacy", input=SPARSE_SIZES)
+    convert(SPARSE_SIZES, format="legacy")
     assert piped.read_bytes() == output.read_bytes()
 
 
 def test_reads_standard_field_encodings(convert, output, tmp_path):
     config = tmp_path / "fields.toml"
     config.write_text('[standard]\nsize = "offset"\ntag = "dictionary"\n')
-    convert(SPARSE_SIZES, format="self-describing", config=config)
+    convert(SPARSE_SIZES, config=config)
     by_name = {field[0]: field for field in decode_self_describing(output.read_bytes())[1]}
     assert by_name["size"][6] is None and by_name["tag"][6] == [0]
     config.write_text('[standard]\ndepcnt = "dictionary"\n')
-    result = convert(SPARSE_SIZES, format="self-describing", config=config, success=False)
+    result = convert(SPARSE_SIZES, config=config, success=False)
     assert "'standard:depcnt' cannot use dictionary encoding" in result.stderr
 
 
 def test_stores_the_reference_graph(convert, output, reference_case):
     reference = (reference_case / "schedule.goal").read_text()
-    convert(reference)
+    convert(reference, format="legacy")
     legacy = decode_legacy(output.read_bytes())
-    convert(reference, format="self-describing")
+    convert(reference)
     assert_same_graphs(legacy, decode_self_describing(output.read_bytes())[0])
 
 
 def test_report_and_progress_leave_the_output_unchanged(convert, output):
-    reported = convert(SCHEDULE, "--report-schema", "--progress", format="self-describing")
+    reported = convert(SCHEDULE, "--report-schema", "--progress")
     with_report = output.read_bytes()
     # Auto stores size (8..1000, three values) in a dictionary, which takes another pass.
     for text in ["written to self-describing output", "Three passes", "analysed rank 3/3",
                  "collected dictionaries of rank 3/3", "written rank 3/3"]:
         assert text in reported.stdout
     assert "proposal only" not in reported.stdout
-    convert(SCHEDULE, format="self-describing")
+    convert(SCHEDULE)
     assert output.read_bytes() == with_report
 
 
@@ -308,8 +310,7 @@ def test_stores_custom_fields_in_declaration_order(convert, output, custom_field
         expected.append((gpu, priority))
         return f" priority {priority} gpu_id {gpu}"
 
-    result = convert(append_to_operations(SCHEDULE, attributes), "--report-schema",
-                     format="self-describing", config=custom_fields)
+    result = convert(append_to_operations(SCHEDULE, attributes), "--report-schema", config=custom_fields)
     assert "legacy output does not store" not in result.stderr
     ranks, fields, _ = decode_self_describing(output.read_bytes())
     assert [(node["gpu_id"], node["priority"]) for nodes, _, _ in ranks for node in nodes] == expected
@@ -324,7 +325,7 @@ rank 0 {
 l1: calc 0 gpu_id 0 priority -9223372036854775808
 l2: calc 18446744073709551615 priority 9223372036854775807 gpu_id 18446744073709551615
 }
-""", format="self-describing", config=custom_fields)
+""", config=custom_fields)
     ranks, fields, _ = decode_self_describing(output.read_bytes())
     nodes = ranks[0][0]
     assert nodes[0]["priority"] == -(1 << 63)
@@ -352,8 +353,7 @@ encoding = "dictionary"
         expected.append((next(streams), next(offsets)))
         return f" stream {expected[-1][0]} offset {expected[-1][1]}"
 
-    result = convert(append_to_operations(SCHEDULE, attributes), "--report-schema", "--encoding", "offset",
-                     format="self-describing", config=fields)
+    result = convert(append_to_operations(SCHEDULE, attributes), "--report-schema", "--encoding", "offset", config=fields)
     assert "dictionary (3 values)" in result.stdout and "dictionary (4 values)" in result.stdout
     ranks, decoded_fields, _ = decode_self_describing(output.read_bytes())
     assert [(node["stream"], node["offset"]) for nodes, _, _ in ranks for node in nodes] == expected
@@ -369,8 +369,7 @@ def test_stores_renumbered_fields_as_ranks(convert, output, tmp_path):
     fields.write_text('[[custom]]\nname = "stream"\ntype = "signed"\nencoding = "renumber"\n')
     streams = [1 << 40, -7, 1 << 40, 123456, -7]
     values = iter(streams)
-    result = convert(append_to_operations(SCHEDULE, lambda line: f" stream {next(values)}"), "--report-schema",
-                     format="self-describing", config=fields)
+    result = convert(append_to_operations(SCHEDULE, lambda line: f" stream {next(values)}"), "--report-schema", config=fields)
     assert "renumber (3 values)" in result.stdout
     ranks, decoded_fields, _ = decode_self_describing(output.read_bytes())
     order = sorted(set(streams))
@@ -380,18 +379,18 @@ def test_stores_renumbered_fields_as_ranks(convert, output, tmp_path):
 
 
 def test_requires_every_custom_field_on_every_operation(convert, custom_fields):
-    result = convert("num_ranks 1\nrank 0 {\nl1: calc 5 gpu_id 2\n}\n", format="self-describing",
+    result = convert("num_ranks 1\nrank 0 {\nl1: calc 5 gpu_id 2\n}\n",
                      config=custom_fields, success=False)
     assert "Missing custom field 'priority'" in result.stderr
 
 
 def test_writes_empty_ranks(convert, output):
-    convert("num_ranks 1\nrank 0 {\n}\n", format="self-describing")
+    convert("num_ranks 1\nrank 0 {\n}\n")
     assert decode_self_describing(output.read_bytes())[0] == [([], [], [])]
 
 
 def test_sizes_indices_for_the_node_count(convert, output):
-    convert("num_ranks 1\nrank 0 {\n" + "".join(f"l{i}: calc 1\n" for i in range(9)) + "}\n", format="self-describing")
+    convert("num_ranks 1\nrank 0 {\n" + "".join(f"l{i}: calc 1\n" for i in range(9)) + "}\n")
     ranks, _, index_bits = decode_self_describing(output.read_bytes())
     assert index_bits == 4
     assert ranks[0][2] == list(range(9))
@@ -403,7 +402,7 @@ def test_rejects_unknown_formats(convert):
 
 def test_failed_analysis_keeps_an_existing_output(convert, output):
     output.write_bytes(b"keep existing output")
-    convert(SCHEDULE.replace("calc 1000", "calc 18446744073709551616"), format="self-describing", success=False)
+    convert(SCHEDULE.replace("calc 1000", "calc 18446744073709551616"), success=False)
     assert output.read_bytes() == b"keep existing output"
 
 
@@ -415,6 +414,6 @@ def test_refuses_to_overwrite_its_input(converter, tmp_path, alias):
     if alias:
         output = tmp_path / "input-alias.goal"
         output.symlink_to(source)
-    result = converter(source, output, format="self-describing", check=False)
+    result = converter(source, output, check=False)
     assert result.returncode != 0
     assert source.read_text() == SCHEDULE

@@ -43,7 +43,9 @@ add_library(trace_schema STATIC
   LogGOPSim/conversion/HyperLogLog.cpp
   LogGOPSim/binary_writing/RecordPacking.cpp
   LogGOPSim/binary_writing/RankPacking.cpp
+  LogGOPSim/conversion/TemporaryFile.cpp
   LogGOPSim/conversion/RankSpool.cpp
+  LogGOPSim/conversion/goal_scan/ScannedTrace.cpp
   LogGOPSim/binary_writing/TraceWriter.cpp
   LogGOPSim/binary_writing/LegacyTraceWriter.cpp
   LogGOPSim/binary_reading/MappedTraceFile.cpp
@@ -128,6 +130,70 @@ add_library(goal_reader STATIC ${CMAKE_CURRENT_BINARY_DIR}/GoalReader.cpp
   LogGOPSim/conversion/RankSource.cpp)
 target_include_directories(goal_reader PUBLIC ${PROJECT_SOURCE_DIR}/LogGOPSim)
 target_link_libraries(goal_reader PUBLIC trace_schema)
+# txt2bin can scan GOAL text instead of parsing it (--read=scan-cpu or scan-gpu): on CPU threads,
+# which every build can, or on the GPU, with Metal on macOS or with CUDA. All three compile the
+# kernels in goal_scan/ScanKernels.h. For the GPU, AUTO picks Metal on macOS, else CUDA if nvcc is
+# found, else none.
+set(LOGGOPSIM_GPU_SCAN AUTO CACHE STRING "GPU API of txt2bin's GPU scan: AUTO, METAL, CUDA or OFF")
+set_property(CACHE LOGGOPSIM_GPU_SCAN PROPERTY STRINGS AUTO METAL CUDA OFF)
+set(gpu_scan_api ${LOGGOPSIM_GPU_SCAN})
+if(gpu_scan_api STREQUAL "AUTO")
+  if(APPLE)
+    set(gpu_scan_api METAL)
+  else()
+    include(CheckLanguage)
+    check_language(CUDA)
+    if(CMAKE_CUDA_COMPILER)
+      set(gpu_scan_api CUDA)
+    else()
+      set(gpu_scan_api OFF)
+    endif()
+  endif()
+endif()
+set(gpu_scan_source_dir ${CMAKE_CURRENT_SOURCE_DIR}/LogGOPSim/conversion/goal_scan)
+if(gpu_scan_api STREQUAL "METAL")
+  # The kernels are compiled at run time, so the build needs no Metal compiler; their source is
+  # embedded: ScanKernels.h, then the Metal entry points.
+  enable_language(OBJCXX)
+  set(metal_kernel_sources ${gpu_scan_source_dir}/ScanKernels.h ${gpu_scan_source_dir}/metal/ScanKernels.metal)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${metal_kernel_sources})
+  set(metal_kernel_source "")
+  foreach(source IN LISTS metal_kernel_sources)
+    file(READ ${source} content)
+    string(APPEND metal_kernel_source "${content}\n")
+  endforeach()
+  file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/gpu_scan/MetalScanKernelSource.hpp
+    CONTENT "// Generated from ScanKernels.h and metal/ScanKernels.metal.\ninline constexpr const char* metal_scan_kernel_source = R\"metal(@metal_kernel_source@)metal\";\n"
+    @ONLY)
+  add_library(gpu_scan_device STATIC ${gpu_scan_source_dir}/metal/MetalScanDevice.mm)
+  set_source_files_properties(${gpu_scan_source_dir}/metal/MetalScanDevice.mm
+    PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-fobjc-arc-exceptions")
+  target_include_directories(gpu_scan_device PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/gpu_scan)
+  target_link_libraries(gpu_scan_device PUBLIC "-framework Metal" "-framework Foundation")
+elseif(gpu_scan_api STREQUAL "CUDA")
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+      set(CMAKE_CUDA_ARCHITECTURES native)
+    else()
+      set(CMAKE_CUDA_ARCHITECTURES 70 80 90)
+    endif()
+  endif()
+  enable_language(CUDA)
+  find_package(CUDAToolkit REQUIRED)
+  add_library(gpu_scan_device STATIC ${gpu_scan_source_dir}/cuda/CudaScanDevice.cu)
+  # The device code needs only C++17, which every nvcc supports.
+  set_target_properties(gpu_scan_device PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON)
+  target_link_libraries(gpu_scan_device PUBLIC CUDA::cudart)
+elseif(gpu_scan_api STREQUAL "OFF")
+  add_library(gpu_scan_device STATIC ${gpu_scan_source_dir}/NoGpuScanDevice.cpp)
+else()
+  message(FATAL_ERROR "LOGGOPSIM_GPU_SCAN must be AUTO, METAL, CUDA or OFF")
+endif()
+message(STATUS "txt2bin GPU scan: ${gpu_scan_api}")
+target_include_directories(gpu_scan_device PRIVATE ${PROJECT_SOURCE_DIR}/LogGOPSim)
+target_sources(goal_reader PRIVATE LogGOPSim/conversion/goal_scan/GoalScan.cpp
+  LogGOPSim/conversion/goal_scan/cpu/CpuScanDevice.cpp)
+target_link_libraries(goal_reader PUBLIC gpu_scan_device)
 # txt2bin runs each pass over the ranks in parallel with OpenMP (txt2bin --threads picks the thread count).
 # Apple's compilers ship without OpenMP and Homebrew installs libomp outside the default search
 # paths, so its prefix is passed to FindOpenMP unless OpenMP_ROOT is set.
@@ -243,6 +309,8 @@ if(BUILD_TESTING AND TEST_PYTHON)
     add_integration_test(converter_schema_report test_converter_schema_report.py)
     add_integration_test(reference_binomialtreebcast test_reference_times.py)
     add_integration_test(toolchain test_toolchain.py)
+    add_integration_test(scan test_scan.py --gpu-scan=${gpu_scan_api})
+    set_tests_properties(scan PROPERTIES LABELS "integration;gpu")
     if(LLVM_FOUND)
       add_integration_test(runner_simulation test_runner_simulation.py --require-orc)
     else()

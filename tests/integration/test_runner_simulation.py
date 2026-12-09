@@ -28,7 +28,7 @@ def simulate_with_runner(executable, trace, runner, tmp_path, *options, require_
 def test_runners_reproduce_legacy_simulation(runner, delay, threshold, converter, loggopsim, tmp_path, request):
     text = ping_pong(delay)
     legacy = converter.convert_text(text, tmp_path, "legacy.bin", format="legacy")
-    packed = converter.convert_text(text, tmp_path, "packed.bin", format="self-describing")
+    packed = converter.convert_text(text, tmp_path, "packed.bin")
     expected = host_times(run([loggopsim, "-f", legacy, "-S", threshold]).stdout)
     assert len(expected) == 3
     original = packed.read_bytes()

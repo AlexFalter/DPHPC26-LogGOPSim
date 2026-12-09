@@ -6,6 +6,7 @@ src/Schedgen2/schedule.goal
 
 # Local build products, editor settings and state
 /build/
+/build-cuda/
 .clangd
 /.vscode/
 .DS_Store

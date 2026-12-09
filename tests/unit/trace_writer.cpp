@@ -17,7 +17,7 @@
 
 using namespace traceschema;
 using test_helpers::decode_record;
-using test_helpers::TemporaryFile;
+using test_helpers::TestFile;
 
 namespace {
 
@@ -161,7 +161,7 @@ TEST_F(TraceWriterTest, WritesHeaderRankTableAndRecords) {
 }
 
 TEST_F(TraceWriterTest, FileOutputMatchesMemoryOutput) {
-    const TemporaryFile file({}, false);
+    const TestFile file({}, false);
     {
         std::ofstream output(file.path(), std::ios::binary | std::ios::trunc);
         write_ranks(output);
@@ -173,8 +173,8 @@ TEST_F(TraceWriterTest, FileOutputMatchesMemoryOutput) {
 
 // Interleaving two writers catches shared file-size or resource state.
 TEST_F(TraceWriterTest, LegacyWritersAreIndependent) {
-    const TemporaryFile legacy_file({}, false);
-    const TemporaryFile other_file({}, false);
+    const TestFile legacy_file({}, false);
+    const TestFile other_file({}, false);
     first.SetRank(0);
     second.SetRank(1);
     empty.SetRank(2);

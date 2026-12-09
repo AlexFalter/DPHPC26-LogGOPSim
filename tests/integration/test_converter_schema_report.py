@@ -24,7 +24,7 @@ def convert(converter, directory, text, report=True, name="output"):
     source = directory / f"{name}.goal"
     source.write_text(text)
     binary = directory / f"{name}.bin"
-    result = converter(source, binary, *(["--report-schema"] if report else []), check=False)
+    result = converter(source, binary, *(["--report-schema"] if report else []), format="legacy", check=False)
     return result, binary
 
 

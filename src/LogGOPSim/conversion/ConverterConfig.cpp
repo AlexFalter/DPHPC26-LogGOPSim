@@ -12,8 +12,7 @@
 
 namespace traceschema {
 
-static constexpr std::array<std::string_view, 3> allowed_document_properties{"standard", "custom", "conversion"};
-static constexpr std::array<std::string_view, 2> allowed_conversion_properties{"reparse", "temporary_directory"};
+static constexpr std::array<std::string_view, 2> allowed_document_properties{"standard", "custom"};
 static constexpr std::array<std::string_view, 3> allowed_custom_properties{"name", "type", "encoding"};
 static constexpr std::array<std::string_view, 9> reserved_goal_keywords{
     "send", "recv", "calc", "rank", "num_ranks", "to", "from", "requires", "irequires"};
@@ -87,33 +86,16 @@ static std::vector<FieldValueInfo> read_custom_fields(const toml::node* node, En
     return fields;
 }
 
-static ConversionSettings read_conversion_settings(const toml::node* node) {
-    ConversionSettings settings;
-    if (!node) return settings;
-    const auto* table = node->as_table();
-    if (!table) throw std::invalid_argument("Expected a [conversion] table");
-    check_keys(*table, allowed_conversion_properties);
-    if (const auto* reparse = table->get("reparse")) {
-        // value<bool>() would also accept integers.
-        const auto* value = reparse->as_boolean();
-        if (!value) throw std::invalid_argument("Expected true or false for 'reparse'");
-        settings.reparse = value->get();
-    }
-    if (const auto* directory = table->get("temporary_directory")) {
-        settings.temporary_directory = read_string(directory, "temporary_directory");
-        if (settings.temporary_directory->empty())
-            throw std::invalid_argument("'temporary_directory' must not be empty");
-    }
-    return settings;
-}
-
 ConverterConfig read_converter_config(std::istream& input, EncodingMode default_encoding) {
     try {
         const auto document = toml::parse(input);
+        // Earlier versions configured how the input is read here.
+        if (document.contains("conversion"))
+            throw std::invalid_argument("The [conversion] table is gone: choose how the input is read with txt2bin "
+                                        "--read and --temporary-directory");
         check_keys(document, allowed_document_properties);
         return {.standard_encodings = read_standard_encodings(document.get("standard"), default_encoding),
-                .custom_fields = read_custom_fields(document.get("custom"), default_encoding),
-                .conversion = read_conversion_settings(document.get("conversion"))};
+                .custom_fields = read_custom_fields(document.get("custom"), default_encoding)};
     } catch (const toml::parse_error& error) {
         throw std::invalid_argument("Invalid configuration TOML: " + std::string(error.description()));
     }

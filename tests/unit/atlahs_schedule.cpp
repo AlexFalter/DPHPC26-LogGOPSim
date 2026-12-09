@@ -29,7 +29,7 @@ protected:
         graph.Dependency(join, second);
         graph.StartDependency(tail, join);
         if (GetParam()) {
-            const test_helpers::TemporaryFile output({}, false);
+            const test_helpers::TestFile output({}, false);
             traceschema::LegacyTraceWriter writer(output.path().c_str(), 1);
             writer.write_rank(graph);
             writer.finish();
@@ -62,7 +62,7 @@ protected:
 TEST_P(AtlahsSchedule, JoinKeepsTheLatestCompletionTimeInEitherOrder) {
     const auto bytes = make_input();
     for (const bool reverse : {false, true}) {
-        const test_helpers::TemporaryFile input(bytes);
+        const test_helpers::TestFile input(bytes);
         Parser parser(input.path(), false);
         auto& rank = parser.schedules.at(0);
         ASSERT_EQ(take_ready(rank).size(), 2u);
@@ -82,7 +82,7 @@ TEST_P(AtlahsSchedule, JoinKeepsTheLatestCompletionTimeInEitherOrder) {
 }
 
 TEST_P(AtlahsSchedule, UntimedCompletionUsesOnlyFinishDependents) {
-    const test_helpers::TemporaryFile input(make_input());
+    const test_helpers::TestFile input(make_input());
     Parser parser(input.path(), false);
     auto& rank = parser.schedules.at(0);
     ASSERT_EQ(take_ready(rank).size(), 2u);
@@ -105,7 +105,7 @@ TEST_P(AtlahsSchedule, UntimedCompletionUsesOnlyFinishDependents) {
 
 TEST_P(AtlahsSchedule, SharedInputIsConsumedOnlyForSupportedLegacyFiles) {
     const auto bytes = make_input();
-    const test_helpers::TemporaryFile input(bytes);
+    const test_helpers::TestFile input(bytes);
     {
         traceschema::AtlahsAdapter private_input(input.path().c_str());
         EXPECT_THROW(private_input.invalidate_shared_input(), std::logic_error);

@@ -133,7 +133,7 @@ def stream_schedule(explicit, collapse=False):
 
 def convert(converter, atlahs_converter, text, directory, name, explicit):
     if explicit:
-        return atlahs_converter.convert_text(text, directory, name, format="self-describing")
+        return atlahs_converter.convert_text(text, directory, name)
     return converter.convert_text(text, directory, name, format="legacy")
 
 
@@ -145,11 +145,11 @@ def test_explicit_identities_finish_like_legacy_tags(converter, atlahs_converter
     legacy = converter.convert_text(text, tmp_path, "legacy.bin", format="legacy")
     expected = finishing_times(ndp(legacy).stdout)
 
-    packed = converter.convert_text(text, tmp_path, "packed.bin", format="self-describing")
+    packed = converter.convert_text(text, tmp_path, "packed.bin")
     missing_gpu = ndp(packed, check=False)
     assert missing_gpu.returncode != 0 and "gpu_id" in missing_gpu.stderr, "accepted a trace without gpu_id"
 
-    explicit = atlahs_converter.convert_text(explicit_schedule(text), tmp_path, "explicit.bin", format="self-describing")
+    explicit = atlahs_converter.convert_text(explicit_schedule(text), tmp_path, "explicit.bin")
     original = explicit.read_bytes()
     explicit.chmod(0o444)
     try:
@@ -189,8 +189,7 @@ def test_each_identity_field_separates_messages(converter, atlahs_converter, ndp
 @pytest.mark.parametrize("delay", [0, 1000000], ids=["receive first", "message first"])
 @pytest.mark.parametrize("source_gpu, receive_gpu", [(0, 0), (0, 2), (2, 0)])
 def test_routes_to_the_peer_gpu(atlahs_converter, ndp, tmp_path, source_gpu, receive_gpu, delay):
-    trace = atlahs_converter.convert_text(route_schedule(source_gpu, receive_gpu, delay), tmp_path, "route.bin",
-                                          format="self-describing")
+    trace = atlahs_converter.convert_text(route_schedule(source_gpu, receive_gpu, delay), tmp_path, "route.bin")
     output = ndp(trace, env={**os.environ, "ATLAHS_TRACE_ROUTES": "1"}).stdout
     finishing_times(output, ranks=2)
     routes = [tuple(map(int, entry))
@@ -200,7 +199,7 @@ def test_routes_to_the_peer_gpu(atlahs_converter, ndp, tmp_path, source_gpu, rec
 
 def test_a_receive_on_another_gpu_does_not_match(atlahs_converter, ndp, tmp_path):
     text = route_schedule(2, 0, 1000000).replace("peer_gpu_id 2", "peer_gpu_id 1", 1)
-    result = ndp(atlahs_converter.convert_text(text, tmp_path, "wrong-gpu.bin", format="self-describing"), check=False)
+    result = ndp(atlahs_converter.convert_text(text, tmp_path, "wrong-gpu.bin"), check=False)
     assert result.returncode != 0
     assert "unmatched" in result.stdout + result.stderr
 
@@ -218,6 +217,6 @@ def test_streams_schedule_calculations(converter, atlahs_converter, ndp, tmp_pat
 def test_unmatched_identity_fails_the_run(atlahs_converter, ndp, tmp_path):
     text = identity_schedule("communicator", 0, True).replace(
         "communicator_id 281474976710656", "communicator_id 281474976710658", 1)
-    result = ndp(atlahs_converter.convert_text(text, tmp_path, "unmatched.bin", format="self-describing"), check=False)
+    result = ndp(atlahs_converter.convert_text(text, tmp_path, "unmatched.bin"), check=False)
     assert result.returncode != 0
     assert "unmatched messages or receives" in result.stdout + result.stderr

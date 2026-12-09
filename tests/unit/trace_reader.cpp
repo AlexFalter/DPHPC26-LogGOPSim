@@ -989,7 +989,7 @@ INSTANTIATE_TEST_SUITE_P(Runners, TraceReaderBoundary, testing::ValuesIn(all_run
                          [](const auto& info) { return std::string(info.param->name); });
 
 TEST_F(LogGOPSimAdapterTest, KeepsTheOwnedMappingAliveWithoutTheCallersReference) {
-    const test_helpers::TemporaryFile file(std::string(reinterpret_cast<const char*>(original.data()), original.size()));
+    const test_helpers::TestFile file(std::string(reinterpret_cast<const char*>(original.data()), original.size()));
     std::weak_ptr<MappedTraceFile> lifetime;
     {
         auto mapping = std::make_shared<MappedTraceFile>(file.path().c_str(), false);
@@ -1005,7 +1005,7 @@ TEST_F(LogGOPSimAdapterTest, KeepsTheOwnedMappingAliveWithoutTheCallersReference
 
 TEST_F(LogGOPSimAdapterTest, FileConstructionGivesEachRunPrivateCounters) {
     const std::string contents(reinterpret_cast<const char*>(original.data()), original.size());
-    const test_helpers::TemporaryFile file(contents);
+    const test_helpers::TestFile file(contents);
     {
         LogGOPSimAdapter first(file.path().c_str());
         LogGOPSimAdapter second(file.path().c_str());
@@ -1021,7 +1021,7 @@ TEST_F(LogGOPSimAdapterTest, FileConstructionGivesEachRunPrivateCounters) {
 TEST_F(AtlahsAdapterTest, OwnsItsPrivateFileAndLeavesTheInputReusable) {
     const auto bytes = make_atlahs_file(layout);
     const std::string contents(reinterpret_cast<const char*>(bytes.data()), bytes.size());
-    const test_helpers::TemporaryFile file(contents);
+    const test_helpers::TestFile file(contents);
     {
         AtlahsAdapter first(file.path().c_str());
         EXPECT_EQ(first.decrement_dependency_count(0, 2), 1u);
@@ -1035,7 +1035,7 @@ TEST_F(AtlahsAdapterTest, OwnsItsPrivateFileAndLeavesTheInputReusable) {
 
 TEST_F(AtlahsAdapterTest, RejectsOwnedSharedMappingForPackedInput) {
     const auto bytes = make_atlahs_file(layout);
-    const test_helpers::TemporaryFile file(std::string(reinterpret_cast<const char*>(bytes.data()), bytes.size()));
+    const test_helpers::TestFile file(std::string(reinterpret_cast<const char*>(bytes.data()), bytes.size()));
     auto mapping = std::make_shared<MappedTraceFile>(file.path().c_str(), true);
     EXPECT_THROW(AtlahsAdapter{mapping}, std::invalid_argument);
 }

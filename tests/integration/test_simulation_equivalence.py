@@ -82,8 +82,7 @@ def simulate(loggopsim):
 
 
 def test_reference_trace_keeps_its_host_times(converter, simulate, reference_case, tmp_path):
-    trace = converter.convert_text((reference_case / "schedule.goal").read_text(), tmp_path, "reference.sd.bin",
-                                   format="self-describing")
+    trace = converter.convert_text((reference_case / "schedule.goal").read_text(), tmp_path, "reference.sd.bin")
     metadata = json.loads((reference_case / "metadata.json").read_text())
     expected = json.loads((reference_case / "expected_times.json").read_text())
     assert host_times(simulate(trace, *metadata["simulator_args"]).stdout) == expected
@@ -96,9 +95,9 @@ def test_reference_trace_keeps_its_host_times(converter, simulate, reference_cas
 def test_formats_give_the_same_host_times(converter, simulate, custom_fields, tmp_path, delay, threshold):
     schedule = ping_pong(delay)
     legacy = converter.convert_text(schedule, tmp_path, "legacy.bin", format="legacy")
-    packed = converter.convert_text(schedule, tmp_path, "packed.bin", format="self-describing")
+    packed = converter.convert_text(schedule, tmp_path, "packed.bin")
     custom = converter.convert_text(append_to_operations(schedule, " priority -2 gpu_id 1"), tmp_path,
-                                    "custom.bin", format="self-describing", config=custom_fields)
+                                    "custom.bin", config=custom_fields)
     expected = host_times(simulate(legacy, "-S", threshold).stdout)
     assert len(expected) == 3
     for trace in [packed, custom]:
@@ -110,7 +109,7 @@ def test_formats_give_the_same_host_times(converter, simulate, custom_fields, tm
 
 # Mapping a read-only file privately still allows the counter updates.
 def test_simulates_read_only_files(converter, simulate, tmp_path):
-    packed = converter.convert_text(ping_pong(0), tmp_path, "packed.bin", format="self-describing")
+    packed = converter.convert_text(ping_pong(0), tmp_path, "packed.bin")
     packed.chmod(0o444)
     try:
         simulate(packed)
@@ -136,7 +135,7 @@ def test_save_mem_invalidates_the_trace(converter, simulate, tmp_path, format):
 ], ids=["empty ranks", "maximum resource IDs"])
 def test_empty_ranks_and_maximum_resources(converter, simulate, tmp_path, text):
     legacy = simulate(converter.convert_text(text, tmp_path, "legacy.bin", format="legacy"))
-    packed = simulate(converter.convert_text(text, tmp_path, "packed.bin", format="self-describing"))
+    packed = simulate(converter.convert_text(text, tmp_path, "packed.bin"))
     assert host_times(legacy.stdout) == host_times(packed.stdout)
     if "cpu 255" in text:
         assert "256 CPUs, 256 NICs" in packed.stdout, "the resource count wrapped"
@@ -183,13 +182,11 @@ def test_random_schedules_simulate_identically(converter, simulate, custom_field
     text = random_schedule(rng, rng.choice([1, 2, 3, 5, 8]), rng.choice([0, 5, 20, 60]))
     custom_text = append_to_operations(text, lambda _: f" gpu_id {rng.randrange(8)} priority {rng.randrange(-5, 6)}")
     traces = [converter.convert_text(text, tmp_path, "random.legacy", format="legacy"),
-              converter.convert_text(text, tmp_path, "random.sd", format="self-describing"),
-              converter.convert_text(custom_text, tmp_path, "random.custom", format="self-describing",
+              converter.convert_text(text, tmp_path, "random.sd"),
+              converter.convert_text(custom_text, tmp_path, "random.custom",
                                      config=custom_fields),
-              converter.convert_text(custom_text, tmp_path, "random.dictionary", "--encoding", "dictionary",
-                                     format="self-describing", config=custom_fields),
-              converter.convert_text(custom_text, tmp_path, "random.renumber", "--encoding", "renumber",
-                                     format="self-describing", config=custom_fields)]
+              converter.convert_text(custom_text, tmp_path, "random.dictionary", "--encoding", "dictionary", config=custom_fields),
+              converter.convert_text(custom_text, tmp_path, "random.renumber", "--encoding", "renumber", config=custom_fields)]
     mask_tags = lambda output: [re.sub(r"tag: -?\d+", "tag: <tag>", line) for line in output]
     for parameters in PARAMETER_SETS:
         *outputs, renumbered = [[line for line in simulate(trace, *parameters).stdout.splitlines()
@@ -200,8 +197,7 @@ def test_random_schedules_simulate_identically(converter, simulate, custom_field
 
 @pytest.mark.parametrize("length", [0, 1, 7, 8, 20, 42])
 def test_truncated_traces_fail_with_a_diagnostic(converter, simulate, reference_case, tmp_path, length):
-    trace = converter.convert_text((reference_case / "schedule.goal").read_text(), tmp_path, "reference.sd.bin",
-                                   format="self-describing")
+    trace = converter.convert_text((reference_case / "schedule.goal").read_text(), tmp_path, "reference.sd.bin")
     truncated = tmp_path / "truncated.bin"
     truncated.write_bytes(trace.read_bytes()[:length])
     result = simulate(truncated, check=False)

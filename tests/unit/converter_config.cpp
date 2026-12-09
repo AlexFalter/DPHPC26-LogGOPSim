@@ -5,7 +5,6 @@
 
 #include <gtest/gtest.h>
 
-#include <filesystem>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -138,30 +137,21 @@ TEST(ConverterConfig, ReadsEverySection) {
         [[custom]]
         name = "gpu_id"
         type = "unsigned"
-        [conversion]
-        reparse = true
-        temporary_directory = "/scratch/txt2bin"
     )");
     EXPECT_EQ(mode_of(config.standard_encodings, FieldId::Size), EncodingMode::Dictionary);
     ASSERT_EQ(config.custom_fields.size(), 1u);
     EXPECT_EQ(std::get<std::string>(config.custom_fields[0].field), "gpu_id");
-    EXPECT_TRUE(config.conversion.reparse);
-    EXPECT_EQ(config.conversion.temporary_directory, std::filesystem::path("/scratch/txt2bin"));
 }
 
-TEST(ConversionSettings, DefaultToATemporaryFileNextToTheOutput) {
-    for (const auto* text : {"", "[conversion]"}) {
-        const auto settings = parse_config(text).conversion;
-        EXPECT_FALSE(settings.reparse) << text;
-        EXPECT_FALSE(settings.temporary_directory) << text;
+// How the input is read is a command-line option now; an old [conversion] table says so.
+TEST(ConverterConfig, PointsAConversionTableToTheCommandLine) {
+    try {
+        (void)parse_config("[conversion]\nreparse = true\n");
+        FAIL() << "accepted a [conversion] table";
+    } catch (const std::invalid_argument& error) {
+        EXPECT_NE(std::string(error.what()).find("txt2bin --read and --temporary-directory"), std::string::npos)
+            << error.what();
     }
-}
-
-TEST(ConversionSettings, RejectInvalidEntries) {
-    for (const auto* text : {"conversion = 3", "[conversion]\nreparse = 'yes'", "[conversion]\nreparse = 1",
-                             "[conversion]\ntemporary_directory = 3", "[conversion]\ntemporary_directory = ''",
-                             "[conversion]\nthreads = 4"})
-        EXPECT_THROW((void)parse_config(text), std::invalid_argument) << text;
 }
 
 TEST(CustomFields, AcceptsEmptyAndCommentOnlyFiles) {

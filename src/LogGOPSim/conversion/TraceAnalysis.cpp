@@ -16,11 +16,11 @@ void TraceAnalysis::observe_rank(const Goal& goal) {
     observe_rank(GoalRankView(goal));
 }
 
-void TraceAnalysis::observe_rank(const GoalRankView& rank) {
+void TraceAnalysis::observe_rank_totals(const GoalRankView& rank) {
     if (std::ranges::any_of(rank.get_goal().GetNodes(), [&](const Node* node) {
             return node && node->custom_values.size() != custom_fields_.size(); }))
         throw std::invalid_argument("Custom value count does not match declarations");
-    observe_rank<GoalRankView>(rank);
+    observe_rank_totals<GoalRankView>(rank);
 }
 
 TraceAnalysis::DistinctValues TraceAnalysis::DistinctValues::create(EncodingMode mode, const FieldIdentity& field) {

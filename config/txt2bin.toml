@@ -1,6 +1,6 @@
-# Configuration for txt2bin (--config selects another file): how the standard fields are stored,
-# which custom fields operations carry, and how the input is read. An empty file keeps all
-# defaults.
+# Configuration for txt2bin (--config selects another file): what the output holds, namely how
+# the standard fields are stored and which custom fields operations carry. How the input is read
+# is a command-line option (see the end of this file). An empty file keeps all defaults.
 
 # Encodings, for [standard] fields and the encoding property of [[custom]] fields. A field that
 # sets none uses txt2bin --encoding (default: "auto").
@@ -61,19 +61,6 @@
 # ATLAHS --explicit-fields requires eight unsigned declarations. See
 # src/LogGOPSim/simulators/atlahs/README.md for the complete set and example.
 
-# Self-describing output takes two or three passes over the input (statistics, possibly
-# dictionary values, then writing). By default the first pass parses the GOAL text and keeps the
-# parsed ranks in a temporary file, which the later passes read instead of parsing again. The
-# file holds each rank offset-encoded with that rank's own value ranges, so it is about as large
-# as an offset-encoded output (plus a few bytes per field and rank), and it is deleted as soon as
-# txt2bin exits. If it cannot be created or written, txt2bin warns and parses the text in every
-# pass; piped input, which can be read only once, then fails.
-#   reparse              true parses the text in every pass and needs no temporary file
-#                        (default: false). Piped input requires false.
-#   temporary_directory  where the temporary file goes (default: the output file's directory).
-#                        Avoid directories held in memory, such as a tmpfs /tmp: there the
-#                        file takes memory as large as itself. Elsewhere it uses only disk.
-
-# [conversion]
-# reparse = false
-# temporary_directory = "/scratch/txt2bin"
+# This file says what the output holds. How txt2bin reads its input (--read: parse once with a
+# temporary file, parse in every pass, or scan on CPU threads or the GPU) changes only speed,
+# memory and disk use, never the output, so it is a command-line option; see txt2bin --help.

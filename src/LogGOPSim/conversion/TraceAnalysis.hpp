@@ -30,11 +30,19 @@ public:
     explicit TraceAnalysis(
         std::vector<FieldValueInfo> custom_fields = {},
         StandardEncodingModes standard_encodings = create_standard_encoding_modes(EncodingMode::Offset));
+    // A whole rank: observe_rank_totals and observe_nodes over all its nodes.
     template<RankView View>
     void observe_rank(const View& rank);
-    // Also check that every node carries one value per declared custom field.
-    void observe_rank(const GoalRankView& rank);
     void observe_rank(const Goal& goal);
+    // What a rank counts as a whole: its nodes, roots and dependencies.
+    template<RankView View>
+    void observe_rank_totals(const View& rank);
+    // Also check that every node carries one value per declared custom field.
+    void observe_rank_totals(const GoalRankView& rank);
+    // The values of some of a rank's nodes. Every node must be observed once, possibly in ranges
+    // observed by different partial analyses.
+    template<RankView View>
+    void observe_nodes(const View& rank, NodeRange nodes);
     void observe_custom_values(std::span<const FieldValue> values);
     void observe_custom_value(std::size_t index, const FieldValue& value);
     void observe(FieldId field, std::uint64_t value);
@@ -108,9 +116,19 @@ private:
 
 template<RankView View>
 void TraceAnalysis::observe_rank(const View& rank) {
-    std::uint64_t roots = 0, edges = 0;
-    const auto node_count = rank.get_node_count();
-    for (std::uint32_t node = 0; node < node_count; ++node) {
+    observe_rank_totals(rank);
+    observe_nodes(rank, get_all_nodes(rank));
+}
+
+template<RankView View>
+void TraceAnalysis::observe_rank_totals(const View& rank) {
+    finish_rank(rank.get_node_count(), rank.get_root_count(), rank.get_dependency_count());
+}
+
+template<RankView View>
+void TraceAnalysis::observe_nodes(const View& rank, NodeRange nodes) {
+    std::uint64_t entry = nodes.first_entry; // Where the node's dependency lists start.
+    for (std::uint32_t node = nodes.first; node < nodes.last; ++node) {
         for (std::size_t index = 0; index < custom_fields_.size(); ++index)
             observe_custom_value(index, rank.get_custom_value(node, index));
         // Calculations have no peer or tag.
@@ -118,14 +136,12 @@ void TraceAnalysis::observe_rank(const View& rank) {
         for (const auto& definition : standard_fields) {
             const auto id = definition.id;
             if (calculation && (id == FieldId::Peer || id == FieldId::Tag)) continue;
-            const auto value = get_field_value(rank, node, id, edges);
+            const auto value = get_field_value(rank, node, id, entry);
             if (std::holds_alternative<Wildcard>(value)) observe_wildcard(id);
             else observe(id, std::get<std::uint64_t>(value));
         }
-        if (rank.get_operation_value(node, FieldId::DependencyCount) == FieldValue{std::uint64_t{0}}) ++roots;
-        edges += rank.get_finish_dependent_count(node) + std::uint64_t{rank.get_start_dependent_count(node)};
+        entry += rank.get_finish_dependent_count(node) + std::uint64_t{rank.get_start_dependent_count(node)};
     }
-    finish_rank(node_count, roots, edges);
 }
 
 } // namespace traceschema

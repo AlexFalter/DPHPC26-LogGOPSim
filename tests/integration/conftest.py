@@ -34,6 +34,9 @@ def pytest_addoption(parser):
                     help="Nsight SQLite exports for the recorded-trace comparison")
     group.addoption("--recorded-nodes", type=int, default=16,
                     help="GPU count of the recorded traces")
+    group.addoption("--gpu-scan", default=None, choices=["METAL", "CUDA", "OFF"],
+                    help="GPU API txt2bin was built with (LOGGOPSIM_GPU_SCAN); with METAL or CUDA, the GPU "
+                         "scan must run, not fall back to parsing")
 
 
 def pytest_collection_modifyitems(config, items):
@@ -55,6 +58,12 @@ def pytest_collection_modifyitems(config, items):
 @pytest.fixture(scope="session")
 def build_dir(request):
     return request.config.getoption("--build-dir").resolve()
+
+
+@pytest.fixture(scope="session")
+def gpu_scan(request):
+    """The GPU API of txt2bin's GPU scan, or None if unknown (then a fallback to parsing is allowed)."""
+    return request.config.getoption("--gpu-scan")
 
 
 @pytest.fixture(scope="session")
