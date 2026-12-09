@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <expected>
+#include <filesystem>
 #include <optional>
 #include <span>
 #include <string>
@@ -35,6 +36,16 @@ struct ScanFailure {
                                                                  std::span<const FieldValueInfo> custom_fields,
                                                                  ScanProcessor processor, int threads,
                                                                  std::optional<std::uint64_t> memory_limit = std::nullopt);
+
+// The scan for inputs whose columns do not fit in memory, on threads CPU threads: reads the text
+// window by window, keeps the columns in temporary files in directory, which the trace maps, and
+// resolves the labels by sorting, in about memory_limit bytes of memory. Labels may have at most
+// 21 characters. Reports every failure as Unreadable, also a full disk.
+[[nodiscard]] std::expected<ScannedTrace, ScanFailure> scan_goal_to_disk(const std::string& path,
+                                                                         std::span<const FieldValueInfo> custom_fields,
+                                                                         int threads,
+                                                                         const std::filesystem::path& directory,
+                                                                         std::uint64_t memory_limit);
 
 } // namespace traceschema
 #endif

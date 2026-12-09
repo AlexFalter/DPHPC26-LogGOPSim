@@ -1,14 +1,12 @@
 #include "conversion/TemporaryFile.hpp"
 
 #include <fcntl.h>
-#include <sys/mman.h>
 #include <unistd.h>
 
 #include <cerrno>
 #include <cstring>
 #include <stdexcept>
 #include <string>
-#include <utility>
 
 namespace traceschema {
 
@@ -41,26 +39,6 @@ std::uint64_t TemporaryFile::append(std::span<const std::byte> bytes) {
 void TemporaryFile::fail(std::string_view action) const {
     const std::string reason = std::strerror(errno);
     throw std::runtime_error(std::string(action) + " a temporary file in " + directory_.string() + ": " + reason);
-}
-
-FileMapping::FileMapping(const TemporaryFile& file) : size_(static_cast<std::size_t>(file.get_size())) {
-    if (size_ == 0) return;
-    void* mapping = mmap(nullptr, size_, PROT_READ, MAP_PRIVATE, file.get_descriptor(), 0);
-    if (mapping == MAP_FAILED) file.fail("Cannot map");
-    data_ = static_cast<const std::byte*>(mapping);
-}
-
-FileMapping::~FileMapping() {
-    if (data_) munmap(const_cast<std::byte*>(data_), size_);
-}
-
-FileMapping::FileMapping(FileMapping&& other) noexcept
-    : data_(std::exchange(other.data_, nullptr)), size_(std::exchange(other.size_, 0)) {}
-
-FileMapping& FileMapping::operator=(FileMapping&& other) noexcept {
-    std::swap(data_, other.data_);
-    std::swap(size_, other.size_);
-    return *this;
 }
 
 } // namespace traceschema

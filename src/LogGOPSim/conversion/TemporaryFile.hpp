@@ -38,22 +38,5 @@ private:
     std::atomic<std::uint64_t> size_{0};
 };
 
-// The whole of a file, mapped read-only; empty for an empty file. Valid after the file is closed.
-class FileMapping {
-public:
-    FileMapping() = default;
-    // Maps what was written to file so far.
-    explicit FileMapping(const TemporaryFile& file);
-    ~FileMapping();
-    FileMapping(FileMapping&& other) noexcept;
-    FileMapping& operator=(FileMapping&& other) noexcept;
-
-    [[nodiscard]] std::span<const std::byte> get_bytes() const { return {data_, size_}; }
-
-private:
-    const std::byte* data_ = nullptr;
-    std::size_t size_ = 0;
-};
-
 } // namespace traceschema
 #endif

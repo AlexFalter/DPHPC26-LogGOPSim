@@ -9,6 +9,7 @@
 #include "trace_format/RecordLayout.hpp"
 
 #include <cstdint>
+#include <expected>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -34,17 +35,21 @@ using AnyRankView = std::variant<GoalRankView, SpooledRankView, ScannedRankView>
 //
 // Instead, the first pass can scan the text on CPU threads or the GPU (see GoalScan.hpp), which
 // reads the operations into columns of the whole trace without building graphs; every pass then
-// reads the ranks from these columns, which stay in memory. If the scan cannot read the input, the
-// passes parse it as without the scan, with a warning unless the scan was chosen automatically.
+// reads the ranks from these columns, which stay in memory, or with the scan to disk, in temporary
+// files in the spool directory. If the scan cannot read the input, the passes parse it as without
+// the scan, with a warning unless the scan was chosen automatically.
 //
-// A memory limit bounds what the ranks being parsed take, by parsing on fewer threads when
-// ranks are large, and decides whether an automatic scan fits.
+// A memory limit bounds what the ranks being parsed take, by parsing on fewer threads when ranks
+// are large, what the scan to disk takes, and whether an automatic scan fits in memory.
 //
 // How to scan the input.
 struct ScanRequest {
     ScanProcessor processor = ScanProcessor::Cpu;
-    // Chosen by --read=auto rather than asked for: the scan is given up if its columns could
-    // exceed the memory limit, and parsing instead is expected, so it does not warn.
+    // Scan to disk on CPU threads (scan_goal_to_disk); processor is not used.
+    bool to_disk = false;
+    // Chosen by --read=auto rather than asked for: the scan in memory is given up if its columns
+    // could exceed the memory limit, and the scan to disk takes over; parsing instead is expected,
+    // so it does not warn.
     bool automatic = false;
 };
 
@@ -64,9 +69,10 @@ public:
     };
 
     // threads <= 0 selects the OpenMP default. spool_directory: where the first pass keeps the
-    // parsed ranks; nullopt parses the text in every pass. scan: scan the text once instead,
-    // parsing only what the scan cannot read. memory_limit: the bytes the ranks being read may
-    // take; nullopt for no limit.
+    // parsed ranks, or the scan to disk its files; nullopt parses the text in every pass, and
+    // does not scan to disk. scan: scan the text once instead, parsing only what the scan cannot
+    // read. memory_limit: the bytes the ranks being read may take; nullopt for no limit, with
+    // which the scan to disk takes default_disk_scan_memory.
     RankSource(std::string path, std::vector<FieldValueInfo> custom_fields, int threads, bool show_progress,
                std::optional<std::filesystem::path> spool_directory,
                std::optional<ScanRequest> scan = std::nullopt,
@@ -74,6 +80,8 @@ public:
     ~RankSource();
     RankSource(const RankSource&) = delete;
     RankSource& operator=(const RankSource&) = delete;
+
+    static constexpr std::uint64_t default_disk_scan_memory = std::uint64_t{1} << 30;
 
     [[nodiscard]] int get_thread_count() const { return threads_; }
     // Runs one pass over every rank and returns the rank count. progress_phase names the pass in
@@ -96,13 +104,15 @@ private:
     std::optional<std::uint64_t> memory_limit_;
     int parse_threads_ = 0; // The threads the last parse ran on, if fewer than threads_ for memory.
     std::optional<ScannedTrace> scanned_; // Every pass reads it once the scan succeeded.
-    std::optional<std::string> scan_failure_; // Why the scan was given up.
+    bool scanned_to_disk_ = false;
+    std::optional<std::string> scan_failure_; // Why the scan was given up, or for auto, why it went to disk.
     std::uint32_t passes_ = 0;
     std::uint32_t num_ranks_ = 0;
 
     std::uint32_t parse(const Callbacks& callbacks, std::string_view progress_phase);
     // Scans the whole input into scanned_ if scan_ is set; sets scan_failure_ if that fails.
     void scan();
+    [[nodiscard]] std::expected<ScannedTrace, ScanFailure> scan_to_disk();
     void create_spool();
     [[nodiscard]] std::string describe_parsing() const;
     // Runs a pass over ranks that load returns, which is called concurrently, once per rank;

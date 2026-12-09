@@ -133,22 +133,29 @@ takes two or three passes over the input, and `--read` chooses how they read it:
 
 | `--read` | What happens | Costs |
 |---|---|---|
-| `auto` (default) | `scan-cpu`, or `parse-once` if the input cannot be scanned (for example a pipe, or lines the scan does not read) or its columns could need more than a quarter of the physical memory. Falling back does not warn. | Those of the mode it picks. |
+| `auto` (default) | Scan in memory on the CPU, switch to `scan-disk` if the columns could exceed the memory limit, or use `parse-once` if the scan cannot read the input. | Those of the mode it picks. |
 | `parse-once` | The first pass parses the text and keeps each parsed rank in a temporary file, offset-encoded with that rank's own value ranges; the later passes read it. | Disk about the size of an offset-encoded output; one rank per thread in memory. Works for pipes. |
 | `parse-each-pass` | Every pass parses the text. | No file, but two or three parses; needs a regular file. |
 | `scan-cpu` | The first pass scans the text on all CPU threads into columns of the whole trace; every pass reads the ranks from them. | The columns stay in memory (about 0.9 GB for a 1 GB trace); the fastest way for traces with few, large ranks. |
 | `scan-gpu` | The same scan on the GPU (Metal or CUDA). | As `scan-cpu`, plus a GPU. |
+| `scan-disk` | Scan on the CPU in windows, store the columns in temporary files, and resolve dependency labels by sorting. | Memory for a window and sort buffers. Disk for columns and any spilled sort runs. Labels can have up to 21 characters. |
 
 Parsing runs one rank per thread, so a trace with fewer ranks than cores leaves cores idle; the
 scan splits the work by line instead. The scan reads the common forms of GOAL lines; for any
 other input, including invalid input and pipes, `txt2bin` parses once instead (with a warning
-when `scan-cpu` or `scan-gpu` was asked for), so the output and the errors stay those of the
-parser. The temporary file goes next to the output
-unless `--temporary-directory` says otherwise (avoid directories held in memory, such as a tmpfs
-`/tmp`). It is deleted when `txt2bin` exits, also after a crash. If it cannot be created or
-written, `txt2bin` warns and parses the text again in the later passes; piped input, which can be
-read only once, then fails. `--report-schema` states how the input was read. Legacy output takes
-a single pass, which parses.
+when a scan was explicitly requested). `--memory-limit` sets the budget for automatic scan
+selection, disk scan buffers, parser concurrency, and dictionary collection. It defaults to a
+quarter of physical memory and accepts byte counts or suffixes `K`, `M`, and `G` in powers of
+1,024. Parsing still needs room for at least one rank, and the final pass buffers packed rank
+data. Use the same budget when comparing output bytes because the dictionary budget can affect
+encoding.
+
+Temporary files go next to the output unless `--temporary-directory` selects another directory.
+Use a disk-backed directory for large traces. The files are unlinked when created and released
+when the process exits. If the disk scan cannot write its files, the converter tries parsing
+once. If that temporary file also fails, `txt2bin` warns and parses again in the later passes.
+Piped input can be read only once and fails if it cannot be spooled. `--report-schema` states
+how the input was read. Legacy output parses in a single pass.
 
 The GPU scan runs on Metal (macOS) or CUDA, chosen at build time by `LOGGOPSIM_GPU_SCAN`
 (`AUTO`, `METAL`, `CUDA` or `OFF`; `AUTO` takes Metal on macOS, else CUDA if `nvcc` is found).

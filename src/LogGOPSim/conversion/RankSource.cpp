@@ -176,9 +176,18 @@ std::uint32_t RankSource::parse(const Callbacks& callbacks, std::string_view pro
 
 void RankSource::scan() {
     if (!scan_) return;
-    const auto scan_limit = scan_->automatic ? memory_limit_ : std::nullopt;
-    auto scanned = rereadable_ ? scan_goal(path_, custom_fields_, scan_->processor, threads_, scan_limit)
-                               : std::unexpected(ScanFailure{.message = "the input is not a regular file"});
+    std::expected<ScannedTrace, ScanFailure> scanned = std::unexpected(ScanFailure{.message = "the input is not a regular file"});
+    if (rereadable_ && scan_->to_disk) {
+        scanned = scan_to_disk();
+    } else if (rereadable_) {
+        scanned = scan_goal(path_, custom_fields_, scan_->processor, threads_, scan_->automatic ? memory_limit_ : std::nullopt);
+        // Columns too large for memory: an automatic scan goes to disk instead.
+        if (!scanned && scanned.error().reason == ScanFailure::Reason::TooLarge && scan_->automatic && spool_directory_) {
+            scan_failure_ = std::move(scanned.error().message);
+            scanned = scan_to_disk();
+            if (!scanned) scanned.error().message = *scan_failure_ + "; so did the scan to disk: " + scanned.error().message;
+        }
+    }
     if (!scanned) {
         // The parser reads what the scan cannot, and reports the error if the input is invalid.
         auto& message = scanned.error().message;
@@ -187,6 +196,13 @@ void RankSource::scan() {
         return;
     }
     scanned_ = std::move(*scanned);
+}
+
+std::expected<ScannedTrace, ScanFailure> RankSource::scan_to_disk() {
+    if (!spool_directory_) return std::unexpected(ScanFailure{.message = "the scan to disk needs a temporary directory"});
+    scanned_to_disk_ = true;
+    return scan_goal_to_disk(path_, custom_fields_, threads_, *spool_directory_,
+                             memory_limit_.value_or(default_disk_scan_memory));
 }
 
 void RankSource::create_spool() {
@@ -237,6 +253,12 @@ void RankSource::read_loaded(const Callbacks& callbacks, std::string_view progre
 }
 
 std::string RankSource::describe() const {
+    if (scanned_ && scanned_to_disk_) {
+        if (scan_->automatic)
+            return "Input scanned once on CPU threads into temporary files (--read=auto), as its columns did not fit in "
+                   "memory: " + *scan_failure_ + '.';
+        return "Input scanned once on CPU threads into temporary files (--read=scan-disk).";
+    }
     if (scanned_) {
         if (scan_->automatic) return "Input scanned once on CPU threads (--read=auto).";
         return scan_->processor == ScanProcessor::Cpu ? "Input scanned once on CPU threads (--read=scan-cpu)."
@@ -245,7 +267,7 @@ std::string RankSource::describe() const {
     auto description = describe_parsing();
     if (parse_threads_ > 0 && parse_threads_ < threads_)
         description += " Parsing ran on " + std::to_string(parse_threads_) + " of " + std::to_string(threads_) +
-                       " threads, so that the parsed ranks fit the memory limit.";
+                       " threads to reduce memory use.";
     if (scan_failure_) description += " The scan was given up: " + *scan_failure_ + '.';
     return description;
 }

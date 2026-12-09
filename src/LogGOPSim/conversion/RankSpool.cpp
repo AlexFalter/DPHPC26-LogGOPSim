@@ -243,7 +243,7 @@ void RankSpool::finish_writing() {
     for (auto& buffer : buffers_) write(buffer);
     buffers_ = {};
     finished_ = true;
-    mapping_ = FileMapping(file_);
+    mapping_ = PageArray<std::byte>::map(file_);
 }
 
 std::span<const std::byte> RankSpool::get_stored(std::uint32_t rank) const {
@@ -251,7 +251,7 @@ std::span<const std::byte> RankSpool::get_stored(std::uint32_t rank) const {
     if (!finished_) throw std::logic_error("The spool is still being written");
     if (rank >= extents_.size() || !extents_[rank]) throw std::logic_error("Rank was not spooled");
     const auto& extent = *extents_[rank];
-    return mapping_.get_bytes().subspan(static_cast<std::size_t>(extent.offset), static_cast<std::size_t>(extent.size));
+    return std::span<const std::byte>(mapping_.data(), mapping_.size()).subspan(static_cast<std::size_t>(extent.offset), static_cast<std::size_t>(extent.size));
 }
 
 SpooledRankView RankSpool::load(std::uint32_t rank) const {

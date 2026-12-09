@@ -62,5 +62,5 @@
 # src/LogGOPSim/simulators/atlahs/README.md for the complete set and example.
 
 # This file says what the output holds. How txt2bin reads its input (--read: parse once with a
-# temporary file, parse in every pass, or scan on CPU threads or the GPU) changes only speed,
-# memory and disk use, never the output, so it is a command-line option; see txt2bin --help.
+# temporary file, parse in every pass, or scan into memory or temporary files) is a command-line
+# option. See txt2bin --help for the reading modes and their memory budgets.

@@ -1,6 +1,7 @@
 #ifndef LOGGOPSIM_RANKSPOOL_HPP
 #define LOGGOPSIM_RANKSPOOL_HPP
 
+#include "conversion/PageArray.hpp"
 #include "conversion/TemporaryFile.hpp"
 #include "trace_format/FieldTypes.hpp"
 #include "trace_format/RecordLayout.hpp"
@@ -67,7 +68,7 @@ private:
     std::mutex extents_mutex_;
     std::vector<std::optional<Extent>> extents_; // By rank.
     bool finished_ = false;
-    FileMapping mapping_;
+    PageArray<std::byte> mapping_;
 
     void write(ThreadBuffer& buffer);
     [[nodiscard]] std::span<const std::byte> get_stored(std::uint32_t rank) const;

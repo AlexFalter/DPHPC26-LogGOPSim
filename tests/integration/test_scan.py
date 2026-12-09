@@ -1,6 +1,6 @@
-"""The scan (txt2bin --read=auto, the default, scan-cpu or scan-gpu) through the command line: the
-output and errors of parsing, and an input that really is scanned instead of falling back to
-parsing; on the GPU only in builds with a GPU scan (--gpu-scan METAL or CUDA)."""
+"""The scan (txt2bin --read=auto, the default, scan-cpu, scan-gpu or scan-disk) through the command
+line: the output and errors of parsing, and an input that really is scanned instead of falling
+back to parsing; on the GPU only in builds with a GPU scan (--gpu-scan METAL or CUDA)."""
 
 import pytest
 
@@ -30,7 +30,7 @@ l2 requires l1
 """, lambda line: f" gpu_id {len(line)} priority {-len(line)}")
 
 
-SCANS = ["auto", "scan-cpu", "scan-gpu"]
+SCANS = ["auto", "scan-cpu", "scan-gpu", "scan-disk"]
 
 
 @pytest.fixture
@@ -54,6 +54,9 @@ def check_scanned(result, read, gpu_scan):
         assert "Input scanned once on CPU threads (--read=auto)." in result.stdout, result.stdout + result.stderr
     elif read == "scan-cpu":
         assert "Input scanned once on CPU threads (--read=scan-cpu)." in result.stdout, result.stdout + result.stderr
+    elif read == "scan-disk":
+        assert "Input scanned once on CPU threads into temporary files (--read=scan-disk)." in result.stdout, \
+            result.stdout + result.stderr
     elif gpu_scan in ("METAL", "CUDA"):
         assert "Input scanned once on the GPU (--read=scan-gpu)." in result.stdout, result.stdout + result.stderr
     elif gpu_scan == "OFF":
@@ -106,6 +109,22 @@ def test_reports_the_parsers_errors(convert, read, change, error):
     assert text != SCHEDULE
     result, _ = convert(text, read, check=False)
     assert result.returncode != 0 and error in result.stderr, result.stderr
+
+
+# --read=auto scans to disk if the columns would not fit --memory-limit, which also bounds the
+# dictionary pass, so the output is compared with parsing under the same limit.
+def test_scans_to_disk_beyond_the_memory_limit(convert):
+    _, expected = convert(SCHEDULE, "parse-once", "--memory-limit", "1K")
+    scanned, actual = convert(SCHEDULE, "auto", "--memory-limit", "1K")
+    assert actual == expected
+    assert ("Input scanned once on CPU threads into temporary files (--read=auto), as its columns did not fit in "
+            "memory: its columns could need up to ") in scanned.stdout, scanned.stdout + scanned.stderr
+
+
+@pytest.mark.parametrize("limit", ["0", "1T", "K", "-5", "99999999999999999999"])
+def test_rejects_an_invalid_memory_limit(convert, limit):
+    result, _ = convert(SCHEDULE, "auto", "--memory-limit", limit, check=False)
+    assert result.returncode != 0 and "--memory-limit must be a positive number of bytes" in result.stderr, result.stderr
 
 
 # Without --read, txt2bin scans on CPU threads.

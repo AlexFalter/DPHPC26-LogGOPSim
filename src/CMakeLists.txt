@@ -192,6 +192,7 @@ endif()
 message(STATUS "txt2bin GPU scan: ${gpu_scan_api}")
 target_include_directories(gpu_scan_device PRIVATE ${PROJECT_SOURCE_DIR}/LogGOPSim)
 target_sources(goal_reader PRIVATE LogGOPSim/conversion/goal_scan/GoalScan.cpp
+  LogGOPSim/conversion/goal_scan/ScanInput.cpp LogGOPSim/conversion/goal_scan/DiskScan.cpp
   LogGOPSim/conversion/goal_scan/cpu/CpuScanDevice.cpp)
 target_link_libraries(goal_reader PUBLIC gpu_scan_device)
 # txt2bin runs each pass over the ranks in parallel with OpenMP (txt2bin --threads picks the thread count).

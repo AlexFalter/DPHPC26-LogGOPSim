@@ -1,6 +1,7 @@
 #ifndef LOGGOPSIM_EXTERNALSORT_HPP
 #define LOGGOPSIM_EXTERNALSORT_HPP
 
+#include "conversion/PageArray.hpp"
 #include "conversion/TemporaryFile.hpp"
 
 #include <algorithm>
@@ -20,7 +21,8 @@ template<class Record>
 class SortedRecords {
 public:
     SortedRecords() = default;
-    SortedRecords(std::vector<Record> in_memory, FileMapping mapping, std::span<const std::span<const Record>> runs)
+    SortedRecords(std::vector<Record> in_memory, PageArray<Record> mapping,
+                  std::span<const std::span<const Record>> runs)
         : in_memory_(std::move(in_memory)), mapping_(std::move(mapping)) {
         for (const auto run : runs)
             if (!run.empty()) cursors_.push_back({run.data(), run.data() + run.size()});
@@ -47,7 +49,7 @@ private:
     static bool comes_later(const Cursor& a, const Cursor& b) { return *b.next < *a.next; }
 
     std::vector<Record> in_memory_;
-    FileMapping mapping_;
+    PageArray<Record> mapping_; // The runs on disk.
     std::vector<Cursor> cursors_;
 };
 
@@ -94,8 +96,9 @@ public:
         }
         write_parts(parts);
         buffer_ = {};
-        FileMapping mapping(*file_);
-        const auto* records = reinterpret_cast<const Record*>(mapping.get_bytes().data());
+        auto mapping = PageArray<Record>::map(*file_);
+        madvise(mapping.data(), mapping.get_capacity_bytes(), MADV_SEQUENTIAL);
+        const auto* records = mapping.data();
         std::vector<std::span<const Record>> runs;
         for (const auto [first, count] : runs_) runs.emplace_back(records + first, count);
         file_.reset(); // The mapping keeps the data.

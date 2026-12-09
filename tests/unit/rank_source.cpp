@@ -1,6 +1,7 @@
-// The temporary file of parsed ranks and the GPU scan must give back what the parser produced,
-// and every way of reading the input (parsed once and spooled, parsed in every pass, or scanned on
-// the GPU) the same passes. The GPU tests are skipped where this txt2bin has no GPU scan.
+// The temporary file of parsed ranks and the scans must give back what the parser produced, and
+// every way of reading the input (parsed once and spooled, parsed in every pass, or scanned on CPU
+// threads, the GPU or to disk) the same passes. The GPU tests are skipped where this txt2bin has
+// no GPU scan.
 #include "TestHelpers.hpp"
 #include "binary_writing/RankPacking.hpp"
 #include "conversion/RankSpool.hpp"
@@ -18,6 +19,7 @@
 #include <filesystem>
 #include <memory>
 #include <map>
+#include <span>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -176,16 +178,35 @@ bool has_gpu_scan() {
     return scan_goal(input.path(), {}, ScanProcessor::Gpu, 1).has_value();
 }
 
-// The scan tests run on CPU threads and, where this build has one, on the GPU.
-class Scan : public testing::TestWithParam<ScanProcessor> {
+// The scans: in memory on CPU threads or the GPU, or to disk.
+enum class ScanMethod { Cpu, Gpu, Disk };
+
+// What the scan to disk may take in the tests: so little that a window is a few lines and the
+// sorts write runs of a few records, unless a test passes more.
+constexpr std::uint64_t small_disk_scan_memory = 1;
+
+std::expected<ScannedTrace, ScanFailure> scan(const std::string& path, std::span<const FieldValueInfo> fields,
+                                              ScanMethod method, int threads,
+                                              std::uint64_t disk_memory = small_disk_scan_memory) {
+    if (method == ScanMethod::Disk) return scan_goal_to_disk(path, fields, threads, testing::TempDir(), disk_memory);
+    return scan_goal(path, fields, method == ScanMethod::Cpu ? ScanProcessor::Cpu : ScanProcessor::Gpu, threads);
+}
+
+ScanRequest request_scan(ScanMethod method) {
+    if (method == ScanMethod::Disk) return {.to_disk = true};
+    return {.processor = method == ScanMethod::Cpu ? ScanProcessor::Cpu : ScanProcessor::Gpu};
+}
+
+// The scan tests run on CPU threads, to disk and, where this build has one, on the GPU.
+class Scan : public testing::TestWithParam<ScanMethod> {
 protected:
     void SetUp() override {
-        if (GetParam() == ScanProcessor::Gpu && !has_gpu_scan()) GTEST_SKIP() << "no GPU scan";
+        if (GetParam() == ScanMethod::Gpu && !has_gpu_scan()) GTEST_SKIP() << "no GPU scan";
     }
 };
 
-std::string name_processor(const testing::TestParamInfo<ScanProcessor>& info) {
-    return info.param == ScanProcessor::Cpu ? "Cpu" : "Gpu";
+std::string name_method(const testing::TestParamInfo<ScanMethod>& info) {
+    return info.param == ScanMethod::Cpu ? "Cpu" : info.param == ScanMethod::Gpu ? "Gpu" : "Disk";
 }
 
 // Valid GOAL in the forms the scanner allows: comments, tabs and CRLF line ends; keywords as
@@ -204,10 +225,11 @@ const char* const edge_case_ranks =
     "rank 2 {\n}";
 
 // Rank by rank: what the scan and the parser give, as described and packed.
-void expect_scanned_like_parsed(const std::string& text, ScanProcessor processor) {
+void expect_scanned_like_parsed(const std::string& text, ScanMethod method,
+                                std::uint64_t disk_memory = small_disk_scan_memory) {
     const auto fields = custom_declarations();
     TestFile input(text);
-    auto scanned = scan_goal(input.path(), fields, processor, 3);
+    auto scanned = scan(input.path(), fields, method, 3, disk_memory);
     ASSERT_TRUE(scanned) << scanned.error().message;
     TraceAnalysis statistics(fields);
     std::vector<std::unique_ptr<Goal>> graphs;
@@ -468,7 +490,7 @@ TEST(ScannedLines, RejectOtherStructures) {
     EXPECT_EQ(index_lines("nrcd", {1, 0, 0, 0}).error(), 3u);
 }
 
-INSTANTIATE_TEST_SUITE_P(Processors, Scan, testing::Values(ScanProcessor::Cpu, ScanProcessor::Gpu), name_processor);
+INSTANTIATE_TEST_SUITE_P(Methods, Scan, testing::Values(ScanMethod::Cpu, ScanMethod::Gpu, ScanMethod::Disk), name_method);
 
 TEST_P(Scan, ReadsWhatTheParserReads) {
     expect_scanned_like_parsed(sample_ranks(23), GetParam());
@@ -496,7 +518,7 @@ TEST_P(Scan, RejectsWhatItDoesNotRead) {
     "num_ranks 1\nrank 0 {\na: calc 1 gpu_id 0 priority 0 // comment\n}\n"}) {
         SCOPED_TRACE(text);
         TestFile input(text);
-        const auto scanned = scan_goal(input.path(), custom_declarations(), GetParam(), 3);
+        const auto scanned = scan(input.path(), custom_declarations(), GetParam(), 3);
         ASSERT_FALSE(scanned);
         EXPECT_EQ(scanned.error().reason, ScanFailure::Reason::Unreadable);
         EXPECT_TRUE(scanned.error().message.starts_with("the scan does not read line ")) << scanned.error().message;
@@ -509,7 +531,7 @@ TEST_P(Scan, ReadsEveryPassFromOneScan) {
     const auto fields = custom_declarations();
     TestFile input(sample_ranks(37));
     RankSource reference(input.path(), fields, 2, false, std::nullopt);
-    RankSource scanned(input.path(), fields, 3, false, std::filesystem::path(testing::TempDir()), ScanRequest{.processor = GetParam()});
+    RankSource scanned(input.path(), fields, 3, false, std::filesystem::path(testing::TempDir()), request_scan(GetParam()));
     EXPECT_EQ(run_analysis_passes(scanned, fields, 2), run_analysis_passes(reference, fields, 2));
     EXPECT_EQ(run_passes(scanned, fields, 1).ranks, run_passes(reference, fields, 1).ranks);
     EXPECT_TRUE(scanned.describe().starts_with("Input scanned once on ")) << scanned.describe();
@@ -519,7 +541,7 @@ TEST_P(Scan, ReadsEveryPassFromOneScan) {
 // parser.
 TEST_P(Scan, ParsesWhatItDoesNotRead) {
     TestFile input("num_ranks 2\nrank 0 {\n} rank 1 {\n}\n");
-    RankSource source(input.path(), {}, 1, false, std::filesystem::path(testing::TempDir()), ScanRequest{.processor = GetParam()});
+    RankSource source(input.path(), {}, 1, false, std::filesystem::path(testing::TempDir()), request_scan(GetParam()));
     EXPECT_EQ(run_analysis_passes(source, {}, 2).size(), 2u);
     EXPECT_TRUE(source.describe().starts_with("Input parsed once; the other pass reads the parsed ranks from a "
                                               "temporary file"))
@@ -527,21 +549,58 @@ TEST_P(Scan, ParsesWhatItDoesNotRead) {
     EXPECT_NE(source.describe().find(" The scan was given up: the scan does not read line 3"), std::string::npos)
         << source.describe();
     TestFile invalid("num_ranks 1\nrank 0 {\na: send 1b to 1\n}\n");
-    RankSource rejected(invalid.path(), {}, 1, false, std::nullopt, ScanRequest{.processor = GetParam()});
+    RankSource rejected(invalid.path(), {}, 1, false, std::filesystem::path(testing::TempDir()), request_scan(GetParam()));
     EXPECT_THROW((void)run_analysis_passes(rejected, {}, 1), std::invalid_argument);
 }
 
-// With a memory limit, the scan gives up once it has counted the lines, before allocating
-// columns that could exceed the limit.
+// With a memory limit, the scan in memory gives up once it has counted the lines, before
+// allocating columns that could exceed the limit.
 TEST_P(Scan, GivesUpBeyondItsMemoryLimit) {
+    if (GetParam() == ScanMethod::Disk) GTEST_SKIP() << "the scan to disk fits any limit";
+    const auto processor = GetParam() == ScanMethod::Cpu ? ScanProcessor::Cpu : ScanProcessor::Gpu;
     const auto fields = custom_declarations();
     TestFile input(sample_ranks(5));
-    const auto limited = scan_goal(input.path(), fields, GetParam(), 2, 1);
+    const auto limited = scan_goal(input.path(), fields, processor, 2, 1);
     ASSERT_FALSE(limited);
     EXPECT_EQ(limited.error().reason, ScanFailure::Reason::TooLarge);
     EXPECT_TRUE(limited.error().message.starts_with("its columns could need up to ")) << limited.error().message;
-    const auto fits = scan_goal(input.path(), fields, GetParam(), 2, std::uint64_t{1} << 30);
+    const auto fits = scan_goal(input.path(), fields, processor, 2, std::uint64_t{1} << 30);
     EXPECT_TRUE(fits) << fits.error().message;
+}
+
+// The scan to disk gives the same ranks however many windows and sorted runs its memory makes:
+// one window and no runs, windows of a few lines with runs of a few records, and in between.
+TEST(DiskScan, ReadsLikeTheParserWithAnyMemory) {
+    const auto text = large_ranks(3, 2000);
+    for (const std::uint64_t memory : {std::uint64_t{1}, std::uint64_t{1} << 16, std::uint64_t{1} << 30}) {
+        SCOPED_TRACE("memory " + std::to_string(memory));
+        expect_scanned_like_parsed(text, ScanMethod::Disk, memory);
+    }
+}
+
+// Labels are resolved as numbers of up to 21 characters; a longer label is left to the parser.
+TEST(DiskScan, ReadsLabelsOfUpTo21Characters) {
+    const std::string longest(21, 'z'), other = "Z_9" + std::string(18, 'z'), longer(22, 'z');
+    expect_scanned_like_parsed("num_ranks 1\nrank 0 {\n" + longest + ": calc 1 gpu_id 0 priority 0\n" + other +
+                                   ": calc 2 gpu_id 0 priority 0\n" + longest + " requires " + other + "\n}\n",
+                               ScanMethod::Disk);
+    for (const auto& [text, line] : {
+             std::pair{"num_ranks 1\nrank 0 {\n" + longer + ": calc 1 gpu_id 0 priority 0\n}\n", 3},
+             std::pair{"num_ranks 1\nrank 0 {\na: calc 1 gpu_id 0 priority 0\na requires " + longer + "\n}\n", 4}}) {
+        TestFile input(text);
+        const auto scanned = scan(input.path(), custom_declarations(), ScanMethod::Disk, 2);
+        ASSERT_FALSE(scanned);
+        EXPECT_EQ(scanned.error().message, "the scan does not read line " + std::to_string(line) + " of the input");
+    }
+}
+
+TEST(DiskScan, ReportsTheDirectoryItCannotWriteTo) {
+    TestFile input(sample_ranks(3));
+    const auto scanned = scan_goal_to_disk(input.path(), custom_declarations(), 2, "/nonexistent/directory", 1);
+    ASSERT_FALSE(scanned);
+    EXPECT_EQ(scanned.error().reason, ScanFailure::Reason::Unreadable);
+    EXPECT_TRUE(scanned.error().message.starts_with("Cannot create a temporary file in /nonexistent/directory"))
+        << scanned.error().message;
 }
 
 // An input whose first 64 MiB show that it is far beyond the limit is given up before the scan
@@ -558,8 +617,9 @@ TEST(Scan, GivesUpEarlyOnAFarTooLargeInput) {
     EXPECT_NE(limited.error().message.find("judging by its first 64 MiB"), std::string::npos) << limited.error().message;
 }
 
-// --read=auto scans on CPU threads, and parses once instead, without a warning, if the scan's
-// columns would not fit its memory limit; the passes see the same ranks either way.
+// --read=auto scans on CPU threads, to disk if the scan's columns would not fit its memory limit,
+// and parses once if the scan to disk cannot read the input, without a warning; the passes see
+// the same ranks either way.
 TEST(RankSource, ScansOrParsesAutomatically) {
     const auto fields = custom_declarations();
     TestFile input(sample_ranks(9));
@@ -573,9 +633,21 @@ TEST(RankSource, ScansOrParsesAutomatically) {
     RankSource too_large(input.path(), fields, 2, false, directory, ScanRequest{.automatic = true}, 1);
     EXPECT_EQ(run_passes(too_large, fields, 2).ranks, expected);
     EXPECT_EQ(testing::internal::GetCapturedStderr(), "");
-    EXPECT_TRUE(too_large.describe().starts_with("Input parsed once; the other pass reads")) << too_large.describe();
-    EXPECT_NE(too_large.describe().find("The scan was given up: its columns could need up to "), std::string::npos)
+    EXPECT_TRUE(too_large.describe().starts_with("Input scanned once on CPU threads into temporary files (--read=auto), "
+                                                 "as its columns did not fit in memory: its columns could need up to "))
         << too_large.describe();
+
+    TestFile long_label("num_ranks 1\nrank 0 {\nlabel_of_22_characters: calc 1 gpu_id 0 priority 0\n}\n");
+    RankSource unreadable(long_label.path(), fields, 2, false, directory, ScanRequest{.automatic = true}, 1);
+    testing::internal::CaptureStderr();
+    EXPECT_EQ(run_analysis_passes(unreadable, fields, 2).size(), 2u);
+    EXPECT_EQ(testing::internal::GetCapturedStderr(), "");
+    EXPECT_TRUE(unreadable.describe().starts_with("Input parsed once; the other pass reads")) << unreadable.describe();
+    EXPECT_NE(unreadable.describe().find("The scan was given up: its columns could need up to "), std::string::npos)
+        << unreadable.describe();
+    EXPECT_NE(unreadable.describe().find("; so did the scan to disk: the scan does not read line 3 of the input."),
+              std::string::npos)
+        << unreadable.describe();
 }
 
 // Parsing runs on as many threads as the largest rank's graph fits the memory limit, at least
@@ -591,7 +663,7 @@ TEST(RankSource, ParsesOnFewerThreadsToFitTheMemoryLimit) {
         RankSource limited(input.path(), fields, 4, false,
                            spooled ? std::optional(std::filesystem::path(testing::TempDir())) : std::nullopt, std::nullopt, 1);
         EXPECT_EQ(run_passes(limited, fields, 2).ranks, expected);
-        EXPECT_NE(limited.describe().find(" Parsing ran on 1 of 4 threads, so that the parsed ranks fit the memory limit."),
+        EXPECT_NE(limited.describe().find(" Parsing ran on 1 of 4 threads to reduce memory use."),
                   std::string::npos) << limited.describe();
     }
 }

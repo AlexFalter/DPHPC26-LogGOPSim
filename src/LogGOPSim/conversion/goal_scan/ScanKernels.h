@@ -101,6 +101,7 @@ SCAN_FUNCTION scan_u32 scan_lowest_bit(scan_u64 bits) { return (scan_u32)(__ffsl
 #else
 #include <atomic>
 #include <bit>
+#include <string.h>
 #define SCAN_GLOBAL
 #define SCAN_CONSTANT
 #define SCAN_PRIVATE
@@ -442,9 +443,9 @@ SCAN_FUNCTION ScanLine scan_read_line(SCAN_PRIVATE ScanCursor& cursor) {
 
 // --- Kernels: lines ----------------------------------------------------------------------------
 
-// Chunks are searched 8 bytes at a time: the text starts aligned (page-aligned host memory or
-// a GPU allocation), and chunk_size is a multiple of 8, so only the end of the last chunk is
-// searched byte by byte. Words are little-endian on every supported processor, so byte k of the word
+// Chunks are searched 8 bytes at a time: on a GPU the text starts aligned (page-aligned host
+// memory or a GPU allocation), the CPU loads words at any offset, and chunk_size is a multiple of
+// 8, so only the end of the last chunk is searched byte by byte. Words are little-endian on every supported processor, so byte k of the word
 // at offset i is text[i + k].
 
 // Bit 8k + 7 is set if byte k of word is '\n', and no other bit (exact, unlike the usual
@@ -463,7 +464,14 @@ SCAN_FUNCTION scan_u64 scan_chunk_end(scan_u32 chunk, SCAN_CONSTANT const ScanPa
 }
 
 SCAN_FUNCTION scan_u64 scan_load_word(SCAN_GLOBAL const scan_u8* text, scan_u64 position) {
+#if defined(SCAN_KERNELS_ON_CPU)
+    // A window of the scan to disk starts at any line, so the CPU loads words unaligned.
+    scan_u64 word;
+    memcpy(&word, text + position, sizeof word);
+    return word;
+#else
     return *(SCAN_GLOBAL const scan_u64*)(text + position);
+#endif
 }
 
 // counts[chunk]: how many lines end in the chunk.

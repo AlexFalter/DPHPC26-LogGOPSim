@@ -1,66 +1,22 @@
 #include "conversion/goal_scan/GoalScan.hpp"
-#include "conversion/goal_scan/ScanDevice.hpp"
+#include "conversion/goal_scan/ScanInput.hpp"
 #include "goal_parsing/Goal.hpp"
-
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #include <algorithm>
 #include <bit>
 #include <exception>
-#include <limits>
 #include <stdexcept>
 #include <utility>
 
 namespace traceschema {
 namespace {
 
+using namespace goal_scan;
+
 static_assert(SCAN_TYPE_SEND == std::to_underlying(OperationType::Send));
 static_assert(SCAN_TYPE_RECEIVE == std::to_underlying(OperationType::Receive));
 static_assert(SCAN_TYPE_CALCULATION == std::to_underlying(OperationType::Calculation));
 static_assert(SCAN_ANY == Node::any_source && SCAN_ANY == Node::any_tag);
-
-constexpr std::uint64_t chunk_size = 4096;
-static_assert(chunk_size % 8 == 0, "the line ends are searched 8 bytes at a time");
-
-// The input file, mapped read-only in whole pages, so that the CPU or a GPU sharing memory with
-// the host reads it in place.
-class MappedText {
-public:
-    explicit MappedText(const std::string& path) {
-        const int file = open(path.c_str(), O_RDONLY);
-        if (file < 0) throw std::runtime_error("cannot open the input");
-        struct stat status {};
-        if (fstat(file, &status) != 0 || !S_ISREG(status.st_mode) || status.st_size == 0) {
-            close(file);
-            throw std::runtime_error("the input is not a non-empty regular file");
-        }
-        size_ = static_cast<std::size_t>(status.st_size);
-        const auto page = static_cast<std::size_t>(getpagesize());
-        mapped_bytes_ = (size_ + page - 1) / page * page;
-        void* memory = mmap(nullptr, mapped_bytes_, PROT_READ, MAP_PRIVATE, file, 0);
-        close(file);
-        if (memory == MAP_FAILED) throw std::runtime_error("cannot map the input");
-        data_ = static_cast<char*>(memory);
-    }
-    ~MappedText() { munmap(data_, mapped_bytes_); }
-    MappedText(const MappedText&) = delete;
-    MappedText& operator=(const MappedText&) = delete;
-
-    [[nodiscard]] std::string_view get_text() const { return {data_, size_}; }
-    [[nodiscard]] goal_scan::HostArray get_array() const { return {data_, size_, mapped_bytes_}; }
-
-private:
-    char* data_ = nullptr;
-    std::size_t size_ = 0, mapped_bytes_ = 0;
-};
-
-template<class T>
-goal_scan::HostArray host_array(const PageArray<T>& array) {
-    return {array.data(), array.size() * sizeof(T), array.get_capacity_bytes()};
-}
 
 // An upper bound on the memory the scan needs per line, besides the text: the line's end and kind
 // and its entry in the index, plus either an operation's columns and its share of the label table
@@ -73,12 +29,6 @@ std::uint64_t get_max_bytes_per_line(std::size_t custom_count) {
     return line + std::max(operation, dependency);
 }
 
-// An input too large for the scan.
-class TooLarge : public std::runtime_error {
-public:
-    using std::runtime_error::runtime_error;
-};
-
 // The text's lines, extrapolated from its first sample_bytes.
 std::uint64_t estimate_line_count(std::string_view text, std::size_t sample_bytes) {
     const auto sample = text.substr(0, sample_bytes);
@@ -86,20 +36,9 @@ std::uint64_t estimate_line_count(std::string_view text, std::size_t sample_byte
     return static_cast<std::uint64_t>(sample_lines * static_cast<double>(text.size()) / static_cast<double>(sample.size()));
 }
 
-std::string describe_megabytes(std::uint64_t bytes) {
-    return std::to_string((bytes + 999'999) / 1'000'000) + " MB";
-}
-
-std::string describe_line(std::uint64_t line) {
-    return "the scan does not read line " + std::to_string(line + 1) + " of the input";
-}
-
 ScannedTrace scan(const std::string& path, std::span<const FieldValueInfo> custom_fields, ScanProcessor processor,
                   int threads, std::optional<std::uint64_t> memory_limit) {
-    if (custom_fields.size() > SCAN_MAX_CUSTOM_FIELDS)
-        throw std::runtime_error("the scan reads at most " + std::to_string(SCAN_MAX_CUSTOM_FIELDS) + " custom fields");
-    const auto device = processor == ScanProcessor::Cpu ? goal_scan::create_cpu_scan_device(threads)
-                                                        : goal_scan::create_gpu_scan_device();
+    const auto device = processor == ScanProcessor::Cpu ? create_cpu_scan_device(threads) : create_gpu_scan_device();
     const MappedText mapped(path);
     const auto text = mapped.get_text();
     const auto bytes_per_line = get_max_bytes_per_line(custom_fields.size());
@@ -114,34 +53,15 @@ ScannedTrace scan(const std::string& path, std::span<const FieldValueInfo> custo
                            " it may use");
     }
 
-    ScanParameters parameters{.text_size = text.size(), .chunk_size = chunk_size,
-                              .custom_count = static_cast<std::uint32_t>(custom_fields.size())};
+    ScanParameters parameters{};
+    const auto custom_names = set_custom_fields(custom_fields, parameters);
     ScannedTrace trace;
-    std::string custom_names;
-    std::vector<std::uint32_t> custom_ranges;
-    for (std::size_t field = 0; field < custom_fields.size(); ++field) {
-        const auto& name = std::get<std::string>(custom_fields[field].field);
-        custom_ranges.insert(custom_ranges.end(), {static_cast<std::uint32_t>(custom_names.size()),
-                                                   static_cast<std::uint32_t>(name.size())});
-        custom_names += name;
-        trace.custom_types.push_back(custom_fields[field].type);
-        if (custom_fields[field].type == FieldType::SignedInteger)
-            (field < 32 ? parameters.custom_signed_mask_low : parameters.custom_signed_mask_high) |=
-                std::uint32_t{1} << (field % 32);
-    }
-    device->load(mapped.get_array(), custom_names, custom_ranges);
+    trace.custom_types = get_custom_types(custom_fields);
+    device->load(mapped.get_array(), custom_names.names, custom_names.ranges);
 
     // Lines: count the line ends in each chunk, then let each chunk write its own.
-    const auto chunk_count = (text.size() + chunk_size - 1) / chunk_size;
-    if (chunk_count > std::numeric_limits<std::uint32_t>::max()) throw TooLarge("the input is too large");
-    parameters.chunk_count = static_cast<std::uint32_t>(chunk_count);
-    PageArray<std::uint32_t> first_lines(chunk_count);
-    device->count_line_ends(parameters, host_array(first_lines));
-    std::uint64_t line_ends_before = 0;
-    for (std::size_t chunk = 0; chunk < chunk_count; ++chunk)
-        line_ends_before += std::exchange(first_lines[chunk], static_cast<std::uint32_t>(line_ends_before));
-    // The parser ends the input with a line end if it lacks one.
-    const auto line_count = line_ends_before + (text.back() != '\n');
+    PageArray<std::uint32_t> first_lines;
+    const auto line_count = count_lines(*device, text, parameters, first_lines);
     if (line_count >= SCAN_NO_FAILURE) throw TooLarge("the input has too many lines");
     if (const auto needed = line_count * bytes_per_line; memory_limit && needed > *memory_limit)
         throw TooLarge("its columns could need up to " + describe_megabytes(needed) + " of memory, more than the " +

@@ -1,19 +1,16 @@
 #ifndef LOGGOPSIM_SCANNEDTRACE_HPP
 #define LOGGOPSIM_SCANNEDTRACE_HPP
 
+#include "conversion/PageArray.hpp"
 #include "conversion/goal_scan/ScanKernels.h"
 #include "trace_format/FieldIdentity.hpp"
 #include "trace_format/FieldTypes.hpp"
 #include "trace_format/RecordLayout.hpp"
 
-#include <sys/mman.h>
-#include <unistd.h>
-
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <expected>
-#include <new>
 #include <optional>
 #include <span>
 #include <string_view>
@@ -21,45 +18,6 @@
 #include <vector>
 
 namespace traceschema {
-
-// An array in zero-filled, page-aligned memory of its own, which the CPU, or a GPU that shares
-// memory with the host, uses without a copy.
-template<class T>
-class PageArray {
-public:
-    PageArray() = default;
-    // Throws std::bad_alloc if the memory cannot be mapped.
-    explicit PageArray(std::size_t size) : size_(size) {
-        const auto page = static_cast<std::size_t>(getpagesize());
-        capacity_bytes_ = std::max<std::size_t>((size * sizeof(T) + page - 1) / page * page, page);
-        void* memory = mmap(nullptr, capacity_bytes_, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
-        if (memory == MAP_FAILED) throw std::bad_alloc();
-        data_ = static_cast<T*>(memory);
-    }
-    ~PageArray() {
-        if (data_) munmap(data_, capacity_bytes_);
-    }
-    PageArray(PageArray&& other) noexcept
-        : data_(std::exchange(other.data_, nullptr)), size_(std::exchange(other.size_, 0)),
-          capacity_bytes_(std::exchange(other.capacity_bytes_, 0)) {}
-    PageArray& operator=(PageArray&& other) noexcept {
-        std::swap(data_, other.data_);
-        std::swap(size_, other.size_);
-        std::swap(capacity_bytes_, other.capacity_bytes_);
-        return *this;
-    }
-
-    [[nodiscard]] T* data() const { return data_; }
-    [[nodiscard]] std::size_t size() const { return size_; }
-    // The mapped bytes: whole pages, at least one.
-    [[nodiscard]] std::size_t get_capacity_bytes() const { return capacity_bytes_; }
-    [[nodiscard]] T& operator[](std::size_t index) const { return data_[index]; }
-
-private:
-    T* data_ = nullptr;
-    std::size_t size_ = 0;
-    std::size_t capacity_bytes_ = 0;
-};
 
 // What a line of GOAL text holds, as the scan classifies it. A line the scan does not read
 // (Unsupported) may still be valid GOAL; the CPU parser then reads the input instead.
@@ -101,6 +59,8 @@ public:
                                                                        std::string_view text);
     // After the last stretch: the ranks, or nothing if a declared rank is missing.
     [[nodiscard]] std::optional<ScannedRanks> finish();
+    // The ranks that num_ranks declares; 0 before its line.
+    [[nodiscard]] std::uint32_t get_num_ranks() const { return ranks_.num_ranks; }
 
 private:
     enum class Position { BeforeNumRanks, BetweenRanks, InRank, AfterRanks };

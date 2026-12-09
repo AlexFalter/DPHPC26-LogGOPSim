@@ -7,6 +7,7 @@
 
 #include <unistd.h>
 
+#include <charconv>
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
@@ -99,9 +100,20 @@ static void write_self_describing(RankSource& source, const TraceAnalysis& stati
     if (!output) throw std::runtime_error("Failed to close binary output file");
 }
 
-// A quarter of the physical memory: what the ranks being parsed, or the scan's columns with
-// --read=auto, may take, and what the dictionary pass may spend on collecting values.
-static std::uint64_t get_memory_budget() {
+// What the ranks being parsed, the scan's columns with --read=auto and the scan to disk may take,
+// and what the dictionary pass may spend on collecting values: --memory-limit, by default a quarter
+// of the physical memory.
+static std::uint64_t get_memory_limit(const gengetopt_args_info& args) {
+    if (args.memory_limit_given) {
+        const std::string_view text = args.memory_limit_arg;
+        std::uint64_t bytes = 0;
+        const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), bytes);
+        const std::string_view suffix(end, text.data() + text.size());
+        const int shift = suffix.empty() ? 0 : suffix == "K" ? 10 : suffix == "M" ? 20 : suffix == "G" ? 30 : -1;
+        if (error != std::errc{} || end == text.data() || shift < 0 || bytes == 0 || bytes > (~std::uint64_t{0} >> shift))
+            throw std::invalid_argument("--memory-limit must be a positive number of bytes, optionally followed by K, M or G");
+        return bytes << shift;
+    }
     const auto pages = sysconf(_SC_PHYS_PAGES), page_size = sysconf(_SC_PAGE_SIZE);
     if (pages <= 0 || page_size <= 0) return std::uint64_t{1} << 30;
     return static_cast<std::uint64_t>(pages) * static_cast<std::uint64_t>(page_size) / 4;
@@ -136,10 +148,11 @@ int main(int argc, char** argv) try {
     if (!self_describing && !custom_fields.empty())
         std::fprintf(stderr, "Custom values are parsed and reported; legacy output does not store them.\n");
     if (args.threads_arg < 0) throw std::invalid_argument("--threads must not be negative");
+    const auto memory_limit = get_memory_limit(args);
 
     // Self-describing output takes several passes over the input (--read says how they read it);
     // legacy output takes one, which parses. A scan that cannot read the input falls back to
-    // parsing once; --read=auto also does if the scan's columns would not fit its memory budget.
+    // parsing once; --read=auto scans to disk if the scan's columns would not fit the memory limit.
     const std::string_view read = args.read_arg;
     if (args.temporary_directory_given && (!self_describing || read == "parse-each-pass"))
         throw std::invalid_argument("--temporary-directory needs self-describing output read without --read=parse-each-pass");
@@ -154,8 +167,9 @@ int main(int argc, char** argv) try {
     if (self_describing && read == "auto") scan = {.processor = traceschema::ScanProcessor::Cpu, .automatic = true};
     if (self_describing && read == "scan-cpu") scan = {.processor = traceschema::ScanProcessor::Cpu};
     if (self_describing && read == "scan-gpu") scan = {.processor = traceschema::ScanProcessor::Gpu};
+    if (self_describing && read == "scan-disk") scan = {.to_disk = true};
     RankSource source(args.input_arg, custom_fields, args.threads_arg, args.progress_given, spool_directory, scan,
-                      get_memory_budget());
+                      memory_limit);
 
     TraceAnalysis statistics(custom_fields, standard_encodings);
     const auto num_ranks = run_analysis_pass(source, statistics, self_describing ? nullptr : args.output_arg,
@@ -164,7 +178,7 @@ int main(int argc, char** argv) try {
     // must list them, so the fields that may get one are analysed again.
     if (self_describing) {
         if (auto dictionary_pass = statistics.prepare_dictionary_pass(
-                num_ranks, get_memory_budget(), static_cast<std::uint32_t>(source.get_thread_count()))) {
+                num_ranks, memory_limit, static_cast<std::uint32_t>(source.get_thread_count()))) {
             statistics = std::move(*dictionary_pass);
             run_analysis_pass(source, statistics, nullptr, "collected dictionaries of");
         }
