@@ -1,0 +1,43 @@
+\begin{tikzpicture}[node distance=4mm and 7mm,
+  t/.style={box,font=\footnotesize,inner sep=3pt,align=left},
+  head/.style={font=\footnotesize\bfseries,align=center}]
+% The example of the scan: rank 0 defines l1 (operation 0, line 2) and l2 (operation 1, line 3),
+% and line 4 reads "l2 requires l1"; rank 1 defines l1 (operation 2, line 7).
+\node[t,fill=green!15] (definitions) {%
+  \begin{tabular}{@{}llll@{}}
+  \textit{rank} & \textit{label} & \textit{line} & \textit{operation}\\
+  0 & \texttt{l1} & 2 & 0\\
+  0 & \texttt{l2} & 3 & 1\\
+  1 & \texttt{l1} & 7 & 2
+  \end{tabular}};
+\node[head,above=1mm of definitions] {Definitions};
+\node[t,fill=orange!22,below=9mm of definitions] (uses) {%
+  \begin{tabular}{@{}llll@{}}
+  \textit{rank} & \textit{label} & \textit{line} & \textit{use}\\
+  0 & \texttt{l1} & 4 & prerequisite\\
+  0 & \texttt{l2} & 4 & dependent
+  \end{tabular}};
+\node[head,above=1mm of uses] {Uses};
+% 1. Both sorted by rank and label, then read side by side.
+\node[t,fill=black!4,right=12mm of definitions,yshift=-13mm] (resolved) {%
+  \begin{tabular}{@{}lll@{}}
+  \textit{dep.} & \textit{role} & \textit{op.}\\
+  0 & dependent & 1\\
+  0 & prerequisite & 0
+  \end{tabular}};
+\node[head,above=1mm of resolved] {1. Match by rank\\and label};
+\draw[arrow] (definitions.east) -- ++(5mm,0) |- ([yshift=2mm]resolved.west);
+\draw[arrow] (uses.east) -- ++(3mm,0) |- ([yshift=-2mm]resolved.west);
+% 2. Sorted by dependency, a dependency's two uses are next to each other: one pair each.
+\node[t,fill=black!4,right=of resolved] (pair) {operation 1 waits for\\operation 0 (\texttt{requires})};
+\node[head,above=1mm of pair] {2. Pair by\\dependency};
+\draw[arrow] (resolved) -- (pair);
+% 3. The pairs sorted by prerequisite are the lists; sorted by dependent, they count each
+% operation's dependencies.
+\node[t,fill=blue!12,right=of pair,yshift=10mm] (lists) {operation 0 has node 1\\as finish dependent};
+\node[t,fill=blue!12,right=of pair,yshift=-10mm] (counts) {operation 0: a root\\operation 1: 1 dependency};
+\node[head,above=1mm of lists] {3. Collect lists};
+\node[head,above=1mm of counts] {Count dependencies};
+\draw[arrow] (pair.east) -- ++(3mm,0) |- (lists.west);
+\draw[arrow] (pair.east) -- ++(3mm,0) |- (counts.west);
+\end{tikzpicture}

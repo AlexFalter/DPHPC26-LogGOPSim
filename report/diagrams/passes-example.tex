@@ -1,0 +1,36 @@
+\begin{tikzpicture}[
+  stage/.style={font=\small\bfseries,anchor=east,align=right},
+  part/.style={box,fill=green!12,text width=33mm,font=\footnotesize,align=center},
+  merged/.style={box,fill=blue!10,text width=38mm,font=\footnotesize,align=center},
+  wide/.style={box,fill=black!4,text width=104mm,font=\footnotesize,align=center},
+  result/.style={box,fill=orange!20,text width=104mm,font=\footnotesize,align=center}]
+% The field size on four nodes, split over two threads: 8, 1 MiB (thread 0) and 64 MiB, 8 (thread 1).
+% Pass 1: each thread keeps a range and a sketch; merging takes the extremes and the register maxima.
+\node[stage] at (2.2,0) {Pass 1:\\statistics};
+\node[part] (s0) at (4.4,0) {thread 0 sees 8, 1\,MiB\\range 8 .. 1\,MiB, sketch};
+\node[part] (s1) at (8.3,0) {thread 1 sees 64\,MiB, 8\\range 8 .. 64\,MiB, sketch};
+\node[merged] (m1) at (12.6,0) {merged: range 8 .. 64\,MiB\\sketch: about 3 values};
+\draw[arrow] (s1) -- (m1);
+\draw[arrow] (s0.north) -- ++(0,0.35) -| (m1.north);
+% Between: Formula 3.2 on the optimistic count.
+\node[stage] at (2.2,-1.8) {Between\\passes};
+\node[wide] (b) at (8.5,-1.8) {offset: \(\operatorname{bitlen}(64\,\text{MiB} - 8) = 26\) bits; dictionary of 3 values: 2 bits\\4 nodes \(\cdot\) (26 \(-\) 2) = 96 bits saved \(>\) 3 \(\cdot\) 26 + 8 = 86 header bits \(\Rightarrow\) candidate};
+\draw[arrow] (m1.south) -- (m1.south |- b.north);
+% Pass 2: each thread collects the exact values; merging takes the union.
+\node[stage] at (2.2,-3.6) {Pass 2:\\dictionaries};
+\node[part] (d0) at (4.4,-3.6) {thread 0 collects\\\{8, 1\,MiB\}};
+\node[part] (d1) at (8.3,-3.6) {thread 1 collects\\\{8, 64\,MiB\}};
+\node[merged] (m2) at (12.6,-3.6) {merged: \{8, 1\,MiB, 64\,MiB\}\\3 values \(\Rightarrow\) dictionary};
+\draw[arrow] (b.south -| d0) -- (d0);
+\draw[arrow] (b.south -| d1) -- (d1);
+\draw[arrow] (d1) -- (m2);
+\draw[arrow] (d0.south) -- ++(0,-0.35) -| ([xshift=-12mm]m2.south);
+% The layout, written to the header.
+\node[stage] at (2.2,-5.5) {Layout};
+\node[wide] (l) at (8.5,-5.5) {\texttt{size}: dictionary [8, 1\,MiB, 64\,MiB], 2 bits, at its bit position in every record};
+\draw[arrow] (m2.south) -- (m2.south |- l.north);
+% Pass 3: each value becomes its code.
+\node[stage] at (2.2,-7.0) {Pass 3:\\writing};
+\node[result] (w) at (8.5,-7.0) {node with size 1\,MiB \(\to\) index 1 \(\to\) bits \texttt{01} at the field's position};
+\draw[arrow] (l) -- (w);
+\end{tikzpicture}

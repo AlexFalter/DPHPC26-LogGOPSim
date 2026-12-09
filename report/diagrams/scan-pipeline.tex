@@ -1,0 +1,45 @@
+\begin{tikzpicture}[node distance=5mm and 9mm,
+  stepbox/.style={processbox,text width=23mm,minimum height=14mm},
+  serial/.style={box,fill=black!6,draw=black!45,text width=23mm,minimum height=14mm},
+  data/.style={font=\footnotesize\itshape,align=center},
+  num/.style={font=\footnotesize\bfseries}]
+% Row 1: lines. The first two steps find where every line ends; the third says what it holds.
+\node[inputbox,text width=17mm,minimum height=14mm] (text) {GOAL text\\{\footnotesize mapped}};
+\node[stepbox,right=7mm of text] (count) {\textbf{1 Count line ends}\\{\footnotesize per 4\,KiB chunk}};
+\node[serial,right=of count] (prefix) {\textbf{Prefix sum}\\{\footnotesize lines before each chunk}};
+\node[stepbox,right=of prefix] (find) {\textbf{2 Find line ends}\\{\footnotesize per chunk}};
+\node[stepbox,right=of find] (classify) {\textbf{3 Classify}\\{\footnotesize per line, by its first words}};
+\draw[arrow] (text) -- (count);
+\draw[arrow] (count) -- node[data,above=1mm] {counts} (prefix);
+\draw[arrow] (prefix) -- (find);
+\draw[arrow] (find) -- node[data,above=1mm] {ends} (classify);
+% Row 2: operations and dependencies.
+\node[serial,below=13mm of classify] (index) {\textbf{4 Index ranks}\\{\footnotesize check structure, in order}};
+\node[stepbox,left=of index] (read) {\textbf{5 Read operations}\\{\footnotesize per operation}};
+\node[stepbox,left=of read] (insert) {\textbf{6 Insert labels}\\{\footnotesize per operation}};
+\node[stepbox,left=of insert] (resolve) {\textbf{7 Resolve labels}\\{\footnotesize per dependency}};
+\node[outputbox,text width=17mm,minimum height=14mm] (columns) at (text |- resolve) {Columns\\{\footnotesize ScannedTrace}};
+\draw[arrow] (classify) -- node[data,right=1mm] {kinds} (index);
+\draw[arrow] (index) -- (read);
+\draw[arrow] (read) -- node[data,above=1mm] {values} (insert);
+\draw[arrow] (insert) -- node[data,above=1mm] {table} (resolve);
+\draw[arrow] (resolve) -- (columns);
+% The three phases, behind the steps.
+\begin{scope}[on background layer]
+\node[fit=(count)(prefix)(find)(classify),fill=green!5,draw=green!40!black,dashed,rounded corners=4pt,inner sep=2.5mm] (p1) {};
+\node[fit=(index),fill=black!3,draw=black!45,dashed,rounded corners=4pt,inner sep=2.5mm] (p2) {};
+\node[fit=(read)(insert)(resolve),fill=green!5,draw=green!40!black,dashed,rounded corners=4pt,inner sep=2.5mm] (p3) {};
+\end{scope}
+\node[font=\footnotesize\bfseries,anchor=south east,inner sep=1pt] at (p1.north east) {Phase 1: lines};
+\node[font=\footnotesize\bfseries,anchor=north east,inner sep=1pt] at ([yshift=-0.5mm]p2.south east) {Phase 2: ranks};
+\node[font=\footnotesize\bfseries,anchor=north west,inner sep=1pt] at ([yshift=-0.5mm]p3.south west) {Phase 3: operations and dependencies};
+% Any line a step cannot read: the lowest one is reported, and the input is parsed instead.
+\node[box,draw=orange!85!black,fill=orange!6,text width=104mm,below=15mm of read.south west,anchor=north]
+  (fallback) {a line a step cannot read: the lowest such line is reported, and the input is parsed once instead};
+\foreach \s in {index,read,insert,resolve} \draw[message] (\s.south) -- (fallback.north -| \s.south);
+% Legend.
+\node[stepbox,text width=6mm,minimum height=4mm,inner sep=1pt] (lp) at ([yshift=6mm]text.north west) [anchor=south west] {};
+\node[font=\footnotesize,right=1mm of lp] (lpt) {one thread per item: CPU threads or GPU};
+\node[serial,text width=6mm,minimum height=4mm,inner sep=1pt,right=6mm of lpt] (ls) {};
+\node[font=\footnotesize,right=1mm of ls] {serial, on the CPU};
+\end{tikzpicture}

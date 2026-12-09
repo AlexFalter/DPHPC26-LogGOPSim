@@ -1,0 +1,47 @@
+\begin{tikzpicture}[
+  bit/.style={draw=black!45,minimum width=3.2mm,minimum height=5mm,inner sep=0pt,font=\scriptsize\ttfamily},
+  idx/.style={bit,fill=blue!12},rest/.style={bit,fill=green!12},lead/.style={bit,fill=orange!35},
+  reg/.style={draw=black!45,minimum width=8mm,minimum height=5.5mm,inner sep=0pt,font=\scriptsize},
+  num/.style={circle,draw=black!60,fill=white,inner sep=0.6pt,font=\scriptsize\bfseries},
+  note/.style={font=\scriptsize,align=center,inner sep=1pt,text=black},
+  brace/.style={decorate,decoration={brace,amplitude=3pt},black!60}]
+% Step 1: the value is mixed and hashed to 64 bits.
+\node[inputbox,text width=13mm] (v) at (0,0) {value\\\texttt{1024}};
+\node[processbox,text width=19mm] (h) at (2.6,0) {mix and hash\\{\scriptsize SplitMix64}};
+\draw[arrow] (v) -- (h);
+\node[num] at ([xshift=-1mm,yshift=1mm]h.north west) {1};
+% The hash: 12 index bits (679 in binary), then the rest, whose 3 leading zeros give rank 4.
+\foreach \b [count=\i from 0] in {0,0,1,0,1,0,1,0,0,1,1,1} \node[idx] (b\i) at (4.6+\i*0.32,0) {\b};
+\foreach \b [count=\i from 12] in {0,0,0,1,1,0,1,1,0,1} {
+  \ifnum\i<15 \node[lead] (b\i) at (4.75+\i*0.32,0) {\b};
+  \else \node[rest] (b\i) at (4.75+\i*0.32,0) {\b}; \fi
+}
+\node[font=\scriptsize] at (12.0,0) {\(\ldots\)};
+\draw[arrow] (h) -- (b0.west);
+\draw[brace] (b0.north west) -- node[above=4pt,note] {first 12 bits} (b11.north east);
+\draw[brace] (b12.north west) -- node[above=4pt,note] {remaining 52 bits} ([xshift=7mm]b21.north east);
+% Steps 2 and 3, below the bits.
+\draw[brace] (b11.south east) -- node[below=3pt,note] (il) {binary 679: register 679} (b0.south west);
+\draw[brace] (b14.south east) -- (b12.south west);
+\node[note,anchor=north west] (rl) at ([yshift=-3pt]b12.south west |- il.north) {3 leading zeros: rank 4};
+\node[num,anchor=east] at ([xshift=-1pt]il.west) {2};
+\node[num,anchor=east] at ([xshift=-1pt]rl.west) {3};
+% The registers; register 679 sits between the two labels that update it.
+\node[font=\scriptsize\itshape,anchor=east] at (2.6,-2.6) {4,096 one-byte registers};
+\foreach \r/\v [count=\i from 0] in {0/1,1/0,2/3,{\(\ldots\)}/,678/2,679/{2 \(\to\) 4},680/0,{\(\ldots\)}/,4095/1} {
+  \ifnum\i=5 \def\w{13mm}\def\f{orange!25}\def\dx{0.15}%
+  \else \def\w{8mm}\def\f{black!3}\ifnum\i>5 \def\dx{0.3}\else \def\dx{0}\fi\fi
+  \node[reg,minimum width=\w,fill=\f] (r\i) at (3.1+\i*0.95+\dx,-2.6) {\v};
+  \node[font=\tiny\itshape,below=0pt of r\i] {\r};
+}
+% Step 4: the index selects the register, which keeps the larger rank.
+\draw[arrow] (il.south) -- ([xshift=2mm]r5.north west);
+\draw[arrow] (b13 |- rl.south) -- node[right=3pt,note,align=left] (kl) {keeps\\\(\max(2, 4)\)} ([xshift=-2mm]r5.north east);
+\node[num,anchor=west] at ([xshift=1pt]kl.east) {4};
+% Step 5: all registers give the estimate.
+\draw[brace] ([yshift=-4mm]r8.south east) -- ([yshift=-4mm]r0.south west);
+\node[outputbox,text width=58mm,font=\scriptsize] (e) at (7.05,-4.25)
+  {estimate the field's distinct values from all registers\\(Formula~\ref{formula:hll-estimate})};
+\draw[arrow] ([yshift=-5mm]r4.south -| e.north) -- (e.north);
+\node[num,anchor=east] at ([xshift=-1pt]e.west) {5};
+\end{tikzpicture}

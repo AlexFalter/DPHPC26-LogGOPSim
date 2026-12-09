@@ -1,20 +1,21 @@
-% \secnum{3.2} prints the report section on a new line; the slides define it as empty.
+% \secnum{...} prints the report section on a new line; the slides define it as empty.
 \begin{tikzpicture}
-\node[inputbox,text width=24mm] (t) at (0,0.9) {GOAL text\\\texttt{.goal}};
-\node[inputbox,text width=24mm] (d) at (0,-0.9) {Custom fields\\\texttt{.toml}\secnum{3.2}};
-\node[processbox,text width=25mm] (p) at (4.1,0) {Parser};
-\node[processbox,text width=26mm] (a) at (6.7,2.4) {Layout inference\secnum{3.3}};
-\node[processbox,text width=26mm] (w) at (9.3,0) {Writer\secnum{3.3}};
-\node[font=\small] (joint) at (6.7,-1.1) {Pass 2: parse and write one rank at a time};
+\node[inputbox,text width=22mm] (t) at (-0.2,1.5) {GOAL text\\\texttt{.goal}};
+\node[inputbox,text width=22mm] (d) at (-0.2,-1.5) {Configuration\\\texttt{txt2bin.toml}\secnum{\ref{sec:configuration-file-and-command-line}}};
+\node[processbox,text width=22mm] (rd) at (3.0,0) {Read the input\\{\footnotesize parse or scan}\secnum{\ref{sec:reading-the-input}}};
+\node[processbox,text width=22mm] (p1) at (6.4,1.5) {Pass 1:\\statistics};
+\node[processbox,dashed,text width=22mm] (p2) at (6.4,0) {Pass 2:\\dictionaries};
+\node[processbox,text width=22mm] (l) at (6.4,-1.5) {Layout and\\encodings\secnum{\ref{sec:field-encoding}}};
+\node[processbox,text width=22mm] (w) at (9.6,0) {Pass 3:\\write ranks};
 \begin{scope}[on background layer]
-\node[draw=black!35,fill=black!2,rounded corners=5pt,inner sep=4mm,
-  fit=(p)(w)(joint)] {};
+\node[draw=black!35,fill=black!2,rounded corners=5pt,inner sep=3.5mm,fit=(p1)(l)(w)] (passes) {};
 \end{scope}
-\node[outputbox,text width=22mm] (f) at (13,0) {Binary file\secnum{3.4}};
+\node[font=\small,anchor=south,align=center] at ([yshift=1mm]passes.north) {Passes over all ranks\secnum{\ref{sec:converting-in-passes}}};
+\node[outputbox,text width=22mm] (f) at (13,0) {Binary file\secnum{\ref{sec:the-file-format}}};
 % Reading: one reader, adapter and simulator per row; the dashed row stands for any further ones.
 \foreach \k/\y/\sim/\adapter in {1/2.3/LogGOPSim/LogGOPSimAdapter,2/0.6/ATLAHS htsim/AtlahsAdapter} {
-  \node[processbox,text width=20mm] (r\k) at (16.4,\y) {Reader \k\secnum{3.5}};
-  \node[processbox,text width=29mm] (a\k) at (20.1,\y) {\texttt{\adapter}\secnum{3.5}};
+  \node[processbox,text width=20mm] (r\k) at (16.4,\y) {Reader \k\secnum{\ref{sec:reading-through-simulator-adapters}}};
+  \node[processbox,text width=29mm] (a\k) at (20.1,\y) {\texttt{\adapter}\secnum{\ref{sec:reading-through-simulator-adapters}}};
   \node[outputbox,text width=26mm] (s\k) at (23.8,\y) {Simulator \k\\\footnotesize \sim};
 }
 \node[processbox,dashed,text width=20mm] (r3) at (16.4,-1.1) {Reader $n$};
@@ -28,7 +29,7 @@
     \draw[draw=black!40,dashed,fill=\color,rounded corners=3pt]
       ([xshift=\offset*1.2mm,yshift=-\offset*1.2mm]\col.south west) rectangle ([xshift=\offset*1.2mm,yshift=-\offset*1.2mm]\col.north east);
 \end{scope}
-\node[inputbox,text width=18mm] (j) at (16.4,-3.4) {Decoder\secnum{3.6}};
+\node[inputbox,text width=18mm] (j) at (16.4,-3.4) {Decoder\secnum{\ref{sec:runtime-specialization}}};
 % The decoder uses one runner: a radio-button list with the default selected.
 \foreach \name [count=\i] in {plan,jit,orc,templated\_node,templated\_schema} {
   \node[anchor=west,font=\footnotesize\ttfamily,inner sep=1pt] (run\i) at (18.55,{-2.2-0.4*\i}) {\name};
@@ -40,11 +41,13 @@
 \node[draw=black!30,fill=black!3,rounded corners=3pt,inner sep=1.5mm,fit=(run1)(run5)(radioleft)] (runners) {};
 \end{scope}
 \draw[black!45] (j.east) -- (runners.west);
-\draw[arrow] (t.east) -- (p.west);
-\draw[arrow] (d.east) -- (p.west);
-\draw[arrow] (p.north) |- node[pos=.7,above,font=\small] {pass 1} (a.west);
-\draw[arrow] (a.east) -| node[pos=.3,above,font=\small] {schema} (w.north);
-\draw[arrow] (p.east) -- (w.west);
+\draw[arrow] (t.east) -- (rd.west);
+\draw[arrow] (d.east) -- (rd.west);
+\draw[arrow] (d.east) -- node[below,font=\small] {encodings} (l.west);
+\draw[arrow] (rd.east) -- (passes.west |- rd.east);
+\draw[arrow] (p1) -- (p2);
+\draw[arrow] (p2) -- (l);
+\draw[arrow] (l.east) -| node[pos=0.25,below,font=\small] {layout} (w.south);
 \draw[arrow] (w)--(f);
 \foreach \k in {1,2,3} {
   \draw[arrow] (f.east)--(r\k.west);

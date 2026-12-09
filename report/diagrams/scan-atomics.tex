@@ -1,0 +1,30 @@
+\begin{tikzpicture}[
+  slot/.style={draw=black!45,minimum width=12mm,minimum height=6mm,inner sep=0pt,font=\scriptsize},
+  thread/.style={draw=black!55,rounded corners=2pt,fill=green!12,font=\scriptsize,align=center,inner sep=3pt},
+  head/.style={font=\footnotesize\bfseries,anchor=west,inner sep=0pt},
+  note/.style={font=\scriptsize,anchor=west,align=left,inner sep=0pt},
+  ok/.style={-{Stealth[length=2mm]},thick,draw=green!45!black},
+  fail/.style={-{Stealth[length=2mm]},thick,dashed,draw=red!65!black}]
+% Left: two threads insert labels whose hashes land on the same slot.
+\node[head] at (0,2.2) {Inserting labels: compare-and-swap};
+\node[thread] (a) at (1.4,1.2) {thread A\\operation 0\\rank 0, \texttt{l1}};
+\node[thread] (b) at (4.6,1.2) {thread B\\operation 2\\rank 1, \texttt{l1}};
+\foreach \s/\v in {3/0,4/1,5/3,6/0} \node[slot] (s\s) at (\s*1.2-2.2,-0.6) {\v};
+\foreach \s in {3,4,5,6} \node[font=\scriptsize\itshape,below=0pt of s\s] {slot \s};
+\draw[ok] (a.south) -- node[circle,draw,fill=white,inner sep=0.5pt,font=\tiny] {1} ([xshift=-2mm]s4.north);
+\draw[fail] (b.south west) -- node[circle,draw,fill=white,inner sep=0.5pt,font=\tiny,pos=0.45] {2} ([xshift=3mm]s4.north);
+\draw[ok] (b.south) -- node[circle,draw,fill=white,inner sep=0.5pt,font=\tiny,pos=0.6] {3} (s5.north);
+\node[note,text width=70mm,anchor=north west] at (-0.2,-1.45) {1\enspace A: slot 4 holds 0, so it becomes 1 (operation 0 \(+\,1\)).\\
+2\enspace B: slot 4 no longer holds 0, so the swap fails and returns 1;\\
+\phantom{2}\enspace operation 0 is in another rank, so B tries the next slot.\\
+3\enspace B: slot 5 holds 0, so it becomes 3 (operation 2 \(+\,1\)).\\[4pt]
+Compare-and-swap writes only if the slot still holds 0, as one indivisible step, so exactly one thread wins a slot. The same label of the same rank already in a slot is a duplicate and fails.};
+% Right: the lowest unreadable line wins.
+\node[head] at (7.6,2.2) {Recording a failure: atomic minimum};
+\node[thread,fill=red!10] (f1) at (8.4,1.2) {a thread\\cannot read\\line 907};
+\node[thread,fill=red!10] (f2) at (10.6,1.2) {another\\cannot read\\line 52};
+\node[slot,minimum width=26mm,fill=yellow!15] (min) at (9.5,-0.6) {failed line: 52};
+\draw[arrow] (f1.south) -- (min.north -| f1.south);
+\draw[arrow] (f2.south) -- (min.north -| f2.south);
+\node[note,text width=46mm,anchor=north west] at (7.6,-1.45) {Starts at ``none''; each failing thread keeps the smaller value. Whatever the order, the lowest line remains, and the input is then parsed instead.};
+\end{tikzpicture}

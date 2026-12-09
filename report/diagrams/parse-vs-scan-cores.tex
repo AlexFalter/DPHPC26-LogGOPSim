@@ -1,0 +1,52 @@
+\begin{tikzpicture}[x=5cm,y=0.3cm,
+  lane/.style={font=\scriptsize,anchor=east,inner sep=1pt},
+  busy/.style={draw=black!55,fill=green!25},
+  serial/.style={draw=black!55,fill=black!18},
+  idle/.style={draw=black!15,fill=black!4},
+  stats/.style={draw=black!55,fill=blue!22},
+  head/.style={font=\footnotesize\bfseries,anchor=west,inner sep=0pt},
+  note/.style={font=\footnotesize,anchor=west,align=left}]
+% Time axis shared by both panels: 5 cm per second, to scale.
+% Top: the first pass of parse-once on Llama, 12 threads: one rank per thread.
+\node[head] at (0,13.6) {Either \texttt{-\/-read parse-once}: parse one rank per thread, with statistics (2.1\,s)};
+\foreach \core in {0,...,11} {
+  \node[lane] at (0,12-\core) {core \core};
+  \ifnum\core<4
+    \draw[busy] (0,11.6-\core) rectangle (2.1,12.4-\core);
+    \node[font=\scriptsize] at (1.05,12-\core) {rank \core};
+  \else
+    \draw[idle] (0,11.6-\core) rectangle (2.1,12.4-\core);
+  \fi
+}
+\node[note] at (2.15,6) {cores 4--11 idle:\\only four ranks};
+% Bottom: the CPU scan, 12 threads: every step split by line, operation or dependency.
+\node[head] at (0,-1.4) {or \texttt{-\/-read scan-cpu}: scan on all cores, then statistics (0.39 + 0.07\,s)};
+\foreach \core in {0,...,11} {
+  \node[lane] at (0,-3-\core) {core \core};
+  % Steps 1--3: 74 ms on all cores.
+  \draw[busy] (0,-3.4-\core) rectangle (0.074,-2.6-\core);
+  % Step 4 and the allocation: 56 ms on one core; the others wait.
+  \ifnum\core=0
+    \draw[serial] (0.074,-3.4-\core) rectangle (0.130,-2.6-\core);
+  \else
+    \draw[idle] (0.074,-3.4-\core) rectangle (0.130,-2.6-\core);
+  \fi
+  % Steps 5--7: 256 ms on all cores.
+  \draw[busy] (0.130,-3.4-\core) rectangle (0.386,-2.6-\core);
+  % Then the statistics, 70 ms, on all cores: node ranges of the scanned ranks.
+  \draw[stats] (0.386,-3.4-\core) rectangle (0.456,-2.6-\core);
+}
+\draw[decorate,decoration={brace,amplitude=3pt,mirror},black!60] (0.386,-14.6) -- node[below=3pt,font=\scriptsize] {stat.} (0.456,-14.6);
+\draw[decorate,decoration={brace,amplitude=3pt,mirror},black!60] (0,-14.6) -- node[below=3pt,font=\scriptsize] {1--3} (0.074,-14.6);
+\draw[decorate,decoration={brace,amplitude=3pt,mirror},black!60] (0.074,-14.6) -- node[below=3pt,font=\scriptsize] {4} (0.130,-14.6);
+\draw[decorate,decoration={brace,amplitude=3pt,mirror},black!60] (0.130,-14.6) -- node[below=3pt,font=\scriptsize] {5--7} (0.386,-14.6);
+\node[note] at (0.52,-10) {the scan's steps 1--7, by line, operation or dependency;\\only step 4 runs on one core};
+% Axis.
+\draw[->,black!60] (0,-17) -- (2.3,-17) node[right,font=\scriptsize] {time};
+\foreach \t in {0,0.5,1,1.5,2} \draw[black!60] (\t,-16.8) -- (\t,-17.2) node[below,font=\scriptsize] {\t\,s};
+% Legend.
+\draw[busy] (1.5,-3.4) rectangle (1.56,-2.6); \node[note] at (1.58,-3) {working};
+\draw[serial] (1.5,-4.9) rectangle (1.56,-4.1); \node[note] at (1.58,-4.5) {serial step};
+\draw[idle] (1.5,-6.4) rectangle (1.56,-5.6); \node[note] at (1.58,-6) {idle or waiting};
+\draw[stats] (1.5,-7.9) rectangle (1.56,-7.1); \node[note] at (1.58,-7.5) {statistics of the scanned ranks};
+\end{tikzpicture}

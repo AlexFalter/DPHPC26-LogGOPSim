@@ -1,0 +1,40 @@
+\begin{tikzpicture}[node distance=6mm and 4mm,
+  pass/.style={processbox,text width=13mm},
+  parse/.style={arrow,line width=1.6pt},
+  filebox/.style={box,fill=black!6,draw=black!45,text width=15mm},
+  title/.style={font=\small\bfseries,align=center},
+  note/.style={font=\small,align=center}]
+% parse-each-pass: every pass parses the text.
+\node[pass] (a2) at (0,0) {Pass 2};
+\node[pass,left=of a2] (a1) {Pass 1};
+\node[pass,right=of a2] (a3) {Pass 3};
+\node[inputbox,text width=22mm,above=13mm of a2] (ga) {GOAL text};
+\foreach \p in {a1,a2,a3} \draw[parse] (ga) -- (\p);
+\node[title,above=2mm of ga] {\texttt{parse-each-pass}};
+% parse-once: pass 1 parses and fills the temporary file.
+\node[pass,right=14mm of a3] (b1) {Pass 1};
+\node[filebox,right=of b1] (f) {Temporary\\file};
+\node[pass,right=of f,yshift=6mm] (b2) {Pass 2};
+\node[pass,right=of f,yshift=-6mm] (b3) {Pass 3};
+\node[inputbox,text width=22mm] (gb) at (f |- ga) {GOAL text};
+\draw[parse] (gb) -- (b1);
+\draw[arrow] (b1) -- (f);
+\draw[message] (f) -- (b2); \draw[message] (f) -- (b3);
+\node[title,above=2mm of gb] {\texttt{parse-once}};
+% scan-cpu, scan-gpu and scan-disk: one scan fills columns in memory or in temporary files,
+% which every pass reads.
+\node[processbox,text width=16mm,right=14mm of b2,yshift=-6mm] (s) {Scan\\{\footnotesize CPU or GPU}};
+\node[outputbox,text width=17mm,right=of s] (c) {Columns\\{\footnotesize in memory or files}};
+\node[pass,right=of c,yshift=10mm] (c1) {Pass 1};
+\node[pass,right=of c] (c2) {Pass 2};
+\node[pass,right=of c,yshift=-10mm] (c3) {Pass 3};
+\node[inputbox,text width=22mm] (gc) at (s |- ga) {GOAL text};
+\draw[parse] (gc) -- (s);
+\draw[arrow] (s) -- (c);
+\foreach \p in {c1,c2,c3} \draw[message] (c) -- (\p.west);
+\node[title,above=2mm of gc] {\texttt{scan-cpu}, \texttt{scan-gpu}, \texttt{scan-disk}};
+% Notes align with the lowest box.
+\node[note] at (a2 |- c3.south) [below=2mm] {three parses, nothing kept};
+\node[note] at (f |- c3.south) [below=2mm] {one parse; a file on disk};
+\node[note] at (c |- c3.south) [below=2mm] {one scan; the trace in memory or on disk};
+\end{tikzpicture}

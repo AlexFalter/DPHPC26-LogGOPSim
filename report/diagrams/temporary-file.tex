@@ -1,0 +1,36 @@
+\begin{tikzpicture}[node distance=5mm and 9mm,
+  rankcell/.style={draw=black!55,fill=green!12,minimum height=7mm,minimum width=9mm,font=\small,inner sep=1pt},
+  field/.style={draw=black!55,minimum height=11mm,font=\small,align=center,inner sep=3pt}]
+% Each thread parses ranks and encodes them into its own buffer.
+\node[processbox,text width=29mm] (t0) {\textbf{Thread 0}\\parse, encode rank};
+\node[processbox,text width=29mm,below=7mm of t0] (tk) {\textbf{Thread $k$}\\parse, encode rank};
+\node[rankcell,right=of t0] (b00) {r0};
+\node[rankcell,right=0mm of b00] (b01) {r3};
+\node[rankcell,right=0mm of b01] (b02) {r4};
+\node[rankcell,right=of tk] (bk0) {r1};
+\node[rankcell,right=0mm of bk0] (bk1) {r2};
+\node[font=\small,above=1mm of b01] {own buffer};
+\draw[arrow] (t0)--(b00); \draw[arrow] (tk)--(bk0);
+% A full buffer is appended to the file as one block, so ranks land in completion order.
+\node[rankcell,right=19mm of b02] (f00) {r0};
+\node[rankcell,right=0mm of f00] (f01) {r3};
+\node[rankcell,right=0mm of f01] (f02) {r4};
+\node[rankcell] (fk0) at (f00 |- bk0) {r1};
+\node[rankcell,right=0mm of fk0] (fk1) {r2};
+\draw[arrow] (b02) -- node[above,font=\small] {block} (f00);
+\draw[arrow] (bk1) -- node[above,font=\small] {block} (fk0);
+\begin{scope}[on background layer]
+\node[draw=black!45,fill=black!6,rounded corners,fit=(f00)(f02)(fk0),inner sep=2.5mm,
+  label={[font=\small]above:temporary file},label={[font=\small]below:table: rank $\to$ offset, length}] (file) {};
+\end{scope}
+% Later passes read the ranks in place from a memory mapping.
+\node[outputbox,text width=29mm,right=10mm of file] (r) {\textbf{Passes 2 and 3}\\read ranks in place\\(memory-mapped)};
+\draw[message] (file)--(r);
+% One stored rank, enlarged.
+\node[field,fill=blue!10,below=22mm of tk.south west,anchor=north west] (c) {counts};
+\node[field,fill=blue!10,right=0mm of c] (m) {per field:\\minimum, extent};
+\node[field,fill=orange!20,right=0mm of m,text width=52mm] (codes) {per node: value $-$ minimum,\\bit-packed at the extents' widths};
+\node[field,fill=orange!20,right=0mm of codes] (d) {dependency\\lists};
+\draw[densely dotted,black!55] (fk1.south west) -- (c.north west);
+\draw[densely dotted,black!55] (fk1.south east) -- (d.north east);
+\end{tikzpicture}

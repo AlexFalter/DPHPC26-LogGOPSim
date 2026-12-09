@@ -27,7 +27,8 @@
 % Each label sits on the side its zoom does not use.
 \draw[part] ([yshift=-1.5mm]fn.south east) -- node[below=5pt,font=\small\bfseries] {Schema header} ([yshift=-1.5mm]prefix.south west);
 
-% Top row: one field descriptor, 32 bytes plus the name of a custom field.
+% Top row: one field descriptor, 32 bytes (33 with the encoding) plus the name of a custom field
+% and a dictionary.
 \begin{scope}[yshift=30mm]
 \node[detail,fill=green!15,minimum width=19mm,anchor=west] (k) at (0,0) {Kind\\[-1pt]{\footnotesize\ttfamily 0}{\scriptsize\ standard}\\[-1pt]{\scriptsize\color{black!60}1 B}};
 \node[detail,fill=green!15,minimum width=19mm,right=0mm of k] (ty) {Type\\[-1pt]{\footnotesize\ttfamily 1}{\scriptsize\ unsigned}\\[-1pt]{\scriptsize\color{black!60}1 B}};
@@ -37,11 +38,20 @@
 \node[detail,fill=blue!8,minimum width=15mm,right=0mm of bo] (b) {Base\\[-1pt]{\footnotesize\ttfamily 0}\\[-1pt]{\scriptsize\color{black!60}8 B}};
 \node[detail,fill=blue!8,minimum width=21mm,right=0mm of b] (mo) {Max. offset\\[-1pt]{\footnotesize\ttfamily 7}\\[-1pt]{\scriptsize\color{black!60}8 B}};
 \node[detail,fill=orange!20,minimum width=27mm,right=0mm of mo] (id) {ID / name length\\[-1pt]{\footnotesize\ttfamily 4}{\scriptsize\ = tag}\\[-1pt]{\scriptsize\color{black!60}4 B}};
+% \ifencodingcells draws the version-3 encoding byte and dictionary; the slides show version 2.
+\ifencodingcells
+\node[detail,fill=blue!8,minimum width=19mm,right=0mm of id] (en) {Encoding\\[-1pt]{\footnotesize\ttfamily 0}{\scriptsize\ offset}\\[-1pt]{\scriptsize\color{black!60}1 B}};
+\node[detail,fill=orange!20,minimum width=21mm,right=0mm of en] (nm) {Name\\[-1pt]{\scriptsize custom only}\\[-1pt]{\scriptsize\color{black!60}variable}};
+\node[detail,fill=blue!8,minimum width=25mm,right=0mm of nm] (dict) {Dictionary\\[-1pt]{\scriptsize dictionary only}\\[-1pt]{\scriptsize\color{black!60}variable}};
+\gdef\lastdescriptorcell{dict}
+\else
 \node[detail,fill=orange!20,minimum width=21mm,right=0mm of id] (nm) {Name\\[-1pt]{\scriptsize custom only}\\[-1pt]{\scriptsize\color{black!60}variable}};
+\gdef\lastdescriptorcell{nm}
+\fi
 \node[anchor=south west,font=\small\bfseries] at ([yshift=1mm]k.north west) {Field descriptor \normalfont(example: \texttt{tag}, values 0--7 in 3 bits)};
 \end{scope}
 \draw[zoom] (f2.north west) -- (k.south west);
-\draw[zoom] (f2.north east) -- (nm.south east);
+\draw[zoom] (f2.north east) -- (\lastdescriptorcell.south east);
 
 % Bottom row: one rank-table entry, 20 bytes.
 \ifranktable

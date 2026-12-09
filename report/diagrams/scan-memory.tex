@@ -1,0 +1,31 @@
+\begin{tikzpicture}[node distance=4mm and 5mm,
+  mem/.style={box,fill=black!5,draw=black!45,text width=30mm,minimum height=26mm,align=center},
+  data/.style={box,minimum height=6mm,text width=24mm,font=\scriptsize,inner sep=2pt},
+  unit/.style={processbox,text width=18mm,minimum height=8mm,font=\scriptsize},
+  head/.style={font=\footnotesize\bfseries,align=center},
+  copy/.style={arrow,draw=red!65!black}]
+% CPU threads and Metal: one memory, used in place.
+\node[mem] (m1) at (0,0) {};
+\node[font=\scriptsize,anchor=north] at (m1.north) {memory};
+\node[data,fill=blue!10] (t1) at ([yshift=2mm]m1.center) {GOAL text (mapped file)};
+\node[data,fill=orange!20,below=2mm of t1] (c1) {columns, line ends};
+\node[unit,left=8mm of m1,yshift=6mm] (cpu) {CPU threads};
+\node[unit,left=8mm of m1,yshift=-6mm,fill=blue!6] (agpu) {Apple GPU};
+\draw[arrow,<->] (cpu.east) -- (cpu.east -| m1.west);
+\draw[arrow,<->] (agpu.east) -- (agpu.east -| m1.west);
+\node[head,anchor=south] (h1) at ([xshift=-12mm,yshift=2mm]m1.north) {\texttt{scan-cpu}, and \texttt{scan-gpu} with Metal:\\one memory, read and written in place};
+% CUDA: the GPU has its own memory, so data is copied both ways.
+\node[mem] (host) at (7.4,0) {};
+\node[font=\scriptsize,anchor=north] at (host.north) {host memory};
+\node[data,fill=blue!10] (t2) at ([yshift=2mm]host.center) {GOAL text (mapped file)};
+\node[data,fill=orange!20,below=2mm of t2] (c2) {columns, line ends};
+\node[mem,right=16mm of host] (dev) {};
+\node[font=\scriptsize,anchor=north] at (dev.north) {GPU memory};
+\node[data,fill=blue!10] (t3) at ([yshift=2mm]dev.center) {GOAL text};
+\node[data,fill=orange!20,below=2mm of t3] (c3) {columns, line ends};
+\draw[copy] (t2) -- node[above,font=\scriptsize] {0.7--1.0\,s} (t3);
+\draw[copy] (c3) -- node[below,font=\scriptsize] {copied back} (c2);
+\node[unit,below=4mm of dev,fill=blue!6] (ngpu) {NVIDIA GPU};
+\draw[arrow,<->] (ngpu) -- (dev);
+\node[head,anchor=south] at ([xshift=23mm,yshift=2mm]host.north) {\texttt{scan-gpu} with CUDA: the GPU's own memory,\\so the text is copied to it and the columns back};
+\end{tikzpicture}

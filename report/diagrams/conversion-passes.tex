@@ -1,0 +1,18 @@
+\begin{tikzpicture}[node distance=7mm,
+  pass/.style={processbox,minimum height=16mm}]
+\node[pass,text width=36mm] (p1)
+  {\textbf{Pass 1}\\collect ranges,\\estimate distinct values};
+\node[pass,dashed,text width=31mm,right=of p1] (p2)
+  {\textbf{Pass 2} (if needed)\\collect dictionary\\values};
+\node[pass,text width=22mm,right=of p2] (l)
+  {Resolve\\file-wide\\layout};
+\node[pass,text width=22mm,right=of l] (p3)
+  {\textbf{Pass 3}\\pack ranks};
+\node[outputbox,text width=17mm,minimum height=16mm,right=of p3] (b) {Binary\\output};
+\foreach \x/\y in {p1/p2,p2/l,l/p3,p3/b} \draw[arrow] (\x)--(\y);
+% Every pass reads all ranks from the reading mode.
+\path (p1.north) -- (p3.north) coordinate[pos=0.5] (mid);
+\node[inputbox,minimum height=8mm,text width=120mm] (r) at ([yshift=14mm]mid)
+  {All ranks, from the reading mode: parsed text, temporary file or scanned columns};
+\foreach \p in {p1,p2,p3} \draw[arrow] (r.south -| \p) -- (\p.north);
+\end{tikzpicture}

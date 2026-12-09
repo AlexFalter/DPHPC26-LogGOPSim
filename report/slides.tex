@@ -15,6 +15,7 @@
  message/.style={arrow,dashed,draw=orange!85!black}}
 \tikzset{card/.style={draw=black!25,fill=#1,rounded corners=4pt,minimum width=44mm,minimum height=30mm,align=center,inner sep=5pt}}
 \newif\ifranktable % diagrams/header-details.tex: no rank table on the slides
+\newif\ifencodingcells % diagrams/header-details.tex: version-2 descriptors on the slides
 \newcommand{\secnum}[1]{} % no report section numbers in the diagrams
 \newcommand{\diagram}[1]{\resizebox{\linewidth}{!}{\input{diagrams/#1.tex}}}
 
@@ -119,7 +120,7 @@ Benchmarking & Smaller and faster than legacy? & preliminary results; full study
 \vspace{4mm}
 \begin{itemize}
 \item LogGOPSim and ATLAHS's htsim both read the new format through the same reader.
-\item Legacy files remain readable; legacy output is still the default.
+\item Legacy files remain readable; \texttt{-{}-format legacy} still writes them.
 \end{itemize}
 \end{frame}
 
@@ -274,8 +275,8 @@ Per-rank layouts & Choose a layout for each rank separately & One pass, but need
 \begin{columns}[T]
 \begin{column}{0.44\textwidth}
 \begin{lstlisting}
-# config/custom_fields.toml
-[[fields]]
+# config/txt2bin.toml
+[[custom]]
 name = "gpu_id"
 type = "unsigned"
 \end{lstlisting}
@@ -436,7 +437,7 @@ Example: the file says the field holds 1000--1003, but the simulator stores it i
 \item Existing legacy files run unchanged: the reader detects the format by its magic number.
 \item The simulators have no legacy code of their own; both formats go through the same field bindings.
 \item Legacy files have only the standard fields; binding a custom field to one is an error.
-\item \texttt{txt2bin} still writes legacy by default; \texttt{-{}-save-mem} still invalidates the file.
+\item \texttt{txt2bin -{}-format legacy} still writes legacy files; \texttt{-{}-save-mem} still invalidates them.
 \item Same output as the original LogGOPSim, with both formats, on every benchmark trace it can run.
 \end{itemize}
 \end{frame}

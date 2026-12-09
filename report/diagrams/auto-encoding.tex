@@ -1,0 +1,18 @@
+\begin{tikzpicture}[node distance=7mm and 8mm,
+  question/.style={box,fill=black!4,text width=36mm},
+  result/.style={outputbox,text width=17mm,minimum height=7mm},
+  answer/.style={font=\small,midway}]
+\node[processbox,text width=34mm] (e) {\textbf{Pass 1}\\estimate distinct\\values (HyperLogLog)};
+\node[question,right=of e] (q1) {Dictionary smaller even\\for estimate $- 3\sigma$?};
+\node[processbox,text width=29mm,right=of q1] (c) {\textbf{Pass 2}\\collect exact values\\(memory budget)};
+\node[question,text width=40mm,right=of c] (q2) {Values fit the budget, and\\dictionary smaller for\\the exact count?};
+\node[result,right=of q2] (d) {dictionary};
+\node[result,below=of q1] (o1) {offset};
+\node[result] (o3) at (q2 |- o1) {offset};
+\draw[arrow] (e)--(q1);
+\draw[arrow] (q1)-- node[answer,above] {yes} (c);
+\draw[arrow] (c)--(q2);
+\draw[arrow] (q2)-- node[answer,above] {yes} (d);
+\draw[arrow] (q1)-- node[answer,right] {no} (o1);
+\draw[arrow] (q2)-- node[answer,right] {no} (o3);
+\end{tikzpicture}

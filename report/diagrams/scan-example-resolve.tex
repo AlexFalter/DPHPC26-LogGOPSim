@@ -1,0 +1,15 @@
+\begin{tikzpicture}[node distance=3mm and 5mm,
+  b/.style={box,minimum height=6mm,font=\footnotesize,inner sep=3pt},
+  head/.style={font=\footnotesize\itshape}]
+% Step 7: one thread per dependency looks up both labels in its rank.
+\node[b,fill=orange!22] (dep) {line 4, rank 0: \texttt{l2 requires l1}};
+\node[b,fill=black!4,right=12mm of dep,yshift=5mm] (l2) {\texttt{l2} \(\to\) slot 1 \(\to\) operation 1};
+\node[b,fill=black!4,right=12mm of dep,yshift=-5mm] (l1) {\texttt{l1} \(\to\) slot 4 \(\to\) operation 0};
+\node[b,fill=green!15,right=of l2] (n1) {dependent: node \(1 - 0 = 1\)};
+\node[b,fill=green!15,right=of l1] (n0) {prerequisite: node \(0 - 0 = 0\)};
+\draw[arrow] (dep.east) -- ++(4mm,0) |- (l2.west);
+\draw[arrow] (dep.east) -- ++(4mm,0) |- (l1.west);
+\draw[arrow] (l2) -- (n1); \draw[arrow] (l1) -- (n0);
+\node[font=\scriptsize,align=left,anchor=north west] at ([yshift=-2mm]l1.south west)
+  {node = operation \(-\) the rank's first operation; both lines are earlier than line 4;\\\texttt{requires}, so the start flag is 0};
+\end{tikzpicture}

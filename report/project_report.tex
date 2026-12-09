@@ -2,7 +2,21 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{plan-style}
 \newif\ifranktable\ranktabletrue % diagrams/header-details.tex shows the rank table
+\newif\ifencodingcells\encodingcellstrue % diagrams/header-details.tex shows the version-3 encoding and dictionary
 \newcommand{\secnum}[1]{\\(#1)} % section numbers in diagrams/design-overview.tex
+% A heading for a phase of a multi-step process: number, title, what the phase achieves.
+\newcommand{\phase}[3]{\par\medskip\noindent\colorbox{green!12}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\textbf{Phase #1: #2.}\enspace\small #3}}\par\smallskip}
+% A highlighted box for a section's central point.
+\newcommand{\keyidea}[1]{\par\smallskip\noindent\fcolorbox{blue!45!black}{blue!5}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textbf{Key idea.} #1}}\par\smallskip}
+% Numbered formula boxes, typeset like theorems: "Formula 3.1 (Offset width)."
+\usepackage{amsmath,amsthm}
+\newtheoremstyle{formulastyle}{0pt}{0pt}{}{}{\bfseries}{.}{0.5em}{}
+\theoremstyle{formulastyle}
+\newtheorem{formulathm}{Formula}[section]
+\newsavebox{\formulabox}
+\newenvironment{formula}[1][]
+  {\par\medskip\noindent\begin{lrbox}{\formulabox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}\begin{formulathm}[#1]}
+  {\end{formulathm}\end{minipage}\end{lrbox}\fcolorbox{black!55}{black!3}{\usebox{\formulabox}}\par\medskip}
 \title{Self-describing GOAL traces}
 \author{}
 \date{}
@@ -14,39 +28,35 @@
 
 \hypertarget{introduction}{}
 \section{Introduction}
+\label{sec:introduction}
 
 LogGOPSim simulates parallel applications from GOAL schedules that are first converted into a binary trace. The original binary format fixes every node record at 39 bytes with a hard-coded set of fields. Producers that need additional information, such as which GPU performs an operation, therefore reuse existing fields: they pack it into the tag or into resource IDs. The file does not record this, so producer and simulator must agree on the convention implicitly, and a mismatch silently produces wrong results.
 
 This project replaces that format with a \textbf{self-describing, extensible} one while keeping GOAL's operations and dependencies unchanged. The file header describes every field: its name, type, width and position. Producers can add named custom fields without changing the format, each simulator checks at load time that the file supplies what it needs, and fields are packed into only as many bits as their values require. Legacy files remain readable.
 
-The project brief sets four goals. The table shows where each is addressed:
+The project brief sets four goals:
+\begin{itemize}
+\item \textbf{Self-describing, extensible traces:} how can the file describe compact fields and carry additional attributes? (Sections~\ref{sec:fields}--\ref{sec:the-file-format} and \ref{sec:case-study-explicit-atlahs-metadata})
+\item \textbf{Load-time schema validation:} how can a simulator check that the file supplies the values it requires? (Section~\ref{sec:reading-through-simulator-adapters})
+\item \textbf{Runtime specialization:} how can decoding exploit a known schema instead of interpreting it per node? (Sections~\ref{sec:runtime-specialization} and \ref{sec:decoding-performance})
+\item \textbf{Benchmarking:} does the new format preserve correctness and improve size or speed? (Section~\ref{sec:evaluation})
+\end{itemize}
 
-{\small
-\begin{longtable}{P{0.3\dimexpr\linewidth-6\tabcolsep\relax}P{0.58\dimexpr\linewidth-6\tabcolsep\relax}P{0.12\dimexpr\linewidth-6\tabcolsep\relax}}
-\toprule
-\textbf{Goal} & \textbf{Question addressed} & \textbf{Section} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Goal} & \textbf{Question addressed} & \textbf{Section} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-Self-describing, extensible traces & How can the file describe compact fields and carry additional attributes? & 3.1--3.4, 4 \\
-Load-time schema validation & How can a simulator check that the file supplies the values it requires? & 3.5 \\
-Runtime specialization & How can decoding exploit a known schema instead of interpreting it per node? & 3.6, 5.3 \\
-Benchmarking & Does the new format preserve correctness and improve size or speed? & 5 \\
-\end{longtable}
-}
-
-\textbf{Status:} the format, converter, validating reader and LogGOPSim integration are implemented and tested, and ATLAHS's htsim simulator uses the same reader with a new GPU attribute (Section 4). Legacy files remain readable through the same reader, without format-specific code in either simulator (Section 3.5.2). Runtime specialization is implemented as five interchangeable plan runners: an optimized interpreter, two compiled decoders (system C compiler and LLVM ORC) and two template-based ones (Section 3.6). Preliminary measurements show decoding close to legacy speed and identify which runner is fastest in which scenario (Sections 5.3 and 5.4); the full performance evaluation is still outstanding.
+\textbf{Status:}
+\begin{itemize}
+\item \textbf{Implemented and tested:} the format, converter, validating reader and LogGOPSim integration. ATLAHS's htsim simulator uses the same reader with a new GPU attribute (Section~\ref{sec:case-study-explicit-atlahs-metadata}).
+\item \textbf{Legacy files} remain readable through the same reader, without format-specific code in either simulator (Section~\ref{sec:backward-compatibility}).
+\item \textbf{Runtime specialization} is implemented as five interchangeable plan runners: an optimized interpreter, two compiled decoders (system C compiler and LLVM ORC) and two template-based ones (Section~\ref{sec:runtime-specialization}).
+\item \textbf{Performance:} preliminary measurements show decoding close to legacy speed and identify which runner is fastest in which scenario (Sections~\ref{sec:decoding-performance} and \ref{sec:preliminary-benchmarks-which-runner-wins-where}); the full performance evaluation is still outstanding.
+\end{itemize}
 
 \hypertarget{background}{}
 \section{Background}
+\label{sec:background}
 
 \hypertarget{goal-schedules}{}
 \subsection{GOAL schedules}
+\label{sec:goal-schedules}
 
 \textbf{GOAL (Group Operation Assembly Language)} describes the computation and communication of a parallel application as a schedule. It is an intermediate format: a simulator never sees the application itself, only a GOAL schedule describing what each process computes and sends. Schedules are rarely written by hand. Separate generator tools produce them, for example:
 
@@ -73,6 +83,7 @@ l2 requires l1
 
 \hypertarget{workflow-generation-conversion-and-simulation}{}
 \subsection{Workflow: generation, conversion and simulation}
+\label{sec:workflow-generation-conversion-and-simulation}
 
 Getting from an application to simulated times takes three steps, each run as a separate program:
 
@@ -87,10 +98,11 @@ Getting from an application to simulated times takes three steps, each run as a 
 \item \textbf{Simulation.} LogGOPSim memory-maps the binary file and simulates it with a given set of network parameters. It does not parse text: it reads each node's record directly when it needs it. By default, simulation leaves the binary file unchanged so it can be reused.
 \end{enumerate}
 
-The split between conversion and simulation pays off because parsing is done once while simulation is typically repeated, for example to sweep network parameters or compare network models. The binary file is the interface between the two steps, which is why its format is the subject of this project: Sections 3.1--3.4 cover the conversion side and Section 3.5 the simulation side.
+The split between conversion and simulation pays off because parsing is done once while simulation is typically repeated, for example to sweep network parameters or compare network models. The binary file is the interface between the two steps, which is why its format is the subject of this project: Sections~\ref{sec:fields}--\ref{sec:the-file-format} cover the conversion side and Section~\ref{sec:reading-through-simulator-adapters} the simulation side.
 
 \hypertarget{simulation}{}
 \subsection{Simulation}
+\label{sec:simulation}
 
 LogGOPSim does not run the application. It walks the schedule's dependency graph and computes \textbf{when} each operation would start and finish, advancing a simulated clock. Each rank's operations are nodes in a graph. A solid edge is a local dependency: \texttt{requires} releases the dependent when the operation \textbf{completes}, \texttt{irequires} when it \textbf{starts}. Messages between ranks are not edges in the file; the simulator pairs each send with a matching receive at run time.
 
@@ -143,6 +155,7 @@ Two properties matter for the format. First, a node is needed only when its coun
 
 \hypertarget{the-legacy-binary-format}{}
 \subsection{The legacy binary format}
+\label{sec:the-legacy-binary-format}
 
 The legacy file starts with a small header containing the rank count and the largest CPU and NIC IDs. A rank table gives the start and end offsets of each rank's data. Within each rank, node and root counts and the root indices come before the node records and dependency lists:
 
@@ -158,84 +171,92 @@ Every node record has the same eleven fields:
 \par\nopagebreak\small\itshape The legacy node record.
 \end{center}
 
-This layout has two problems. Every value occupies its full width regardless of the values that actually occur, and there is no place for additional information, so producers reuse existing fields. Section 4 shows a concrete case.
+This layout has two problems. Every value occupies its full width regardless of the values that actually occur, and there is no place for additional information, so producers reuse existing fields. Section~\ref{sec:case-study-explicit-atlahs-metadata} shows a concrete case.
 
 \hypertarget{related-work}{}
 \subsection{Related work}
+\label{sec:related-work}
 
-{\small
-\begin{longtable}{P{0.28\dimexpr\linewidth-4\tabcolsep\relax}P{0.72\dimexpr\linewidth-4\tabcolsep\relax}}
-\toprule
-\textbf{Source} & \textbf{Lesson used here} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Source} & \textbf{Lesson used here} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\href{\detokenize{https://avro.apache.org/docs/1.12.0/specification/#schema-resolution}}{Avro} & Store the writer's schema in the file and resolve the reader's requirements against it before decoding. \\
-\href{\detokenize{https://arrow.apache.org/docs/format/Columnar.html#extension-types}}{Arrow} & Separate storage types from meaning; allow named extension fields. \\
-\href{\detokenize{https://perftools.pages.jsc.fz-juelich.de/cicd/otf2/tags/latest/html/group__records__definition.html}}{OTF2} & Define names and types once, separately from event values. \\
-\href{\detokenize{https://github.com/mlcommons/chakra/blob/main/schema/protobuf/et_def.proto}}{Chakra} & Core graph fields plus typed custom attributes. \\
-\href{\detokenize{https://capnproto.org/encoding.html}}{Cap'n Proto} / \href{\detokenize{https://flatbuffers.dev/schema/}}{FlatBuffers} & Specify encoding, alignment and evolution rules explicitly. \\
-\href{\detokenize{https://www.vldb.org/pvldb/vol4/p539-neumann.pdf}}{HyPer} / \href{\detokenize{https://www.vldb.org/pvldb/vol16/p829-boncz.pdf}}{Excalibur} & Generate specialized code for the hot path; keep a generic path alongside it and account for compile latency. \\
-\end{longtable}
-}
+Each of these designs taught us one lesson that the format uses:
+\begin{itemize}
+\item {\bfseries \href{\detokenize{https://avro.apache.org/docs/1.12.0/specification/#schema-resolution}}{Avro}:} store the writer's schema in the file and resolve the reader's requirements against it before decoding.
+\item {\bfseries \href{\detokenize{https://arrow.apache.org/docs/format/Columnar.html#extension-types}}{Arrow}:} separate storage types from meaning; allow named extension fields.
+\item {\bfseries \href{\detokenize{https://perftools.pages.jsc.fz-juelich.de/cicd/otf2/tags/latest/html/group__records__definition.html}}{OTF2}:} define names and types once, separately from event values.
+\item {\bfseries \href{\detokenize{https://github.com/mlcommons/chakra/blob/main/schema/protobuf/et_def.proto}}{Chakra}:} core graph fields plus typed custom attributes.
+\item {\bfseries \href{\detokenize{https://capnproto.org/encoding.html}}{Cap'n Proto} / \href{\detokenize{https://flatbuffers.dev/schema/}}{FlatBuffers}:} specify encoding, alignment and evolution rules explicitly.
+\item {\bfseries \href{\detokenize{https://www.vldb.org/pvldb/vol4/p539-neumann.pdf}}{HyPer} / \href{\detokenize{https://www.vldb.org/pvldb/vol16/p829-boncz.pdf}}{Excalibur}:} generate specialized code for the hot path; keep a generic path alongside it and account for compile latency.
+\end{itemize}
 
 \hypertarget{design-and-implementation}{}
 \section{Design and implementation}
+\label{sec:design-and-implementation}
 
-The new design follows a trace from text to simulation. The numbers identify the relevant subsections:
+\keyidea{\texttt{txt2bin} turns GOAL text into a binary file once per schedule; every simulator then reads that file through its own reader and adapter, as often as needed. The configuration file says what the file holds, and the command line how a run produces it.}
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{diagrams/design-overview.tex}}
-\par\nopagebreak\small\itshape Pass 1 determines the schema for the whole input. Pass 2 alternates parsing and writing for each rank. Numbers refer to subsections.
+\par\nopagebreak\small\itshape The converter scans or parses the input, infers the layout in one or two passes and writes in the last. Each simulator decodes only the fields it needs. Numbers refer to subsections.
 \end{center}
 
-The code separates conversion from simulation: \texttt{txt2bin.\allowbreak{}cpp} coordinates parsing, layout inference and binary writing. Each simulator is a separate executable with its own adapter and reader, which decodes only the fields its node type needs, using one of the plan runners (Section 3.6).
+The subsections follow the diagram from left to right:
+\begin{itemize}
+\item \textbf{\ref{sec:fields} Fields:} what a record holds.
+\item \textbf{\ref{sec:field-encoding} Field encodings:} how each field is stored in as few bits as possible, and which encodings each field may use.
+\item \textbf{\ref{sec:configuration-file-and-command-line} Configuration:} how users declare custom fields and choose encodings, and what belongs on the command line instead.
+\item \textbf{\ref{sec:converting-in-passes} Converting in passes:} why the converter reads the trace several times, and how the passes use every core.
+\item \textbf{\ref{sec:reading-the-input} Reading the input:} where each pass gets its ranks.
+\item \textbf{\ref{sec:the-file-format} File format}, \textbf{\ref{sec:reading-through-simulator-adapters} simulator adapters} and \textbf{\ref{sec:runtime-specialization} runtime specialization:} how the file is laid out, checked and decoded quickly.
+\end{itemize}
 
-The main source folders, relative to \texttt{src/\allowbreak{}LogGOPSim/\allowbreak{}}, follow these responsibilities:
+The main source folders, relative to \texttt{src/\allowbreak{}LogGOPSim/\allowbreak{}}, follow the same split:
+\begin{itemize}
+\item \texttt{goal\_\allowbreak{}parsing/\allowbreak{}}: parse GOAL text into rank graphs.
+\item \texttt{conversion/\allowbreak{}}: run the converter's passes: read the configuration, read ranks from the text, the temporary file or the scanned columns (\texttt{goal\_\allowbreak{}scan/\allowbreak{}}, with CPU, Metal and CUDA versions), split them into tasks for the threads, collect statistics and choose each field's encoding.
+\item \texttt{binary\_\allowbreak{}writing/\allowbreak{}}: pack records and ranks, and write legacy or self-describing files.
+\item \texttt{trace\_\allowbreak{}format/\allowbreak{}}: shared field types, encodings, record layouts, headers and rank tables.
+\item \texttt{binary\_\allowbreak{}reading/\allowbreak{}}: map binary files, detect their format, validate them, decode selected fields from either format and update dependency counters.
+\item \texttt{simulators/\allowbreak{}}: the shared adapter interface and graph-node base, with the simulators and their adapters under \texttt{loggopsim/\allowbreak{}} and \texttt{atlahs/\allowbreak{}}.
+\end{itemize}
 
-{\small
-\begin{longtable}{P{0.28\dimexpr\linewidth-4\tabcolsep\relax}P{0.72\dimexpr\linewidth-4\tabcolsep\relax}}
-\toprule
-\textbf{Folder} & \textbf{Responsibility} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Folder} & \textbf{Responsibility} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\texttt{goal\_\allowbreak{}parsing/\allowbreak{}} & Parse GOAL text, load custom-field declarations and collect ranges and counts for layout inference. \\
-\texttt{binary\_\allowbreak{}writing/\allowbreak{}} & Pack records and ranks, and write legacy or self-describing binary files. \\
-\texttt{trace\_\allowbreak{}format/\allowbreak{}} & Define shared field types, encodings, record layouts, headers and rank tables. \\
-\texttt{binary\_\allowbreak{}reading/\allowbreak{}} & Map binary files, detect their format, validate them, decode selected fields from either format and update dependency counters. \\
-\texttt{simulators/\allowbreak{}} & Provide the shared adapter interface and graph-node base, with simulator implementations and adapters under \texttt{loggopsim/\allowbreak{}} and \texttt{atlahs/\allowbreak{}}. \\
-\end{longtable}
-}
+\hypertarget{fields}{}
+\subsection{Fields}
+\label{sec:fields}
 
-\hypertarget{required-fields}{}
-\subsection{Standard and custom fields}
+\keyidea{A record holds the \emph{standard fields} that GOAL defines and the \emph{custom fields} a producer declares in the configuration file. After parsing, both are handled the same way.}
 
-Not every simulator needs every standard field, so we considered keeping only what is needed to traverse the graph (dependency counts, dependency lists and roots) and making all other fields custom. We kept \texttt{type}, \texttt{peer}, \texttt{size} and \texttt{tag} as standard fields because they are part of GOAL itself: every operation is a send, receive or calculation with a peer, size and tag, so every GOAL simulator needs them. \texttt{cpu} and \texttt{nic} are also part of GOAL, where an operation may omit them and they default to zero, so they stay standard fields as well. They describe LogGOPSim's resource model; ATLAHS, for example, selects GPUs and streams through custom fields instead and simply does not read them. A file may contain fields that a given simulator does not need, since each simulator reads only the fields it binds, and a field with the same value on every node takes no bits per node. Custom fields are therefore reserved for information that GOAL does not define.
+\hypertarget{standard-fields}{}
+\subsubsection{Standard fields}
+\label{sec:standard-fields}
+
+Every record has eleven standard fields, in two groups:
+\begin{itemize}
+\item \textbf{The operation, as written in GOAL:} \texttt{type} (send, receive or calculation), \texttt{peer} (destination or source rank), \texttt{size} (bytes sent or received, or cycles computed), \texttt{tag} (message tag), \texttt{cpu} (the CPU the operation runs on) and \texttt{nic} (the NIC a message uses); the last two are zero if omitted.
+\item \textbf{The dependency graph,} derived from GOAL's \texttt{requires} and \texttt{irequires}: \texttt{depcnt} (the dependencies a node waits for, decremented in place by the simulators), \texttt{nDep} and \texttt{depIx} (how many nodes start when this one finishes, and where they are listed in the rank's dependency list), and \texttt{nSDep} and \texttt{sDepIx} (the same for nodes that start when this one starts).
+\end{itemize}
+
+Why these fields are standard:
+\begin{itemize}
+\item \textbf{The graph fields} are needed by every simulator to traverse the schedule.
+\item \textbf{\texttt{type}, \texttt{peer}, \texttt{size} and \texttt{tag}} are part of every GOAL operation, so every GOAL simulator needs them. We considered making everything but the graph fields custom, but these belong to GOAL itself.
+\item \textbf{\texttt{cpu} and \texttt{nic}} are part of GOAL too, where an operation may omit them. They describe LogGOPSim's resource model; ATLAHS selects GPUs and streams through custom fields instead and simply does not read them.
+\item \textbf{Unused fields cost little.} Each simulator reads only the fields it binds, and a field with the same value on every node takes no bits per node.
+\end{itemize}
+Custom fields are therefore reserved for information that GOAL does not define.
 
 \hypertarget{custom-fields}{}
-\subsection{Custom fields}
+\subsubsection{Custom fields}
+\label{sec:custom-fields}
 
-Custom fields are declared in \texttt{config/\allowbreak{}custom\_\allowbreak{}fields.\allowbreak{}toml}, or a TOML file selected with \texttt{txt2bin -\allowbreak{}-\allowbreak{}custom-\allowbreak{}fields <file\allowbreak{}>}, each with a name and an integer type:
+Each \texttt{[[custom]]} entry of the configuration file (Section~\ref{sec:configuration-file-and-command-line}) declares one field, with a name and an integer type:
 
 \begin{lstlisting}
-[[fields]]
+[[custom]]
 name = "gpu_id"
-type = "unsigned"
+type = "unsigned"        # uint64
 
-[[fields]]
+[[custom]]
 name = "priority"
-type = "signed"
+type = "signed"          # int64
 \end{lstlisting}
 
 Producers append \texttt{name value} pairs to every operation, in any order:
@@ -246,118 +267,759 @@ l2: recv 1024b from 1 tag 42 priority 0 gpu_id 3
 l3: calc 1000 gpu_id 3 priority 0
 \end{lstlisting}
 
-Invalid or duplicate declarations are rejected, and every declared field must appear exactly once on every operation; missing or invalid values are rejected during conversion. From then on, custom fields are treated exactly like standard fields: their ranges are collected, their widths inferred and their values packed into the same record. Legacy output cannot store them.
-
-Custom fields currently support signed and unsigned integers. Types are defined in one module shared by parsing, statistics and the layout builder, so adding a type means extending that module, the encoding and the parser; float and string types are not implemented.
-
-\hypertarget{inferring-the-layout}{}
-\subsection{Inferring the layout}
-
-A compact layout must be chosen before the first record is written: if tags \texttt{0.\allowbreak{}.\allowbreak{}7} fit in three bits but a later rank uses tag \texttt{1000}, records already written cannot be widened. The converter therefore reads the input twice:
-
-\begin{center}
-\resizebox{\linewidth}{!}{\input{diagrams/conversion-overview.tex}}
-\par\nopagebreak\small\itshape Infer the layout first, then use it to pack every rank.
-\end{center}
-
-The first pass keeps only file-wide statistics: each field's minimum and maximum, whether wildcards occur, dependency counts and the largest rank's node count. The second pass parses each rank again and writes its packed records, dependencies and roots using the final layout.
-
-GOAL input is grouped by rank. Each pass builds one rank's graph, collects its statistics or writes its binary data, then frees the graph's memory before parsing the next rank. Graphs for all ranks therefore do not need to fit in memory together, and no temporary file is needed.
-
-This keeps graph memory bounded by the largest rank, but repeats parsing and graph construction. A single rank with a large value range also determines that field's width for the whole file. The alternatives below include ways to avoid the second parse and a way to reduce the work done in each pass.
-
-\par\medskip\noindent\begin{minipage}{\linewidth}
-\small\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{P{0.19\dimexpr\linewidth-6\tabcolsep\relax}P{0.39\dimexpr\linewidth-6\tabcolsep\relax}P{0.42\dimexpr\linewidth-6\tabcolsep\relax}}
-\toprule
-\textbf{Approach} & \textbf{How it works} & \textbf{Main tradeoff} \\
-\midrule
-Two passes (current) & Collect ranges across all ranks, choose one layout, then parse again and write each rank. & Holds one graph at a time and needs no temporary file, but repeats parsing and graph construction. \\
-Lighter passes (proposed) & Reuse the same lexer. Pass 1 collects field ranges and per-node dependency counts without building the full graph. Pass 2 builds and packs each rank using the resolved layout, without repeating range collection. & Still reads the text twice, but avoids unnecessary graph allocations in pass 1. Label tracking and dependency counts remain necessary; validation must stay complete. The speedup needs measurement. \\
-Original fixed widths & Parse and write each rank immediately using predefined field widths. & Needs only one pass, but reserves space even for small values. Values outside the fixed range must be rejected. \\
-Keep all graphs & Parse once and retain every rank graph. Choose the layout after the last rank, then pack the retained graphs. & Avoids reparsing and temporary I/O, but holds the entire expanded schedule in memory, including graph and allocation overhead. \\
-Temporary binary file & Parse once, collect ranges and store values and dependencies temporarily. Reread them to pack the final file. & Keeps graph memory bounded and avoids a second text parse, but adds temporary storage and a full write/read. Speed depends on storage and caching. \\
-Per-rank layouts (proposed) & Parse a rank, infer its local layout, write it and free its graph. The rank table locates the data; local metadata describes its layout. & One pass and potentially narrower fields, but repeated metadata and decoder setup can outweigh savings for small ranks. Requires a format change. \\
-\bottomrule
-\end{tabular}
-\end{minipage}\par\medskip
-
-The temporary-file experiment was removed. On a synthetic 2.1-million-node trace it reduced conversion time from 2.32 s to 1.71 s (1.36\(\times\)), using 193 MB of temporary data. This used a warm file cache without measuring peak memory; it is not reproducible with the current code and does not establish a general speedup.
-
-Alexander Falter is currently implementing a lighter first pass on the GPU. Keeping all graphs is infeasible for large schedules, but the options need not exclude each other: the converter could choose by input size, keeping all graphs in memory when the schedule is small enough and otherwise falling back to a temporary file or two passes.
+The rules:
+\begin{itemize}
+\item \textbf{Names} are unique GOAL identifiers, and neither a standard field's name nor a keyword.
+\item \textbf{Every operation} supplies every declared field exactly once; a missing, repeated or invalid value fails the conversion.
+\item \textbf{After parsing}, custom fields are handled exactly like standard fields: their ranges are collected, their encodings chosen and their values packed into the same record, in declaration order.
+\item \textbf{Legacy output} cannot store them.
+\item \textbf{Types} are signed and unsigned integers. They are defined in one module shared by parsing, statistics and the layout builder, so a new type means extending that module, the encoding and the parser; float and string types are not implemented.
+\end{itemize}
 
 \hypertarget{field-encoding}{}
-\subsubsection{Field encoding}
+\subsection{Field encodings}
+\label{sec:field-encoding}
 
-\textbf{Choosing an encoding.} Sizing each field to its largest value already avoids the legacy format's fixed widths, but a field still costs the bits of its largest value, however little it varies. An encoding stores something smaller than the value itself. If a field is 1024 on every node, the plain value needs 11 bits per node; with offset encoding, 1024 is stored once in the header and each node needs 0 bits. If a field alternates between 1 and 1,000,000, the plain value needs 20 bits, and offset encoding does not help, because offsets still reach 999,999; with dictionary encoding, the header stores the list [1, 1000000] once and each node stores only its index, 1 bit. Offset encoding therefore suits values that lie close together, and dictionary encoding few values far apart. On a Schedgen binomial-tree reduction over 262,144 ranks, offset encoding alone shrinks the record from 39 to 5 bytes (Section 5.2). Combining both, by choosing the cheaper encoding for each field, would probably work best.
+\keyidea{A field costs the bits of its largest stored code on every node, so each field stores a small code instead of its value: an offset from its smallest value, or an index into a list of its values. By default (\texttt{auto}), the converter picks whichever stores the trace in fewer bits.}
 
-Each field is stored as an offset from the smallest observed value. A field with minimum \texttt{m} and maximum \texttt{M} uses \texttt{bit\_\allowbreak{}length(M \(-\) m\allowbreak{})} bits, and the header stores the base \texttt{m}; a constant field therefore uses no bits at all. The reader reconstructs each value as base plus offset:
+Sizing each field to its largest value already avoids the legacy format's fixed widths, but a field still costs the bits of its largest value, however little it varies. On a Schedgen binomial-tree reduction over 262,144 ranks, offset encoding alone shrinks the record from 39 to 5 bytes (Section~\ref{sec:file-size}). The subsections below describe the three encodings, offset, dictionary and renumbering, then which fields may use which, and how \texttt{auto}, the default, picks between offset and dictionary.
+
+\hypertarget{offset-encoding}{}
+\subsubsection{Offset encoding}
+\label{sec:offset-encoding}
+
+A field is stored as its distance from its smallest observed value, the \emph{base}, which the header stores once. The reader adds the base back:
 
 \begin{center}
 \resizebox{0.8\linewidth}{!}{\input{diagrams/offset-encoding.tex}}
 \par\nopagebreak\small\itshape Offset encoding: the header stores the base once; each record stores only the offset.
 \end{center}
 
- If a field uses the wildcard ANY (a receive from any source or with any tag), one extra code above the maximum represents it. For example:
+\begin{formula}[Offset width]
+\label{formula:offset-width}
+A field with smallest value \(m\) and largest value \(M\) is stored in
+\[
+  w_{\mathrm{off}} = \operatorname{bitlen}(M - m + a) \text{ bits}, \qquad a = \begin{cases} 1 & \text{if the wildcard ANY occurs,} \\ 0 & \text{otherwise,} \end{cases}
+\]
+where \(\operatorname{bitlen}(x)\) is the number of bits of \(x\) and \(\operatorname{bitlen}(0) = 0\). A value \(v\) is stored as \(v - m\); ANY (a receive from any source or with any tag) as \(M - m + 1\).
+\end{formula}
 
-{\small
-\begin{longtable}{P{0.22\dimexpr\linewidth-6\tabcolsep\relax}P{0.37\dimexpr\linewidth-6\tabcolsep\relax}P{0.41\dimexpr\linewidth-6\tabcolsep\relax}}
-\toprule
-\textbf{Values} & \textbf{Base} & \textbf{Stored codes and width} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Values} & \textbf{Base} & \textbf{Stored codes and width} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-1000, 1001 & 1000 & 0, 1: one bit instead of eleven \\
-only 1024 & 1024 & none: zero bits, decoded from the base \\
-0--7 plus ANY & 0 & 0--7 and 8 for ANY: four bits \\
-\end{longtable}
-}
+For example:
+\begin{itemize}
+\item values 1000 and 1001: base 1000, codes 0 and 1, so one bit instead of eleven;
+\item only 1024: zero bits, as every value is the base;
+\item 0--7 plus ANY: codes 0--7 and 8 for ANY, so four bits.
+\end{itemize}
 
-The same rule applies to the graph fields. The dependency counter's range must start at zero, because counters are decremented to zero during simulation. Dependency and root indices refer to nodes within a rank, so their width follows from the largest rank's node count. The four dependency-list fields occupy 16 of the 39 legacy bytes, so packing them matters as much as packing the operation fields.
+The same rule applies to the graph fields, which occupy 16 of the 39 legacy bytes, so packing them matters as much as packing the operation fields:
+\begin{itemize}
+\item The dependency counter's base is always zero, because the simulators decrement counters to zero.
+\item Dependency and root indices refer to nodes within a rank, so their width follows from the largest rank's node count.
+\end{itemize}
 
-\texttt{txt2bin -\allowbreak{}-\allowbreak{}report-\allowbreak{}schema} prints the inferred layout, including every field's range, base, width and position.
+\hypertarget{dictionary-encoding}{}
+\subsubsection{Dictionary encoding}
+\label{sec:dictionary-encoding}
 
-\textbf{Dictionary encoding (proposed).} Offset encoding can waste bits when a field has only a few distinct values spread over a wide range. For example, \texttt{\{1, 1000000\}} requires 20 bits with offsets. Instead, the converter could use a hash map to assign each distinct value a compact code: \texttt{1 \(\rightarrow\) 0} and \texttt{1000000 \(\rightarrow\) 1}. Each record would then need only one bit for this field. The header would store the reverse dictionary \texttt{[1, 1000000]}, allowing the reader to recover the original value by indexing it with the stored code:
+Offset encoding wastes bits when a field has few distinct values spread over a wide range: \(\{1, 1000000\}\) needs 20 bits as offsets. A dictionary lists the field's distinct values in ascending order in the header, and each record stores the value's index in that list, here \(1 \to 0\) and \(1000000 \to 1\): one bit per record. The reader looks the value up:
 
 \begin{center}
 \resizebox{0.8\linewidth}{!}{\input{diagrams/dictionary-encoding.tex}}
-\par\nopagebreak\small\itshape Dictionary encoding (proposed): the header stores the distinct values; each record stores only an index.
+\par\nopagebreak\small\itshape Dictionary encoding: the header stores the distinct values; each record stores only an index.
 \end{center}
 
- The codes are unique identifiers, not hash values, so hash collisions do not lose information.
+\begin{itemize}
+\item \textbf{Header.} Each entry is stored relative to the smallest one, in \(\operatorname{bitlen}(M - m)\) bits, so a dictionary of small values stays small.
+\item \textbf{Decoding.} The lookup cost nothing measurable: a field read through dictionaries of 2 to 900,000 entries (8\,MB) decoded as fast as the same records without a lookup, sequentially and in random order, with every plan runner.
+\end{itemize}
 
-This helps when a small set of values occurs repeatedly. The cost is keeping the distinct values during analysis, storing their dictionary in the header, and performing a lookup during encoding and decoding. If most values are distinct, this overhead can outweigh the savings; the converter could compare the total size with offset encoding before choosing. Supporting this requires an encoding-kind marker and dictionary support in the writer and reader. Mutable dependency counters would need special handling because decrementing a code does not decrement its original value.
+\hypertarget{renumbering}{}
+\subsubsection{Renumbering}
+\label{sec:renumbering}
 
-\textbf{Combining both encodings (proposed).} Neither encoding is best for every field, so the converter would choose per field:
+Some fields only identify things: for message tags or communicator and stream IDs, only whether two values are equal matters, not the numbers themselves. Renumbering stores the same index as a dictionary, \(0, 1, 2, \dots\) in the order of the sorted values, but no list: readers see the index as the value.
+\begin{itemize}
+\item Equality and order survive, so tag matching and grouping by ID behave as before.
+\item The original numbers are lost, so renumbering is never chosen automatically, and only fields that are never used as numbers may use it.
+\end{itemize}
 
-{\small
-\begin{longtable}{P{0.28\dimexpr\linewidth-8\tabcolsep\relax}P{0.16\dimexpr\linewidth-8\tabcolsep\relax}P{0.36\dimexpr\linewidth-8\tabcolsep\relax}P{0.2\dimexpr\linewidth-8\tabcolsep\relax}}
+\hypertarget{which-fields}{}
+\subsubsection{Which fields accept which encodings}
+\label{sec:which-fields}
+
+The encodings differ in what a reader gets back, and that decides where each may be used:
+\begin{itemize}
+\item \textbf{Offset: every field.} Readers get the value back by adding the base.
+\item \textbf{Dictionary: every field except \texttt{depcnt} and \texttt{type}.} Readers get the original value back through the header's list. The simulators decrement \texttt{depcnt} in place, and decrementing an index does not decrement the value it stands for. \texttt{type} has three values, which take two bits either way.
+\item \textbf{Renumber: only \texttt{tag} and custom fields.} Readers get positions instead of values, which only works for a field whose values are compared, never used as numbers. \texttt{tag} is only matched between send and receive, whereas peers are ranks, sizes are bytes or cycles, CPUs and NICs index resources, and the graph fields count and locate nodes. Custom fields may use it too, as only their producer and simulator know what they mean.
+\end{itemize}
+\texttt{auto} is accepted for every field; where a dictionary is not allowed, it means offset.
+
+\hypertarget{choosing-automatically}{}
+\subsubsection{Choosing automatically}
+\label{sec:choosing-automatically}
+
+With \texttt{auto}, the converter gives each field the encoding that stores the trace in fewer bits. A dictionary only wins for few values far apart: message sizes of 8\,B, 1\,MiB and 64\,MiB need 2 bits per node instead of 26. When the values fill their range, such as ranks 0--262,143, both need 18 bits and the dictionary only adds 262,144 header entries; a constant field needs no bits either way. Precisely:
+
+\begin{formula}[When a dictionary pays]
+\label{formula:dictionary-pays}
+For a field with \(d\) distinct values on \(N\) nodes, a dictionary stores each index in \(w_{\mathrm{dict}} = \operatorname{bitlen}(d - 1 + a)\) bits and each header entry in \(w_{\mathrm{entry}} = \operatorname{bitlen}(M - m)\) bits. It is chosen if the bits it saves on the records exceed its header, one width byte plus the entries:
+\[
+  N \cdot (w_{\mathrm{off}} - w_{\mathrm{dict}}) \;>\; d \cdot w_{\mathrm{entry}} + 8.
+\]
+\end{formula}
+
+The rule needs each field's number of distinct values \(d\), and counting them exactly means keeping every value, which for a field such as the message size can mean one per node. The first pass therefore only estimates \(d\), with a \href{\detokenize{https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf}}{HyperLogLog} sketch (Flajolet et al., 2007) of 4\,KiB per field, and only fields that may win collect their values exactly, in a second pass.
+
+\textbf{How HyperLogLog estimates distinct values.} Hash every value to 64 bits that look random. Among \(n\) distinct hashes, about one in \(2^k\) starts with \(k\) zero bits, so the longest run of leading zeros seen is about \(\log_2 n\). Remembering only that maximum therefore counts distinct values in a few bits, and a repeated value has the same hash and changes nothing. A single maximum is noisy, as one lucky hash doubles the estimate, so the sketch keeps 4,096 of them and averages:
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/hyperloglog.tex}}
+\par\nopagebreak\small\itshape Adding the value 1024 to a field's sketch (steps 1--4), and estimating the field's distinct values from all registers (step 5).
+\end{center}
+
+\begin{enumerate}
+\item \textbf{Mix and hash.} Trace values are often small or consecutive, so each value is first mixed with SplitMix64's finalizer, which makes its 64 bits uniform.
+\item \textbf{Choose a register.} The first 12 bits choose one of 4,096 one-byte registers, here register 679. Each register thus sees about \(n / 4096\) of the values.
+\item \textbf{Rank the rest.} The remaining 52 bits start with some leading zeros; their count plus one is the hash's rank, here 4.
+\item \textbf{Keep the maximum.} The register keeps the larger of its value and the rank, here \(\max(2, 4) = 4\). Adding a value costs one hash and one comparison.
+\item \textbf{Estimate.} The registers are combined with Formula~\ref{formula:hll-estimate}.
+\end{enumerate}
+
+\begin{formula}[HyperLogLog estimate]
+\label{formula:hll-estimate}
+With \(m = 4096\) registers \(R_1, \dots, R_m\), of which \(V\) are still zero, the estimate is
+\[
+  E_{\mathrm{raw}} = \alpha\, \frac{m^2}{\sum_{i=1}^{m} 2^{-R_i}}, \qquad \alpha = \frac{0.7213}{1 + 1.079/m} \approx 0.72,
+  \qquad
+  E = \begin{cases} m \ln(m / V) & \text{if } E_{\mathrm{raw}} \le 2.5\,m \text{ and } V > 0, \\ E_{\mathrm{raw}} & \text{otherwise.} \end{cases}
+\]
+The harmonic mean damps the few registers that saw a lucky hash. With few values, many registers stay empty, and their share (linear counting) is more accurate. The standard error is \(\sigma = 1.04 / \sqrt{m} = 1.6\%\) of the true count, whatever the count.
+\end{formula}
+
+What this gives the converter:
+\begin{itemize}
+\item \textbf{Accuracy} of 1.6\% in 4\,KiB per field.
+\item \textbf{Lossless merging.} Merging two sketches takes the larger value of each register, which gives exactly the sketch of all their values together. The threads' sketches therefore merge in any order.
+\item \textbf{A safe decision.} Fewer distinct values only favour a dictionary, so Formula~\ref{formula:dictionary-pays} is applied to an optimistic count (Formula~\ref{formula:optimistic-count}).
+\end{itemize}
+
+\begin{formula}[Optimistic count]
+\label{formula:optimistic-count}
+\[
+  d_{\mathrm{opt}} = \max\bigl(E\,(1 - 3\sigma),\; m - V\bigr), \qquad 3\sigma = 4.9\%.
+\]
+The true count is below \(E(1 - 3\sigma)\) in only about 0.1\% of cases, and each of the \(m - V\) occupied registers saw at least one distinct value.
+\end{formula}
+
+A field that loses even with the optimistic count uses offset encoding at no further cost. The others, the \emph{candidates}, collect their exact values in a second pass. A candidate becomes a dictionary only if its values fit the memory budget and the exact count still favours a dictionary; otherwise it uses offset encoding, either because the dictionary loses or because the converter cannot afford to find out:
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/auto-encoding.tex}}
+\par\nopagebreak\small\itshape How \texttt{auto} chooses a field's encoding. Only candidates cost a second pass and memory for their values.
+\end{center}
+
+\textbf{The memory budget.} Collecting exact values is the only step whose memory grows with the number of distinct values, which can be one per node. It is therefore capped: all candidates together may use a quarter of the physical memory, shared evenly by the threads and the candidate fields, and each value costs about 64 bytes in a hash set.
+
+\begin{formula}[Collection limit]
+\label{formula:collection-limit}
+With \(T\) threads and \(C\) candidate fields, each field collects at most
+\[
+  L = \frac{\text{physical memory} / 4}{64\,\text{B} \cdot T \cdot C}
+\]
+distinct values, in each thread's set and in the merged set.
+\end{formula}
+
+For example, on our laptop (18\,GiB, 12 threads) with three candidates:
+\[
+  L = \frac{18\,\text{GiB} / 4}{64\,\text{B} \cdot 12 \cdot 3} = \frac{4.5\,\text{GiB}}{2{,}304\,\text{B}} = 2{,}097{,}152 \text{ values per field.}
+\]
+\begin{itemize}
+\item \textbf{Within the budget}, the exact count decides with Formula~\ref{formula:dictionary-pays}. About two million values is far more than the fields where a dictionary wins in practice: Llama's message sizes have 2,961.
+\item \textbf{Over the budget}, a field stops collecting and uses offset encoding, even if a dictionary might have been smaller; the schema report names it.
+\item \textbf{Without candidates}, the converter skips the second pass and needs none of this memory.
+\end{itemize}
+Within this memory, each field thus costs at most what either encoding alone would.
+
+\hypertarget{encoding-results}{}
+\subsubsection{Results}
+\label{sec:encoding-results}
+
+File sizes in MB for each encoding, set with \texttt{-\allowbreak{}-\allowbreak{}encoding} (renumbered: tags and custom fields renumbered, the other fields \texttt{auto}):
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
 \toprule
-\textbf{Field values} & \textbf{Offset (per node)} & \textbf{Dictionary (per node, plus header)} & \textbf{Choice} \\
+\textbf{Trace} & \textbf{Offset} & \textbf{Dictionary} & \textbf{Auto} & \textbf{Renumbered} \\
 \midrule
-\endfirsthead
-\toprule
-\textbf{Field values} & \textbf{Offset (per node)} & \textbf{Dictionary (per node, plus header)} & \textbf{Choice} \\
-\midrule
-\endhead
+bcast\_64k & 1.94 & 2.08 & 1.94 & 1.94 \\
+dissem\_16k & 2.47 & 2.50 & 2.47 & 2.47 \\
+wide\_64k (random 64-bit values) & 3.39 & 4.16 & 3.39 & 3.12 \\
+sparse\_64k (few, far-apart values) & 3.39 & 2.21 & 2.08 & 2.08 \\
+atlahs\_64k (synthetic ATLAHS fields) & 4.70 & 5.75 & 4.70 & 3.12 \\
+ATLAHS Llama recording & 116.8 & 102.1 & 94.1 & 94.1 \\
 \bottomrule
-\endfoot
-0--262,143 (dense range) & 18 bits & 18 bits, plus 262,144 values in the header & offset \\
-always 1024 & 0 bits & 0 bits, plus 1 value in the header & offset \\
-8 B, 1 MiB, 64 MiB (few, far apart) & 26 bits & 2 bits, plus 3 values in the header & dictionary \\
-\{1, 1000000\} & 20 bits & 1 bit, plus 2 values in the header & dictionary \\
-\end{longtable}
-}
+\end{tabular}
+\end{center}
 
-The first conversion pass already collects each field's range; it would also count distinct values up to a limit. For each field, the converter compares the record bits times the node count plus the dictionary's size in the header, and records the chosen encoding in the field descriptor. Dependency counters always use offsets. Each field then costs at most what either encoding alone would, which matters most for fields such as message sizes, whose few distinct values are often far apart.
+\begin{itemize}
+\item \textbf{\texttt{auto} is never larger than offset encoding alone}, while forcing dictionaries everywhere enlarges files whose fields take nearly every value of their range.
+\item \textbf{sparse\_64k:} its sizes are 16 powers of two up to \(2^{40}\), and its tags, CPUs and NICs take few values. Records shrink from 15 to 5 bytes and the file by 39\%.
+\item \textbf{Llama:} dictionaries for the message sizes (2,961 values), the finish-dependents counts and the communicator IDs shrink records from 17 to 13 bytes and the file by 19\%. The second pass takes 0.4\,s of the 3.2\,s conversion on four threads.
+\item \textbf{Renumbering} pays where identifiers are large arbitrary numbers, as the synthetic communicator, sequence and chunk IDs of atlahs\_64k: its records shrink from 25 to 13 bytes. The recorded Llama IDs are already small, so renumbering gains nothing there.
+\end{itemize}
+
+\hypertarget{configuration-and-command-line}{}
+\subsection{The configuration file and the command line}
+\label{sec:configuration-file-and-command-line}
+
+\keyidea{The configuration file says what the output holds; the command line says how this run produces it.}
+
+The configuration file, \texttt{config/\allowbreak{}txt2bin.\allowbreak{}toml} by default, has two parts, both optional:
+\begin{itemize}
+\item \textbf{\texttt{[standard]}} sets the encoding of standard fields, from those each field accepts (Section~\ref{sec:which-fields});
+\item \textbf{\texttt{[[custom]]}} entries declare the custom fields (Section~\ref{sec:custom-fields}), each with an optional encoding.
+\end{itemize}
+This one stores message sizes in a dictionary, renumbers tags and declares two custom fields:
+
+\begin{lstlisting}
+[standard]               # one line per field to set; others use --encoding
+size = "dictionary"
+tag = "renumber"
+
+[[custom]]
+name = "gpu_id"
+type = "unsigned"
+
+[[custom]]
+name = "comm_id"
+type = "unsigned"
+encoding = "renumber"
+\end{lstlisting}
+
+\texttt{txt2bin -\allowbreak{}-\allowbreak{}report-\allowbreak{}schema} prints the layout this file gives a three-operation trace (excerpt; the wildcard column is omitted):
+
+\begin{lstlisting}
+Field    Observed numeric range  Encoding               Bits  Bit offset
+depcnt   0..1                    base 0                 1     0
+size     1000..1024              dictionary (2 values)  1     4
+tag      42..42                  renumber (1 values)    0     5
+cpu      0..0                    base 0                 0     5
+comm_id  7..9000                 renumber (2 values)    1     10
+Node record: 16 bits / 2 bytes including byte padding (legacy: 39 bytes)
+\end{lstlisting}
+
+The settings fall into three groups:
+\begin{itemize}
+\item \textbf{The configuration file} holds what depends on the trace and its consumers, so the same file and text give the same output on any machine. A trace producer ships it with its traces, as ATLAHS does for its eight custom fields, and every user converts with it unchanged. The default file documents every option and is empty apart from comments, so converting without one gives the same output.
+\item \textbf{Output options} on the command line are choices for one run, for example while experimenting: \texttt{-\allowbreak{}-\allowbreak{}format} (legacy or self-describing) and \texttt{-\allowbreak{}-\allowbreak{}encoding}, for the fields the file leaves unset. A field's encoding in the file overrides \texttt{-\allowbreak{}-\allowbreak{}encoding}, which defaults to \texttt{auto}.
+\item \textbf{Run options} depend on the machine and never change the output: \texttt{-\allowbreak{}-\allowbreak{}threads}, \texttt{-\allowbreak{}-\allowbreak{}read}, \texttt{-\allowbreak{}-\allowbreak{}temporary-\allowbreak{}directory}, \texttt{-\allowbreak{}-\allowbreak{}progress} and \texttt{-\allowbreak{}-\allowbreak{}report-\allowbreak{}schema}. A laptop may scan on its GPU, while a cluster node with a tmpfs \texttt{/tmp} needs another temporary directory, so a shared configuration file never needs editing for a machine. An earlier version kept them in a \texttt{[conversion]} table of the configuration file, which mixed the two.
+\end{itemize}
+
+\hypertarget{converting-in-passes}{}
+\subsection{Converting in passes}
+\label{sec:converting-in-passes}
+
+\keyidea{The layout must be fixed before the first record is written, but every rank can widen it. The converter therefore reads all ranks several times: first for statistics, possibly again for dictionaries, last to write. The passes are the same for every \texttt{-\allowbreak{}-\allowbreak{}read} mode, which only decides where a pass gets its ranks (Section~\ref{sec:reading-the-input}).}
+
+If tags \texttt{0.\allowbreak{}.\allowbreak{}7} fit in three bits but a later rank uses tag \texttt{1000}, records already written cannot be widened. And whether a field pays for a dictionary depends on its values in every rank (Section~\ref{sec:choosing-automatically}). Hence:
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/conversion-passes.tex}}
+\par\nopagebreak\small\itshape Infer the layout first, then use it to pack every rank. Every pass receives the ranks from the reading mode.
+\end{center}
+
+\hypertarget{the-passes}{}
+\subsubsection{The passes}
+\label{sec:inferring-the-layout}
+
+The example below follows one field, \texttt{size}, through every pass. The trace has four nodes, with sizes 8\,B, 1\,MiB, 64\,MiB and 8\,B, and two threads share them. Every other field goes through the same steps at the same time:
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/passes-example.tex}}
+\par\nopagebreak\small\itshape One field through the passes. Each thread works on its own share; merging at the end of a pass gives the same result in any order.
+\end{center}
+
+Step by step, for every field:
+
+\textbf{Pass 1: statistics.} Each thread reads its share of the ranks and keeps, per field, the smallest and largest value and whether the wildcard ANY occurs. For \texttt{auto} fields it also adds every value to the field's sketch; for fields declared as dictionary or renumbered, it keeps the values themselves. Per rank, it counts nodes, roots and edges. At the end, the threads' results are merged: ranges by comparison, ANY by \emph{or}, sketches by register maximum.
+
+\textbf{Between passes.} For each \texttt{auto} field, the converter applies Formula~\ref{formula:dictionary-pays} to the optimistic count. If a dictionary may win, the field becomes a candidate; otherwise it uses offset encoding. Without candidates, pass 2 is skipped.
+
+\textbf{Pass 2: dictionaries.} Each thread collects the exact values of every candidate in a hash set. The sets are merged, and the exact count decides between dictionary and offset encoding. The pass also repeats the statistics of pass 1, which come out the same.
+
+\textbf{Layout.} The converter now fixes each field's encoding, base, width and bit position, the record size and the width of node indices, and writes them to the header.
+
+\textbf{Pass 3: writing.} Each thread turns every value into its code (the value minus the base, its dictionary index, or the ANY code) and writes it at the field's bit position. After a rank's records come its dependency appendix and its roots. Packed ranks go to the file in rank order, followed by the rank table.
+
+Rules that hold across the passes:
+\begin{itemize}
+\item \textbf{Calculations} have no peer or tag, so they do not widen those fields.
+\item \textbf{Graph fields} come from each rank's dependency graph: a node's dependency counter, the number of nodes it releases when it finishes and when it starts, and where these two lists begin in the rank's dependency appendix, which grows with the number of edges before the node.
+\item \textbf{Node indices} share one width, given by the largest rank's node count.
+\item \textbf{Any thread count, same output.} No merge depends on its order, so the layout, and with it the file, is the same for any number of threads.
+\item \textbf{In order.} Threads may finish ranks out of order, so the writer holds each packed rank until all earlier ones are written, and notes where each begins for the rank table.
+\item \textbf{No truncation.} Every value outside the layout is rejected, so a layout that does not fit the trace fails the conversion instead of truncating values.
+\end{itemize}
+
+\textbf{Memory.} Besides the ranks the threads are working on, each pass keeps:
+\begin{itemize}
+\item \textbf{pass 1:} per thread and field, a range, plus a 4\,KiB sketch for each \texttt{auto} field;
+\item \textbf{pass 2:} per thread and candidate, a hash set of its values, limited to a quarter of the memory in total (Formula~\ref{formula:collection-limit});
+\item \textbf{pass 3:} packed ranks waiting for their turn, and 20 bytes per rank for the rank table.
+\end{itemize}
+
+A single rank with a large value range still determines that field's width for the whole file.
+
+\hypertarget{running-the-passes}{}
+\subsubsection{Running the passes on all cores}
+\label{sec:running-the-passes-on-all-cores}
+
+\keyidea{Threads work through a pass one \emph{task} at a time: a run of about 32,768 consecutive nodes, cut from a large rank or made of several small ones. Because tasks are of similar size, every core stays busy whatever the ranks look like; because threads take them in rank order, ranks can still be written in order.}
+
+\textbf{The problem.} Each pass is a loop over the ranks, and the ranks are independent, so the passes run on OpenMP threads, one per core by default. Giving each thread whole ranks, one at a time, fails at both extremes:
+\begin{itemize}
+\item \textbf{Few large ranks.} Llama has four ranks of 1.4 million operations, so only four of 12 cores would work (Section~\ref{sec:scanning-the-text}).
+\item \textbf{Many tiny ranks.} sparse\_64k has 65,536 ranks of a few operations, and handing out each one separately costs more than processing it.
+\end{itemize}
+
+\textbf{What a task is.} A task is the piece of work a thread takes at once: a run of consecutive nodes, in rank order, of about 32,768 nodes. The thread does the pass's work on all of them (collecting statistics, or packing records), then takes the next task. Tasks are made from the ranks in two ways, shown at the top of the figure below:
+\begin{itemize}
+\item \textbf{A large rank is cut} into pieces of 32,768 nodes. Rank 0, with 80,000 nodes, becomes tasks T0--T2, which three threads can process at the same time.
+\item \textbf{Small ranks are grouped}: consecutive ranks are put into one task until it holds about 32,768 nodes. Ranks 1--4, with 10,000 nodes each, become task T3.
+\end{itemize}
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/rank-tasks.tex}}
+\par\nopagebreak\small\itshape Six ranks become seven tasks of similar size, which three threads take in order from one counter. Lengths are to scale.
+\end{center}
+
+\textbf{Why 32,768 nodes.} The task size sits between two bounds:
+\begin{itemize}
+\item \textbf{Large enough} that handing a task out, one atomic addition, is negligible next to processing it. Llama's statistics pass on scanned ranks takes about 150\,ns per node and thread (0.07\,s \(\times\) 12 threads / 5.7 million nodes), so a task of 32,768 nodes takes about 5\,ms.
+\item \textbf{Small enough} that one large rank still gives every thread work: 12 threads \(\times\) 32,768 nodes \(\approx\) 400,000 nodes, so a rank of a few hundred thousand nodes keeps a dozen threads busy.
+\end{itemize}
+32,768 is \(2^{15}\), a round number between the two; the output does not depend on it.
+
+\textbf{Small traces.} A trace of, say, 10,000 nodes in all becomes a single task, so one thread does the whole pass, in about 1.5\,ms. More threads could save at most that.
+
+\textbf{When ranks are parsed.} Cutting needs each rank's node count in advance, and a cut rank must be readable from the middle. Both hold when a pass reads the scanned columns or the temporary file (Section~\ref{sec:reading-the-input}). A pass that parses the text cannot cut: a rank's node count is only known once it is parsed, and parsing reads a rank's text from its start. Parsing passes, which are the first pass of \texttt{parse-once} and every pass of \texttt{parse-each-pass}, therefore make tasks from the text instead: small ranks are grouped into about 64\,KiB of text, and each larger rank is one task.
+
+\textbf{Handing out tasks.} A thread takes its next task from one atomic counter: it reads the counter's value and adds one in a single step. So
+\begin{itemize}
+\item every task goes to exactly one thread;
+\item tasks start in rank order;
+\item a thread that finishes early takes the next task, so no thread idles while tasks remain.
+\end{itemize}
+
+\textbf{Statistics.} Each thread keeps its own statistics, as Section~\ref{sec:inferring-the-layout} describes, and adds every node range it processes to them; the thread of a rank's first piece also adds the rank's node, root and edge counts. The merged statistics do not depend on which thread saw which node, so the layout and the output are the same for any thread count.
+
+\textbf{Writing.} A rank must be packed into one buffer and written in rank order, but its pieces run on different threads:
+\begin{enumerate}
+\item The first thread to reach a rank sizes its buffer, once.
+\item Each piece writes only the records of its own nodes, at node \(\times\) record size, so no two threads write the same bytes.
+\item A record stores where its node's dependents start in the dependency appendix. A piece takes its first node's position from the rank's view and counts on from there, so it needs nothing from the earlier pieces.
+\item The thread of piece 0 also writes the appendix and the roots.
+\end{enumerate}
+
+\begin{center}
+\resizebox{0.72\linewidth}{!}{\input{diagrams/split-packing.tex}}
+\par\nopagebreak\small\itshape Three threads pack rank 0 of the example at once, each into its own part of the rank's buffer.
+\end{center}
+
+\textbf{Writing in rank order without waiting.}
+\begin{itemize}
+\item The thread that completes a rank's last piece marks the rank complete.
+\item If it is the next rank to write, the thread writes it and every following completed rank; otherwise it goes on with the next task, and the thread that completes the next rank writes it later.
+\item A thread waits only when its task is a thread count of tasks beyond the last task of the next rank to write. This bounds the packed ranks waiting in memory to about a thread count of tasks.
+\item Statistics and dictionary passes have nothing to write, so their threads never wait.
+\end{itemize}
+
+\hypertarget{reading-the-input}{}
+\subsection{Reading the input}
+\label{sec:reading-the-input}
+
+Every pass needs every rank, but parsing the GOAL text dominates conversion time. \texttt{txt2bin -\allowbreak{}-\allowbreak{}read} chooses one of five ways to give the passes their ranks, shown below and each described in its own subsection: parse once and keep a temporary file (\texttt{parse-once}), parse in every pass (\texttt{parse-each-pass}), scan once into columns in memory on CPU threads or the GPU (\texttt{scan-cpu}, \texttt{scan-gpu}), or scan once into columns in temporary files (\texttt{scan-disk}). The default, \texttt{auto}, scans in memory on CPU threads, scans to disk when the columns would not fit in memory, and parses once when the scan cannot read the input (Section~\ref{sec:comparing-the-ways}). All produce byte-identical output; they differ only in time, memory and disk use.
+
+How much memory is too much is set by \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit}, by default a quarter of the physical memory. The same limit bounds the ranks being parsed (Section~\ref{sec:parsing-in-every-pass}), the scan to disk, and the values the dictionary pass collects.
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/input-reading.tex}}
+\par\nopagebreak\small\itshape Thick arrows read the text. Parsing once keeps the parsed ranks in a temporary file; a scan keeps columns of the whole trace in memory, or with \texttt{scan-disk} in temporary files.
+\end{center}
+
+\subsubsection{Parsing once: the temporary file}\label{sec:parsing-once}
+
+With \texttt{-\allowbreak{}-\allowbreak{}read parse-once}, and whenever the default cannot scan, the first pass also stores each parsed rank in a temporary file, and the later passes read the ranks from there:
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/temporary-file.tex}}
+\par\nopagebreak\small\itshape Each thread encodes its ranks into its own buffer and appends full buffers to the file; later passes read each rank in place.
+\end{center}
+
+Storing and reading a rank must cost little compared with parsing it, also for ranks of a few operations:
+\begin{itemize}
+\item \textbf{Compact ranks.} Each rank is stored with offset encoding over its own value ranges: a short header gives each field's minimum and extent, and every node stores its values minus these minimums, bit-packed at the widths the extents need.
+\item \textbf{Few system calls.} Threads append their ranks to the file in blocks of 1\,MiB, and a table records where each rank landed.
+\item \textbf{No copies.} After the first pass the file is memory-mapped, so a later pass decodes a rank where it lies.
+\item \textbf{No leftovers.} The file is deleted when the converter exits, also after a crash.
+\end{itemize}
+
+\textbf{Size of the temporary file.} A rank's own ranges lie within the file-wide ones, so no stored field is wider than in an offset-encoded output. The file is therefore at most about as large as an offset-encoded output, plus a header of a few bytes per field and rank:
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Trace} & \textbf{Temporary file} & \textbf{Output, offset} & \textbf{Output, auto} \\
+\midrule
+ATLAHS Llama recording (4 ranks) & 97.6\,MB & 116.8\,MB & 94.1\,MB \\
+sparse\_64k (65,536 small ranks) & 4.2\,MB & 3.4\,MB & 2.1\,MB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Large against small ranks.} For large ranks, the narrower per-rank ranges outweigh the headers; for many small ranks, the headers dominate.
+\item \textbf{Why no dictionaries.} The file is written during the first pass, before file-wide dictionaries exist, and per-rank dictionaries would add to exactly the per-rank headers that dominate for small ranks. Offset encoding already bounds the size, so the file uses offsets only.
+\item \textbf{Disk, not memory.} The passes read the file through a memory mapping, whose pages the operating system can drop under memory pressure. Only each thread's write buffer of 1\,MiB (or one rank, if larger) and one table entry per rank stay in memory.
+\item \textbf{Where it goes.} A temporary directory held in memory, such as a tmpfs \texttt{/tmp} on many cluster nodes, would make the file take as much memory as its size. The file therefore goes next to the output file by default, and \texttt{-\allowbreak{}-\allowbreak{}temporary-\allowbreak{}directory} moves it.
+\item \textbf{When it fails.} If the file cannot be created or written, for example because the disk is full, the converter warns and parses the text in every later pass instead. Piped input cannot be read again, so it then fails.
+\end{itemize}
+
+\subsubsection{Parsing in every pass}\label{sec:parsing-in-every-pass}
+
+With \texttt{-\allowbreak{}-\allowbreak{}read parse-each-pass}, each pass reads the text again. It needs no disk, but parses the text two or three times, and needs an input that can be read again, which rules out pipes.
+
+\textbf{Memory of both parsing modes.} A pass holds one parsed rank per thread, so memory is bounded by the thread count times the largest rank, however large the trace. A parsed rank costs about 350 bytes per operation: a Llama rank of 1.4 million operations takes 0.5\,GB, and with four or more threads all four ranks are parsed at once, which makes the 2.0\,GB in the table below.
+
+A trace of few, large ranks could still exceed the memory, so parsing runs on fewer threads when the memory limit requires it:
+\begin{itemize}
+\item \textbf{The estimate.} The converter knows each rank's text size before parsing, as it splits the text by rank, and assumes that a parsed rank takes four times its text. We measured 2.1 times for Llama and 3 to 4 times for Grok, whose lines are shorter, so four covers both.
+\item \textbf{The threads.} Parsing runs on as many threads as the largest rank fits the limit, at least one. The writing pass counts each rank twice, because finished ranks wait there for their turn to be written. With a largest rank of 1\,GB of text and a 16\,GB limit, for example, parsing runs on four threads, and a writing pass that parses on two.
+\end{itemize}
+
+\hypertarget{scanning-the-text}{}
+\subsubsection{Scanning: \texttt{scan-cpu} and \texttt{scan-gpu}}
+\label{sec:scanning-the-text}
+
+\keyidea{A parser must read each rank from its start, so it splits the work by rank. Most GOAL lines can be read on their own, so the scan splits the work by line instead, and any number of CPU or GPU threads share it, however few ranks a trace has.}
+
+With \texttt{-\allowbreak{}-\allowbreak{}read scan-cpu} or \texttt{scan-gpu}, the first pass scans the text instead of parsing it, on all CPU threads or on the GPU, into columns of the whole trace in memory. Every pass then reads its ranks from these columns, and nothing is parsed. Input the scan does not read is parsed once instead (Section~\ref{sec:parsing-once}).
+
+\textbf{Why parsing cannot use all cores.} A parser has to read a rank's block from its start: it needs to know where each statement begins, and a dependency may only name labels defined on earlier lines of the same rank. A trace with fewer ranks than cores therefore leaves cores idle: Llama's four ranks keep four of the laptop's 12 cores busy for 2.1\,s.
+
+\textbf{Why scanning can.} The traces that generators write hold one statement per line, and most lines can be read on their own. Only checking the order of the ranks' blocks needs one pass over all lines, and it reads only one byte per line. The difference shows in how the cores are used when either one reads Llama on 12 threads:
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/parse-vs-scan-cores.tex}}
+\par\nopagebreak\small\itshape Two alternative ways to read Llama in the first pass, to scale. Parsing gives each thread a rank, so four of 12 cores work; the scan splits every step over all cores, and with the statistics it takes a fifth of the time.
+\end{center}
+
+\textbf{The seven steps, in three phases.} Each step handles one item per thread and finishes before the next one starts. The steps fall into three phases: first the lines, then the ranks, then the operations and dependencies.
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/scan-pipeline.tex}}
+\par\nopagebreak\small\itshape The scan. Green steps run one thread per item, on CPU threads or the GPU; grey steps run serially on the CPU.
+\end{center}
+
+The steps below follow an example: a trace of two ranks, in which rank 0 sends 8 bytes to rank 1 and then computes, and its computation waits for the send. Each step's figure shows what it produces for this trace.
+
+\phase{1}{lines (steps 1--3)}{Find where every line ends and what kind of statement it holds. Every step works on chunks of text or single lines, independently of the ranks.}
+
+\textbf{Step 1: count line ends.}
+\begin{itemize}
+\item The text is cut into chunks of 4\,KiB, and one thread per chunk counts the newline characters in it.
+\item It tests eight bytes at a time: a few arithmetic operations on a 64-bit word set one bit for every byte that is a newline, and a population count adds them up. Testing a byte at a time would branch on every byte; the word-wide test has no branches.
+\item A prefix sum over the counts, on the CPU, then gives each chunk the number of lines that end before it: the index of its first line. In the example, chunk 2 holds three line ends and starts at line 4. The prefix sum is serial, but adds only one number per chunk, about 233,000 for Llama.
+\end{itemize}
+
+\begin{center}
+\resizebox{0.85\linewidth}{!}{\input{diagrams/swar-newline.tex}}
+\par\nopagebreak\small\itshape Finding newlines in a 64-bit word. Bytes are hexadecimal; the additions cannot carry into the next byte, because both summands are at most 7F.
+\end{center}
+
+\textbf{Step 2: find line ends.} Each chunk searches its text again and writes the offset of every line end it finds, starting at its first line's index. No two chunks write the same entry, so the threads need no coordination.
+
+\textbf{Step 3: classify.} One thread per line reads the line's first words and records its kind:
+
+\begin{itemize}
+\item \textbf{blank}: empty, or only a comment;
+\item \textbf{\texttt{num\_ranks}}: \texttt{num\_ranks 2};
+\item \textbf{rank}: a rank header, \texttt{rank 0 \{};
+\item \textbf{close}: a closing brace, \texttt{\}};
+\item \textbf{operation}: a label followed by \texttt{send}, \texttt{recv} or \texttt{calc}, as \texttt{l1: send 8b to 1 tag 5}; only the keyword is checked here, step 5 reads the rest;
+\item \textbf{dependency}: \texttt{l2 requires l1} or \texttt{l2 irequires l1};
+\item \textbf{unsupported}: anything else, such as two statements on one line or a block comment.
+\end{itemize}
+
+\begin{center}
+\resizebox{0.95\linewidth}{!}{\input{diagrams/scan-example-lines.tex}}
+\par\nopagebreak\small\itshape Phase 1 on the example: the chunks that count and find the line ends (steps 1 and 2; 32 bytes here, 4\,KiB in \texttt{txt2bin}), and each line's end and kind (step 3).
+\end{center}
+
+\phase{2}{ranks (step 4)}{Assign every operation and dependency to its rank, and check that the ranks' blocks are well formed. This needs the lines in order, so it is the one serial step.}
+
+\textbf{Step 4: index ranks (serial).} One CPU thread walks the kinds in order and
+\begin{itemize}
+\item checks the structure as the parser does: \texttt{num\_ranks} first, rank blocks numbered and closed, statements only inside blocks;
+\item lists each operation's and dependency's line and rank, plus each rank's first operation.
+\end{itemize}
+This is the only step that needs the lines in order. It reads one byte per line, 13 million for Llama, in 28\,ms.
+
+\begin{center}
+\resizebox{0.9\linewidth}{!}{\input{diagrams/scan-example-index.tex}}
+\par\nopagebreak\small\itshape Phase 2 on the example: the line and rank of each operation and of the dependency, and where each rank's operations start.
+\end{center}
+
+\phase{3}{operations and dependencies (steps 5--7)}{Read every operation's values into columns and turn every dependency's labels into node indices. Each operation and dependency is handled on its own, through a shared label table.}
+
+\textbf{Step 5: read operations.} One thread per operation reads its line completely, as the parser's scanner would:
+\begin{itemize}
+\item the type, peer, size and tag, then \texttt{cpu}, \texttt{nic} and the custom fields in any order;
+\item the same checks, for example peers against the rank count, and every custom field exactly once;
+\item one value per field, written into that field's column.
+\end{itemize}
+
+\begin{center}
+\resizebox{0.85\linewidth}{!}{\input{diagrams/scan-example-columns.tex}}
+\par\nopagebreak\small\itshape Step 5 on the example: the columns, one row per operation.
+\end{center}
+
+\textbf{Step 6: insert labels.} A dependency names its two operations by label, as in \texttt{l2 requires l1}, but the output stores them as node indices, the operations' positions in their rank. Step 7 must therefore find the operation that defines each label. Labels are arbitrary names, not positions (\texttt{l1} need not be a rank's first operation), and every rank reuses the same names. The parser keeps one map from label to node while it reads a rank; the scan reads all ranks at once, so it builds one table for the whole trace, keyed by rank and label. One thread per labelled operation enters it:
+\begin{itemize}
+\item \textbf{What a slot holds.} Only the operation's number, in 4 bytes. The key is not copied: to compare keys, a thread reads the stored operation's rank from its column and its label from the text, at the operation's line.
+\item \textbf{Why a step of its own.} A dependency is read by a different thread than the operations it names, so every label must be in the table before step 7 looks any up.
+\item \textbf{Size.} The table uses open addressing with at least twice as many slots as operations, so that searches stay short: \(2^{24}\) slots, 64\,MiB, for Llama.
+\item \textbf{Claiming a slot.} A thread claims a free slot with an atomic compare-and-swap, so threads inserting into the same slot cannot overwrite each other.
+\item \textbf{Duplicates.} A label defined twice in a rank fails.
+\end{itemize}
+
+\begin{center}
+\resizebox{0.75\linewidth}{!}{\input{diagrams/scan-example-table.tex}}
+\par\nopagebreak\small\itshape Step 6 on the example: the label table with 8 slots. Operations are numbered across the trace. Both ranks define \texttt{l1}, under different keys.
+\end{center}
+
+The figure below shows how two threads that hash to the same slot share the table, and how a failure is recorded:
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/scan-atomics.tex}}
+\par\nopagebreak\small\itshape The scan's only two points where threads meet: claiming a slot of the label table, and recording the lowest line that could not be read.
+\end{center}
+
+\textbf{Step 7: resolve labels.} One thread per dependency looks up both labels in its rank, checks that both are defined on earlier lines, and stores the two operations as node indices within the rank, plus whether the dependency is an \texttt{irequires}.
+
+\begin{center}
+\resizebox{0.9\linewidth}{!}{\input{diagrams/scan-example-resolve.tex}}
+\par\nopagebreak\small\itshape Step 7 on the example: the one dependency, resolved through the label table.
+\end{center}
+
+\textbf{When the scan cannot read a line.}
+\begin{enumerate}
+\item The step records the line number with an atomic minimum, so the lowest such line is reported, whichever thread found it.
+\item The converter warns and parses the input once instead. The parser reads all of GOAL and reports real errors with its usual messages, so the scan never decides whether an input is valid.
+\item Should the scan and the parser still disagree on a value, the writer rejects every value outside the inferred layout, so the conversion fails instead of producing a wrong file.
+\end{enumerate}
+
+\textbf{After the scan.} Each pass reads a rank through a view of the columns. The view builds the rank's lists of dependents from its dependencies with a counting sort, the same lists the parser builds, so the passes cannot tell a scanned rank from a parsed one:
+
+\begin{center}
+\resizebox{0.75\linewidth}{!}{\input{diagrams/scan-example-view.tex}}
+\par\nopagebreak\small\itshape Rank 0 of the example as every pass sees it, whether scanned or parsed.
+\end{center}
+
+ The tests check that both scans write the same bytes as parsing, with every encoding and on the reference schedules of the converter tests, and that input the scan does not read is parsed instead.
+
+\textbf{How a step runs in parallel.} Each step is written once, as a function of one item, in a C header that Metal, CUDA and the host compiler all accept:
+\begin{itemize}
+\item \texttt{scan\_count\_line\_ends(chunk)} and \texttt{scan\_find\_line\_ends(chunk)};
+\item \texttt{scan\_classify\_line(line)};
+\item \texttt{scan\_read\_operation\_line(operation)} and \texttt{scan\_insert\_label(operation)};
+\item \texttt{scan\_resolve\_dependency(dependency)}.
+\end{itemize}
+The CPU and both GPUs thus run the same code. Which GPU API a \texttt{txt2bin} uses is fixed when it is built: Metal on macOS, otherwise CUDA if the CUDA compiler is found, otherwise none. With \texttt{-\allowbreak{}-\allowbreak{}read scan-gpu}, a build without a GPU scan, or a machine without a matching GPU, parses the input once instead, with a warning. Each device only decides which thread calls the function for which item:
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/scan-parallel.tex}}
+\par\nopagebreak\small\itshape One step on CPU threads and on a GPU. Counts are drawn small: a CPU block holds 4,096 items, a GPU group 256 threads.
+\end{center}
+
+\begin{itemize}
+\item \textbf{CPU threads.} A step is one OpenMP loop over the items, dealt out in blocks of 4,096 consecutive items. An item costs only about 100\,ns (721\,ms for 5.7 million operations), so handing items out one by one would cost about as much as the items themselves; consecutive items also write next to each other. Lines and operations vary little in length, so the blocks take about equally long.
+\item \textbf{GPU.} A step is one kernel launch, with one GPU thread per item, in groups of 256. The GPU runs many more threads than it has cores and switches to others while some wait for memory.
+\end{itemize}
+
+On both, a step ends only when all its items are done, so labels are looked up only after all are inserted. Within a step, items never wait for each other; they meet only through the two atomic operations above.
+
+\textbf{Where the data lives.} The steps read the 953\,MB text of Llama and write about 0.8\,GB of columns, so moving data can cost as much as the work:
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/scan-memory.tex}}
+\par\nopagebreak\small\itshape Apple's GPU shares memory with the CPU and works in place, like the CPU threads; a CUDA GPU has its own memory, so data is copied.
+\end{center}
+
+\begin{itemize}
+\item \textbf{CPU threads} read the memory-mapped input and write the page-aligned columns in place.
+\item \textbf{Apple GPUs} share memory with the CPU, so Metal wraps the same pages as GPU buffers, without copying.
+\item \textbf{CUDA GPUs} have their own memory: the text is copied to the GPU before the first step, and the columns are copied back after the last.
+\end{itemize}
+
+\textbf{Where the time goes.} The steps of the CPU scan on Llama, in milliseconds:
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Step} & \textbf{1 thread} & \textbf{4 threads} & \textbf{12 threads} \\
+\midrule
+1 Count line ends & 138 & 37 & 29 \\
+2 Find line ends & 72 & 23 & 16 \\
+3 Classify & 189 & 51 & 29 \\
+4 Index ranks (serial) & 28 & 29 & 28 \\
+Allocate columns and table (serial) & 27 & 26 & 28 \\
+5 Read operations & 721 & 197 & 97 \\
+6 Insert labels & 213 & 65 & 42 \\
+7 Resolve labels & 827 & 220 & 117 \\
+\midrule
+Total & 2,214 & 648 & 386 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{The expensive steps} are reading the operations and resolving the labels. Resolving looks up two labels in a 64\,MiB table at random positions, so it waits on memory.
+\item \textbf{Scaling.} Twelve threads are 5.7\(\times\) faster than one. Half of the cores are efficiency cores, and the two serial steps take 56\,ms of the 386.
+\end{itemize}
+
+\subsubsection{Scanning to disk: \texttt{scan-disk}}\label{sec:scanning-to-disk}
+
+\keyidea{The disk scan reads windows of text, stores the columns in temporary files, and resolves labels by sorting. The memory budget controls the window size and sort buffers.}
+
+\textbf{Why.} The in-memory scan holds the columns of the whole trace. Formula~\ref{formula:scan-memory} estimates an upper bound of about twice the text size for Grok and 1.6 times for Llama. At Grok's line density, 1.1\,TB of text would need about 2\,TB of memory under that estimate. Parsing once holds one rank per thread. Traces with few ranks or ranks large enough to reduce parser concurrency can leave cores idle (Section~\ref{sec:parsing-in-every-pass}).
+
+\textbf{Windows.} The text is read in windows that end at a line end. On each window, steps 1--3 and 5 run as on the whole text, on all CPU threads. Step 4 walks the lines in order anyway, so it simply continues where the previous window stopped. Each window's columns are appended to temporary files, which the passes later read through memory mappings, as they read the temporary file of parsing once (Section~\ref{sec:parsing-once}). Only one window's lines are in memory at a time.
+
+\textbf{Labels by sorting.} Steps 6 and 7 need a table of every label in the trace, since a dependency may name a label from a much earlier window. Instead, each window lists its \emph{definitions}, the labelled operations, and its \emph{uses}, the two labels of each dependency line. Three rounds of sorting then do the table's work:
+\begin{enumerate}
+\item \textbf{Match.} Definitions and uses are both sorted by rank and label. Read side by side, each use then meets its definition. A label defined twice, or used without a definition on an earlier line, is found here too; such input is parsed instead.
+\item \textbf{Pair.} The resolved uses are sorted by dependency, so that each dependency's two uses lie next to each other: its dependent and its prerequisite.
+\item \textbf{Collect.} Sorted by prerequisite, the pairs are the dependency lists in the order the output stores them: each operation's finish dependents, then its start dependents, each in input order. Sorted by dependent, they give each operation's dependency count, and so the roots.
+\end{enumerate}
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/disk-scan-labels.tex}}
+\par\nopagebreak\small\itshape Resolving the labels in the scan example. Operation 1 waits for operation 0 to finish, and operation 0 is a root.
+\end{center}
+
+\begin{itemize}
+\item \textbf{Why sorting.} A table that does not fit in memory would be read at random positions, one disk access per lookup. A sort reads and writes its data in order, which disks do quickly.
+\item \textbf{The sorts.} Each sort collects records in a buffer. When it fills, threads sort the buffer in parts and append each part to a temporary file as a sorted run. The merge reads each run in order. A sort whose records fit in its buffer avoids writing a run to disk.
+\item \textbf{Labels as numbers.} A sorted record lies far from the text, so it carries its label rather than pointing into the text. Labels consist of 63 kinds of characters (letters, digits and the underscore), so each character fits in 6 bits, and a 128-bit number holds labels of up to 21 characters. Longer labels are parsed instead; generators write labels such as \texttt{l123456}.
+\item \textbf{Memory.} The budget sets each sort's buffer to a quarter of the limit and targets text windows a sixteenth of the limit, between 4\,KiB and 256\,MiB. Line density and the number of custom fields affect the memory per window. Rank indexes, sort bookkeeping and the later passes also need memory.
+\item \textbf{Disk.} Temporary files hold the columns and any spilled sorted runs. On the Mac, converting the recorded Llama trace with a 256\,MiB budget used about 1.4\,GiB of temporary space, roughly 1.5 times the text size.
+\item \textbf{CPU only.} The windows run on CPU threads. A GPU would need each window copied to it, and merging the sorted runs is serial in any case.
+\item \textbf{When it fails.} Input the scan to disk does not read, including a full disk, is parsed once instead, as with the other scans.
+\end{itemize}
+
+\subsubsection{Comparing the ways}\label{sec:comparing-the-ways}
+
+\textbf{In-memory scans and parsing.} On the recorded Llama workload (953\,MB of GOAL text, 4 ranks, 5,680,774 operations; Apple M3 Pro with 6 performance and 6 efficiency cores and Metal, warm file cache, one run each), the conversion times in seconds are:
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{3}{c}{\textbf{Total}} & \multicolumn{3}{c}{\textbf{12 threads, per pass}} & \multicolumn{2}{c}{\textbf{Memory (GB)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+\textbf{\texttt{-\allowbreak{}-\allowbreak{}read}} & \textbf{1 thr.} & \textbf{4 thr.} & \textbf{12 thr.} & \textbf{Stat.} & \textbf{Dict.} & \textbf{Write} & \textbf{1 thr.} & \textbf{12 thr.} \\
+\midrule
+\texttt{parse-each-pass} & 13.2 & 6.2 & 6.1 & 1.69 & 1.85 & 2.40 & 0.50 & 1.98 \\
+\texttt{parse-once} & 8.6 & 3.2 & 2.7 & 2.13 & 0.36 & 0.23 & 0.50 & 1.98 \\
+\texttt{scan-cpu} & 4.6 & 1.3 & 0.76 & 0.46 & 0.09 & 0.21 & 0.86 & 0.86 \\
+\texttt{scan-gpu} & 2.7 & 1.0 & 0.69 & 0.40 & 0.09 & 0.19 & 0.74 & 0.74 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Memory: peak footprint, which leaves out pages the system can drop, such as the mapped input and temporary file. The statistics pass includes the parse or the scan.
+\end{center}
+
+What the numbers show:
+\begin{itemize}
+\item \textbf{Parsing once saves two parses.} Parsing in every pass parses the text three times, about 2\,s each; parsing once reads the temporary file instead, in 0.4 and 0.2\,s.
+\item \textbf{Parsing stops scaling at four threads.} The four ranks are parsed by four threads, and the largest one bounds the pass, so 12 threads barely help. The later passes split ranks into node ranges and use all cores (Section~\ref{sec:running-the-passes-on-all-cores}).
+\item \textbf{The scan scales with the cores.} On the CPU, it reads the text 5.7\(\times\) faster on 12 threads than on one, and the whole conversion takes 0.76\,s, 3.6\(\times\) faster than parsing once.
+\item \textbf{The GPU helps most with few CPU threads.} On one thread the GPU scan is 1.7\(\times\) faster than the CPU scan; on 12 threads the CPU nearly catches up.
+\item \textbf{Small ranks are cheap either way.} On sparse\_64k, 65,536 ranks of a few operations, all ways take 0.06\,s on 12 threads, except the GPU scan, whose setup adds about 50\,ms.
+\item \textbf{On a CUDA cluster node} (NVIDIA RTX 5060 Ti, four CPU threads, measured before ranks were split into node ranges), the GPU scan was faster than the CPU scan: 5.1 instead of 6.4\,s (parsing once: 11.3\,s). CUDA copies the text to the GPU's own memory, which took 0.7 to 1.0\,s of it; Apple's GPU reads the mapped text in place.
+\end{itemize}
+
+\begin{samepage}
+\textbf{Disk scan under memory budgets.} We ran the Llama recording and Grok's 32-rank trace (about 245\,MB of GOAL text) on a Linux student cluster node with four CPU threads and a warm file cache. Each mode ran once per budget. At a given budget, the outputs were byte-identical across modes. Peak memory here is sampled anonymous resident memory, which excludes file-backed pages. The table shows wall time in seconds and peak memory in decimal GB.
+\par\nopagebreak
+\begin{center}
+\small
+\begin{tabular}{ll l rr rr rr}
+\toprule
+& & & \multicolumn{2}{c}{\textbf{Auto}} & \multicolumn{2}{c}{\textbf{Forced disk scan}} & \multicolumn{2}{c}{\textbf{Parse once}} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+\textbf{Trace} & \textbf{Budget} & \textbf{Auto scans to} & s & GB & s & GB & s & GB \\
+\midrule
+Llama & 16\,GiB & memory & 4.38 & 0.86 & 8.85 & 1.11 & 8.19 & 2.17 \\
+Llama & 1\,GiB & disk & 8.43 & 0.77 & -- & -- & 18.39 & 0.58 \\
+Llama & 256\,MiB & disk & 9.00 & 0.35 & -- & -- & 18.76 & 0.61 \\
+Grok, 32 ranks & 16\,GiB & memory & 2.11 & 0.32 & 4.06 & 1.26 & 3.13 & 0.12 \\
+Grok, 32 ranks & 256\,MiB & disk & 4.51 & 0.38 & -- & -- & 3.06 & 0.12 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{samepage}
+
+At 1\,GiB and below, parsing Llama ran on a single thread and took about twice as long as the disk scan. With Grok's smaller ranks, parsing once used less memory at every budget and was faster than the disk scan. At a 256\,MiB budget both disk scans exceeded that budget in peak anonymous memory. The budget sizes buffers and limits concurrency, and the process also needs memory for the work outside those buffers. A larger Grok trace with 256 ranks failed validation because it contains message tags outside the supported 32-bit range.
+
+\textbf{Choosing the default.} The default, \texttt{-\allowbreak{}-\allowbreak{}read auto}, scans in memory on CPU threads, and falls back step by step only when it must:
+
+\begin{center}
+\small
+scan in memory \(\xrightarrow{\text{columns too large}}\) scan to disk \(\xrightarrow{\text{scan fails}}\) parse once \(\xrightarrow{\text{spool fails}}\) parse in every pass
+\end{center}
+\begin{itemize}
+\item \textbf{Why the scan.} The CPU scan was at least as fast as parsing once on every trace we measured, scales with the cores whatever the rank count, and needs no GPU. Its memory is not always worse: on Llama at 12 threads it held 0.86\,GB, parsing once 1.98\,GB, because parsing holds one large rank per thread.
+\item \textbf{Why a fallback.} The scan holds the whole trace, about 150 bytes per operation for Llama with its eight custom fields, so a trace of 100 times as many operations would need about 90\,GB. \texttt{auto} therefore checks, once step~1 has counted the lines and before any column is allocated, whether the columns could exceed the memory limit (Formula~\ref{formula:scan-memory}). If so, it scans to disk instead.
+\item \textbf{Giving up early.} Counting the lines reads the whole text, minutes for a terabyte. So \texttt{auto} first extrapolates the line count from the first 64\,MiB, which takes about 10\,ms, and gives up at once if the columns would need more than twice the limit. The factor two leaves room for lines that grow longer later in the text; nearer the limit, the exact count decides.
+\item \textbf{Input the scan does not read} is parsed once, as with \texttt{scan-cpu}, but without a warning: for the default, falling back is expected. The scan to disk reads the same lines, so it is not tried then. \texttt{-\allowbreak{}-\allowbreak{}report-\allowbreak{}schema} says how the input was read and why the scan was given up.
+\item \textbf{Why not the GPU.} It needs a Metal or CUDA GPU, is slower than the CPU scan on sparse\_64k, gains little on 12 threads (0.69 instead of 0.76\,s on Llama), and with CUDA must first copy the text. It pays with few CPU threads, so it stays an option.
+\end{itemize}
+
+\begin{formula}[Scan memory bound]
+\label{formula:scan-memory}
+For a text of \(\ell\) lines and \(C\) custom fields, the scan's columns, index and label table take at most
+\[
+  \ell \cdot (52 + 8C) \text{ bytes:}
+\]
+17 bytes per line for its end, kind and index entry, plus 35 bytes per operation for its standard fields and its share of the label table and 8 per custom field (a dependency needs only 9).
+\end{formula}
+
+For Llama, \(13.4 \text{ million lines} \times 116\,\text{B} \approx 1.55\,\text{GB}\), about twice the 0.86\,GB measured and well below a quarter of the laptop's 18\,GiB, so the default scans it.
+
+The other modes remain for special cases:
+\begin{itemize}
+\item \textbf{\texttt{parse-once}}: to parse even a trace that would fit, for example to compare against the scan;
+\item \textbf{\texttt{scan-cpu}}: to scan even beyond the memory check, with a warning when the scan cannot read the input;
+\item \textbf{\texttt{scan-gpu}}: with a GPU and few CPU cores;
+\item \textbf{\texttt{scan-disk}}: to scan to disk even a trace that would fit in memory, for example to measure it;
+\item \textbf{\texttt{parse-each-pass}}: when neither disk nor memory can be spared; also the fallback when the temporary file cannot be written.
+\end{itemize}
+
+\textbf{Other designs.} Three other ways to organise the passes were not taken:
+\begin{itemize}
+\item \textbf{Keep all graphs}: parse once and keep every rank's graph until the layout is chosen. This avoids reparsing and the temporary file, but holds every parsed graph, more than twice the memory of the scan's columns.
+\item \textbf{Original fixed widths}: write each rank as soon as it is parsed, with predefined field widths. This needs one pass, but reserves space even for small values and must reject values outside the fixed range.
+\item \textbf{Per-rank layouts}: infer, write and free each rank on its own, with its layout stored next to its data. This needs one pass and can narrow fields further, but the repeated metadata and decoder setup can outweigh the savings for small ranks, and it changes the format.
+\end{itemize}
 
 \hypertarget{the-file-format}{}
 \subsection{The file format}
+\label{sec:the-file-format}
 
 The new format keeps the same basic components: a rank table, node records, dependency lists and root indices. These still serve the same purposes as in the legacy format; the records and indices now use inferred bit widths instead of fixed widths, changing their storage sizes. The main addition is the schema in the header, which describes this encoding. The existing components are shown in grey:
 
@@ -373,19 +1035,23 @@ The rank counts move into the rank table, and root indices follow the dependency
 \par\nopagebreak\small\itshape Header and rank table in file order, with one field descriptor and one rank-table entry enlarged; the values are an example and cell widths are illustrative. The fixed prefix holds the magic number, version, header and record sizes, field and rank counts, index width and table offset.
 \end{center}
 
+Each descriptor names its field's encoding. For a dictionary, the base holds the smallest entry and the maximum code the number of entries minus one; the entries follow the descriptor, bit-packed relative to the base at the width the largest one needs. The encoding was added in version 3 of the header; readers still accept version-2 files, whose fields are all offset-encoded.
+
 All node records in a file share one layout, so node \texttt{i} of a rank is found directly at \texttt{rank\_\allowbreak{}start + i \(\times\) \allowbreak{}record\_\allowbreak{}size}, without scanning. Dependency and root entries are packed node indices using the file-wide index width. Multi-byte integers are little-endian and bits are numbered from the least significant bit of the first byte, so files are portable between machines.
 
-The magic number distinguishes the new format from legacy files, which keep their own magic and remain readable (Section 3.5.2). Readers reject unknown versions, unknown type codes, truncated headers, overlapping fields and table entries pointing outside the file.
+The magic number distinguishes the new format from legacy files, which keep their own magic and remain readable (Section~\ref{sec:backward-compatibility}). Readers reject unknown versions, unknown type codes, truncated headers, overlapping fields and table entries pointing outside the file.
 
-Legacy output remains the default for existing workflows. \texttt{txt2bin -\allowbreak{}-\allowbreak{}format self-\allowbreak{}describing} selects the new format, which also supports custom fields; legacy output warns that it omits them.
+\texttt{txt2bin} writes the new format by default; \texttt{-\allowbreak{}-\allowbreak{}format legacy} writes the legacy format, which warns that it omits custom fields.
 
 \hypertarget{reading-through-simulator-adapters}{}
 \subsection{Reading through simulator adapters}
+\label{sec:reading-through-simulator-adapters}
 
 Reading is configured for the simulator that will consume the nodes. The binary may contain more fields than that simulator needs: its adapter selects the fields to decode and specifies where each value goes in the simulator's node struct. Shared graph fields, such as the dependency counter, are filled automatically; other unbound fields are skipped. The same binary can therefore be read into different node types without converting it again.
 
 \hypertarget{connection-and-node-reads}{}
 \subsubsection{Connection and node reads}
+\label{sec:connection-and-node-reads}
 
 Each simulator creates its own adapter object. The adapter provides the connection between the stored records and the simulator's input interface:
 
@@ -394,7 +1060,7 @@ Each simulator creates its own adapter object. The adapter provides the connecti
 \par\nopagebreak\small\itshape Both adapters inherit the same interface, specialized for their node type. Each simulator owns a separate adapter and reader instance.
 \end{center}
 
-The node type tells the adapter what to return; it is not a buffer containing every node. Both adapters use the same reader implementation. For file input, each adapter owns its reader and mapping, keeping the bytes alive until the reader is destroyed. The simulators are independent programs and can read a compatible binary concurrently using separate private mappings. Both must support its operations and message-matching convention; the explicit ATLAHS convention in Section 4 currently requires its backend.
+The node type tells the adapter what to return; it is not a buffer containing every node. Both adapters use the same reader implementation. For file input, each adapter owns its reader and mapping, keeping the bytes alive until the reader is destroyed. The simulators are independent programs and can read a compatible binary concurrently using separate private mappings. Both must support its operations and message-matching convention; the explicit ATLAHS convention in Section~\ref{sec:case-study-explicit-atlahs-metadata} currently requires its backend.
 
 All graph simulators' node types inherit a common base that the reader fills automatically: the node's index, its remaining dependency count, and the nodes it releases when it starts and when it completes. The adapter adds only the members its model uses, so supporting a new simulator means declaring its node type and bindings and making its input loader call the reader.
 
@@ -416,6 +1082,7 @@ The procedure has four steps:
 
 \hypertarget{backward-compatibility}{}
 \subsubsection{Backward compatibility}
+\label{sec:backward-compatibility}
 
 Existing legacy traces must keep working without conversion, and the simulators should not need a second code path for them. The adapters therefore do not read files themselves: they hold a \texttt{TraceReader}, which looks at the file's magic number and creates one of two readers. Both accept the adapter's field bindings and fill the same node struct.
 
@@ -425,16 +1092,17 @@ Existing legacy traces must keep working without conversion, and the simulators 
 \end{center}
 
 \begin{itemize}
-\item \textbf{Self-describing files} are read through the header and a decode plan (Section 3.6); any standard or custom field can be bound.
+\item \textbf{Self-describing files} are read through the header and a decode plan (Section~\ref{sec:runtime-specialization}); any standard or custom field can be bound.
 \item \textbf{Legacy files} are read by a small reader that knows the fixed position and width of each standard field in the 39-byte record: type, peer, size, tag, CPU and NIC, plus the dependency count and lists. Each binding becomes a copy from that position into the bound member, so one field may be bound to several members. The member must hold every value of the stored width. Peer and tag store ``any'' as all ones, which becomes the binding's wildcard value. A binding to a custom field is rejected, because the legacy record cannot contain one.
 \end{itemize}
 
-An adapter can ask \texttt{is\_\allowbreak{}legacy()} to bind only the fields that exist. LogGOPSim binds the same six standard fields for both formats. ATLAHS binds its eight custom fields only for self-describing files. For legacy files it keeps the upstream convention: the NIC field is bound to both \texttt{Gpu} and \texttt{PeerGpu}, the CPU field to \texttt{Stream}, and messages are matched by tag (Section 4). Neither simulator's scheduler contains format-specific code.
+An adapter can ask \texttt{is\_\allowbreak{}legacy()} to bind only the fields that exist. LogGOPSim binds the same six standard fields for both formats. ATLAHS binds its eight custom fields only for self-describing files. For legacy files it keeps the upstream convention: the NIC field is bound to both \texttt{Gpu} and \texttt{PeerGpu}, the CPU field to \texttt{Stream}, and messages are matched by tag (Section~\ref{sec:case-study-explicit-atlahs-metadata}). Neither simulator's scheduler contains format-specific code.
 
-The legacy reader validates each rank's bounds, its roots and its dependency indices when the file is opened, as the self-describing reader does. Files invalidated by an earlier \texttt{-\allowbreak{}-\allowbreak{}save-\allowbreak{}mem} run are rejected with a clear error. The converter still writes the legacy format by default. On the benchmark traces, LogGOPSim's output is identical to that of the original LogGOPSim for both formats (Section 5.3.2).
+The legacy reader validates each rank's bounds, its roots and its dependency indices when the file is opened, as the self-describing reader does. Files invalidated by an earlier \texttt{-\allowbreak{}-\allowbreak{}save-\allowbreak{}mem} run are rejected with a clear error. On the benchmark traces, LogGOPSim's output is identical to that of the original LogGOPSim for both formats (Section~\ref{sec:reading-only-the-required-dependency-list}).
 
 \hypertarget{validation-before-and-during-simulation}{}
 \subsubsection{Validation before and during simulation}
+\label{sec:validation-before-and-during-simulation}
 
 The schema check compares the destination member's type with the \textbf{decoded value range}. The stored bits represent an offset, and decoding reconstructs the original value as \texttt{base + offse\allowbreak{}t}. For example, a 2-bit field stores offsets \texttt{0.\allowbreak{}.\allowbreak{}3}; with a base of \texttt{1000}, it represents values \texttt{1000.\allowbreak{}.\allowbreak{}1003}. Copying such a value into an 8-bit unsigned member would silently truncate it, for example 1002 to 234. The stored code fits in two bits, so a check on the stored width would accept this binding; the reader therefore checks the decoded range, base plus maximum offset, against the member type and rejects the file before any node is read.
 
@@ -447,6 +1115,7 @@ Validation is divided between setup and individual reads:
 
 \hypertarget{accessing-mapped-data}{}
 \subsubsection{Accessing mapped data}
+\label{sec:accessing-mapped-data}
 
 The reader accesses the binary through a memory mapping. The scheduler starts from each rank's roots and requests dependent nodes as their counters reach zero, so the reader decodes nodes on demand.
 
@@ -454,6 +1123,7 @@ Dependency lists remain views into the mapped bytes rather than being copied int
 
 \hypertarget{dependency-counters-and-file-reuse}{}
 \subsubsection{Dependency counters and file reuse}
+\label{sec:dependency-counters-and-file-reuse}
 
 Dependency counters change during simulation; the other stored node values stay unchanged. The reader currently decrements counters in the mapped bytes. With the default private mapping (\texttt{MAP\_\allowbreak{}PRIVATE}), the operating system gives a process its own copy of a page when it modifies it. The original file stays unchanged, and each simulation uses a fresh mapping, allowing independent runs to reuse the same binary, including concurrently.
 
@@ -464,11 +1134,13 @@ Private mappings copy whole pages even when only a counter changes. Keeping the 
 
 \hypertarget{runtime-specialization}{}
 \subsection{Runtime specialization}
+\label{sec:runtime-specialization}
 
 Runtime specialization replaces the shared reader's generic field-decoding loop with code prepared for the opened file and the simulator's bindings. The adapter still exposes the same node-reading interface, and the simulator requests nodes in the same way.
 
 \hypertarget{where-it-fits}{}
 \subsubsection{Where it fits}
+\label{sec:where-it-fits}
 
 The file schema and adapter bindings are already resolved at setup. Together, they determine which bits to read, how to reconstruct each value and which node member receives it. The reader turns this information into a specialized decoder once, then uses it for every node read:
 
@@ -484,6 +1156,7 @@ The decoders are alternatives behind the same reader interface. Record bounds ch
 
 \hypertarget{why-it-could-be-faster}{}
 \subsubsection{Why it could be faster}
+\label{sec:why-it-could-be-faster}
 
 The generic decoder visits the selected fields for every node, reading their positions, widths and bases from prepared metadata, passing values through \texttt{std::\allowbreak{}variant} and invoking an assignment function per field. A specialized decoder puts these choices directly into its instructions. For a field stored at bit position 13 with width 2 and base 0, for example, it extracts those known bits and stores the result directly into \texttt{node.\allowbreak{}Gpu}.
 
@@ -491,30 +1164,21 @@ Knowing these constants lets the compiler simplify shifts and masks, remove the 
 
 \hypertarget{choosing-an-approach}{}
 \subsubsection{Choosing an approach}
+\label{sec:choosing-an-approach}
 
-{\small
-\begin{longtable}{P{0.24\dimexpr\linewidth-6\tabcolsep\relax}P{0.4\dimexpr\linewidth-6\tabcolsep\relax}P{0.36\dimexpr\linewidth-6\tabcolsep\relax}}
-\toprule
-\textbf{Approach} & \textbf{How it works} & \textbf{Tradeoff} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Approach} & \textbf{How it works} & \textbf{Tradeoff} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\textbf{Template instantiation} & Precompile decoders for known layouts and pick one at run time & No compiler needed, but covers only layouts known in advance \\
-\textbf{Generate C, compile, load} & Emit source for this schema, call the system compiler, load the shared library & Fully general and easy to inspect; compile latency, mitigated by a cache \\
-\textbf{In-process JIT} & Build machine code in memory, e.g.\ with LLVM ORC or asmjit & No external compiler, but a large dependency or per-architecture code \\
-\textbf{Optimized interpreter} & Precompute shifts and masks once and run them in a tight loop & Always works; some overhead remains \\
-\end{longtable}
-}
+A decoder can be specialized in four ways:
+\begin{itemize}
+\item \textbf{Template instantiation}: precompile decoders for known layouts and pick one at run time. It needs no compiler, but covers only layouts known in advance.
+\item \textbf{Generate C, compile, load}: emit source for this schema, call the system compiler and load the shared library. It is fully general and easy to inspect, but compiling takes time, which a cache mitigates.
+\item \textbf{In-process JIT}: build machine code in memory, for example with LLVM ORC or asmjit. It needs no external compiler, but a large dependency or code per architecture.
+\item \textbf{Optimized interpreter}: precompute shifts and masks once and run them in a tight loop. It always works, but some overhead remains.
+\end{itemize}
 
 We implemented all four approaches, the in-process JIT with LLVM ORC. All are built from the same \emph{decode plan}, so the interpreter also serves as the fallback when compilation is unavailable.
 
 \hypertarget{decode-plan-and-generated-decoder}{}
 \subsubsection{Decode plan and plan runners}
+\label{sec:decode-plan-and-plan-runners}
 
 When the reader is constructed, it builds a decode plan with one step per selected field: where the field's bits are (first byte, shift, mask, base, maximum offset) and where its value goes (output struct, member offset and size, value for ANY). The plan is only data. The \texttt{Decoder} resolves and validates the requested fields, builds the plan and selects a runner. The shared \texttt{PlanRunner::decode} uses that runner's fast \texttt{run} when its wide loads are safe, or bounded reads near the end of the mapping. Invalid records are rejected directly. The environment variable \texttt{LOGGOPSIM\_\allowbreak{}DECODER} selects the runner; the shared interface and implementations are shown above.
 
@@ -528,7 +1192,13 @@ The runners are:
 \item \textbf{\texttt{templated\_schema}} (\texttt{TemplatedSchemaRunner}): a template that takes every step as a template argument, so all positions, masks and ranges are constants, as in the generated C. It only matches traces with exactly the layout it was instantiated for; selecting it on another trace reports the missing match once and falls back to the interpreted runner.
 \end{itemize}
 
-\textbf{Runner registry.} The runners are listed in one place, \texttt{RunnerRegistry.\allowbreak{}cpp}. Each entry gives the runner's name, a description, whether it handles any plan, whether it is available in this build (for example, whether a C compiler or the LLVM plugin is present) and a function that creates it for a plan. \texttt{plan} is the default and the fallback. The decoder looks up \texttt{LOGGOPSIM\_\allowbreak{}DECODER} in the registry and rejects unknown names with the list of valid ones; if the runner cannot handle the trace, it says so once and uses \texttt{plan}. The unit tests and the benchmarks take their runners from the same list, so a new runner is tested and measured without further changes. Each runner lives in its own folder with its own build file; adding one means adding the folder, one \texttt{add\_\allowbreak{}subdirectory} line and its registry entry, and removing one is the reverse.
+\textbf{Runner registry.} The runners are listed in one place, \texttt{RunnerRegistry.\allowbreak{}cpp}:
+\begin{itemize}
+\item \textbf{Entries.} Each gives the runner's name, a description, whether it handles any plan, whether it is available in this build (for example, whether a C compiler or the LLVM plugin is present) and a function that creates it for a plan.
+\item \textbf{Selection.} \texttt{plan} is the default and the fallback. The decoder looks up \texttt{LOGGOPSIM\_\allowbreak{}DECODER} in the registry and rejects unknown names with the list of valid ones; if the runner cannot handle the trace, it says so once and uses \texttt{plan}.
+\item \textbf{Tests and benchmarks} take their runners from the same list, so a new runner is tested and measured without further changes.
+\item \textbf{Adding a runner.} Each runner lives in its own folder with its own build file; adding one means adding the folder, one \texttt{add\_\allowbreak{}subdirectory} line and its registry entry, and removing one is the reverse.
+\end{itemize}
 
 All five runners give identical simulation results. Replaying the 524,286-node trace (\texttt{decode\_\allowbreak{}bench}, 7 interleaved rounds of 20 repetitions, median per repetition):
 
@@ -573,15 +1243,17 @@ The source contains only numbers taken from the header, never strings from the t
 
 \textbf{Cache.} Compiled libraries are cached under \texttt{\textasciitilde{}/.\allowbreak{}cache/\allowbreak{}loggopsim-\allowbreak{}jit} (configurable with \texttt{LOGGOPSIM\_\allowbreak{}JIT\_\allowbreak{}CACHE}), keyed by a hash of the generated source, compiler and flags. The source encodes the layout, bindings and destination offsets, so the key covers them. Concurrent builds write under a temporary name and rename. The key does not include the compiler version or target architecture; on a home directory shared between different machines, loading fails and the reader falls back to the plan.
 
-Section 5.3 evaluates the runners against the original decoder, and Section 5.4 compares them across scenarios.
+Section~\ref{sec:decoding-performance} evaluates the runners against the original decoder, and Section~\ref{sec:preliminary-benchmarks-which-runner-wins-where} compares them across scenarios.
 
 \hypertarget{case-study-explicit-atlahs-metadata}{}
 \section{Case study: explicit ATLAHS metadata}
+\label{sec:case-study-explicit-atlahs-metadata}
 
 ATLAHS provides workload generators for AI and HPC applications and the htsim packet simulator. We use it as a second consumer of the new format.
 
 \hypertarget{original-encoding-in-standard-fields}{}
 \subsection{Original encoding in standard fields}
+\label{sec:original-encoding-in-standard-fields}
 
 The legacy record has no GPU field. ATLAHS's NCCL generator models several GPUs per host, so it reuses three existing fields (red):
 
@@ -594,6 +1266,7 @@ The file cannot say what these values mean: a \texttt{nic} value might be a NIC 
 
 \hypertarget{explicit-gpu-stream-and-message-fields}{}
 \subsection{Explicit GPU, stream and message fields}
+\label{sec:explicit-gpu-stream-and-message-fields}
 
 The generator now emits local and peer GPU IDs, the stream and all five message-identity components as separate attributes. The standard CPU, NIC and tag remain zero:
 
@@ -607,35 +1280,35 @@ The eight attributes need no change to the file format, converter or shared read
 \textbf{1. Declare.} The TOML file declares all eight attributes as unsigned integers:
 
 \begin{lstlisting}
-[[fields]]
+[[custom]]
 name = "gpu_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "communicator_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "channel_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "sequence_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "message_kind"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "chunk_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "stream_id"
 type = "unsigned"
 
-[[fields]]
+[[custom]]
 name = "peer_gpu_id"
 type = "unsigned"
 \end{lstlisting}
@@ -687,23 +1360,33 @@ With the new format htsim no longer guesses: the GPU count is the field's maximu
 
 \hypertarget{integration}{}
 \subsection{Integration}
+\label{sec:integration}
 
 Declaring and binding the eight fields makes them available to ATLAHS, but its existing code also has to produce and use them. We changed three points along the path from workload generation to simulation.
 
 \hypertarget{generator-emit-the-original-values}{}
 \subsubsection{Generator: emit the original values}
+\label{sec:generator-emit-the-original-values}
 
-Previously, the NCCL generator encoded the GPU in the NIC field and combined message-identity components into a decimal tag. We added a new option, \texttt{-\allowbreak{}-\allowbreak{}explicit-\allowbreak{}fields}, to the generator. With it, every operation carries eight additional named attributes instead of packed numbers: the GPU it runs on, the GPU of its communication partner, its execution stream, and the five components of its message identity. To find the partner's GPU, the generator looks up which GPU the peer rank uses in that communicator and converts it to a dense host-local index (0, 1, 2, \ldots); this works for point-to-point, ring and tree communication. This preserves their values before they enter the converter, avoiding the ambiguity of reconstructing them from overloaded fields. Calculations and fences supply zero-valued identity attributes because they do not participate in message matching. Generation without the option keeps the original output convention.
+Previously, the NCCL generator encoded the GPU in the NIC field and combined message-identity components into a decimal tag. We added a new option, \texttt{-\allowbreak{}-\allowbreak{}explicit-\allowbreak{}fields}, to the generator:
+\begin{itemize}
+\item \textbf{Eight named attributes} replace the packed numbers on every operation: the GPU it runs on, the GPU of its communication partner, its execution stream, and the five components of its message identity. Their values are kept as they are before they enter the converter, so nothing has to be reconstructed from overloaded fields.
+\item \textbf{The partner's GPU} is found by looking up which GPU the peer rank uses in that communicator and converting it to a dense host-local index (0, 1, 2, \ldots); this works for point-to-point, ring and tree communication.
+\item \textbf{Calculations and fences} supply zero-valued identity attributes, because they do not participate in message matching.
+\item \textbf{Without the option}, generation keeps the original output convention.
+\end{itemize}
 
 \hypertarget{input-loader-construct-the-schedulers-nodes}{}
 \subsubsection{Input loader: construct the scheduler's nodes}
+\label{sec:input-loader-construct-the-scheduler-s-nodes}
 
 The existing ATLAHS loader read legacy records using fixed byte offsets. It now constructs an \texttt{AtlahsAdapte\allowbreak{}r} that owns the mapping and reads either format. When the scheduler needs a node, the loader obtains an \texttt{AtlahsNode} through that adapter. The shared reader handles field positions and decoding, while the adapter supplies the bindings and ATLAHS-specific checks. The rank scheduler reads only the dependency list released by each event. A single release helper updates counters and carries the latest prerequisite completion time into newly ready nodes. The old converter's graph writer is kept separately from this runtime loader.
 
-This is where the generic format connects to the existing simulator: the scheduler receives the operation fields it already uses, together with explicit GPU, stream and message identity. Legacy files use the same adapter, which binds only the standard fields and binds the NIC to both GPU members to preserve their GPU mapping (Section 3.5.2).
+This is where the generic format connects to the existing simulator: the scheduler receives the operation fields it already uses, together with explicit GPU, stream and message identity. Legacy files use the same adapter, which binds only the standard fields and binds the NIC to both GPU members to preserve their GPU mapping (Section~\ref{sec:backward-compatibility}).
 
 \hypertarget{scheduler-use-the-explicit-metadata}{}
 \subsubsection{Scheduler: use the explicit metadata}
+\label{sec:scheduler-use-the-explicit-metadata}
 
 Upstream used the sender's GPU index at both network endpoints: a send from A/GPU 0 to a receive on B/GPU 2 still travelled to B/GPU 0.
 
@@ -731,10 +1414,11 @@ Legacy messages retain numeric-tag matching. Explicit-field messages require \te
 
 The modified ATLAHS source is a separate fork of a fixed upstream revision, cloned beside LogGOPSim; only the adapter lives in LogGOPSim. Build instructions are in \href{\detokenize{../src/LogGOPSim/simulators/atlahs/README.md}}{the adapter README}.
 
-Integration results, including the complete recorded-workload comparison, are reported in Section 5.1.
+Integration results, including the complete recorded-workload comparison, are reported in Section~\ref{sec:correctness}.
 
 \hypertarget{remaining-conventions}{}
 \subsection{Remaining conventions}
+\label{sec:remaining-conventions}
 
 Other conventions remain:
 
@@ -745,9 +1429,11 @@ Other conventions remain:
 
 \hypertarget{evaluation}{}
 \section{Evaluation}
+\label{sec:evaluation}
 
 \hypertarget{correctness}{}
 \subsection{Correctness}
+\label{sec:correctness}
 
 The automated tests are split in two. \textbf{Unit tests} (\texttt{tests/\allowbreak{}unit/}, GoogleTest) check individual components in-process. \textbf{Integration tests} (\texttt{tests/\allowbreak{}integration/}, pytest) run the built programs end to end: converter, simulators, ATLAHS generator and the recorded workload. CTest runs both and labels them, so \texttt{ctest -\allowbreak{}L unit} runs only the fast tests; shared inputs are in \texttt{tests/\allowbreak{}data/}. The checks cover:
 
@@ -764,37 +1450,26 @@ Beyond the test suite, a one-off audit compared the new code with the original L
 
 \hypertarget{atlahs-integration}{}
 \subsubsection{ATLAHS integration}
+\label{sec:atlahs-integration}
 
 Small fixtures check individual behaviors; a recorded Llama workload checks the complete path from Nsight recordings through generation and conversion to htsim. The comparisons use htsim's NDP transport.
 
-{\small
-\begin{longtable}{P{0.22\dimexpr\linewidth-6\tabcolsep\relax}P{0.37\dimexpr\linewidth-6\tabcolsep\relax}P{0.41\dimexpr\linewidth-6\tabcolsep\relax}}
-\toprule
-\textbf{Check} & \textbf{Coverage} & \textbf{Result} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Check} & \textbf{Coverage} & \textbf{Result} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-Generator & Point-to-point, ring and tree AllReduce; two hosts with four GPUs each & Explicit output converts and simulates; default output is byte-identical to upstream. \\
-GPU selection & Change NIC values independently of GPU IDs; vary GPU assignments & Explicit and legacy finish times agree. Changing GPU assignments affects timing. \\
-Endpoint routing & GPU pairs 0\(\rightarrow\)0, 0\(\rightarrow\)2 and 2\(\rightarrow\)0 on two four-GPU hosts, with both arrival orders & All six cases use the expected transport endpoints and complete; inconsistent peer GPU IDs are rejected. \\
-Message matching & Distinct identity components, wide values, old tag collisions and both arrival orders & Matches the unique-tag legacy reference; invalid or unmatched messages are rejected. \\
-Reuse and compatibility & Repeated simulation and upstream's NDP reference test & Input remains unchanged; reference test passes. \\
-Recorded Llama workload (before \texttt{stream\_\allowbreak{}id} and \texttt{peer\_\allowbreak{}gpu\_\allowbreak{}id}) & Four hosts, sixteen GPUs; 5,680,774 operations through the original and modified pipelines & All 475,452 matched message pairs and all four host finish times agree exactly. \\
-Recorded Llama workload (with \texttt{stream\_\allowbreak{}id} and \texttt{peer\_\allowbreak{}gpu\_\allowbreak{}id}) & The same workload with explicit partner GPUs and streams & All matched message pairs still agree; finish times are about 0.017\% earlier, because messages now reach the partner GPU instead of the sender's index. The test no longer compares finish times. \\
-\end{longtable}
-}
+\begin{itemize}
+\item \textbf{Generator}: point-to-point, ring and tree AllReduce on two hosts with four GPUs each. The explicit output converts and simulates; the default output is byte-identical to upstream's.
+\item \textbf{GPU selection}: NIC values changed independently of GPU IDs, and GPU assignments varied. Explicit and legacy finish times agree, and changing GPU assignments changes the timing.
+\item \textbf{Endpoint routing}: GPU pairs 0\(\rightarrow\)0, 0\(\rightarrow\)2 and 2\(\rightarrow\)0 on two four-GPU hosts, in both arrival orders. All six cases use the expected transport endpoints and complete; inconsistent peer GPU IDs are rejected.
+\item \textbf{Message matching}: distinct identity components, wide values, old tag collisions and both arrival orders. Matching agrees with the unique-tag legacy reference; invalid or unmatched messages are rejected.
+\item \textbf{Reuse and compatibility}: repeated simulation leaves the input unchanged, and upstream's NDP reference test passes.
+\item \textbf{Recorded Llama workload}: four hosts with sixteen GPUs, 5,680,774 operations through the original and the modified pipeline. Before \texttt{stream\_\allowbreak{}id} and \texttt{peer\_\allowbreak{}gpu\_\allowbreak{}id}, all 475,452 matched message pairs and all four host finish times agree exactly. With them, all matched pairs still agree, but finish times are about 0.017\% earlier, because messages now reach the partner GPU instead of the sender's index; the test therefore no longer compares finish times.
+\end{itemize}
 
 Both recorded-workload pipelines disable benchmark-based reduction/copy timing. The reference uses the original converter to reproduce its historical 32-bit tag narrowing; our legacy converter rejects that overflow. The explicit-field path preserves the identity components.
 
 \hypertarget{file-size}{}
 \subsection{File size}
+\label{sec:file-size}
 
-The table compares both formats for the benchmark traces of Section 5.4, a large Schedgen reduction and the recorded ATLAHS workload. Record sizes are per node; file sizes include the header, rank table, dependency lists and roots.
+The table compares both formats for the benchmark traces of Section~\ref{sec:preliminary-benchmarks-which-runner-wins-where}, a large Schedgen reduction and the recorded ATLAHS workload. Record sizes are per node; file sizes include the header, rank table, dependency lists and roots.
 
 {\small
 \begin{longtable}{P{0.34\dimexpr\linewidth-10\tabcolsep\relax}P{0.12\dimexpr\linewidth-10\tabcolsep\relax}P{0.14\dimexpr\linewidth-10\tabcolsep\relax}P{0.28\dimexpr\linewidth-10\tabcolsep\relax}P{0.12\dimexpr\linewidth-10\tabcolsep\relax}}
@@ -808,7 +1483,7 @@ The table compares both formats for the benchmark traces of Section 5.4, a large
 \endhead
 \bottomrule
 \endfoot
-bcast\_8 & 14 & 39 \(\rightarrow\) 2 B & 808 \(\rightarrow\) 594 B & 26\% \\
+bcast\_8 & 14 & 39 \(\rightarrow\) 2 B & 808 \(\rightarrow\) 605 B & 25\% \\
 bcast\_1k & 2,046 & 39 \(\rightarrow\) 4 B & 110 \(\rightarrow\) 30 KiB & 73\% \\
 bcast\_64k & 131,070 & 39 \(\rightarrow\) 4 B & 6.9 \(\rightarrow\) 1.9 MiB & 73\% \\
 wide\_64k (random 64-bit values) & 131,070 & 39 \(\rightarrow\) 15 B & 6.9 \(\rightarrow\) 3.2 MiB & 53\% \\
@@ -816,16 +1491,17 @@ alltoall\_256 & 130,560 & 39 \(\rightarrow\) 2 B & 5.4 MiB \(\rightarrow\) 404 K
 ring\_256 & 261,120 & 39 \(\rightarrow\) 4 B & 10.7 \(\rightarrow\) 1.3 MiB & 88\% \\
 dissem\_16k & 458,752 & 39 \(\rightarrow\) 4 B & 19.2 \(\rightarrow\) 2.4 MiB & 88\% \\
 Schedgen binomial-tree reduce, 262,144 ranks & 524,286 & 39 \(\rightarrow\) 5 B & 29.4 \(\rightarrow\) 8.4 MB & 71\% \\
-ATLAHS Llama recording & 5,680,774 & 39 \(\rightarrow\) 17 B & 240.6 \(\rightarrow\) 111.4 MiB & 54\% \\
+ATLAHS Llama recording & 5,680,774 & 39 \(\rightarrow\) 13 B & 240.6 \(\rightarrow\) 89.7 MiB & 63\% \\
 \end{longtable}
 }
 
-Most Schedgen collectives shrink by 73--93\%: their fields have narrow ranges or are constant, so records take 2--5 bytes instead of 39. On bcast\_8, the header and rank table dominate the small file. With random 64-bit sizes and tags (wide\_64k), records still need 15 bytes and the file is 53\% smaller. The recorded Llama workload is 54\% smaller while carrying all eight explicit ATLAHS fields, which the legacy format cannot store. Section 5.3 measures runtime.
+Most Schedgen collectives shrink by 73--93\%: their fields have narrow ranges or are constant, so records take 2--5 bytes instead of 39. On bcast\_8, the header and rank table dominate the small file. With random 64-bit sizes and tags (wide\_64k), records still need 15 bytes and the file is 53\% smaller. The recorded Llama workload is 63\% smaller while carrying all eight explicit ATLAHS fields, which the legacy format cannot store; offset encoding alone would make it 54\% smaller (111.4\,MiB), and the dictionaries chosen by \texttt{auto} save the rest (Section~\ref{sec:field-encoding}). Section~\ref{sec:decoding-performance} measures runtime.
 
 \hypertarget{decoding-performance}{}
 \subsection{Decoding performance}
+\label{sec:decoding-performance}
 
-The initial measurements below predate the shared-memory-work improvements in Section 5.3.1. They compare the legacy format with the self-describing format, decoded by the original decoder (\emph{generic}, now the exact fallback) and by both fast paths of Section 3.6 (\emph{plan} and \emph{JIT}). All runs used an Apple M3 Pro with clang \texttt{-\allowbreak{}O3} and report medians of 21 runs (15 for setup times); end-to-end times also give 95\% confidence intervals after one warm-up run. Results varied by up to 30\% between sessions on this laptop, so each table comes from a single session.
+The initial measurements below predate the shared-memory-work improvements in Section~\ref{sec:reducing-shared-memory-work}. They compare the legacy format with the self-describing format, decoded by the original decoder (\emph{generic}, now the exact fallback) and by both fast paths of Section~\ref{sec:runtime-specialization} (\emph{plan} and \emph{JIT}). All runs used an Apple M3 Pro with clang \texttt{-\allowbreak{}O3} and report medians of 21 runs (15 for setup times); end-to-end times also give 95\% confidence intervals after one warm-up run. Results varied by up to 30\% between sessions on this laptop, so each table comes from a single session.
 
 \textbf{Method.} The tool \texttt{decode\_\allowbreak{}bench} replays exactly the reader accesses of a simulation, three node reads per node and one counter decrement per dependency edge, without the network model. Its overhead over legacy agrees with that of full simulations (28.6 vs.\ 35.3 ms on bcast\_64k, 96.4 vs.\ 95.2 ms on dissem\_16k), so the replay isolates decoding. The allreduce\_1k trace is excluded from end-to-end runs because its simulation stops early on receives that never get a matching send, also with the original LogGOPSim; the replay still reads all its nodes.
 
@@ -923,6 +1599,7 @@ The break-even point is the extra setup time divided by the saving per node (abo
 
 \hypertarget{reducing-shared-memory-work}{}
 \subsubsection{Reducing shared memory work}
+\label{sec:reducing-shared-memory-work}
 
 The runners share the same node-reading and scheduling path. We removed repeated work there: graph setup validates dependency indices once, the reader resolves its type-erased validator once, and the scheduler reuses ready-node buffers instead of allocating a vector for each batch. List bounds and output-type checks remain on each read. These changes also reduce allocations in the legacy replay.
 
@@ -976,10 +1653,11 @@ LLVM ORC & 52.0 & 120.5 \\
 
 These timings include process startup, reading, scheduling and simulation. They compare runners at that earlier stage, rather than measuring an end-to-end before/after speedup. They do not establish results for other machines or cold caches.
 
-For ATLAHS, we timed both pipelines on the recorded Llama workload (5,680,774 operations, one run each, wall-clock time). Simulation with htsim takes the same time: 133.6\,s upstream and 134.0\,s with explicit fields and the new format. Generating the GOAL text takes 16.9 instead of 10.9\,s, because the generator writes eight more fields per operation, and conversion takes 19.5 instead of 6.5\,s, because our converter reads the input twice and packs the extra fields (Section 3.3).
+For ATLAHS, we timed both pipelines on the recorded Llama workload (5,680,774 operations, one run each, wall-clock time). Simulation with htsim takes the same time: 133.6\,s upstream and 134.0\,s with explicit fields and the new format. Generating the GOAL text takes 16.9 instead of 10.9\,s, because the generator writes eight more fields per operation, and conversion took 19.5 instead of 6.5\,s when our converter parsed the input in every pass and packed the extra fields. Conversion now takes 0.76\,s by default, scanning the text on the laptop's 12 cores, and 2.7\,s parsing once, under 1\% of the pipeline (Sections~\ref{sec:reading-the-input} and \ref{sec:conversion-time}).
 
 \hypertarget{reading-dependency-lists-only}{}
 \subsubsection{Reading only the required dependency list}
+\label{sec:reading-only-the-required-dependency-list}
 
 LogGOPSim originally decoded a full node when it became ready, started and finished. Replacing the latter two reads with list-only access helped, but the first version still read both lists for each event. The scheduler now calls \texttt{read\_\allowbreak{}dependents(rank, index, event)}, selecting \texttt{DependencyEvent::Start} or \texttt{DependencyEvent::Finish} before decoding. It reads only the selected list's position and count and builds one view. The legacy path makes the same selection.
 
@@ -1025,39 +1703,32 @@ wide\_64k & crashes & 78.4 & 79.6 & 79.5 & 88.3 & 81.3 & 77.8 \\
 \end{tabular}
 \end{center}
 
-On the three larger collectives, our simulator is 9--18\% faster than the original with legacy files, and every runner except \texttt{orc}, which loads LLVM and compiles in each process (about 10\,ms, visible on the small traces), is 7--24\% faster with the new format. The gain comes from the restructured simulator rather than from the format: dependency indices are checked once, ready-node buffers are reused and starting or finishing a node reads only one list. On alltoall\_256, where message matching dominates, all versions are at most 3\% slower than the original; on the two small traces, process startup dominates. These numbers were measured after the reader refactoring of Section 3.5.2, so the legacy column uses the binding-based legacy reader. These are single-machine measurements; scheduler and network work, process startup and measurement variation also contribute to total time.
+\begin{itemize}
+\item \textbf{Larger collectives.} On the three larger collectives, our simulator is 9--18\% faster than the original with legacy files, and every runner except \texttt{orc}, which loads LLVM and compiles in each process (about 10\,ms, visible on the small traces), is 7--24\% faster with the new format.
+\item \textbf{Where the gain comes from:} the restructured simulator rather than the format. Dependency indices are checked once, ready-node buffers are reused and starting or finishing a node reads only one list.
+\item \textbf{Other traces.} On alltoall\_256, where message matching dominates, all versions are at most 3\% slower than the original; on the two small traces, process startup dominates.
+\item \textbf{Conditions.} These numbers were measured after the reader refactoring of Section~\ref{sec:backward-compatibility}, so the legacy column uses the binding-based legacy reader. They are single-machine measurements; scheduler and network work, process startup and measurement variation also contribute to total time.
+\end{itemize}
 
 \hypertarget{preliminary-benchmarks}{}
 \subsection{Preliminary benchmarks: which runner wins where}
+\label{sec:preliminary-benchmarks-which-runner-wins-where}
 
 Different trace sizes and field distributions can favor different runners. The Google Benchmark suite (\texttt{bench/}) measures these cases on one laptop; the full benchmarking study on other machines remains outstanding.
 
-\textbf{Scenarios.} The build generates eight traces, each of which varies one property. Record and file sizes compare the legacy format with the self-describing one (Section 5.2):
+\textbf{Scenarios.} The build generates eight traces, each of which varies one property; Section~\ref{sec:file-size} gives their sizes in both formats:
+\begin{itemize}
+\item \textbf{bcast\_8}: a tiny trace, so setup and compilation dominate;
+\item \textbf{bcast\_1k}: a small trace;
+\item \textbf{bcast\_64k}: a large trace with mostly constant (0-bit) fields;
+\item \textbf{dissem\_16k}: many dependencies per node;
+\item \textbf{ring\_256}: long dependency chains;
+\item \textbf{alltoall\_256}: no dependencies and many peers;
+\item \textbf{wide\_64k}: bcast\_64k with random values, so no constant fields and 64-bit sizes and tags;
+\item \textbf{atlahs\_64k}: bcast\_64k with the eight ATLAHS custom fields, 19 fields per node, read through the ATLAHS adapter. Its records take 25\,B and the file 4.5\,MiB; it has no legacy file, which cannot store these fields.
+\end{itemize}
 
-{\small
-\begin{longtable}{P{0.15\dimexpr\linewidth-10\tabcolsep\relax}P{0.1\dimexpr\linewidth-10\tabcolsep\relax}P{0.12\dimexpr\linewidth-10\tabcolsep\relax}P{0.21\dimexpr\linewidth-10\tabcolsep\relax}P{0.42\dimexpr\linewidth-10\tabcolsep\relax}}
-\toprule
-\textbf{Trace} & \textbf{Nodes} & \textbf{Record} & \textbf{File} & \textbf{Property} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Trace} & \textbf{Nodes} & \textbf{Record} & \textbf{File} & \textbf{Property} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-bcast\_8 & 14 & 39 \(\rightarrow\) 2 B & 808 \(\rightarrow\) 594 B & Tiny trace: setup and compilation dominate \\
-bcast\_1k & 2,046 & 39 \(\rightarrow\) 4 B & 110 \(\rightarrow\) 30 KiB & Small trace \\
-bcast\_64k & 131,070 & 39 \(\rightarrow\) 4 B & 6.9 \(\rightarrow\) 1.9 MiB & Large trace, mostly constant (0-bit) fields \\
-dissem\_16k & 458,752 & 39 \(\rightarrow\) 4 B & 19.2 \(\rightarrow\) 2.4 MiB & Many dependencies per node \\
-ring\_256 & 261,120 & 39 \(\rightarrow\) 4 B & 10.7 \(\rightarrow\) 1.3 MiB & Long dependency chains \\
-alltoall\_256 & 130,560 & 39 \(\rightarrow\) 2 B & 5.4 MiB \(\rightarrow\) 404 KiB & No dependencies, many peers \\
-wide\_64k & 131,070 & 39 \(\rightarrow\) 15 B & 6.9 \(\rightarrow\) 3.2 MiB & bcast\_64k with random values: no constant fields, 64-bit sizes and tags \\
-atlahs\_64k & 131,070 & 25 B & 4.5 MiB & bcast\_64k with the eight ATLAHS custom fields, 19 fields per node, read through the ATLAHS adapter; no legacy file, which cannot store them \\
-\end{longtable}
-}
-
-\textbf{Benchmarks.} For each trace and every runner of the registry, \texttt{decode\_\allowbreak{}bench} measures \emph{Setup} (creating the adapter, with a warm JIT cache), \emph{ColdStart} (a one-shot run: setup with an empty cache, then reading every node once), \emph{ReadNodes} (reading every node once in order), \emph{RandomReads} (the same in a random order) and \emph{Replay} (the simulator's accesses, as in Section 5.3). A script tabulates the results and marks the fastest runner, counting runners within 3\% as tied. A sampling profiler script and Google Benchmark's statistical comparison support optimization work. The results are medians of three repetitions on an Apple M3 Pro, \texttt{RelWithDebInfo}.
+\textbf{Benchmarks.} For each trace and every runner of the registry, \texttt{decode\_\allowbreak{}bench} measures \emph{Setup} (creating the adapter, with a warm JIT cache), \emph{ColdStart} (a one-shot run: setup with an empty cache, then reading every node once), \emph{ReadNodes} (reading every node once in order), \emph{RandomReads} (the same in a random order) and \emph{Replay} (the simulator's accesses, as in Section~\ref{sec:decoding-performance}). A script tabulates the results and marks the fastest runner, counting runners within 3\% as tied. A sampling profiler script and Google Benchmark's statistical comparison support optimization work. The results are medians of three repetitions on an Apple M3 Pro, \texttt{RelWithDebInfo}.
 
 \textbf{Steady state.} Decoding time per node when reading every node once (ReadNodes):
 
@@ -1127,8 +1798,9 @@ A sensible automatic choice would therefore be \texttt{plan} for tiny traces, \t
 
 \hypertarget{conversion-time}{}
 \subsection{Conversion time}
+\label{sec:conversion-time}
 
-We timed the complete \texttt{txt2bin} process on the same GOAL text for the benchmark traces: the original converter (built from the last upstream commit, as in Section 5.3.2), our converter writing the legacy format, and our converter writing the self-describing format. The original and our legacy converter produce byte-identical files. Medians of five runs, all interleaved in a seeded random order, warm input cache, in milliseconds:
+We timed the complete \texttt{txt2bin} process on the same GOAL text for the benchmark traces: the original converter (built from the last upstream commit, as in Section~\ref{sec:reading-only-the-required-dependency-list}), which is single-threaded, and our converter writing the legacy and the self-describing format, parsing once (\texttt{-\allowbreak{}-\allowbreak{}read parse-once}) with one thread per core (12 on the Apple M3 Pro). The original and our legacy converter produce byte-identical files. Medians of five runs, interleaved in a seeded random order, warm input cache, in milliseconds:
 
 \begin{center}
 \small
@@ -1136,63 +1808,126 @@ We timed the complete \texttt{txt2bin} process on the same GOAL text for the ben
 \toprule
 \textbf{Trace} & \textbf{Original} & \textbf{Ours, legacy} & \textbf{Ours, self-describing} \\
 \midrule
-bcast\_8 & 53 & 51 & 3.3 \\
-bcast\_1k & 63 & 119 & 7.3 \\
-bcast\_64k & 758 & 4527 & 247 \\
-dissem\_16k & 362 & 1462 & 333 \\
-ring\_256 & 138 & 187 & 252 \\
-alltoall\_256 & 74 & 136 & 82 \\
-wide\_64k & 779 & 4571 & 295 \\
-atlahs\_64k & n/a & n/a & 585 \\
+bcast\_8 & 51 & 53 & 7 \\
+bcast\_1k & 55 & 57 & 9 \\
+bcast\_64k & 795 & 220 & 43 \\
+dissem\_16k & 434 & 166 & 50 \\
+ring\_256 & 163 & 81 & 27 \\
+alltoall\_256 & 101 & 65 & 17 \\
+wide\_64k & 930 & 201 & 51 \\
+atlahs\_64k & n/a & n/a & 84 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The legacy format cannot store atlahs\_64k's custom fields. Despite reading the input twice, the self-describing converter is faster than the original on five of the seven traces and slower on ring\_256 (1.8\(\times\)) and, with its eight custom fields, on the recorded ATLAHS workload (19.5 instead of 6.5\,s, Section 5.3.2). Both legacy converters end with a system-wide \texttt{sync()}, which accounts for about 50\,ms even on the eight-rank trace; the self-describing writer closes its stream without one. Our legacy writer is up to 6\(\times\) slower than the original because it grows and remaps the output file for every rank, which dominates on traces with many ranks; this is a defect of our writer, not of the format, and remains to be fixed.
+The legacy format cannot store atlahs\_64k's custom fields. With self-describing output, our converter is faster than the original on every trace, from 5.9\(\times\) on alltoall\_256 to 18\(\times\) on bcast\_64k: it takes two or three passes, but only the first parses the text, and every pass uses all cores. Legacy output takes a single pass, and its ranks are written one at a time. Both legacy converters end with a system-wide \texttt{sync()}, which accounts for most of the 50\,ms on the eight-rank trace; the self-describing writer closes its stream without one.
+
+On the recorded ATLAHS workload, which has four large ranks and eight custom fields, the upstream converter takes 6.5\,s (Section~\ref{sec:reducing-shared-memory-work}). Ours takes 8.6\,s on one thread, as it parses the eight extra fields and makes three passes, and 2.7\,s on 12 threads parsing once; by default it scans the text, in 0.76\,s on 12 CPU threads, and 0.69\,s with the GPU (Section~\ref{sec:reading-the-input}).
+
+\textbf{Optimizations.} The converter reached these times through the following changes. Each was found by profiling or timing, and each left the output byte-identical. On the Llama recording, the total conversion time developed as follows, in seconds (one run each; dashes were not measured):
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Change} & \textbf{1 thread} & \textbf{4 threads} & \textbf{12 threads} \\
+\midrule
+Dictionary encoding, parsing in every pass & 29.4 & 18.7 & -- \\
+Parsing once, with the temporary file & 14.7 & 7.9 & -- \\
+Compact temporary file, rank table written once & 14.2 & 7.3 & -- \\
+Faster parser (rank 0 in parallel, hashed labels, reused statements) & 7.8 & 3.2 & 3.2 \\
+Scan once on the GPU & 3.1 & 1.3 & 1.2 \\
+Scan once on CPU threads & 5.0 & 1.5 & 1.3 \\
+Ranks split into node ranges, buffered output: parsing once & 8.6 & 3.2 & 2.7 \\
+\hspace{1em}scanning on CPU threads & 4.6 & 1.3 & 0.76 \\
+\hspace{1em}scanning on the GPU & 2.7 & 1.0 & 0.69 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Parsing once} (Section~\ref{sec:reading-the-input}). The later passes read the parsed ranks from a temporary file instead of parsing the text again, which halved the conversion. Storing each rank compactly, in a small format of its own instead of a full output layout, and writing the rank table once at the end instead of seeking back after every rank, made this pay off also for many small ranks, where a first version was twice as slow as parsing again.
+\item \textbf{Writing legacy ranks with one write each.} The legacy writer used to resize and remap the whole output file for every rank, and with several threads every unmapping is expensive: an 8-thread legacy conversion of a 65,536-rank dissemination trace took 45\,s. Building each rank in a reused buffer and appending it with one write cut this to 4\,s. Before, our legacy converter was up to 6\(\times\) slower than the original; now it is faster on all but the two smallest traces.
+\item \textbf{Finishing ranks in order without waiting.} The writing pass must write the ranks in rank order. Threads used to wait for their rank's turn, and every written rank woke all waiting threads, so with many small ranks more threads made conversion slower: bcast\_64k took 542\,ms on 12 threads against 96\,ms on one, with about 300,000 context switches. Now no thread waits for its turn: the thread that completes the next rank writes it and every following completed rank, while the others go on. The threads coordinate through atomic variables instead of locks, since a contended lock also hands over through the kernel. A thread waits only when it runs a thread count of tasks ahead of the writing, which bounds the packed ranks held in memory.
+\item \textbf{Counting progress without a lock.} \texttt{-\allowbreak{}-\allowbreak{}progress} counted every rank inside a critical section, which cost the same kind of handover: sparse\_64k took 164 instead of 94\,ms on 12 threads with progress shown. An atomic counter, with a lock only when a new percentage is printed, brings it to 92\,ms.
+\item \textbf{Parsing rank 0 with the others.} The reader needs the rank count before it parses any rank, as peers are checked against it. It used to parse all of rank 0 alone just to read the rank count, which is declared before rank 0's block, so on the Llama recording, whose four ranks are equally large, four threads only reached 1.6\(\times\). It now parses only the text up to rank 0's opening brace to read the rank count, and then all ranks in parallel; anything unusual, including any error, falls back to parsing rank 0 first, so errors stay the same.
+\item \textbf{Looking up labels in a hash table.} Each rank's labels were kept in a sorted tree of strings, so every \texttt{requires} line compared its two labels with about 20 others; Llama's labels share long prefixes (\texttt{l1234567}), which makes each comparison slow. This took about a fifth of a single-threaded parse; a hash table removes it.
+\item \textbf{Reusing each statement's memory.} The parser built every statement in a fresh structure and checked for repeated attributes by inserting each attribute's name into a set of strings, so a Llama operation with ten attributes allocated and freed a dozen small blocks. Allocation then took about a quarter of the parse. The structure is now reused, keeping its memory, and repeated attributes are detected with a flag per standard attribute and the custom values already set. Together, the three parser changes took the first pass from 10.1 to 5.7\,s on one thread and from 6.2 to 2.3\,s on four.
+\item \textbf{Scanning instead of parsing} (Section~\ref{sec:scanning-the-text}). Parsing splits the work by rank, so four threads already parsed Llama as fast as twelve. The scan splits the text by line instead. A first version ran on the GPU for the statistics passes only, and the writing pass still parsed the text: 4.0\,s on four threads, slower than parsing once. Scanning once and letting every pass, including the writing pass, read its ranks from the columns brought this to 1.3\,s. The same kernels then also ran on CPU threads, which needs no GPU and on 12 threads is almost as fast.
+\item \textbf{Splitting large ranks into node ranges.} After the scan, the passes still processed one rank per thread, so Llama's four ranks kept four of 12 cores busy, and the passes after the scan took 0.85\,s on 12 threads; with the next three changes they take 0.37\,s. Ranks are now cut into ranges of 32,768 nodes that any thread can analyse or pack (Section~\ref{sec:running-the-passes-on-all-cores}). Ranks that are still being parsed cannot be split, as their size is only known afterwards; this is why parsing once still takes 2.1\,s in its first pass on 12 threads.
+\item \textbf{Grouping small ranks into tasks of similar size.} Ranks of fewer than 32,768 nodes are grouped with the following ranks into one task of about that many nodes, or, while parsing, of about 64\,KiB of text. A first version gave each tiny rank its own task and finished every pass in rank order: on sparse\_64k, 12 threads took 0.38 instead of 0.06\,s, with 146,000 involuntary context switches against 4,300 now. Grouping removes the per-task overhead and keeps the threads' data apart, and only the writing pass now finishes ranks in rank order.
+\item \textbf{Handing out tasks from one counter.} Finishing in rank order needs the tasks to start in order. OpenMP's dynamic schedule does not guarantee this: by default, libomp, the LLVM runtime we build with on macOS, gives each thread a block of tasks up front and lets idle threads steal from others' blocks, so a late task could start long before an early one, and the writing waited. Its monotonic variant hands out tasks in order, but cost about 1.5\,\(\mu\)s per task. Each thread now takes the next task from one atomic counter.
+\item \textbf{Buffering the output.} The self-describing writer wrote through a file stream with its small default buffer, which took about 0.23\,s for the 94\,MB Llama output. A 1\,MiB buffer brings this to 0.02\,s. Together with the splitting, the writing pass after the scan went from 0.53 to 0.21\,s on 12 threads.
+\end{itemize}
+
+\textbf{Why we stopped here.} At 0.76\,s on 12 CPU threads, the scan takes 0.39\,s, the statistics 0.07\,s, collecting the dictionary values 0.09\,s and writing 0.21\,s. A one-thread profile of the CPU scan now shows no function above 8\% of the time. What is left:
+
+\begin{itemize}
+\item \textbf{Reading and encoding each value through the generic path}, field by field: about 30\% of the one-thread profile. A typed path per field could save part of the 0.37\,s of the passes after the scan.
+\item \textbf{The scan's two serial steps}: 56\,ms.
+\item \textbf{Copying the text to a CUDA GPU}: 0.7 to 1.0\,s, which overlapping the copy with the first kernels could hide.
+\item \textbf{The re2c scanner in parse-once}: 27\% of a one-thread parse-once profile; but parse-once is bound by its largest rank anyway, which the scan avoids.
+\end{itemize}
+
+Each of these would save a few hundred milliseconds at most. That matters little next to the rest of the pipeline: for the Llama workload, generating the GOAL text takes 16.9\,s and simulating it 134\,s (Section~\ref{sec:reducing-shared-memory-work}), so conversion is 0.5\% of the pipeline by default and 1.8\% when parsing once. We therefore stopped optimizing the converter here.
 
 \hypertarget{remaining-measurements}{}
 \subsection{Remaining measurements}
+\label{sec:remaining-measurements}
 
 The study above covers decoding on one laptop. The full benchmarking study is still outstanding, including:
 
 \begin{itemize}
 \item repeating all measurements on Euler (Linux, x86-64), including uncached JIT setup;
-\item peak memory of \texttt{txt2bin} for both formats, and conversion time on Linux;
+\item peak memory of \texttt{txt2bin} for legacy output, and conversion time on Linux since ranks are split into node ranges (the CUDA numbers in Section~\ref{sec:reading-the-input} predate it);
 \item complete file sizes for bit-packed and byte-aligned layouts across schemas, including custom fields;
 \item peak simulation memory, and runs with cold file caches.
 \end{itemize}
 
 \hypertarget{limitations-and-future-work}{}
 \section{Limitations and future work}
+\label{sec:limitations-and-future-work}
 
-\textbf{Cheaper conversion.} Both passes currently run the full parser and build complete graphs. Section 3.3 compares lighter passes with alternatives that avoid the second text parse. Implementing and comparing these designs for conversion time, peak memory and temporary storage remains future work.
+\textbf{Cheaper conversion.} The scan in memory is the fastest way to read the input; beyond the memory limit, the scan to disk takes over, and its sorts cost most of its extra time (Section~\ref{sec:comparing-the-ways}). Most ranks are far smaller than the memory, so resolving the labels rank by rank in a table, and sorting only the ranks too large for one, would avoid most of that cost. Parsing a rank remains sequential, so when parsing, a trace with fewer ranks than cores is bound by its largest rank (2.1 of Llama's 2.7\,s when parsing once). Section~\ref{sec:conversion-time} lists the remaining smaller gains.
 
-\textbf{Better compression.} Dictionary encoding, described in Section 3.3.1, remains a proposed alternative to offsets. Separately, the start-dependency position \texttt{sDepIx} always equals \texttt{depIx + nDep\allowbreak{}} and could be derived instead of stored.
+\textbf{Memory beyond the scan.} The writing pass packs whole ranks in memory before writing them. Writing node ranges at their final file offsets could reduce this cost. The format and converter use 32-bit counts and indices within a rank. The default budget is a quarter of the machine's physical memory. A cluster job can use \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit} to account for a smaller allocation.
+
+\textbf{Better compression.} The start-dependency position \texttt{sDepIx} always equals \texttt{depIx + nDep\allowbreak{}} and could be derived instead of stored.
 
 \textbf{Richer metadata.} The header does not yet describe units, which operations a field applies to, default values or provenance. A canonical schema hash would let decoders be cached by layout.
 
 \textbf{Standard field limits.} Standard fields are still limited by the parser and simulator types they are stored in, for example 32-bit tags and 8-bit CPU IDs; widening them requires changing those paths together, not only the file layout.
 
-\textbf{Remaining decoding overhead.} Dependency indices are validated once at graph setup, ready-node buffers are reused, and starting or finishing a node reads only its dependency lists (Section 5.3.2). Excluding the 14-node trace, current replay medians span roughly 13--41\,ns per node against 7--27\,ns for legacy records; profiling points to dependency-list access and record lookup. The unused list reads are now removed. Repeated rank lookup, packed-index iteration and counter updates remain candidates for measurement; sampling alone does not establish memory latency as the cause.
+\textbf{Remaining decoding overhead.} Dependency indices are validated once at graph setup, ready-node buffers are reused, and starting or finishing a node reads only its dependency lists (Section~\ref{sec:reading-only-the-required-dependency-list}). Excluding the 14-node trace, current replay medians span roughly 13--41\,ns per node against 7--27\,ns for legacy records; profiling points to dependency-list access and record lookup. The unused list reads are now removed. Repeated rank lookup, packed-index iteration and counter updates remain candidates for measurement; sampling alone does not establish memory latency as the cause.
 
-\textbf{Decoder selection.} The interpreted runner is the default and the others are selected with an environment variable; a command-line option would be more convenient, and Section 5.4 suggests choosing the runner automatically. Since a failed compilation or a missing template instantiation falls back to the interpreter, the adapters report which runner is in use (\texttt{get\_\allowbreak{}runner\_\allowbreak{}name}); LogGOPSim prints it, and the simulation tests run with every runner.
+\textbf{Decoder selection.} The interpreted runner is the default and the others are selected with an environment variable; a command-line option would be more convenient, and Section~\ref{sec:preliminary-benchmarks-which-runner-wins-where} suggests choosing the runner automatically. Since a failed compilation or a missing template instantiation falls back to the interpreter, the adapters report which runner is in use (\texttt{get\_\allowbreak{}runner\_\allowbreak{}name}); LogGOPSim prints it, and the simulation tests run with every runner.
 
-\textbf{Evaluation.} The measurements in Sections 5.3--5.5 come from one laptop; Section 5.6 lists what remains.
+\textbf{Evaluation.} The measurements in Sections~\ref{sec:decoding-performance}--\ref{sec:conversion-time} come from one laptop; Section~\ref{sec:remaining-measurements} lists what remains.
 
-\textbf{Parallelization.} The simulator and converter are single-threaded. OpenMP parallelization and further optimizations are planned.
+\textbf{Parallelization.} The converter processes ranks on all cores, but the simulator is single-threaded; parallelizing it is future work.
 
 \hypertarget{conclusion}{}
 \section{Conclusion}
+\label{sec:conclusion}
 
-The project replaces LogGOPSim's fixed 39-byte binary trace with a self-describing format whose header names every field and gives its type, width and position. Producers can add custom fields without changing the format, readers validate at load time that a file supplies what each simulator needs, and fields are packed into only as many bits as their values require. The ATLAHS case study makes GPU and message identity explicit, replacing overloaded NICs and concatenated tags with validated fields and tuple-based matching. Correctness is established by the test suite against the original simulator. Runtime specialization recovers most of the decoding overhead: a decoder compiled for the file's schema decodes nodes 4--6\(\times\) faster than the generic decoder, with the current complete-simulation results reported in Section 5.3.1. Five runners share one decode plan behind a registry, and preliminary scenario benchmarks show that the best one depends on trace size and whether a run is one-shot or repeated (Section 5.4). The broader performance evaluation remains to be completed.
+The project replaces LogGOPSim's fixed 39-byte binary trace with a self-describing format whose header names every field and gives its type, width and position:
+\begin{itemize}
+\item \textbf{Extensible and validated.} Producers can add custom fields without changing the format, readers validate at load time that a file supplies what each simulator needs, and fields are packed into only as many bits as their values require.
+\item \textbf{Explicit ATLAHS metadata.} The case study makes GPU and message identity explicit, replacing overloaded NICs and concatenated tags with validated fields and tuple-based matching.
+\item \textbf{Correctness} is established by the test suite against the original simulator.
+\item \textbf{Decoding speed.} Runtime specialization recovers most of the decoding overhead: a decoder compiled for the file's schema decodes nodes 4--6\(\times\) faster than the generic decoder, with the current complete-simulation results reported in Section~\ref{sec:reducing-shared-memory-work}.
+\item \textbf{Runners.} Five runners share one decode plan behind a registry, and preliminary scenario benchmarks show that the best one depends on trace size and whether a run is one-shot or repeated (Section~\ref{sec:preliminary-benchmarks-which-runner-wins-where}).
+\end{itemize}
+The broader performance evaluation remains to be completed.
 
 \hypertarget{appendix-build-and-conversion}{}
 \section{Appendix: build and conversion}
+\label{sec:appendix-build-and-conversion}
 
 The header format is specified in \texttt{doc/\allowbreak{}binary\_\allowbreak{}header.\allowbreak{}md}. The project builds with CMake 3.20 or newer and C++23; the Makefile delegates to CMake. The tests run with \texttt{ctest} from the build directory; \texttt{ctest -\allowbreak{}L unit} runs only the fast unit tests and \texttt{ctest -\allowbreak{}L integratio\allowbreak{}n} the end-to-end checks. The benchmarks are in \texttt{bench/} and are described in \texttt{bench/\allowbreak{}README.\allowbreak{}md}; each runner's folder and how to add one are described in \texttt{src/\allowbreak{}LogGOPSim/\allowbreak{}binary\_\allowbreak{}reading/\allowbreak{}decoding/\allowbreak{}runners/\allowbreak{}README.\allowbreak{}md}. Convert a trace with:
 
 \begin{lstlisting}
-./txt2bin -i example.goal -o example.bin --format self-describing --report-schema
+./txt2bin -i example.goal -o example.bin --report-schema
 \end{lstlisting}
 
 The report source is \texttt{report/project\_report.tex}; edit it directly and rebuild with \texttt{./report/build.sh}. Figures are maintained in \texttt{report/diagrams/}.

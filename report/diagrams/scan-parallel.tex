@@ -1,0 +1,30 @@
+\begin{tikzpicture}[
+  item/.style={draw=black!45,minimum width=4.2mm,minimum height=5mm,inner sep=0pt,font=\tiny},
+  tA/.style={fill=green!30},tB/.style={fill=blue!20},tC/.style={fill=orange!30},
+  head/.style={font=\footnotesize\bfseries,anchor=west,inner sep=0pt},
+  note/.style={font=\footnotesize,anchor=west,align=left,inner sep=0pt},
+  core/.style={draw=black!55,rounded corners=2pt,minimum width=11mm,minimum height=6mm,font=\scriptsize,align=center}]
+% The items of one step, e.g. the operations of step 5.
+\node[head] at (0,1.75) {One step: \texttt{scan\_read\_operation\_line(i, \(\ldots\))} for every operation \(i\)};
+% CPU: OpenMP, schedule(static, 4096): blocks of consecutive items, dealt out in turn.
+\node[head] at (0,1.15) {CPU threads (OpenMP)};
+\foreach \i in {0,...,23} {
+  \pgfmathtruncatemacro{\block}{mod(floor(\i/4),3)}
+  \ifcase\block \def\st{tA}\or \def\st{tB}\or \def\st{tC}\fi
+  \node[item,\st] at (\i*0.42+0.21,0) {};
+}
+\foreach \b/\t in {0/0,1/1,2/2,3/0,4/1,5/2}
+  \draw[decorate,decoration={brace,amplitude=3pt},black!60] (\b*1.68+0.04,0.3) -- node[above=2pt,font=\scriptsize] {thread \t} (\b*1.68+1.64,0.3);
+\node[note] at (10.3,0) {blocks of 4,096 consecutive items,\\dealt out to the threads in turn;\\each thread loops over its blocks};
+% GPU: one thread per item, in groups of 256.
+\node[head] at (0,-1.25) {GPU (Metal or CUDA)};
+\foreach \i in {0,...,23} {
+  \node[item,fill=green!12] (g\i) at (\i*0.42+0.21,-2.6) {};
+  \draw[-{Stealth[length=1.2mm]},black!55] (\i*0.42+0.21,-1.75) .. controls +(0,-0.3) and +(0,0.3) .. (g\i.north);
+}
+\foreach \g in {0,1,2}
+  \draw[decorate,decoration={brace,amplitude=3pt,mirror},black!60] (\g*3.36+0.04,-2.9) -- node[below=2pt,font=\scriptsize] {group \g: 256 threads} (\g*3.36+3.32,-2.9);
+\node[note] at (10.3,-2.3) {one thread per item, so one call each;\\a thread past the last item returns;\\the GPU runs thousands at once};
+% Both: the next step starts once every item is done.
+\node[core,fill=black!6,minimum width=100mm] (barrier) at (5.04,-4.2) {all items done: OpenMP's barrier, or the end of the GPU kernel; then the next step starts};
+\end{tikzpicture}

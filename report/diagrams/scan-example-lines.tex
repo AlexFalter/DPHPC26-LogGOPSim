@@ -1,0 +1,35 @@
+\begin{tikzpicture}[
+  cell/.style={minimum height=5.6mm,inner sep=2pt,font=\footnotesize,anchor=west},
+  head/.style={font=\footnotesize\bfseries,anchor=west},
+  kindN/.style={fill=black!8},kindR/.style={fill=blue!12},kindC/.style={fill=blue!12},
+  kindO/.style={fill=green!15},kindD/.style={fill=orange!22}]
+% One row per line: index, text, offset of its '\n', kind.
+\node[head] at (0,0.62) {line};
+\node[head] at (0.8,0.62) {text};
+\node[head] at (5.5,0.62) {end};
+\node[head] at (6.3,0.62) {kind};
+\foreach \lineno/\linetext/\lineend/\kindkey/\kindname in {
+    0/num\_ranks 2/11/N/num\_ranks,
+    1/rank 0 \{/20/R/rank,
+    2/l1: send 8b to 1 tag 5/43/O/operation,
+    3/l2: calc 100/56/O/operation,
+    4/l2 requires l1/71/D/dependency,
+    5/\}/73/C/close,
+    6/rank 1 \{/82/R/rank,
+    7/l1: recv 8b from 0 tag 5/107/O/operation,
+    8/\}/109/C/close} {
+  \node[cell] (n\lineno) at (0,-\lineno*0.62) {\lineno};
+  \node[cell,font=\footnotesize\ttfamily,draw=black!25,minimum width=45mm,kind\kindkey] (t\lineno)
+    at (0.8,-\lineno*0.62) {\linetext};
+  \node[cell] (e\lineno) at (5.5,-\lineno*0.62) {\lineend};
+  \node[cell,draw=black!25,minimum width=17mm,kind\kindkey] (k\lineno) at (6.3,-\lineno*0.62) {\kindname};
+}
+% Chunks of 32 bytes here (4 KiB in txt2bin): a line belongs to the chunk holding its '\n'.
+\foreach \fromline/\toline/\chunk/\bytes/\count/\first in
+    {0/1/0/0--31/2/0, 2/3/1/32--63/2/2, 4/6/2/64--95/3/4, 7/8/3/96--109/2/7} {
+  \draw[decorate,decoration={brace,amplitude=4pt},thick,black!60]
+    ([xshift=3mm,yshift=-0.4mm]k\fromline.north east) -- ([xshift=3mm,yshift=0.4mm]k\toline.south east)
+    node[midway,right=5pt,font=\footnotesize,align=left] {chunk \chunk{} (bytes \bytes):\\count \count, first line \first};
+}
+\node[head] at (8.4,0.62) {chunks};
+\end{tikzpicture}

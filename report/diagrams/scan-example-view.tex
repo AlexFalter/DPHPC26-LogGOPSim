@@ -1,0 +1,14 @@
+\begin{tikzpicture}[
+  c/.style={draw=black!45,minimum height=5.4mm,inner sep=2pt,font=\footnotesize,anchor=west}]
+% What a pass sees of rank 0 through the view of the columns.
+\foreach \h/\x/\w in {node/0/10, type/1.0/12, dependencies/2.2/22, finish dependents/4.4/28, start dependents/7.2/26, root/9.8/10}
+  \node[c,draw=none,font=\footnotesize\bfseries,minimum width=\w mm] at (\x,0.6) {\h};
+\foreach \row/\n/\t/\d/\f/\s/\r in {0/0/send/0/{[1]}/{[\,]}/yes, 1/1/calc/1/{[\,]}/{[\,]}/no} {
+  \node[c,minimum width=10mm,fill=black!4] at (0,-\row*0.54) {\n};
+  \node[c,minimum width=12mm,fill=green!15] at (1.0,-\row*0.54) {\t};
+  \node[c,minimum width=22mm,fill=green!15] at (2.2,-\row*0.54) {\d};
+  \node[c,minimum width=28mm,fill=green!15] at (4.4,-\row*0.54) {\f};
+  \node[c,minimum width=26mm,fill=green!15] at (7.2,-\row*0.54) {\s};
+  \node[c,minimum width=10mm,fill=green!15] at (9.8,-\row*0.54) {\r};
+}
+\end{tikzpicture}

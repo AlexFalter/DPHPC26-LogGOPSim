@@ -1,0 +1,44 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  rank/.style={draw=black!55,fill=blue!10,minimum height=6mm,inner sep=0pt,font=\scriptsize,anchor=west},
+  task/.style={draw=black!55,minimum height=6mm,inner sep=0pt,font=\scriptsize,anchor=west},
+  t0/.style={fill=green!30},t1/.style={fill=blue!22},t2/.style={fill=orange!30},
+  lane/.style={font=\scriptsize,anchor=east,inner sep=2pt},
+  head/.style={font=\footnotesize\bfseries,anchor=west,inner sep=0pt},
+  note/.style={font=\scriptsize,anchor=west,align=left,inner sep=0pt}]
+% Six ranks, drawn to scale: 1 cm per 20,000 nodes. Pieces hold 32,768 nodes (1.64 cm).
+\node[head] at (0,1.85) {Ranks and their node counts};
+\node[rank,minimum width=40mm] at (0,1.2) {rank 0: 80,000};
+\foreach \r [count=\i from 0] in {1,2,3,4} \node[rank,minimum width=5mm] at (4+\i*0.5,1.2) {\r};
+\node[rank,minimum width=35mm] at (6,1.2) {rank 5: 70,000};
+\node[note] at (9.7,1.2) {ranks 1--4:\\10,000 each};
+% Tasks: large ranks cut into pieces of 32,768 nodes; small ranks grouped to about that many.
+\node[head] at (0,0.45) {Tasks, in rank order};
+\foreach \x/\w/\name in {0/16.4/T0, 1.64/16.4/T1, 3.28/7.2/T2, 4/20/T3: ranks 1--4,
+                          6/16.4/T4, 7.64/16.4/T5, 9.28/2.2/{}}
+  \node[task,fill=black!4,minimum width=\w mm] at (\x,-0.2) {\name};
+\node[font=\scriptsize] at (9.39,-0.68) {T6};
+\node[note] at (9.7,-0.2) {T0--T2: rank 0 in three pieces;\\T4--T6: rank 5 in three pieces};
+% The counter hands out the tasks in order.
+\node[box,fill=yellow!15,font=\scriptsize,minimum height=6mm,inner sep=3pt] (counter) at (1.3,-1.45) {next task: atomic counter};
+\node[note] at (3.1,-1.45) {each thread takes the counter's value and adds one, so tasks start in order};
+% Timeline: three threads; lengths follow the nodes per task.
+\node[head] at (0,-2.2) {Three threads over time};
+\foreach \t in {0,1,2} \node[lane] at (0,-2.9-\t*0.75) {thread \t};
+\node[task,t0,minimum width=16.4mm] at (0,-2.9) {T0};
+\node[task,t0,minimum width=16.4mm] at (1.64,-2.9) {T4};
+\node[task,t1,minimum width=16.4mm] at (0,-3.65) {T1};
+\node[task,t1,minimum width=16.4mm] at (1.64,-3.65) {T5};
+\node[task,t2,minimum width=7.2mm] at (0,-4.4) {T2};
+\node[task,t2,minimum width=20mm] at (0.72,-4.4) {T3};
+\node[task,t2,minimum width=2.2mm] at (2.72,-4.4) {};
+\node[font=\scriptsize,anchor=west,inner sep=1pt,fill=white] at (2.95,-4.4) {T6};
+% Writing: a rank is written once its last piece is done, in rank order.
+% The lines run behind the tasks, so they show between the lanes without crossing task names.
+\foreach \x/\what/\y in {1.64/rank 0/-4.95, 2.72/ranks 1--4/-5.3, 3.28/rank 5/-4.95} {
+  \begin{scope}[on background layer]
+  \draw[red!70!black,thick] (\x,-2.55) -- (\x,\y+0.1);
+  \end{scope}
+  \node[font=\scriptsize,text=red!70!black,anchor=north,inner sep=1pt] at (\x,\y) {\what};
+}
+\node[note,text width=58mm] at (4.2,-3.65) {Red: a rank is complete when its last piece is done. In the writing pass, the thread that completes the next rank in order appends it, and every following completed rank, to the file; the others keep taking tasks. No thread waits unless it is a thread count of tasks ahead of the next rank to write.};
+\end{tikzpicture}

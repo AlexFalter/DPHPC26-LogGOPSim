@@ -1,0 +1,22 @@
+\begin{tikzpicture}[
+  byte/.style={draw=black!40,minimum width=10mm,minimum height=5.2mm,inner sep=0pt,font=\scriptsize\ttfamily},
+  hit/.style={fill=orange!30},
+  label/.style={font=\scriptsize,anchor=east,align=right,inner sep=2pt},
+  head/.style={font=\scriptsize\itshape}]
+% One 64-bit word of the text: the bytes "100\nl2: " (byte 0 first).
+\foreach \k in {0,...,7} \node[head] at (\k*1.0,0.55) {byte \k};
+\foreach \row/\name/\values in {
+    0/{text}/{1,0,0,{\textbackslash n},l,2,:,{\textvisiblespace}},
+    1/{word}/{31,30,30,0A,6C,32,3A,20},
+    2/{\(d\) = word xor 0A0A\(\ldots\)0A:\\a newline becomes 00}/{3B,3A,3A,00,66,38,30,2A},
+    3/{bit 7 of ((\(d\) and 7F) + 7F) or \(d\):\\1 unless the byte of \(d\) is 00}/{1,1,1,0,1,1,1,1},
+    4/{negated, bit 7 only:\\1 exactly where the byte is a newline}/{0,0,0,1,0,0,0,0}} {
+  \node[label] at (-0.6,-\row*0.62) {\name};
+  \foreach \v [count=\k from 0] in \values {
+    \ifnum\k=3 \node[byte,hit] at (\k*1.0,-\row*0.62) {\v};
+    \else \node[byte] at (\k*1.0,-\row*0.62) {\v}; \fi
+  }
+}
+\node[font=\scriptsize,align=left,anchor=west] at (7.7,-2.48)
+  {population count: 1 line end\\lowest set bit 31: byte \(31/8 = 3\)};
+\end{tikzpicture}

@@ -1,0 +1,15 @@
+\begin{tikzpicture}[
+  c/.style={draw=black!45,minimum height=5.4mm,minimum width=9mm,inner sep=1pt,font=\footnotesize,anchor=west},
+  label/.style={font=\footnotesize,anchor=east,inner sep=2pt},
+  head/.style={font=\footnotesize\itshape,anchor=west,inner sep=0pt},
+  note/.style={font=\footnotesize,anchor=west,align=left,inner sep=0pt},
+  used/.style={fill=green!15},free/.style={fill=white,text=black!40}]
+% Step 5: one thread per operation reads its line into the columns.
+\foreach \h [count=\i from 0] in {type,peer,size,tag,cpu,nic} \node[c,draw=none,font=\footnotesize\itshape] at (\i*0.9,0.5) {\h};
+\foreach \row/\t/\p/\s/\g in {0/send/1/8/5, 1/calc/0/100/0, 2/recv/0/8/5} {
+  \node[label] at (0,-\row*0.54) {operation \row};
+  \foreach \v [count=\i from 0] in {\t,\p,\s,\g,0,0}
+    \node[c,fill=green!15] at (\i*0.9,-\row*0.54) {\v};
+}
+\node[note] at (5.7,-0.54) {one column per field, plus\\8 bytes per custom field;\\a calculation stores peer and tag 0};
+\end{tikzpicture}

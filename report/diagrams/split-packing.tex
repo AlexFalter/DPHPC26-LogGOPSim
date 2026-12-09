@@ -1,0 +1,19 @@
+\begin{tikzpicture}[
+  part/.style={draw=black!55,minimum height=8mm,inner sep=1pt,font=\scriptsize,align=center,anchor=west},
+  t0/.style={fill=green!30},t1/.style={fill=blue!22},t2/.style={fill=orange!30},
+  thread/.style={font=\scriptsize,align=center},
+  note/.style={font=\scriptsize,anchor=west,align=left,inner sep=0pt}]
+% Rank 0 of the example: 80,000 nodes in three node ranges, packed into one buffer.
+\node[font=\footnotesize\bfseries,anchor=west] at (0,2.2) {Rank 0's buffer, sized once by whichever thread reaches the rank first};
+\node[part,t0,minimum width=32.8mm] (r0) at (0,0) {records of\\nodes 0--32,767};
+\node[part,t1,minimum width=32.8mm] (r1) at (3.28,0) {records of\\nodes 32,768--65,535};
+\node[part,t2,minimum width=14.5mm] (r2) at (6.56,0) {nodes\\65,536--};
+\node[part,t0,minimum width=30mm] (app) at (8.01,0) {dependency appendix\\and roots};
+\node[thread] (h0) at (1.64,1.25) {thread 0: piece 0};
+\node[thread] (h1) at (4.92,1.25) {thread 1: piece 1};
+\node[thread] (h2) at (7.28,1.25) {thread 2: piece 2};
+\draw[arrow] (h0) -- (r0.north);
+\draw[arrow] (h1) -- (r1.north);
+\draw[arrow] (h2) -- (r2.north);
+\draw[arrow] (h0.north) -- ++(0,0.25) -| (app.north);
+\end{tikzpicture}
