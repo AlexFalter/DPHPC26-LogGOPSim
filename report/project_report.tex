@@ -419,13 +419,13 @@ A field that loses even with the optimistic count uses offset encoding at no fur
 \par\nopagebreak\small\itshape How \texttt{auto} chooses a field's encoding. Only candidates cost a second pass and memory for their values.
 \end{center}
 
-\textbf{The memory budget.} Collecting exact values is the only step whose memory grows with the number of distinct values, which can be one per node. It is therefore capped: all candidates together may use a quarter of the physical memory, shared evenly by the threads and the candidate fields, and each value costs about 64 bytes in a hash set.
+\textbf{The memory budget.} Collecting exact values is the only step whose memory grows with the number of distinct values, which can be one per node. It is therefore capped: all candidates together may use the memory limit, \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit}, by default a quarter of the physical memory (Section~\ref{sec:reading-the-input}). The limit is shared evenly by the threads and the candidate fields, and each value costs about 64 bytes in a hash set.
 
 \begin{formula}[Collection limit]
 \label{formula:collection-limit}
 With \(T\) threads and \(C\) candidate fields, each field collects at most
 \[
-  L = \frac{\text{physical memory} / 4}{64\,\text{B} \cdot T \cdot C}
+  L = \frac{\text{memory limit}}{64\,\text{B} \cdot T \cdot C}
 \]
 distinct values, in each thread's set and in the merged set.
 \end{formula}
@@ -642,7 +642,14 @@ A single rank with a large value range still determines that field's width for t
 
 Every pass needs every rank, but parsing the GOAL text dominates conversion time. \texttt{txt2bin -\allowbreak{}-\allowbreak{}read} chooses one of five ways to give the passes their ranks, shown below and each described in its own subsection: parse once and keep a temporary file (\texttt{parse-once}), parse in every pass (\texttt{parse-each-pass}), scan once into columns in memory on CPU threads or the GPU (\texttt{scan-cpu}, \texttt{scan-gpu}), or scan once into columns in temporary files (\texttt{scan-disk}). The default, \texttt{auto}, scans in memory on CPU threads, scans to disk when the columns would not fit in memory, and parses once when the scan cannot read the input (Section~\ref{sec:comparing-the-ways}). All produce byte-identical output; they differ only in time, memory and disk use.
 
-How much memory is too much is set by \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit}, by default a quarter of the physical memory. The same limit bounds the ranks being parsed (Section~\ref{sec:parsing-in-every-pass}), the windows of the scan to disk, and the values the dictionary pass collects.
+How much memory is too much is set by \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit}, by default a quarter of the physical memory. The limit decides four things:
+\begin{itemize}
+\item \textbf{The way of reading.} \texttt{auto} scans to disk when the columns of the scan in memory could exceed the limit (Section~\ref{sec:comparing-the-ways}).
+\item \textbf{The parse threads.} Parsing runs on as many threads as their parsed ranks fit the limit (Section~\ref{sec:parsing-in-every-pass}).
+\item \textbf{The dictionary pass.} It collects each field's distinct values only up to a share of the limit (Formula~\ref{formula:collection-limit}).
+\item \textbf{The disk scan's windows.} They are a sixteenth of the limit, at most 16\,MiB (Section~\ref{sec:scanning-to-disk}).
+\end{itemize}
+The limit does not bound a single rank. Every way of reading holds at least the rank it is reading: parsing holds a parsed rank, several times its text, and the scan to disk the labels of the ranks still open, a few tens of bytes per operation. A rank too large for the limit is still read, beyond it.
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{diagrams/input-reading.tex}}
@@ -913,7 +920,7 @@ Total & 2,214 & 648 & 386 \\
 \end{center}
 
 \begin{itemize}
-\item \textbf{Memory.} Windows are a sixteenth of the limit, as a window's lines and columns take about four times its text, but at most 16\,MiB: on the Mac, larger windows converted Llama and Grok no faster, while Grok's peak memory grew from 0.08\,GB with 4\,MiB windows to 0.74\,GB with 256\,MiB. The table and the open ranks' dependencies take a few tens of bytes per operation, about 100\,MB for a Llama rank of 1.4 million operations. The limit does not bound them; a rank too large for them would be too large to parse as well, since parsing a rank takes several times more.
+\item \textbf{Memory.} Windows are a sixteenth of the limit, as a window's lines and columns take about four times its text, but at most 16\,MiB: on the Mac, larger windows converted Llama and Grok no faster, while Grok's peak memory grew from 0.08\,GB with 4\,MiB windows to 0.74\,GB with 256\,MiB. The table and the open ranks' dependencies take a few tens of bytes per operation, about 100\,MB for a Llama rank of 1.4 million operations; like a parsed rank, they are not bounded by the limit (Section~\ref{sec:reading-the-input}).
 \item \textbf{Disk.} The temporary files hold only the columns, about two thirds of the text: 0.59\,GB for Llama's 0.95\,GB.
 \item \textbf{CPU only.} The windows run on CPU threads. A GPU would need each window copied to it, and the table carried from window to window.
 \item \textbf{When it fails.} Input the scan to disk does not read, including a full disk, is parsed once instead, as with the other scans.
