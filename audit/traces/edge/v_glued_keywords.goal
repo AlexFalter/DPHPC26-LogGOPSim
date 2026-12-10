@@ -1,0 +1,8 @@
+num_ranks 2
+rank 0 {
+l1:send8bto 1tag 5
+l2: calc5cpu 1
+}
+rank 1 {
+r: recv 8b from 0 tag 5
+}

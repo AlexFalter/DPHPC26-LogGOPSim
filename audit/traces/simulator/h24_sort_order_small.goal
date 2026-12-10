@@ -1,0 +1,59 @@
+num_ranks 9
+rank 0 {
+s1: send 100b to 1 tag 1
+s2: send 200b to 2 tag 2
+s3: send 300b to 3 tag 3
+s4: send 400b to 4 tag 4
+s5: send 500b to 5 tag 5
+s6: send 600b to 6 tag 6
+s7: send 700b to 7 tag 7
+s8: send 800b to 8 tag 8
+r1: recv 8b from 1 tag 1
+r2: recv 8b from 2 tag 2
+r3: recv 8b from 3 tag 3
+r4: recv 8b from 4 tag 4
+r5: recv 8b from 5 tag 5
+r6: recv 8b from 6 tag 6
+r7: recv 8b from 7 tag 7
+r8: recv 8b from 8 tag 8
+}
+rank 1 {
+r: recv 100b from 0 tag 1
+s: send 8b to 0 tag 1
+s requires r
+}
+rank 2 {
+r: recv 200b from 0 tag 2
+s: send 8b to 0 tag 2
+s requires r
+}
+rank 3 {
+r: recv 300b from 0 tag 3
+s: send 8b to 0 tag 3
+s requires r
+}
+rank 4 {
+r: recv 400b from 0 tag 4
+s: send 8b to 0 tag 4
+s requires r
+}
+rank 5 {
+r: recv 500b from 0 tag 5
+s: send 8b to 0 tag 5
+s requires r
+}
+rank 6 {
+r: recv 600b from 0 tag 6
+s: send 8b to 0 tag 6
+s requires r
+}
+rank 7 {
+r: recv 700b from 0 tag 7
+s: send 8b to 0 tag 7
+s requires r
+}
+rank 8 {
+r: recv 800b from 0 tag 8
+s: send 8b to 0 tag 8
+s requires r
+}

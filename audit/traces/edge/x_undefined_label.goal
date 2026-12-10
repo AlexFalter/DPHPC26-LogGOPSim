@@ -1,0 +1,8 @@
+num_ranks 2
+rank 0 {
+a: send 8b to 1
+b requires zz
+}
+rank 1 {
+r: recv 8b from 0
+}

@@ -1,0 +1,9 @@
+num_ranks 2
+rank 0 {
+send 8b to 1
+calc 100
+l: calc 5
+}
+rank 1 {
+recv 8b from 0
+}

@@ -1,0 +1,8 @@
+# Traces are test input byte for byte (some use CRLF on purpose): never convert line endings.
+traces/** -text
+# Scripts run in Linux/WSL, also from a Windows checkout.
+*.sh text eol=lf
+*.py text eol=lf
+*.c text eol=lf
+*.toml text eol=lf
+expected/** text eol=lf

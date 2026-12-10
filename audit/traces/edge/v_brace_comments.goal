@@ -1,0 +1,9 @@
+// header
+
+num_ranks 2 // two
+rank 0 { // zero
+l1: send 8b to 1
+} // end
+rank 1{
+r: recv 8b from 0
+}

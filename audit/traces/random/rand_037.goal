@@ -1,0 +1,182 @@
+num_ranks	3
+rank	0{
+l1:	recv 4b from 	 2 tag 65535
+l2: 	 send 1024 b to	0	tag 21
+l2 requires	l1
+l3:	calc	1048576
+l3 requires  l2
+calc  1
+l4: recv  3b from 0	tag	42
+l4 requires l2
+l4 requires  l3
+l4  requires l3
+l5: recv 162022 b from  2 tag 2
+l5 	 requires	l3
+l6:send 1b  to 2	tag  42
+l7: calc	5000
+l7 requires l4
+l8: send 32 b to 1 tag 	 2
+l8 requires  l6
+cpu: send 65535 b to 	 0	tag 65535
+l10: 	 send 3b to 0 tag 65535
+// a comment line
+l11:	recv	3 b 	 from 	 0  tag 65535
+l12: 	 recv	65535b	from 2  tag 3
+l12 requires  l10
+l12	requires  l6
+l13: 	 recv 65535b from 0 	 tag 65535
+
+l14:send  8 b to	1
+l14  irequires  l2
+l14 	 requires l4
+l15: send  3b 	 to 0 tag 42
+l15 irequires  l10
+l15 requires l2
+l16: calc  1048576
+l16 requires l1
+l16 	 requires  l3
+l17: send  4 b to  1 tag 2
+l17 requires	l14
+l18: send	32768 b to 2
+l19: calc	100	
+l19	requires l3
+l19 	 requires  l2
+l19	requires l18
+l20: send 4b  to  1 tag	1
+l21:recv  128b  from 	 1 tag 2
+
+l21 requires  l11
+l21 	 requires l6
+l21 	 requires  l11
+l22:  send 32768b	to 	 2 tag 42
+
+l22  irequires l10
+l22 requires  l6
+l23: send  253434 b to  2 tag 65535
+l23	irequires  l2
+send	4 b to	2  tag 2
+l24: recv 257996 b from 1	tag	3
+l24 	 irequires l4
+l25: send 128 b to	1 tag	42
+l25  requires l18
+l25 	 requires l15
+l25 requires 	 l10
+l26: calc 6004171
+l26 requires cpu
+l27: recv  4b from 2 tag  0
+l27  irequires l15
+l28: recv 3b from 1 	 tag 65535 
+// a comment line
+l28 irequires l20
+l28	requires l19
+l29: send 	 4b to 1 	 tag  77
+l30: 	 recv 82631b from 0 tag	21
+l31: 	 recv  208033b from 	 2	tag	1
+from: calc 	 1048576
+cpu33:  recv	2 b 	 from 1
+cpu33  requires l24
+cpu33 requires l22
+l34:  calc 5000
+l34 irequires  l2
+} // end
+rank  1{
+l1: send 3 b 	 to  0 tag 65535
+l2: recv 	 74903 b  from  2 tag 83
+l2 requires 	 l1
+l3: send 1b 	 to 	 1 	 tag	3
+l3 requires	l2
+l4:send 128 b 	 to 	 0	tag  2
+l4 requires 	 l2
+l5: recv  4 b from 0 tag	77
+l5 	 requires l2
+l6:recv	32 b 	 from	0 tag	2
+send	257996b	to 0  tag 3
+l7: send  2048b to 2 tag 42
+l7 requires l6
+l7 requires  l1
+l7 requires l5
+l8:	calc 0	
+l8 requires l7
+send	1b to 1 tag  0
+l9:  recv  4 b from  0 tag 1
+l10:	recv 4b from 	 0 tag 2
+l10	irequires l7
+l10 	 requires  l1
+l11:	send 	 2b to 0	tag  0
+l12:  recv 8b from 	 0
+l12  requires l10
+l13: 	 recv 128 b  from 0 tag 42
+l14:  recv 1b from 	 1	tag 3
+l14	requires l3
+recv 1 b	from  1
+l15: send 5 b 	 to 2	tag  4000000000
+l16: recv 2048 b  from 	 2 	 tag 81
+l17:	calc 5172957	
+l17	irequires l7
+l17 	 requires	l5
+}
+rank 	 2{
+l1: 	 calc 	 4237985
+l2: 	 calc 1048576 
+l3: recv 32768b from 0 	 tag 42
+l3 requires 	 l1
+l3 requires l2
+send 	 2048b to 	 1 tag 81
+
+l4:recv 71078b 	 from 1 tag 42
+l4 irequires l3
+l5: calc  1048576
+l5 	 requires l2
+l6:  recv 4b  from 0 tag 2
+l7:calc  0
+l7 	 irequires l4
+l7	requires	l2
+l7 requires l6
+l8: recv	32768b from 0 tag 0	
+from: recv 253434b 	 from 0 tag 65535
+l10:  recv	5b from  1	tag 4000000000
+// a comment line
+l10 requires l5
+l10 requires	l1
+l10 requires l2
+l11:calc  5000
+l12: calc 8842247
+l12	requires l11
+l13: send  65535 b  to  0 tag 	 3
+l13 	 requires 	 l6
+l13 requires  l12
+l13 irequires  l7
+l14: calc 5000
+l14  irequires l8
+l14 requires 	 l11
+l14 requires 	 l1
+l15: send 	 1b to 2 tag	2
+l15 requires 	 l10
+l15 requires  from
+l15 requires l3
+send  208033 b to  0 	 tag 	 1
+send  4b  to 0 tag 65535
+calc	100
+l16:  send  16 b	to  1	tag 83
+l17: recv 1b from 0 tag 42	
+l17  requires 	 l13
+l17 requires l8
+l17 	 requires 	 l10
+l18:send 4b	to 0 	 tag	0	
+l18 requires 	 l1
+irequires: calc	0
+irequires	requires  l10
+irequires requires l18
+l20: calc  6025743
+l21: 	 calc  8141910
+l22:calc  8707364
+l23: calc 	 100
+l23 irequires 	 l5
+l23  requires 	 l21
+l24: recv 1 b from 2 tag	2
+l24 irequires 	 l17
+l24  irequires	l5
+l25:  send 	 65536 b  to 	 0 tag	2
+// a comment line
+l26:calc 1048576
+}

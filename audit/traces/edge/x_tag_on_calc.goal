@@ -1,0 +1,8 @@
+num_ranks 2
+rank 0 {
+l1: calc 5 tag 1
+l2: send 8b to 1
+}
+rank 1 {
+r: recv 8b from 0
+}

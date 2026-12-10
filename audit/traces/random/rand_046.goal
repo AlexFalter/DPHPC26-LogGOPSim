@@ -1,0 +1,59 @@
+// generated trace 46
+num_ranks 3
+rank 0{
+l1: send 65536 b  to 1 tag  65535
+send 231253 b 	 to 0	tag 	 3
+l2: calc 1 cpu 	 0
+// a comment line
+num:	calc 	 1048576
+num requires l1
+num requires 	 l1
+num  requires 	 l2
+l4:  send 4 b to 1  tag	65535  cpu	0
+l4 	 irequires	l2
+l4  requires l1
+l5: 	 calc 1048576
+sendx:calc  0 cpu	1
+sendx requires l4
+l7: calc 	 100 	 cpu  0
+l7 irequires l2
+l8:	recv 231253 b from 0 tag  3
+l8 requires l5
+l9: 	 send 4b to 	 2 tag 3 	 cpu 1
+} // end
+
+rank 1 {
+l1: recv	4 b	from  0  cpu	1 tag 65535
+l2:	calc 0
+// a comment line
+l2 requires l1
+l2 	 requires  l1
+l3: 	 recv	65536 b	from 0 	 tag 	 65535 	 cpu 2
+l3 irequires l1
+l4:  send 4 b	to	2 	 tag 65535
+l4 requires l2
+l5:  calc 1	cpu  1
+}
+rank  2	{
+l1:calc 1 cpu	0
+l2: recv 	 4 b from  0	tag  3 cpu 2
+l3:  recv 4b 	 from  1 cpu  0 tag	65535
+l4: calc 100
+l4 	 requires l2
+l5: calc 1048576  cpu 1
+l5 requires l3
+l5 requires  l3
+l6:	calc 1048576
+l7:calc 1 cpu 2
+l7	irequires l1
+l7 requires	l6
+l8:calc 	 1048576 	 cpu 0
+l9: calc 0
+l9 	 irequires l8
+l9 requires  l6
+l10:  calc 5000 cpu 2
+l10 requires  l7
+l10  requires  l6
+l10 requires  l6
+calc 4693411 cpu	2
+} // end

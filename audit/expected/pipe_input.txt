@@ -1,0 +1,5 @@
+--read auto             rc=0  output identical to the file input
+--read parse-once       rc=0  output identical to the file input
+--read parse-each-pass  rc=1  no identical output  (txt2bin: The input is not a regular file, so it can be read only once; keep the parsed ranks in a temporary file instead (--read=parse-once))
+--read scan-cpu         rc=0  output identical to the file input
+--read scan-disk        rc=0  output identical to the file input

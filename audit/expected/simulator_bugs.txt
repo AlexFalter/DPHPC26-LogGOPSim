@@ -1,0 +1,87 @@
+== empty_rank
+  upstream   Host 0: 1500 Host 1: 0 Host 2: 5542
+  master     Host 0: 1500 Host 1: 0 Host 2: 5542
+  candidate  Host 0: 1500 Host 1: 0 Host 2: 5542
+  stable     Host 0: 1500 Host 1: 0 Host 2: 5542
+== h17_time_overflow
+  upstream   Host 0: 384
+  master     Host 0: 384
+  candidate  Host 0: 384
+  stable     Host 0: 384
+== h1_recv_wrong_cpu
+  upstream   Host 0: 5542 Host 1: 101542
+  master     Host 0: 5542 Host 1: 101542
+  candidate  Host 0: 5542 Host 1: 101542
+  stable     Host 0: 5542 Host 1: 101542
+== h24_sort_order
+  upstream   Host 0: 103350 Host 1: 9788 Host 2: 8194 Host 3: 99308 Host 4: 95314 Host 5: 90720 Host 6: 86472 Host 7: 81878 Host 8: 76684 Host 9: 70890 Host 10: 64496 Host 11: 56254 Host 12: 47460 Host 13: 38618 Host 14: 29224 Host 15: 19782
+  master     Host 0: 103350 Host 1: 9788 Host 2: 8194 Host 3: 99308 Host 4: 95314 Host 5: 90720 Host 6: 86472 Host 7: 81878 Host 8: 76684 Host 9: 70890 Host 10: 64496 Host 11: 56254 Host 12: 47460 Host 13: 38618 Host 14: 29224 Host 15: 19782
+  candidate  Host 0: 103350 Host 1: 9788 Host 2: 8194 Host 3: 99308 Host 4: 95314 Host 5: 90720 Host 6: 86472 Host 7: 81878 Host 8: 76684 Host 9: 70890 Host 10: 64496 Host 11: 56254 Host 12: 47460 Host 13: 38618 Host 14: 29224 Host 15: 19782
+  stable     Host 0: 99654 Host 1: 7594 Host 2: 9788 Host 3: 12582 Host 4: 15976 Host 5: 19970 Host 6: 25154 Host 7: 31212 Host 8: 37006 Host 9: 43400 Host 10: 50394 Host 11: 57988 Host 12: 66182 Host 13: 74976 Host 14: 85618 Host 15: 95612
+== h24_sort_order_reversed
+  upstream   Host 0: 98454 Host 1: 27030 Host 2: 29224 Host 3: 32018 Host 4: 35412 Host 5: 39424 Host 6: 44608 Host 7: 50648 Host 8: 56442 Host 9: 62836 Host 10: 69830 Host 11: 77424 Host 12: 85618 Host 13: 94412 Host 14: 15394 Host 15: 25388
+  master     Host 0: 98454 Host 1: 27030 Host 2: 29224 Host 3: 32018 Host 4: 35412 Host 5: 39424 Host 6: 44608 Host 7: 50648 Host 8: 56442 Host 9: 62836 Host 10: 69830 Host 11: 77424 Host 12: 85618 Host 13: 94412 Host 14: 15394 Host 15: 25388
+  candidate  Host 0: 98454 Host 1: 27030 Host 2: 29224 Host 3: 32018 Host 4: 35412 Host 5: 39424 Host 6: 44608 Host 7: 50648 Host 8: 56442 Host 9: 62836 Host 10: 69830 Host 11: 77424 Host 12: 85618 Host 13: 94412 Host 14: 15394 Host 15: 25388
+  stable     Host 0: 104756 Host 1: 100714 Host 2: 99120 Host 3: 95472 Host 4: 91478 Host 5: 86884 Host 6: 82636 Host 7: 78042 Host 8: 72848 Host 9: 67054 Host 10: 60660 Host 11: 52466 Host 12: 43624 Host 13: 34830 Host 14: 25388 Host 15: 15994
+== h24_sort_order_small
+  upstream   Host 0: 41048 Host 1: 7594 Host 2: 9788 Host 3: 12582 Host 4: 15976 Host 5: 19970 Host 6: 25154 Host 7: 31212 Host 8: 37006
+  master     Host 0: 41048 Host 1: 7594 Host 2: 9788 Host 3: 12582 Host 4: 15976 Host 5: 19970 Host 6: 25154 Host 7: 31212 Host 8: 37006
+  candidate  Host 0: 41048 Host 1: 7594 Host 2: 9788 Host 3: 12582 Host 4: 15976 Host 5: 19970 Host 6: 25154 Host 7: 31212 Host 8: 37006
+  stable     Host 0: 41048 Host 1: 7594 Host 2: 9788 Host 3: 12582 Host 4: 15976 Host 5: 19970 Host 6: 25154 Host 7: 31212 Host 8: 37006
+== h2_calc_only
+  upstream   Host 0: 5000
+  master     Host 0: 5000
+  candidate  Host 0: 5000
+  stable     Host 0: 5000
+== h2_dependent_in_past
+  upstream   Host 0: 1500 Host 1: 10000
+  master     Host 0: 1500 Host 1: 10000
+  candidate  Host 0: 1500 Host 1: 10000
+  stable     Host 0: 1500 Host 1: 10000
+== h3_rndv_wrong_cpu
+  upstream   Host 0: 50000 Host 1: 605494
+  master     Host 0: 50000 Host 1: 605494
+  candidate  Host 0: 50000 Host 1: 605494
+  stable     Host 0: 50000 Host 1: 605494
+== h4_one_byte
+  upstream   Host 0: 1500 Host 1: 5500
+  master     Host 0: 1500 Host 1: 5500
+  candidate  Host 0: 1500 Host 1: 5500
+  stable     Host 0: 1500 Host 1: 5500
+== h4_zero_byte
+  upstream   Host 0: 1500 Host 1: 5494
+  master     Host 0: 1500 Host 1: 5494
+  candidate  Host 0: 1500 Host 1: 5494
+  stable     Host 0: 1500 Host 1: 5494
+== h6_cycle
+  upstream   Host 0: 5000
+  master     Host 0: 5000
+  candidate  Host 0: 5000
+  stable     Host 0: 5000
+== h6_self_dep
+  upstream   Host 0: 10
+  master     Host 0: 10
+  candidate  Host 0: 10
+  stable     Host 0: 10
+== h7_truncation
+  upstream   Host 0: 4000 Host 1: 605494
+  master     Host 0: 4000 Host 1: 605494
+  candidate  Host 0: 4000 Host 1: 605494
+  stable     Host 0: 4000 Host 1: 605494
+== h8_tag_alias
+  upstream   Host 0: 1500 Host 1: 5542
+  master     Host 0: 1500 Host 1: 5542
+  candidate  Host 0: 1500 Host 1: 5542
+  stable     Host 0: 1500 Host 1: 5542
+== h8_tag_mismatch
+  upstream   unexpected queue on host 1 contains 1 elements!  src: 0, tag: 7 receive queue on host 1 contains 1 elements!  src: 0, tag: 5
+  master     unexpected queue on host 1 contains 1 elements!  src: 0, tag: 7 receive queue on host 1 contains 1 elements!  src: 0, tag: 5
+  candidate  unexpected queue on host 1 contains 1 elements!  src: 0, tag: 7 receive queue on host 1 contains 1 elements!  src: 0, tag: 5
+  stable     unexpected queue on host 1 contains 1 elements!  src: 0, tag: 7 receive queue on host 1 contains 1 elements!  src: 0, tag: 5
+== r_eager_big_recv_msg_first
+  upstream   Host 0: 100000 Host 1: 101542
+  master     Host 0: 1700 Host 1: 101542
+  candidate  Host 0: 1700 Host 1: 101542
+  stable     Host 0: 1700 Host 1: 101542
+h24_sort_order send order master  2 1 15 14 13 12 11 10 9 8 7 6 5 4 3
+h24_sort_order send order stable  1 2 3 4 5 6 7 8 9 10 11 12 13 14 15

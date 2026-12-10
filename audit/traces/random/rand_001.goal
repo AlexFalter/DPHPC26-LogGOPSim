@@ -1,0 +1,227 @@
+num_ranks 	 4
+rank	0 { // rank 0
+calc 100 priority  0	gpu_id 0 
+calc	100  gpu_id	18446744073709551615  priority 9223372036854775807
+l1: calc 	 100 priority	-9223372036854775808 gpu_id	1099511627776
+l2:send 8b to  3 gpu_id 	 7  priority 9223372036854775807	tag	65535
+calc	5000 priority 0 gpu_id 	 1099511627776
+l3: calc 1 gpu_id 0  priority 9223372036854775807
+l3 requires	l2
+l3 requires l1
+l3 requires l1
+calc 100  gpu_id  1099511627776  priority -9223372036854775808
+operation_with_a_long_name_4:	send 	 65536b to 2 	 tag	3 priority 9223372036854775807	gpu_id  18446744073709551615
+l5:	send	4096b to  3 tag	1  gpu_id 1099511627776 priority 0
+l5 irequires	l2
+l5 	 requires l3
+l5  irequires 	 l3
+l6: 	 calc 	 5000  priority  3 gpu_id	1099511627776	
+l6  requires	l2
+l6 	 requires 	 l5
+recv 1b	from 0	gpu_id  7  priority -5	tag	48
+l7:calc 	 0 	 gpu_id 7 	 priority  -9223372036854775808
+l7 requires 	 l1
+l7	requires operation_with_a_long_name_4
+l8: send	1 b to 	 0 priority 9223372036854775807 gpu_id 	 18446744073709551615  tag 48
+l8 requires	l3
+l8 requires l2
+l8	irequires 	 l1
+l9:recv	65536 b 	 from 2 gpu_id  1 tag	1 priority 	 0
+l10: recv 4096b 	 from 	 1	tag 	 4000000000 priority	-5 gpu_id  18446744073709551615
+l10 	 requires l7
+l11:  calc 100 gpu_id 18446744073709551615 priority	0 
+l11 requires l8
+l11 requires l10
+l12: calc 1  priority	-5	gpu_id  1
+send 512 b  to	1  tag 2 	 priority -9223372036854775808 gpu_id 0
+operation_with_a_long_name_13: calc 5000 gpu_id	0 priority	3
+l14: 	 send 	 280621 b to 3 priority 3	gpu_id	1 tag 94
+l14 requires 	 l9
+l15: send 1024 b to 0  gpu_id 7 tag 	 1 priority	9223372036854775807
+// a comment line
+l15  irequires 	 l11
+l16:recv 16384 b from 3 	 tag 70 gpu_id 	 7 priority -9223372036854775808
+l16	requires l14
+l17:calc 1 	 priority  3	gpu_id	1099511627776
+l17  irequires	l6
+l18: 	 calc 	 5000	gpu_id 0  priority -9223372036854775808
+l18 	 irequires operation_with_a_long_name_4
+l18  requires l11
+l19: recv 16b	from  3 priority 	 -9223372036854775808	gpu_id 	 18446744073709551615 tag 6
+l19 requires l18
+operation_with_a_long_name_20: 	 calc  1095934 	 priority	-9223372036854775808 gpu_id 1
+operation_with_a_long_name_20 requires l19
+operation_with_a_long_name_20 requires	l7
+operation_with_a_long_name_20 irequires  l14
+operation_with_a_long_name_21:calc 1751947  gpu_id  1 	 priority 9223372036854775807
+operation_with_a_long_name_21 	 requires	l14
+l22: 	 calc 100 gpu_id  18446744073709551615 priority 9223372036854775807
+// a comment line
+l22 	 requires l17
+calc	1  gpu_id	1099511627776	priority  9223372036854775807
+l23: 	 calc  5000 	 priority 	 0	gpu_id 1
+send 2 b to 	 2  gpu_id 0  priority  3
+l24:  recv 74749 b	from 1 	 gpu_id 7  priority -5  tag 1
+operation_with_a_long_name_25: recv  1024b from  0 priority -9223372036854775808  gpu_id	0 tag	1
+}
+rank 	 1{
+operation_with_a_long_name_1:recv 2 b 	 from  1  priority -5	tag  2 gpu_id 0
+l2: calc	0 priority  9223372036854775807 gpu_id 18446744073709551615
+l2  requires operation_with_a_long_name_1
+l3: calc  100 priority 0 gpu_id 7
+calc 	 100 gpu_id 7  priority 0
+l4: calc 1048576	priority 3	gpu_id 	 1099511627776
+l4 irequires 	 operation_with_a_long_name_1
+operation_with_a_long_name_5: send 2b	to 0  priority -9223372036854775808 gpu_id 1099511627776 tag	1
+operation_with_a_long_name_5	requires  l3
+l6:recv 3 b from 	 3 tag 42 gpu_id	7 priority -5 
+l6 irequires l2
+l6 requires operation_with_a_long_name_1
+l6 	 requires 	 l3
+l7:  recv	512 b  from 2	tag 2 priority	-9223372036854775808	gpu_id 18446744073709551615
+
+l7 requires  l3
+l7 requires 	 l2
+l8: recv  512 b 	 from 0	gpu_id 1099511627776 	 tag 2  priority 9223372036854775807
+l8	irequires l4
+l9:	recv  32768b 	 from	3 tag  64	gpu_id 	 1099511627776  priority -9223372036854775808
+l10: 	 calc	1048576	priority 9223372036854775807	gpu_id 0
+l10	requires l4
+l10 requires l2
+l10 	 requires l2
+l11:send  2 b to 1 	 gpu_id 0 	 tag	2	priority 9223372036854775807 
+l11 requires	l6
+l12: 	 calc 0 priority 3 gpu_id 	 1
+l12  requires	l4
+l12 requires l2
+l12  irequires l3
+l13: recv 128b	from 3  tag  98 	 gpu_id 	 18446744073709551615 	 priority 3
+l13 requires 	 l3
+l14:	calc	5000 gpu_id	1 priority  -5
+l14	requires l10
+l14  requires l4
+l14  requires l10
+l15:	calc 1048576 priority  -5 gpu_id 	 1099511627776
+l15	requires  l11
+l15  irequires 	 l9
+operation_with_a_long_name_16:	recv	141500 b from 1 	 gpu_id 7 priority 0 tag 53
+calc	100	priority	-5 gpu_id	1
+l17: calc 0 	 priority  -5  gpu_id  0
+operation_with_a_long_name_18: recv 65536b from 	 2  tag	2 priority 3	gpu_id 1
+l19: 	 send 1b 	 to 3 	 tag	42 priority 	 -9223372036854775808 gpu_id	0
+l19 	 irequires	l17
+l19 	 requires l9
+l19	requires  l7
+l20: calc  1 priority 	 -5  gpu_id  0
+
+l21: calc 1048576 	 priority 	 -5 gpu_id  7
+l21 requires l13
+l21	requires l12
+operation_with_a_long_name_22:calc 1048576 priority  9223372036854775807 gpu_id	0
+operation_with_a_long_name_22 	 requires l17
+l23:	send  2048b to	3 gpu_id	0	priority	9223372036854775807
+l23 requires	l13
+operation_with_a_long_name_24:  calc 1 priority -9223372036854775808	gpu_id 1099511627776
+operation_with_a_long_name_24	requires l15
+operation_with_a_long_name_24 requires l6
+l25:	send 4096 b to	0 	 tag 4000000000 	 gpu_id 18446744073709551615 priority  0
+l25 irequires	l14
+operation_with_a_long_name_26:  send 141500 b 	 to	1	tag 53	gpu_id 1 priority -9223372036854775808
+l27: recv 32b from 2	gpu_id	1099511627776 priority 	 -9223372036854775808
+l27 	 requires operation_with_a_long_name_24
+l27 requires operation_with_a_long_name_1
+irequires: calc	5000 priority -5  gpu_id 1099511627776
+operation_with_a_long_name_29:	calc	1  gpu_id 1099511627776 priority  0 
+operation_with_a_long_name_29 requires l27
+l30: send	2048 b  to 3	gpu_id  18446744073709551615	tag	2 priority 9223372036854775807
+l30 requires 	 l8
+l31: calc 5000 	 gpu_id 1 priority 3
+
+l31 requires l10
+l32: calc  2808228	gpu_id 0 priority -5
+l32 requires l19
+l32	requires  l13
+l32 requires operation_with_a_long_name_26
+operation_with_a_long_name_33: 	 recv 293571b 	 from  3	tag 90 	 priority 9223372036854775807 	 gpu_id 	 0
+}
+
+rank 2 {
+l1:recv 1 b from 3 gpu_id	1099511627776 priority	0 	 tag 	 2
+l2: recv 2b from 0  gpu_id 	 1 	 priority -5 
+
+l3: send 32b to  1 gpu_id	1099511627776 	 priority  9223372036854775807	
+operation_with_a_long_name_4: send 512b 	 to 1 tag 2 gpu_id 	 1 priority 0 
+l5: calc	100  gpu_id 1 	 priority 0
+l5  requires operation_with_a_long_name_4
+l5  requires operation_with_a_long_name_4
+l5 requires l2
+l6:calc 100  gpu_id  1099511627776 priority 0
+l6 requires	l2
+operation_with_a_long_name_7:  recv 4137b	from 3 priority -5  gpu_id 18446744073709551615 tag  0
+operation_with_a_long_name_7 irequires  l3
+operation_with_a_long_name_7 irequires 	 l5
+operation_with_a_long_name_7 	 requires l2
+l8:calc 	 9636098 gpu_id 1099511627776  priority 0
+l9: send 128b to 	 3 priority -5 gpu_id 18446744073709551615 tag	42
+l9  requires	operation_with_a_long_name_7
+l9 irequires l8
+operation_with_a_long_name_10: calc 1 priority -5 gpu_id  1
+operation_with_a_long_name_10 	 irequires 	 operation_with_a_long_name_4
+operation_with_a_long_name_10 requires	operation_with_a_long_name_4
+operation_with_a_long_name_10  requires	l1
+operation_with_a_long_name_11:calc 0  gpu_id 7	priority 3
+operation_with_a_long_name_11 irequires  operation_with_a_long_name_10
+operation_with_a_long_name_12:calc 0 priority -9223372036854775808 gpu_id 7
+
+operation_with_a_long_name_13: calc 100 priority 	 3 	 gpu_id	18446744073709551615
+operation_with_a_long_name_13	requires 	 l2
+l14:	recv 65536b 	 from 	 0 	 priority -5 tag	3	gpu_id  18446744073709551615
+l14	irequires 	 operation_with_a_long_name_7
+l15:send 65536 b  to 0 priority  0 gpu_id 1099511627776 tag 1
+l16: calc 	 0 gpu_id	1099511627776 priority  -9223372036854775808
+l17: send  65536 b	to	1	tag	2	gpu_id 7	priority -5
+l17	requires 	 operation_with_a_long_name_13
+l18:  calc 1 gpu_id 1099511627776 	 priority 3	
+l18	requires  l2
+l18 requires l16
+}
+rank 3{
+l1:recv  4096b from 	 0  gpu_id  7 tag	1 priority 3
+l2:send 128b  to 	 2 priority 	 9223372036854775807 gpu_id  1 
+l2 	 requires  l1
+l3:send 1b  to 2  tag 2	gpu_id 18446744073709551615	priority 0
+l3 requires	l2
+l3 	 requires  l2
+l3	irequires l1
+cpu: recv 8 b from 0 gpu_id 1099511627776 tag 65535  priority 	 -9223372036854775808
+cpu	requires l3
+l5: 	 recv 128 b from 2 tag	42 	 priority 0 gpu_id 1
+l5 irequires	l2
+l6:  recv 2048 b from	1	priority 9223372036854775807 gpu_id 1099511627776 tag 2
+// a comment line
+l7: send 3 b  to  1 tag 	 42 priority -5 	 gpu_id 7
+l8:  send 	 16 b	to	0 	 priority 0 gpu_id  18446744073709551615 tag 	 6
+operation_with_a_long_name_9:	calc 	 100  priority  -9223372036854775808	gpu_id  1
+// a comment line
+operation_with_a_long_name_9 irequires 	 l7
+l10: send 128 b 	 to	1 tag 98 priority 	 9223372036854775807 	 gpu_id 7
+operation_with_a_long_name_11:	recv  2048b	from	1 gpu_id	0 	 priority 	 9223372036854775807
+operation_with_a_long_name_11 	 requires l7
+operation_with_a_long_name_11 irequires	l8
+l12:	send 	 16384b 	 to	0	gpu_id  7 tag 70 priority  -9223372036854775808
+l12	irequires  l10
+l12 requires  l8
+l12 requires	l8
+l13: send	32768 b 	 to  1 	 priority	9223372036854775807	gpu_id  1099511627776  tag 	 64
+operation_with_a_long_name_14: send 293571b	to 1  tag  90 	 gpu_id	7 priority	9223372036854775807
+operation_with_a_long_name_14  irequires l13
+operation_with_a_long_name_14 	 requires	l1
+l15: recv	280621b  from	0 tag 94 gpu_id	7 priority 9223372036854775807
+l16: calc	360946 gpu_id 1099511627776	priority 3	
+l16 requires l7
+l17: 	 recv	1 b from 1 priority 3 tag  42 gpu_id 18446744073709551615
+l17 requires 	 l1
+l17 requires l10
+l17  requires  l13
+}
+

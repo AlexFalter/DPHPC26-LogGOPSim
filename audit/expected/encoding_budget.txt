@@ -1,0 +1,15 @@
+memory-limit 64M  threads 1    3385449 bytes  a dictionary for some fields
+memory-limit 64M  threads 2    3385449 bytes  a dictionary for some fields
+memory-limit 64M  threads 8    3385449 bytes  a dictionary for some fields
+memory-limit 16M  threads 1    3385449 bytes  a dictionary for some fields
+memory-limit 16M  threads 2    3385449 bytes  a dictionary for some fields
+memory-limit 16M  threads 8    4575448 bytes  offset only (same file as --encoding offset)
+memory-limit 4M   threads 1    3385449 bytes  a dictionary for some fields
+memory-limit 4M   threads 2    4575448 bytes  offset only (same file as --encoding offset)
+memory-limit 4M   threads 8    4575448 bytes  offset only (same file as --encoding offset)
+memory-limit 2M   threads 1    4575448 bytes  offset only (same file as --encoding offset)
+memory-limit 2M   threads 2    4575448 bytes  offset only (same file as --encoding offset)
+memory-limit 2M   threads 8    4575448 bytes  offset only (same file as --encoding offset)
+memory-limit 1M   threads 1    4575448 bytes  offset only (same file as --encoding offset)
+memory-limit 1M   threads 2    4575448 bytes  offset only (same file as --encoding offset)
+memory-limit 1M   threads 8    4575448 bytes  offset only (same file as --encoding offset)
