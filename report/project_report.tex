@@ -913,7 +913,7 @@ Total & 2,214 & 648 & 386 \\
 \end{center}
 
 \begin{itemize}
-\item \textbf{Memory.} Windows are a sixteenth of the limit, between 4\,KiB and 256\,MiB, as a window's lines and columns take about four times its text. The table and the open ranks' dependencies take a few tens of bytes per operation, about 100\,MB for a Llama rank of 1.4 million operations. The limit does not bound them; a rank too large for them would be too large to parse as well, since parsing a rank takes several times more.
+\item \textbf{Memory.} Windows are a sixteenth of the limit, as a window's lines and columns take about four times its text, but at most 16\,MiB: on the Mac, larger windows converted Llama and Grok no faster, while Grok's peak memory grew from 0.08\,GB with 4\,MiB windows to 0.74\,GB with 256\,MiB. The table and the open ranks' dependencies take a few tens of bytes per operation, about 100\,MB for a Llama rank of 1.4 million operations. The limit does not bound them; a rank too large for them would be too large to parse as well, since parsing a rank takes several times more.
 \item \textbf{Disk.} The temporary files hold only the columns, about two thirds of the text: 0.59\,GB for Llama's 0.95\,GB.
 \item \textbf{CPU only.} The windows run on CPU threads. A GPU would need each window copied to it, and the table carried from window to window.
 \item \textbf{When it fails.} Input the scan to disk does not read, including a full disk, is parsed once instead, as with the other scans.

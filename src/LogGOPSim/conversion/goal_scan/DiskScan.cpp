@@ -382,8 +382,8 @@ ScannedTrace scan_to_disk(const std::string& path, std::span<const FieldValueInf
     const auto text = mapped.get_text();
     // A window's lines and columns take about four times its text, so windows of a sixteenth of
     // the limit take a quarter of it, which leaves the rest to the open ranks' labels and
-    // dependencies. Windows beyond 256 MiB would not be faster.
-    const auto window_bytes = std::clamp<std::uint64_t>(memory_limit / 16, 4096, std::uint64_t{256} << 20);
+    // dependencies. Windows beyond 16 MiB were no faster on Llama or Grok, only larger.
+    const auto window_bytes = std::clamp<std::uint64_t>(memory_limit / 16, 4096, std::uint64_t{16} << 20);
     WindowReader reader(text, parameters, custom_names, threads, directory);
     for (std::uint64_t start = 0; start < text.size();) {
         const auto window = get_window(text, start, window_bytes);
