@@ -1,24 +1,19 @@
 // The scan to disk: the scan of GoalScan.cpp for inputs whose columns do not fit in memory. It
 // reads the text in windows on CPU threads and appends each window's columns to temporary files.
-// The labels cannot be resolved in a table of the whole trace, so they are resolved by sorting
-// instead (ExternalSort.hpp), which keeps the memory bounded and spills to disk when it must:
-//
-//  1. Each window yields a record per definition (a labelled operation: rank, label, line,
-//     operation) and per use (the dependent's or the prerequisite's label of a dependency line).
-//  2. Both sorted by rank and label, a single pass over them finds each use's operation, and
-//     checks that every label is defined once, on an earlier line.
-//  3. The resolved uses, sorted by dependency, pair each dependent with its prerequisite.
-//  4. These pairs, sorted by prerequisite, are the dependency lists in output order; sorted by
-//     dependent, they count each operation's dependencies.
-#include "conversion/ExternalSort.hpp"
+// Labels name operations of their own rank only, defined on earlier lines, so the labels are
+// resolved in a table of the ranks still open rather than of the whole trace, and each rank's
+// dependency lists are collected once its block closes.
 #include "conversion/goal_scan/GoalScan.hpp"
 #include "conversion/goal_scan/ScanInput.hpp"
 #include "conversion/goal_scan/cpu/CpuScanDevice.hpp"
 
 #include <algorithm>
+#include <atomic>
+#include <bit>
+#include <cstring>
 #include <exception>
 #include <limits>
-#include <tuple>
+#include <optional>
 #include <vector>
 
 namespace traceschema {
@@ -26,70 +21,110 @@ namespace {
 
 using namespace goal_scan;
 
-// A label as a number, 6 bits per character, none of which is 0, so that different labels give
-// different numbers.
-struct LabelKey {
-    std::uint64_t high = 0, low = 0;
-    auto operator<=>(const LabelKey&) const = default;
-};
-
-// 21 characters fill 126 of the 128 bits.
-constexpr std::uint32_t max_label_length = 21;
-
-std::uint64_t get_character_code(char c) {
-    if (c >= '0' && c <= '9') return 1 + static_cast<std::uint64_t>(c - '0');
-    if (c >= 'A' && c <= 'Z') return 11 + static_cast<std::uint64_t>(c - 'A');
-    if (c >= 'a' && c <= 'z') return 37 + static_cast<std::uint64_t>(c - 'a');
-    return 63; // '_', the only other character of a label.
+[[noreturn]] void fail_at(std::uint64_t line) {
+    throw std::runtime_error(describe_line(line));
 }
 
-LabelKey get_label_key(std::string_view text, ScannedLabel label) {
-    LabelKey key;
-    for (std::uint32_t i = 0; i < label.length; ++i) {
-        key.high = key.high << 6 | key.low >> 58;
-        key.low = key.low << 6 | get_character_code(text[label.start + i]);
+// Remembers the smallest of the values threads report, such as the first line that fails.
+class Smallest {
+public:
+    void report(std::uint64_t value) {
+        auto current = value_.load(std::memory_order_relaxed);
+        while (value < current && !value_.compare_exchange_weak(current, value, std::memory_order_relaxed)) {}
     }
-    return key;
-}
-
-// An operation with a label: "label: ..." on a line of a rank, the trace's operation-th.
-struct Definition {
-    std::uint32_t rank = 0;
-    LabelKey label;
-    std::uint64_t line = 0, operation = 0;
-    // A label defined twice: the later line comes second.
-    bool operator<(const Definition& other) const {
-        return std::tie(rank, label, line) < std::tie(other.rank, other.label, other.line);
+    [[nodiscard]] std::optional<std::uint64_t> get() const {
+        const auto value = value_.load(std::memory_order_relaxed);
+        return value == none ? std::nullopt : std::optional(value);
     }
+
+private:
+    static constexpr auto none = std::numeric_limits<std::uint64_t>::max();
+    std::atomic<std::uint64_t> value_{none};
 };
 
-// What a use of a label resolves: a dependency's dependent or prerequisite, and whether it is
-// irequires, so that the uses of a dependency sort next to each other, the dependent first.
-constexpr std::uint64_t make_use(std::uint64_t dependency, bool start, bool prerequisite) {
-    return dependency << 2 | std::uint64_t{start} << 1 | std::uint64_t{prerequisite};
-}
-
-// A label on a dependency line of a rank.
-struct Use {
-    std::uint32_t rank = 0;
-    LabelKey label;
-    std::uint64_t line = 0, use = 0;
-    bool operator<(const Use& other) const { return std::tie(rank, label) < std::tie(other.rank, other.label); }
+// An operation's label: where it is in the text, its length (0 for none), and its rank.
+struct Label {
+    std::uint64_t start = 0;
+    std::uint32_t length = 0, rank = 0;
 };
 
-struct ResolvedUse {
-    std::uint64_t use = 0, operation = 0;
-    bool operator<(const ResolvedUse& other) const { return use < other.use; }
-};
+// The labels of the operations from the first of a rank still open on, keyed by rank and label:
+// open addressing, at most half full, as the scan in memory keys its table. The table refers to
+// the labels in the text, which the scan maps whole.
+class LabelTable {
+public:
+    LabelTable(std::string_view text, int threads) : text_(text), threads_(threads) {}
 
-// An entry of the prerequisite's dependency lists: the finish dependents, then the start
-// dependents, each in input order.
-struct ListEntry {
-    std::uint64_t prerequisite = 0;
-    std::uint64_t start_and_dependency = 0; // Bit 63: irequires; below: the dependency.
-    std::uint64_t dependent = 0;
-    bool operator<(const ListEntry& other) const {
-        return std::tie(prerequisite, start_and_dependency) < std::tie(other.prerequisite, other.start_and_dependency);
+    // Enters the labels of the next operations; the operations before first_open belong to closed
+    // ranks, whose labels are no longer used. Returns the first operation that defines a label
+    // already defined in its rank, if any.
+    std::optional<std::uint64_t> insert(std::span<const Label> labels, std::uint64_t first_open) {
+        if (2 * (labels_.size() + labels.size()) > table_.size()) rebuild(first_open, labels.size());
+        const auto first = labels_.size();
+        labels_.insert(labels_.end(), labels.begin(), labels.end());
+        Smallest duplicate;
+#pragma omp parallel for schedule(static, 4096) num_threads(threads_)
+        for (std::size_t entry = first; entry < labels_.size(); ++entry)
+            if (const auto other = enter(entry)) duplicate.report(first_ + std::max<std::size_t>(entry, *other));
+        return duplicate.get();
+    }
+
+    // The operation with this label in its rank.
+    [[nodiscard]] std::optional<std::uint64_t> find(Label label) const {
+        if (table_.empty()) return std::nullopt;
+        for (auto slot = hash(label);; slot = (slot + 1) & mask()) {
+            const auto entry = table_[slot];
+            if (entry == 0) return std::nullopt;
+            if (same(labels_[entry - 1], label)) return first_ + entry - 1;
+        }
+    }
+
+private:
+    std::string_view text_;
+    int threads_;
+    std::uint64_t first_ = 0; // The operation of labels_[0].
+    std::vector<Label> labels_;
+    std::vector<std::uint32_t> table_; // Each slot 0, or 1 + an index into labels_.
+
+    [[nodiscard]] std::uint32_t mask() const { return static_cast<std::uint32_t>(table_.size() - 1); }
+
+    [[nodiscard]] std::uint32_t hash(Label label) const {
+        std::uint32_t hash = 2166136261u ^ label.rank * 16777619u; // FNV-1a, seeded with the rank.
+        for (std::uint32_t i = 0; i < label.length; ++i)
+            hash = (hash ^ static_cast<std::uint8_t>(text_[label.start + i])) * 16777619u;
+        return (hash ^ hash >> 15) & mask();
+    }
+    [[nodiscard]] bool same(Label a, Label b) const {
+        return a.rank == b.rank && a.length == b.length &&
+               std::memcmp(text_.data() + a.start, text_.data() + b.start, a.length) == 0;
+    }
+
+    // Enters labels_[entry], unless it has no label; returns the entry already holding it.
+    std::optional<std::size_t> enter(std::size_t entry) {
+        const auto label = labels_[entry];
+        if (label.length == 0) return std::nullopt;
+        for (auto slot = hash(label);; slot = (slot + 1) & mask()) {
+            std::uint32_t found = 0;
+            if (std::atomic_ref(table_[slot]).compare_exchange_strong(found, static_cast<std::uint32_t>(entry + 1),
+                                                                      std::memory_order_relaxed))
+                return std::nullopt;
+            if (same(labels_[found - 1], label)) return found - 1;
+        }
+    }
+
+    // Drops the closed ranks' labels and makes room for twice as many labels as stay and come,
+    // so that rebuilding costs at most as much as entering them.
+    void rebuild(std::uint64_t first_open, std::size_t incoming) {
+        std::vector<Label> open;
+        open.reserve(labels_.size() - (first_open - first_) + incoming);
+        open.assign(labels_.begin() + static_cast<std::ptrdiff_t>(first_open - first_), labels_.end());
+        labels_ = std::move(open);
+        first_ = first_open;
+        const auto size = std::bit_ceil(std::max<std::size_t>(4 * (labels_.size() + incoming), 16));
+        if (size > std::size_t{1} << 32) throw std::runtime_error("a rank has too many operations");
+        table_ = std::vector<std::uint32_t>(size);
+#pragma omp parallel for schedule(static, 4096) num_threads(threads_)
+        for (std::size_t entry = 0; entry < labels_.size(); ++entry) enter(entry);
     }
 };
 
@@ -99,29 +134,12 @@ class ColumnFile {
 public:
     explicit ColumnFile(const std::filesystem::path& directory) : file_(directory) {}
 
-    void append(std::span<const T> values) {
-        flush();
-        file_.append(std::as_bytes(values));
-    }
-    void push(T value) {
-        buffer_.push_back(value);
-        if (buffer_.size() == buffer_capacity) flush();
-    }
-    [[nodiscard]] PageArray<T> finish() {
-        flush();
-        return PageArray<T>::map(file_);
-    }
+    template<class Values>
+    void append(const Values& values) { file_.append(std::as_bytes(std::span<const T>(values))); }
+    [[nodiscard]] PageArray<T> finish() const { return PageArray<T>::map(file_); }
 
 private:
-    static constexpr std::size_t buffer_capacity = (std::size_t{1} << 20) / sizeof(T);
     TemporaryFile file_;
-    std::vector<T> buffer_;
-
-    void flush() {
-        if (buffer_.empty()) return;
-        file_.append(std::as_bytes(std::span(buffer_)));
-        buffer_.clear();
-    }
 };
 
 struct OperationColumns {
@@ -133,9 +151,14 @@ struct OperationColumns {
     ColumnFile<std::uint64_t> sizes, custom_values;
 };
 
-[[noreturn]] void fail_at(std::uint64_t line) {
-    throw std::runtime_error(describe_line(line));
-}
+// The dependency columns, by operation and, for dependents, by dependency.
+struct DependencyColumns {
+    explicit DependencyColumns(const std::filesystem::path& directory)
+        : dependency_counts(directory), finish_dependent_counts(directory), start_dependent_counts(directory),
+          first_dependents(directory), dependents(directory) {}
+    ColumnFile<std::uint32_t> dependency_counts, finish_dependent_counts, start_dependent_counts, first_dependents;
+    ColumnFile<std::uint32_t> dependents;
+};
 
 // The window from start: about window_bytes, ending after a line end unless the text ends first.
 std::string_view get_window(std::string_view text, std::uint64_t start, std::uint64_t window_bytes) {
@@ -146,45 +169,43 @@ std::string_view get_window(std::string_view text, std::uint64_t start, std::uin
     return text.substr(start, end == std::string_view::npos ? std::string_view::npos : end + 1 - start);
 }
 
-// What the windows yield: the operations' columns, in files, and the labels, in sorters.
-struct WindowResults {
-    WindowResults(const std::filesystem::path& directory, std::uint64_t sort_bytes, int threads)
-        : columns(directory), definitions(directory, sort_bytes, threads), uses(directory, sort_bytes, threads) {}
-    OperationColumns columns;
-    ExternalSorter<Definition> definitions;
-    ExternalSorter<Use> uses;
-};
-
-// Reads a text window by window, in order.
+// Reads a text window by window, in order, into the columns of a trace.
 class WindowReader {
 public:
     WindowReader(std::string_view text, const ScanParameters& parameters, const CustomFieldNames& custom_names,
-                 CpuScanDevice& device, WindowResults& results)
-        : parameters_(parameters), custom_names_(custom_names), device_(device), results_(results),
+                 int threads, const std::filesystem::path& directory)
+        : text_(text), parameters_(parameters), custom_names_(custom_names), threads_(threads), device_(threads),
           // num_ranks may declare as many ranks as the text has room for their lines.
-          indexer_(std::min<std::uint64_t>(text.size(), std::numeric_limits<std::uint32_t>::max())) {}
+          indexer_(std::min<std::uint64_t>(text.size(), std::numeric_limits<std::uint32_t>::max())),
+          operations_(directory), dependencies_(directory), labels_(text, threads) {}
 
     void read(std::string_view window);
-    // After the last window: the ranks.
-    [[nodiscard]] ScannedRanks finish() {
-        auto ranks = indexer_.finish();
-        if (!ranks) fail_at(lines_before_); // A declared rank is missing.
-        return std::move(*ranks);
-    }
+    // After the last window: the trace.
+    [[nodiscard]] ScannedTrace finish(std::span<const FieldValueInfo> custom_fields);
 
 private:
+    std::string_view text_;
     const ScanParameters& parameters_;
     const CustomFieldNames& custom_names_;
-    CpuScanDevice& device_;
-    WindowResults& results_;
+    int threads_;
+    CpuScanDevice device_;
     ScannedLineIndexer indexer_;
+    OperationColumns operations_;
+    DependencyColumns dependencies_;
+    LabelTable labels_;
     std::uint64_t lines_before_ = 0, operations_before_ = 0, dependencies_before_ = 0;
+    // The dependencies of the ranks not yet collected, from the first of them on: rank-local node
+    // indices, and 1 for irequires.
+    std::vector<std::uint32_t> pending_dependents_, pending_prerequisites_;
+    std::vector<std::uint8_t> pending_starts_;
+    std::uint32_t collected_ranks_ = 0;
+    std::vector<std::uint32_t> root_counts_;
 
     void read_operations(const ScanParameters& parameters, std::string_view window, const ScannedLineIndex& index);
     void read_dependencies(const ScanParameters& parameters, std::string_view window, const ScannedLineIndex& index);
-    [[nodiscard]] LabelKey get_key(std::string_view window, ScannedLabel label, std::uint32_t line) const {
-        if (label.length > max_label_length) fail_at(lines_before_ + line);
-        return get_label_key(window, label);
+    void collect_closed_ranks();
+    [[nodiscard]] std::uint64_t get_window_start(std::string_view window) const {
+        return static_cast<std::uint64_t>(window.data() - text_.data());
     }
 };
 
@@ -207,11 +228,13 @@ void WindowReader::read(std::string_view window) {
     parameters.operation_count = static_cast<std::uint32_t>(index->operation_lines.size());
     parameters.dependency_count = static_cast<std::uint32_t>(index->dependency_lines.size());
     parameters.num_ranks = indexer_.get_num_ranks();
+    if (root_counts_.empty()) root_counts_.resize(parameters.num_ranks);
     read_operations(parameters, window, *index);
     read_dependencies(parameters, window, *index);
     lines_before_ += line_count;
     operations_before_ += parameters.operation_count;
     dependencies_before_ += parameters.dependency_count;
+    collect_closed_ranks();
 }
 
 void WindowReader::read_operations(const ScanParameters& parameters, std::string_view window,
@@ -233,24 +256,24 @@ void WindowReader::read_operations(const ScanParameters& parameters, std::string
         .custom_values = host_array(custom_values),
     }, labels);
     if (failed_line != SCAN_NO_FAILURE) fail_at(lines_before_ + failed_line);
-    auto& columns = results_.columns;
-    columns.types.append(types);
-    columns.cpus.append(cpus);
-    columns.nics.append(nics);
-    columns.peers.append(peers);
-    columns.tags.append(tags);
-    columns.sizes.append(sizes);
-    columns.custom_values.append(custom_values);
+    operations_.types.append(types);
+    operations_.cpus.append(cpus);
+    operations_.nics.append(nics);
+    operations_.peers.append(peers);
+    operations_.tags.append(tags);
+    operations_.sizes.append(sizes);
+    operations_.custom_values.append(custom_values);
 
-    std::vector<Definition> definitions;
-    definitions.reserve(count);
-    for (std::uint32_t operation = 0; operation < count; ++operation) {
-        if (labels[operation].length == 0) continue;
-        const auto line = index.operation_lines[operation];
-        definitions.push_back({index.operation_ranks[operation], get_key(window, labels[operation], line),
-                               lines_before_ + line, operations_before_ + operation});
-    }
-    results_.definitions.push(definitions);
+    std::vector<Label> window_labels(count);
+    const auto start = get_window_start(window);
+#pragma omp parallel for schedule(static, 4096) num_threads(threads_)
+    for (std::size_t operation = 0; operation < count; ++operation)
+        window_labels[operation] = {start + labels[operation].start, labels[operation].length,
+                                    index.operation_ranks[operation]};
+    // The first rank not collected may have started in this window, or not yet.
+    const auto first_open = std::min(indexer_.get_first_operation(collected_ranks_), operations_before_);
+    const auto duplicate = labels_.insert(window_labels, first_open);
+    if (duplicate) fail_at(lines_before_ + index.operation_lines[*duplicate - operations_before_]);
 }
 
 void WindowReader::read_dependencies(const ScanParameters& parameters, std::string_view window,
@@ -258,129 +281,116 @@ void WindowReader::read_dependencies(const ScanParameters& parameters, std::stri
     const std::size_t count = parameters.dependency_count;
     std::vector<ScannedDependencyLine> lines(count);
     device_.read_dependency_lines(parameters, host_array(index.dependency_lines), lines);
-    std::vector<Use> uses(2 * count);
-    for (std::uint32_t dependency = 0; dependency < count; ++dependency) {
+    const auto pending = pending_dependents_.size();
+    pending_dependents_.resize(pending + count);
+    pending_prerequisites_.resize(pending + count);
+    pending_starts_.resize(pending + count);
+    const auto start = get_window_start(window);
+    const std::span operation_lines(index.operation_lines.data(), index.operation_lines.size());
+    Smallest failed_line;
+#pragma omp parallel for schedule(static, 4096) num_threads(threads_)
+    for (std::size_t dependency = 0; dependency < count; ++dependency) {
         const auto line = index.dependency_lines[dependency], rank = index.dependency_ranks[dependency];
-        const auto global_line = lines_before_ + line, global_dependency = dependencies_before_ + dependency;
         const auto& labels = lines[dependency];
-        uses[2 * dependency] = {rank, get_key(window, labels.dependent, line), global_line,
-                                make_use(global_dependency, labels.start, false)};
-        uses[2 * dependency + 1] = {rank, get_key(window, labels.prerequisite, line), global_line,
-                                    make_use(global_dependency, labels.start, true)};
-    }
-    results_.uses.push(uses);
-}
-
-// Finds the operation of each use; throws if a label is defined twice in a rank, or a use has
-// no definition on an earlier line.
-void resolve_uses(SortedRecords<Definition> definitions, SortedRecords<Use> uses, ExternalSorter<ResolvedUse>& resolved) {
-    const Definition* definition = definitions.next();
-    const auto next_definition = [&] {
-        const Definition* next = definitions.next();
-        if (next && next->rank == definition->rank && next->label == definition->label) fail_at(next->line);
-        definition = next;
-    };
-    for (const Use* use = uses.next(); use; use = uses.next()) {
-        while (definition && std::tie(definition->rank, definition->label) < std::tie(use->rank, use->label))
-            next_definition();
-        if (!definition || definition->rank != use->rank || definition->label != use->label ||
-            definition->line > use->line)
-            fail_at(use->line);
-        resolved.push({use->use, definition->operation});
-    }
-    while (definition) next_definition();
-}
-
-// The dependency lists in output order, and the dependents, by dependency.
-void pair_uses(SortedRecords<ResolvedUse> resolved, ExternalSorter<ListEntry>& entries,
-               ExternalSorter<std::uint64_t>& dependents) {
-    // Both uses of every dependency are resolved, the dependent's first.
-    for (const ResolvedUse* dependent = resolved.next(); dependent; dependent = resolved.next()) {
-        const ResolvedUse* prerequisite = resolved.next();
-        const bool start = (dependent->use & 2) != 0;
-        entries.push({prerequisite->operation, std::uint64_t{start} << 63 | dependent->use >> 2, dependent->operation});
-        dependents.push(dependent->operation);
-    }
-}
-
-// Fills the dependency counts and lists of trace, whose ranks and rank_first_operations are set,
-// from the list entries and the dependents, both sorted.
-void collect_lists(ScannedTrace& trace, SortedRecords<ListEntry> entries, SortedRecords<std::uint64_t> dependents,
-                   const std::filesystem::path& directory) {
-    ColumnFile<std::uint32_t> dependency_counts(directory), finish_counts(directory), start_counts(directory),
-        first_dependents(directory), lists(directory);
-    trace.rank_root_counts = PageArray<std::uint32_t>(trace.num_ranks);
-    const ListEntry* entry = entries.next();
-    const std::uint64_t* dependent = dependents.next();
-    for (std::uint32_t rank = 0; rank < trace.num_ranks; ++rank) {
-        const auto first_operation = trace.rank_first_operations[rank];
-        std::uint32_t next_entry = 0;
-        for (auto operation = first_operation; operation < trace.rank_first_operations[rank + 1]; ++operation) {
-            std::uint32_t dependency_count = 0;
-            for (; dependent && *dependent == operation; dependent = dependents.next()) ++dependency_count;
-            dependency_counts.push(dependency_count);
-            trace.rank_root_counts[rank] += dependency_count == 0;
-            std::uint32_t list_counts[2] = {0, 0}; // Finish and start dependents.
-            for (; entry && entry->prerequisite == operation; entry = entries.next()) {
-                lists.push(static_cast<std::uint32_t>(entry->dependent - first_operation));
-                ++list_counts[entry->start_and_dependency >> 63];
-            }
-            first_dependents.push(next_entry);
-            finish_counts.push(list_counts[0]);
-            start_counts.push(list_counts[1]);
-            next_entry += list_counts[0] + list_counts[1];
+        const auto dependent = labels_.find({start + labels.dependent.start, labels.dependent.length, rank});
+        const auto prerequisite = labels_.find({start + labels.prerequisite.start, labels.prerequisite.length, rank});
+        // Both labels must be defined on earlier lines.
+        const auto operations_before = operations_before_ + static_cast<std::uint64_t>(
+            std::ranges::lower_bound(operation_lines, line) - operation_lines.begin());
+        if (!dependent || !prerequisite || *dependent >= operations_before || *prerequisite >= operations_before) {
+            failed_line.report(lines_before_ + line);
+            continue;
         }
+        const auto first = indexer_.get_first_operation(rank);
+        pending_dependents_[pending + dependency] = static_cast<std::uint32_t>(*dependent - first);
+        pending_prerequisites_[pending + dependency] = static_cast<std::uint32_t>(*prerequisite - first);
+        pending_starts_[pending + dependency] = labels.start ? 1 : 0;
     }
-    trace.dependency_counts = dependency_counts.finish();
-    trace.finish_dependent_counts = finish_counts.finish();
-    trace.start_dependent_counts = start_counts.finish();
-    trace.first_dependents = first_dependents.finish();
-    trace.dependents = lists.finish();
+    if (const auto line = failed_line.get()) fail_at(*line);
+}
+
+// Collects the dependency lists of the ranks that closed since the last window.
+void WindowReader::collect_closed_ranks() {
+    const auto first_rank = collected_ranks_, last_rank = indexer_.get_closed_rank_count();
+    if (first_rank == last_rank) return;
+    const auto first_operation = indexer_.get_first_operation(first_rank);
+    const auto first_dependency = indexer_.get_first_dependency(first_rank);
+    const auto operation_count = indexer_.get_first_operation(last_rank) - first_operation;
+    const auto dependency_count = indexer_.get_first_dependency(last_rank) - first_dependency;
+    std::vector<std::uint32_t> dependency_counts(operation_count), finish_counts(operation_count),
+        start_counts(operation_count), first_dependents(operation_count), dependents(dependency_count);
+#pragma omp parallel for schedule(dynamic) num_threads(threads_)
+    for (auto rank = first_rank; rank < last_rank; ++rank) {
+        const auto operation = indexer_.get_first_operation(rank) - first_operation;
+        const auto node_count = indexer_.get_first_operation(rank + 1) - first_operation - operation;
+        const auto dependency = indexer_.get_first_dependency(rank) - first_dependency;
+        const auto rank_dependencies = indexer_.get_first_dependency(rank + 1) - first_dependency - dependency;
+        const auto nodes = [&](std::vector<std::uint32_t>& column) {
+            return std::span(column).subspan(operation, node_count);
+        };
+        const auto by_dependency = [&]<class T>(const std::vector<T>& column) {
+            return std::span(column).subspan(dependency, rank_dependencies);
+        };
+        root_counts_[rank] = collect_rank_lists(
+            by_dependency(pending_dependents_), by_dependency(pending_prerequisites_), by_dependency(pending_starts_),
+            {nodes(dependency_counts), nodes(finish_counts), nodes(start_counts), nodes(first_dependents),
+             std::span(dependents).subspan(dependency, rank_dependencies)});
+    }
+    dependencies_.dependency_counts.append(dependency_counts);
+    dependencies_.finish_dependent_counts.append(finish_counts);
+    dependencies_.start_dependent_counts.append(start_counts);
+    dependencies_.first_dependents.append(first_dependents);
+    dependencies_.dependents.append(dependents);
+    const auto collected = static_cast<std::ptrdiff_t>(dependency_count);
+    pending_dependents_.erase(pending_dependents_.begin(), pending_dependents_.begin() + collected);
+    pending_prerequisites_.erase(pending_prerequisites_.begin(), pending_prerequisites_.begin() + collected);
+    pending_starts_.erase(pending_starts_.begin(), pending_starts_.begin() + collected);
+    collected_ranks_ = last_rank;
+}
+
+ScannedTrace WindowReader::finish(std::span<const FieldValueInfo> custom_fields) {
+    auto ranks = indexer_.finish();
+    if (!ranks) fail_at(lines_before_); // A declared rank is missing.
+    ScannedTrace trace;
+    trace.custom_types = get_custom_types(custom_fields);
+    trace.num_ranks = ranks->num_ranks;
+    trace.rank_first_operations = std::move(ranks->rank_first_operations);
+    // Every rank's list entries are its dependencies, so its entries start where they do.
+    trace.rank_first_entries = std::move(ranks->rank_first_dependencies);
+    trace.rank_root_counts = PageArray<std::uint32_t>(trace.num_ranks);
+    std::ranges::copy(root_counts_, trace.rank_root_counts.data());
+    trace.types = operations_.types.finish();
+    trace.cpus = operations_.cpus.finish();
+    trace.nics = operations_.nics.finish();
+    trace.peers = operations_.peers.finish();
+    trace.tags = operations_.tags.finish();
+    trace.sizes = operations_.sizes.finish();
+    trace.custom_values = operations_.custom_values.finish();
+    trace.dependency_counts = dependencies_.dependency_counts.finish();
+    trace.finish_dependent_counts = dependencies_.finish_dependent_counts.finish();
+    trace.start_dependent_counts = dependencies_.start_dependent_counts.finish();
+    trace.first_dependents = dependencies_.first_dependents.finish();
+    trace.dependents = dependencies_.dependents.finish();
+    return trace;
 }
 
 ScannedTrace scan_to_disk(const std::string& path, std::span<const FieldValueInfo> custom_fields, int threads,
                           const std::filesystem::path& directory, std::uint64_t memory_limit) {
     ScanParameters parameters{};
     const auto custom_names = set_custom_fields(custom_fields, parameters);
-    CpuScanDevice device(threads);
     const MappedText mapped(path);
     const auto text = mapped.get_text();
-    // A window's lines, columns and labels take about four times its text, so windows of a
-    // sixteenth of the limit take a quarter of it, and the two sorters filled meanwhile half.
-    // Windows beyond 256 MiB would not be faster.
+    // A window's lines and columns take about four times its text, so windows of a sixteenth of
+    // the limit take a quarter of it, which leaves the rest to the open ranks' labels and
+    // dependencies. Windows beyond 256 MiB would not be faster.
     const auto window_bytes = std::clamp<std::uint64_t>(memory_limit / 16, 4096, std::uint64_t{256} << 20);
-    const auto sort_bytes = memory_limit / 4;
-
-    ScannedTrace trace;
-    trace.custom_types = get_custom_types(custom_fields);
-    WindowResults results(directory, sort_bytes, threads);
-    WindowReader reader(text, parameters, custom_names, device, results);
+    WindowReader reader(text, parameters, custom_names, threads, directory);
     for (std::uint64_t start = 0; start < text.size();) {
         const auto window = get_window(text, start, window_bytes);
         reader.read(window);
         start += window.size();
     }
-    auto ranks = reader.finish();
-    trace.num_ranks = ranks.num_ranks;
-    trace.rank_first_operations = std::move(ranks.rank_first_operations);
-    // Every rank's list entries are its dependencies, so its entries start where they do.
-    trace.rank_first_entries = std::move(ranks.rank_first_dependencies);
-    auto& columns = results.columns;
-    trace.types = columns.types.finish();
-    trace.cpus = columns.cpus.finish();
-    trace.nics = columns.nics.finish();
-    trace.peers = columns.peers.finish();
-    trace.tags = columns.tags.finish();
-    trace.sizes = columns.sizes.finish();
-    trace.custom_values = columns.custom_values.finish();
-
-    ExternalSorter<ResolvedUse> resolved(directory, sort_bytes, threads);
-    resolve_uses(results.definitions.sort(), results.uses.sort(), resolved);
-    ExternalSorter<ListEntry> entries(directory, sort_bytes, threads);
-    ExternalSorter<std::uint64_t> dependents(directory, sort_bytes, threads);
-    pair_uses(resolved.sort(), entries, dependents);
-    collect_lists(trace, entries.sort(), dependents.sort(), directory);
-    return trace;
+    return reader.finish(custom_fields);
 }
 
 } // namespace

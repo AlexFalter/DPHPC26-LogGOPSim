@@ -568,8 +568,8 @@ TEST_P(Scan, GivesUpBeyondItsMemoryLimit) {
     EXPECT_TRUE(fits) << fits.error().message;
 }
 
-// The scan to disk gives the same ranks however many windows and sorted runs its memory makes:
-// one window and no runs, windows of a few lines with runs of a few records, and in between.
+// The scan to disk gives the same ranks however many windows its memory makes: windows of a few
+// lines, across which ranks continue, one window, and in between.
 TEST(DiskScan, ReadsLikeTheParserWithAnyMemory) {
     const auto text = large_ranks(3, 2000);
     for (const std::uint64_t memory : {std::uint64_t{1}, std::uint64_t{1} << 16, std::uint64_t{1} << 30}) {
@@ -578,15 +578,25 @@ TEST(DiskScan, ReadsLikeTheParserWithAnyMemory) {
     }
 }
 
-// Labels are resolved as numbers of up to 21 characters; a longer label is left to the parser.
-TEST(DiskScan, ReadsLabelsOfUpTo21Characters) {
-    const std::string longest(21, 'z'), other = "Z_9" + std::string(18, 'z'), longer(22, 'z');
-    expect_scanned_like_parsed("num_ranks 1\nrank 0 {\n" + longest + ": calc 1 gpu_id 0 priority 0\n" + other +
-                                   ": calc 2 gpu_id 0 priority 0\n" + longest + " requires " + other + "\n}\n",
-                               ScanMethod::Disk);
+// Labels of any length resolve within their rank, also when their definition lies windows before
+// their use; a label defined twice in a rank, or used before its definition, is not read, windows
+// apart too.
+TEST(DiskScan, ResolvesLabelsWithinTheirRank) {
+    std::string filler;
+    for (int operation = 0; operation < 500; ++operation)
+        filler += "f" + std::to_string(operation) + ": calc 1 gpu_id 0 priority 0\n";
+    const std::string first(100, 'z'), second = "Z_9" + std::string(100, 'z');
+    const auto rank = [&](int number) {
+        return "rank " + std::to_string(number) + " {\n" + first + ": calc 1 gpu_id 0 priority 0\n" + filler + second +
+               ": calc 2 gpu_id 0 priority 0\n" + second + " requires " + first + "\n}\n";
+    };
+    expect_scanned_like_parsed("num_ranks 2\n" + rank(0) + rank(1), ScanMethod::Disk);
+    const auto filler_lines = 500;
     for (const auto& [text, line] : {
-             std::pair{"num_ranks 1\nrank 0 {\n" + longer + ": calc 1 gpu_id 0 priority 0\n}\n", 3},
-             std::pair{"num_ranks 1\nrank 0 {\na: calc 1 gpu_id 0 priority 0\na requires " + longer + "\n}\n", 4}}) {
+             std::pair{"num_ranks 1\nrank 0 {\na: calc 1 gpu_id 0 priority 0\n" + filler +
+                           "a: calc 1 gpu_id 0 priority 0\n}\n", 4 + filler_lines},
+             std::pair{"num_ranks 1\nrank 0 {\na: calc 1 gpu_id 0 priority 0\nb requires a\n" + filler +
+                           "b: calc 1 gpu_id 0 priority 0\n}\n", 4}}) {
         TestFile input(text);
         const auto scanned = scan(input.path(), custom_declarations(), ScanMethod::Disk, 2);
         ASSERT_FALSE(scanned);
@@ -637,8 +647,8 @@ TEST(RankSource, ScansOrParsesAutomatically) {
                                                  "as its columns did not fit in memory: its columns could need up to "))
         << too_large.describe();
 
-    TestFile long_label("num_ranks 1\nrank 0 {\nlabel_of_22_characters: calc 1 gpu_id 0 priority 0\n}\n");
-    RankSource unreadable(long_label.path(), fields, 2, false, directory, ScanRequest{.automatic = true}, 1);
+    TestFile two_on_a_line("num_ranks 2\nrank 0 {\n} rank 1 {\n}\n");
+    RankSource unreadable(two_on_a_line.path(), fields, 2, false, directory, ScanRequest{.automatic = true}, 1);
     testing::internal::CaptureStderr();
     EXPECT_EQ(run_analysis_passes(unreadable, fields, 2).size(), 2u);
     EXPECT_EQ(testing::internal::GetCapturedStderr(), "");

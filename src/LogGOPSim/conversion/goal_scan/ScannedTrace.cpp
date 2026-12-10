@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <vector>
 
 namespace traceschema {
 namespace {
@@ -100,6 +101,35 @@ ScannedRankView ScannedTrace::load(std::uint32_t rank) const {
     return ScannedRankView(*this, rank);
 }
 
+std::uint32_t collect_rank_lists(std::span<const std::uint32_t> dependents, std::span<const std::uint32_t> prerequisites,
+                                 std::span<const std::uint8_t> start_dependencies, const RankLists& lists) {
+    std::ranges::fill(lists.dependency_counts, 0);
+    std::ranges::fill(lists.finish_dependent_counts, 0);
+    std::ranges::fill(lists.start_dependent_counts, 0);
+    for (std::size_t dependency = 0; dependency < dependents.size(); ++dependency) {
+        ++lists.dependency_counts[dependents[dependency]];
+        ++(start_dependencies[dependency] ? lists.start_dependent_counts
+                                          : lists.finish_dependent_counts)[prerequisites[dependency]];
+    }
+    // Where each node's next entry goes; for the finish dependents, then for the start dependents.
+    std::vector<std::uint32_t> next_entries(lists.first_dependents.size());
+    std::uint32_t next = 0, root_count = 0;
+    for (std::size_t node = 0; node < next_entries.size(); ++node) {
+        lists.first_dependents[node] = next_entries[node] = next;
+        next += lists.finish_dependent_counts[node] + lists.start_dependent_counts[node];
+        root_count += lists.dependency_counts[node] == 0;
+    }
+    const auto place = [&](bool start) {
+        for (std::size_t dependency = 0; dependency < dependents.size(); ++dependency)
+            if ((start_dependencies[dependency] != 0) == start)
+                lists.dependents[next_entries[prerequisites[dependency]]++] = dependents[dependency];
+    };
+    place(false);
+    // The finish dependents end where the start dependents begin.
+    place(true);
+    return root_count;
+}
+
 void collect_dependency_lists(ScannedTrace& trace, const ScannedDependencies& dependencies,
                               std::span<const std::uint64_t> rank_first_dependencies) {
     const auto operation_count = trace.types.size();
@@ -112,34 +142,23 @@ void collect_dependency_lists(ScannedTrace& trace, const ScannedDependencies& de
     // Every rank's list entries are its dependencies, so its entries start where they do.
     trace.rank_first_entries = PageArray<std::uint64_t>(trace.num_ranks + std::size_t{1});
     std::ranges::copy(rank_first_dependencies, trace.rank_first_entries.data());
-    // Where each node's next entry goes; for the finish dependents, then for the start dependents.
-    PageArray<std::uint32_t> next_entries(operation_count);
     for (std::uint32_t rank = 0; rank < trace.num_ranks; ++rank) {
         const auto first_operation = trace.rank_first_operations[rank];
         const auto node_count = trace.get_node_count(rank);
-        const auto first_dependency = rank_first_dependencies[rank], last_dependency = rank_first_dependencies[rank + 1];
-        for (auto dependency = first_dependency; dependency < last_dependency; ++dependency) {
-            ++trace.dependency_counts[first_operation + dependencies.dependents[dependency]];
-            const auto prerequisite = first_operation + dependencies.prerequisites[dependency];
-            ++(dependencies.start_dependencies[dependency] ? trace.start_dependent_counts
-                                                           : trace.finish_dependent_counts)[prerequisite];
-        }
-        std::uint32_t next = 0;
-        for (auto operation = first_operation; operation < first_operation + node_count; ++operation) {
-            trace.first_dependents[operation] = next_entries[operation] = next;
-            next += trace.finish_dependent_counts[operation] + trace.start_dependent_counts[operation];
-            trace.rank_root_counts[rank] += trace.dependency_counts[operation] == 0;
-        }
-        const auto place = [&](bool start) {
-            for (auto dependency = first_dependency; dependency < last_dependency; ++dependency) {
-                if ((dependencies.start_dependencies[dependency] != 0) != start) continue;
-                const auto prerequisite = first_operation + dependencies.prerequisites[dependency];
-                trace.dependents[first_dependency + next_entries[prerequisite]++] = dependencies.dependents[dependency];
-            }
+        const auto first_dependency = rank_first_dependencies[rank];
+        const auto dependency_count = rank_first_dependencies[rank + 1] - first_dependency;
+        const auto nodes = [&](PageArray<std::uint32_t>& column) {
+            return std::span(column.data() + first_operation, node_count);
         };
-        place(false);
-        // The finish dependents end where the start dependents begin.
-        place(true);
+        const auto by_dependency = [&]<class T>(const PageArray<T>& column) {
+            return std::span(column.data() + first_dependency, dependency_count);
+        };
+        trace.rank_root_counts[rank] = collect_rank_lists(
+            by_dependency(dependencies.dependents), by_dependency(dependencies.prerequisites),
+            by_dependency(dependencies.start_dependencies),
+            {nodes(trace.dependency_counts), nodes(trace.finish_dependent_counts), nodes(trace.start_dependent_counts),
+             nodes(trace.first_dependents),
+             std::span(trace.dependents.data() + first_dependency, dependency_count)});
     }
 }
 

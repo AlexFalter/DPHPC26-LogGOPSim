@@ -61,6 +61,17 @@ public:
     [[nodiscard]] std::optional<ScannedRanks> finish();
     // The ranks that num_ranks declares; 0 before its line.
     [[nodiscard]] std::uint32_t get_num_ranks() const { return ranks_.num_ranks; }
+    // The ranks whose blocks have closed so far.
+    [[nodiscard]] std::uint32_t get_closed_rank_count() const { return rank_; }
+    // The index of a rank's first operation and dependency, for a rank that has started or is
+    // the next to; that of the next is where the closed ranks end.
+    [[nodiscard]] std::uint64_t get_first_operation(std::uint32_t rank) const {
+        return rank == rank_ && position_ != Position::InRank ? operation_count_ : ranks_.rank_first_operations[rank];
+    }
+    [[nodiscard]] std::uint64_t get_first_dependency(std::uint32_t rank) const {
+        return rank == rank_ && position_ != Position::InRank ? dependency_count_
+                                                              : ranks_.rank_first_dependencies[rank];
+    }
 
 private:
     enum class Position { BeforeNumRanks, BetweenRanks, InRank, AfterRanks };
@@ -119,6 +130,18 @@ struct ScannedDependencies {
     PageArray<std::uint32_t> dependents, prerequisites;
     PageArray<std::uint8_t> start_dependencies;
 };
+
+// Where collect_rank_lists puts one rank's dependency counts and lists: by node, and by
+// dependency, as ScannedTrace holds them.
+struct RankLists {
+    std::span<std::uint32_t> dependency_counts, finish_dependent_counts, start_dependent_counts, first_dependents;
+    std::span<std::uint32_t> dependents;
+};
+
+// Fills a rank's dependency counts and lists from its dependencies in input order (rank-local
+// node indices; start_dependencies 1 for irequires); returns its root count.
+std::uint32_t collect_rank_lists(std::span<const std::uint32_t> dependents, std::span<const std::uint32_t> prerequisites,
+                                 std::span<const std::uint8_t> start_dependencies, const RankLists& lists);
 
 // Fills the dependency counts and lists of trace, whose ranks and rank_first_operations are set,
 // from its dependencies; rank_first_dependencies: by rank, plus one past the last, the index of

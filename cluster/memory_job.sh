@@ -28,8 +28,8 @@ quietly() {
 
 quietly configure cmake -S src -B "$build" -DLOGGOPSIM_GPU_SCAN=OFF -DCMAKE_PREFIX_PATH="$environment" \
     -DTEST_PYTHON="$environment/bin/python"
-quietly build cmake --build "$build" --target txt2bin test_rank_source test_external_sort -j "$threads"
-ctest --test-dir "$build" -R "Scan|ScannedLines|RankSource|ExternalSort" --output-on-failure | tail -3
+quietly build cmake --build "$build" --target txt2bin test_rank_source -j "$threads"
+ctest --test-dir "$build" -R "Scan|ScannedLines|RankSource" --output-on-failure | tail -3
 
 temporary="/tmp/txt2bin-$SLURM_JOB_ID"
 mkdir -p "$temporary"
