@@ -642,7 +642,7 @@ A single rank with a large value range still determines that field's width for t
 
 Every pass needs every rank, but parsing the GOAL text dominates conversion time. \texttt{txt2bin -\allowbreak{}-\allowbreak{}read} chooses one of five ways to give the passes their ranks, shown below and each described in its own subsection: parse once and keep a temporary file (\texttt{parse-once}), parse in every pass (\texttt{parse-each-pass}), scan once into columns in memory on CPU threads or the GPU (\texttt{scan-cpu}, \texttt{scan-gpu}), or scan once into columns in temporary files (\texttt{scan-disk}). The default, \texttt{auto}, scans in memory on CPU threads, scans to disk when the columns would not fit in memory, and parses once when the scan cannot read the input (Section~\ref{sec:comparing-the-ways}). All produce byte-identical output; they differ only in time, memory and disk use.
 
-How much memory is too much is set by \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit}, by default a quarter of the physical memory. The same limit bounds the ranks being parsed (Section~\ref{sec:parsing-in-every-pass}), the scan to disk, and the values the dictionary pass collects.
+How much memory is too much is set by \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit}, by default a quarter of the physical memory. The same limit bounds the ranks being parsed (Section~\ref{sec:parsing-in-every-pass}), the windows of the scan to disk, and the values the dictionary pass collects.
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{diagrams/input-reading.tex}}
@@ -894,33 +894,32 @@ Total & 2,214 & 648 & 386 \\
 
 \subsubsection{Scanning to disk: \texttt{scan-disk}}\label{sec:scanning-to-disk}
 
-\keyidea{The disk scan reads windows of text, stores the columns in temporary files, and resolves labels by sorting. The memory budget controls the window size and sort buffers.}
+\keyidea{The disk scan reads the text in windows and appends their columns to temporary files. Its label table holds only the ranks still open, so its memory follows the window size and the largest rank, not the trace.}
 
 \textbf{Why.} The in-memory scan holds the columns of the whole trace. Formula~\ref{formula:scan-memory} estimates an upper bound of about twice the text size for Grok and 1.6 times for Llama. At Grok's line density, 1.1\,TB of text would need about 2\,TB of memory under that estimate. Parsing once holds one rank per thread. Traces with few ranks or ranks large enough to reduce parser concurrency can leave cores idle (Section~\ref{sec:parsing-in-every-pass}).
 
 \textbf{Windows.} The text is read in windows that end at a line end. On each window, steps 1--3 and 5 run as on the whole text, on all CPU threads. Step 4 walks the lines in order anyway, so it simply continues where the previous window stopped. Each window's columns are appended to temporary files, which the passes later read through memory mappings, as they read the temporary file of parsing once (Section~\ref{sec:parsing-once}). Only one window's lines are in memory at a time.
 
-\textbf{Labels by sorting.} Steps 6 and 7 need a table of every label in the trace, since a dependency may name a label from a much earlier window. Instead, each window lists its \emph{definitions}, the labelled operations, and its \emph{uses}, the two labels of each dependency line. Three rounds of sorting then do the table's work:
-\begin{enumerate}
-\item \textbf{Match.} Definitions and uses are both sorted by rank and label. Read side by side, each use then meets its definition. A label defined twice, or used without a definition on an earlier line, is found here too; such input is parsed instead.
-\item \textbf{Pair.} The resolved uses are sorted by dependency, so that each dependency's two uses lie next to each other: its dependent and its prerequisite.
-\item \textbf{Collect.} Sorted by prerequisite, the pairs are the dependency lists in the order the output stores them: each operation's finish dependents, then its start dependents, each in input order. Sorted by dependent, they give each operation's dependency count, and so the roots.
-\end{enumerate}
+\textbf{Labels of the open ranks.} Steps 6 and 7 build a table of every label in the trace, which would not fit in memory either. But a label only names an operation of its own rank, defined on an earlier line, so a rank's labels are no longer needed once its block closes. The disk scan therefore keeps a table of the ranks still open:
+\begin{itemize}
+\item \textbf{Insert and resolve.} Each window enters its labels as in step 6 and resolves its dependencies as in step 7, on all threads. A dependency may name a label from an earlier window: the table still holds it, and the label's text, which stays mapped, is read again to compare keys.
+\item \textbf{Collect.} When a rank's block closes, its dependency lists are built with the counting sort the view uses (``After the scan'') and appended to files, so the passes read finished lists.
+\item \textbf{Drop.} When the table fills, it is rebuilt with only the open ranks' labels, and with room for twice as many as stay. Rebuilding thus costs at most as much as entering the labels did.
+\end{itemize}
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{diagrams/disk-scan-labels.tex}}
-\par\nopagebreak\small\itshape Resolving the labels in the scan example. Operation 1 waits for operation 0 to finish, and operation 0 is a root.
+\par\nopagebreak\small\itshape The scan example read in windows of three lines. Line 4 names \texttt{l1}, entered in window 1; once rank 0 closes, its lists are written and its labels are no longer needed.
 \end{center}
 
 \begin{itemize}
-\item \textbf{Why sorting.} A table that does not fit in memory would be read at random positions, one disk access per lookup. A sort reads and writes its data in order, which disks do quickly.
-\item \textbf{The sorts.} Each sort collects records in a buffer. When it fills, threads sort the buffer in parts and append each part to a temporary file as a sorted run. The merge reads each run in order. A sort whose records fit in its buffer avoids writing a run to disk.
-\item \textbf{Labels as numbers.} A sorted record lies far from the text, so it carries its label rather than pointing into the text. Labels consist of 63 kinds of characters (letters, digits and the underscore), so each character fits in 6 bits, and a 128-bit number holds labels of up to 21 characters. Longer labels are parsed instead; generators write labels such as \texttt{l123456}.
-\item \textbf{Memory.} The budget sets each sort's buffer to a quarter of the limit and targets text windows a sixteenth of the limit, between 4\,KiB and 256\,MiB. Line density and the number of custom fields affect the memory per window. Rank indexes, sort bookkeeping and the later passes also need memory.
-\item \textbf{Disk.} Temporary files hold the columns and any spilled sorted runs. On the Mac, converting the recorded Llama trace with a 256\,MiB budget used about 1.4\,GiB of temporary space, roughly 1.5 times the text size.
-\item \textbf{CPU only.} The windows run on CPU threads. A GPU would need each window copied to it, and merging the sorted runs is serial in any case.
+\item \textbf{Memory.} Windows are a sixteenth of the limit, between 4\,KiB and 256\,MiB, as a window's lines and columns take about four times its text. The table and the open ranks' dependencies take a few tens of bytes per operation, about 100\,MB for a Llama rank of 1.4 million operations. The limit does not bound them; a rank too large for them would be too large to parse as well, since parsing a rank takes several times more.
+\item \textbf{Disk.} The temporary files hold only the columns, about two thirds of the text: 0.59\,GB for Llama's 0.95\,GB.
+\item \textbf{CPU only.} The windows run on CPU threads. A GPU would need each window copied to it, and the table carried from window to window.
 \item \textbf{When it fails.} Input the scan to disk does not read, including a full disk, is parsed once instead, as with the other scans.
 \end{itemize}
+
+\textbf{An earlier design sorted instead.} A first version of the disk scan resolved the labels by external sorting. It wrote a record for every label definition and every use. Three rounds of sorting then matched each use to its definition, paired each dependency's two operations, and put the pairs in list order. This bounded the memory for any rank. But each record carried its label as a 128-bit number, which limited labels to 21 characters. The sorts also cost time: on the cluster node of the measurements below, Llama took 8.85\,s with a 16\,GiB budget and 9.00\,s with 256\,MiB, against 5.10 and 5.06\,s with the table. At 256\,MiB it also peaked at 0.35\,GB, beyond the budget.
 
 \subsubsection{Comparing the ways}\label{sec:comparing-the-ways}
 
@@ -964,17 +963,23 @@ What the numbers show:
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
 \textbf{Trace} & \textbf{Budget} & \textbf{Auto scans to} & s & GB & s & GB & s & GB \\
 \midrule
-Llama & 16\,GiB & memory & 4.38 & 0.86 & 8.85 & 1.11 & 8.19 & 2.17 \\
-Llama & 1\,GiB & disk & 8.43 & 0.77 & -- & -- & 18.39 & 0.58 \\
-Llama & 256\,MiB & disk & 9.00 & 0.35 & -- & -- & 18.76 & 0.61 \\
-Grok, 32 ranks & 16\,GiB & memory & 2.11 & 0.32 & 4.06 & 1.26 & 3.13 & 0.12 \\
-Grok, 32 ranks & 256\,MiB & disk & 4.51 & 0.38 & -- & -- & 3.06 & 0.12 \\
+Llama & 16\,GiB & memory & 4.86 & 0.86 & 5.10 & 0.37 & 8.35 & 2.17 \\
+Llama & 1\,GiB & disk & 5.30 & 0.23 & -- & -- & 18.22 & 0.57 \\
+Llama & 256\,MiB & disk & 5.06 & 0.17 & -- & -- & 17.99 & 0.58 \\
+Grok, 32 ranks & 16\,GiB & memory & 2.09 & 0.32 & 2.60 & 0.52 & 3.19 & 0.12 \\
+Grok, 32 ranks & 256\,MiB & disk & 2.35 & 0.09 & -- & -- & 3.05 & 0.12 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{samepage}
 
-At 1\,GiB and below, parsing Llama ran on a single thread and took about twice as long as the disk scan. With Grok's smaller ranks, parsing once used less memory at every budget and was faster than the disk scan. At a 256\,MiB budget both disk scans exceeded that budget in peak anonymous memory. The budget sizes buffers and limits concurrency, and the process also needs memory for the work outside those buffers. A larger Grok trace with 256 ranks failed validation because it contains message tags outside the supported 32-bit range.
+What the numbers show:
+\begin{itemize}
+\item \textbf{The disk scan costs little time.} Forced on traces that fit in memory, it took 5\,\% longer than the scan in memory on Llama and 24\,\% longer on Grok. On the Mac, writing the columns to files took most of the extra time.
+\item \textbf{It beats parsing at every budget.} At 1\,GiB and below, parsing Llama ran on a single thread and took 3.4 to 3.6 times as long as the disk scan. Grok's ranks are small, so it parses on all threads, but the disk scan still took 23\,\% less time.
+\item \textbf{It stays within small budgets.} At 256\,MiB both disk scans peaked below the budget, at 0.17\,GB for Llama and 0.09\,GB for Grok. With large budgets it uses large windows, and so more memory.
+\end{itemize}
+Two larger traces, Grok with 256 ranks (8.4\,GB) and Llama 7B with 128 ranks (7.8\,GB), could not be converted at all: they contain message tags beyond the 32-bit range that the converter supports (Section~\ref{sec:limitations-and-future-work}).
 
 \textbf{Choosing the default.} The default, \texttt{-\allowbreak{}-\allowbreak{}read auto}, scans in memory on CPU threads, and falls back step by step only when it must:
 
@@ -1888,7 +1893,7 @@ The study above covers decoding on one laptop. The full benchmarking study is st
 \section{Limitations and future work}
 \label{sec:limitations-and-future-work}
 
-\textbf{Cheaper conversion.} The scan in memory is the fastest way to read the input; beyond the memory limit, the scan to disk takes over, and its sorts cost most of its extra time (Section~\ref{sec:comparing-the-ways}). Most ranks are far smaller than the memory, so resolving the labels rank by rank in a table, and sorting only the ranks too large for one, would avoid most of that cost. Parsing a rank remains sequential, so when parsing, a trace with fewer ranks than cores is bound by its largest rank (2.1 of Llama's 2.7\,s when parsing once). Section~\ref{sec:conversion-time} lists the remaining smaller gains.
+\textbf{Cheaper conversion.} The scan in memory is the fastest way to read the input; beyond the memory limit, the scan to disk takes over, and writing its columns to files costs most of its extra time (Section~\ref{sec:comparing-the-ways}). Parsing a rank remains sequential, so when parsing, a trace with fewer ranks than cores is bound by its largest rank (2.1 of Llama's 2.7\,s when parsing once). Section~\ref{sec:conversion-time} lists the remaining smaller gains.
 
 \textbf{Memory beyond the scan.} The writing pass packs whole ranks in memory before writing them. Writing node ranges at their final file offsets could reduce this cost. The format and converter use 32-bit counts and indices within a rank. The default budget is a quarter of the machine's physical memory. A cluster job can use \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit} to account for a smaller allocation.
 
