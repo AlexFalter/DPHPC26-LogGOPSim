@@ -926,7 +926,7 @@ Total & 2,214 & 648 & 386 \\
 \item \textbf{When it fails.} Input the scan to disk does not read, including a full disk, is parsed once instead, as with the other scans.
 \end{itemize}
 
-\textbf{An earlier design sorted instead.} A first version of the disk scan resolved the labels by external sorting. It wrote a record for every label definition and every use. Three rounds of sorting then matched each use to its definition, paired each dependency's two operations, and put the pairs in list order. This bounded the memory for any rank. But each record carried its label as a 128-bit number, which limited labels to 21 characters. The sorts also cost time: on the cluster node of the measurements below, Llama took 8.85\,s with a 16\,GiB budget and 9.00\,s with 256\,MiB, against 5.10 and 5.06\,s with the table. At 256\,MiB it also peaked at 0.35\,GB, beyond the budget.
+\textbf{An earlier design sorted instead.} A first version of the disk scan resolved the labels by external sorting. It wrote a record for every label definition and every use. Three rounds of sorting then matched each use to its definition, paired each dependency's two operations, and put the pairs in list order. This bounded the memory for any rank. But each record carried its label as a 128-bit number, which limited labels to 21 characters. The sorts also cost time: on the cluster node of the measurements below, Llama took 8.85\,s with a 16\,GiB budget and 9.00\,s with 256\,MiB, against 5.25 and 5.45\,s with the table. At 256\,MiB it also peaked at 0.35\,GB, beyond the budget.
 
 \subsubsection{Comparing the ways}\label{sec:comparing-the-ways}
 
@@ -970,11 +970,11 @@ What the numbers show:
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
 \textbf{Trace} & \textbf{Budget} & \textbf{Auto scans to} & s & GB & s & GB & s & GB \\
 \midrule
-Llama & 16\,GiB & memory & 4.86 & 0.86 & 5.10 & 0.37 & 8.35 & 2.17 \\
-Llama & 1\,GiB & disk & 5.30 & 0.23 & -- & -- & 18.22 & 0.57 \\
-Llama & 256\,MiB & disk & 5.06 & 0.17 & -- & -- & 17.99 & 0.58 \\
-Grok, 32 ranks & 16\,GiB & memory & 2.09 & 0.32 & 2.60 & 0.52 & 3.19 & 0.12 \\
-Grok, 32 ranks & 256\,MiB & disk & 2.35 & 0.09 & -- & -- & 3.05 & 0.12 \\
+Llama & 16\,GiB & memory & 4.46 & 0.86 & 5.25 & 0.19 & 7.90 & 2.17 \\
+Llama & 1\,GiB & disk & 5.47 & 0.19 & -- & -- & 17.39 & 0.58 \\
+Llama & 256\,MiB & disk & 5.45 & 0.17 & -- & -- & 18.06 & 0.58 \\
+Grok, 32 ranks & 16\,GiB & memory & 1.96 & 0.32 & 2.32 & 0.09 & 3.18 & 0.12 \\
+Grok, 32 ranks & 256\,MiB & disk & 2.34 & 0.09 & -- & -- & 3.10 & 0.12 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -982,9 +982,9 @@ Grok, 32 ranks & 256\,MiB & disk & 2.35 & 0.09 & -- & -- & 3.05 & 0.12 \\
 
 What the numbers show:
 \begin{itemize}
-\item \textbf{The disk scan costs little time.} Forced on traces that fit in memory, it took 5\,\% longer than the scan in memory on Llama and 24\,\% longer on Grok. On the Mac, writing the columns to files took most of the extra time.
-\item \textbf{It beats parsing at every budget.} At 1\,GiB and below, parsing Llama ran on a single thread and took 3.4 to 3.6 times as long as the disk scan. Grok's ranks are small, so it parses on all threads, but the disk scan still took 23\,\% less time.
-\item \textbf{It stays within small budgets.} At 256\,MiB both disk scans peaked below the budget, at 0.17\,GB for Llama and 0.09\,GB for Grok. With large budgets it uses large windows, and so more memory.
+\item \textbf{The disk scan costs little time.} Forced on traces that fit in memory, it took 18\,\% longer than the scan in memory on both traces. On the Mac, writing the columns to files took most of the extra time.
+\item \textbf{It beats parsing at every budget.} At 1\,GiB and below, parsing Llama ran on a single thread and took 3.2 to 3.3 times as long as the disk scan. Grok's ranks are small, so it parses on all threads, but the disk scan still took 25\,\% less time.
+\item \textbf{It needs little memory at any budget.} Its windows are at most 16\,MiB, so it peaked at 0.17 to 0.19\,GB for Llama and 0.09\,GB for Grok, within even the 256\,MiB budget, and below parsing once on both traces.
 \end{itemize}
 Two larger traces, Grok with 256 ranks (8.4\,GB) and Llama 7B with 128 ranks (7.8\,GB), could not be converted at all: they contain message tags beyond the 32-bit range that the converter supports (Section~\ref{sec:limitations-and-future-work}).
 
