@@ -288,7 +288,7 @@ Sizing each field to its largest value already avoids the legacy format's fixed 
 \subsubsection{Offset encoding}
 \label{sec:offset-encoding}
 
-A field is stored as its distance from its smallest observed value, the \emph{base}, which the header stores once. The reader adds the base back:
+A field is stored as its distance from its smallest observed value, the \emph{base}, which the header stores once (also known as frame-of-reference encoding). The reader adds the base back:
 
 \begin{center}
 \resizebox{0.8\linewidth}{!}{\input{diagrams/offset-encoding.tex}}
@@ -340,7 +340,8 @@ Offset encoding wastes bits when a field has few distinct values spread over a w
 Some fields only identify things: for message tags or communicator and stream IDs, only whether two values are equal matters, not the numbers themselves. Renumbering stores the same index as a dictionary, \(0, 1, 2, \dots\) in the order of the sorted values, but no list: readers see the index as the value.
 \begin{itemize}
 \item Equality and order survive, so tag matching and grouping by ID behave as before.
-\item The original numbers are lost, so renumbering is never chosen automatically, and only fields that are never used as numbers may use it.
+\item The original numbers are lost, so only fields that are never used as numbers may use it, and plain \texttt{auto} never chooses it.
+\item \textbf{\texttt{auto-renumber}} chooses between offset and renumbering for such a field. With no list in the header, renumbering pays whenever the index needs fewer bits than the offset, \(\operatorname{bitlen}(d - 1 + a) < w_{\mathrm{off}}\), however many values are distinct. It is set per field in the configuration file, where the user knows that the field is only compared.
 \end{itemize}
 
 \hypertarget{which-fields}{}
@@ -419,24 +420,24 @@ A field that loses even with the optimistic count uses offset encoding at no fur
 \par\nopagebreak\small\itshape How \texttt{auto} chooses a field's encoding. Only candidates cost a second pass and memory for their values.
 \end{center}
 
-\textbf{The memory budget.} Collecting exact values is the only step whose memory grows with the number of distinct values, which can be one per node. It is therefore capped: all candidates together may use the memory limit, \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit}, by default a quarter of the physical memory (Section~\ref{sec:reading-the-input}). The limit is shared evenly by the threads and the candidate fields, and each value costs about 64 bytes in a hash set.
+\textbf{The memory budget.} Collecting exact values is the only step whose memory grows with the number of distinct values, which can be one per node. It is therefore capped: all fields that collect values together may use the memory limit, \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit}, by default a quarter of the physical memory (Section~\ref{sec:reading-the-input}). These are the candidates and the fields set to dictionary or renumber, which collect their values in every pass. The limit is shared evenly by the threads and these fields. Each thread appends a field's values to a vector and sorts and deduplicates it whenever it is full, so the vector holds at most twice the distinct values: 16 bytes per value.
 
 \begin{formula}[Collection limit]
 \label{formula:collection-limit}
-With \(T\) threads and \(C\) candidate fields, each field collects at most
+With \(T\) threads and \(C\) fields collecting values in a pass, each field collects at most
 \[
-  L = \frac{\text{memory limit}}{64\,\text{B} \cdot T \cdot C}
+  L = \frac{\text{memory limit}}{16\,\text{B} \cdot T \cdot C}
 \]
 distinct values, in each thread's set and in the merged set.
 \end{formula}
 
 For example, on our laptop (18\,GiB, 12 threads) with three candidates:
 \[
-  L = \frac{18\,\text{GiB} / 4}{64\,\text{B} \cdot 12 \cdot 3} = \frac{4.5\,\text{GiB}}{2{,}304\,\text{B}} = 2{,}097{,}152 \text{ values per field.}
+  L = \frac{18\,\text{GiB} / 4}{16\,\text{B} \cdot 12 \cdot 3} = \frac{4.5\,\text{GiB}}{576\,\text{B}} = 8{,}388{,}608 \text{ values per field.}
 \]
 \begin{itemize}
 \item \textbf{Within the budget}, the exact count decides with Formula~\ref{formula:dictionary-pays}. About two million values is far more than the fields where a dictionary wins in practice: Llama's message sizes have 2,961.
-\item \textbf{Over the budget}, a field stops collecting and uses offset encoding, even if a dictionary might have been smaller; the schema report names it.
+\item \textbf{Over the budget}, a field stops collecting and uses offset encoding, even if a dictionary might have been smaller; the schema report names it. This also holds for a field set to dictionary or renumber: offset stores every value, so whatever the simulator relies on still holds.
 \item \textbf{Without candidates}, the converter skips the second pass and needs none of this memory.
 \end{itemize}
 Within this memory, each field thus costs at most what either encoding alone would.
@@ -467,7 +468,7 @@ ATLAHS Llama recording & 116.8 & 102.1 & 94.1 & 94.1 \\
 \item \textbf{\texttt{auto} is never larger than offset encoding alone}, while forcing dictionaries everywhere enlarges files whose fields take nearly every value of their range.
 \item \textbf{sparse\_64k:} its sizes are 16 powers of two up to \(2^{40}\), and its tags, CPUs and NICs take few values. Records shrink from 15 to 5 bytes and the file by 39\%.
 \item \textbf{Llama:} dictionaries for the message sizes (2,961 values), the finish-dependents counts and the communicator IDs shrink records from 17 to 13 bytes and the file by 19\%. The second pass takes 0.4\,s of the 3.2\,s conversion on four threads.
-\item \textbf{Renumbering} pays where identifiers are large arbitrary numbers, as the synthetic communicator, sequence and chunk IDs of atlahs\_64k: its records shrink from 25 to 13 bytes. The recorded Llama IDs are already small, so renumbering gains nothing there.
+\item \textbf{Renumbering} pays where identifiers are large arbitrary numbers, as the synthetic communicator, sequence and chunk IDs of atlahs\_64k: its records shrink from 25 to 13 bytes. The recorded Llama IDs are already small, so renumbering gains nothing there. On 4 million operations whose custom field holds distinct random 40-bit IDs, \texttt{auto-renumber} renumbers it (22 instead of 40 bits), shrinking the file from 58.0 to 46.0\,MB, while conversion takes 0.66 instead of 0.57\,s. Of the eight ATLAHS fields, only the five message-identity fields may be renumbered, as htsim only compares them; it uses the GPU and stream IDs as indices.
 \end{itemize}
 
 \hypertarget{configuration-and-command-line}{}
@@ -545,9 +546,9 @@ Step by step, for every field:
 
 \textbf{Pass 1: statistics.} Each thread reads its share of the ranks and keeps, per field, the smallest and largest value and whether the wildcard ANY occurs. For \texttt{auto} fields it also adds every value to the field's sketch; for fields declared as dictionary or renumbered, it keeps the values themselves. Per rank, it counts nodes, roots and edges. At the end, the threads' results are merged: ranges by comparison, ANY by \emph{or}, sketches by register maximum.
 
-\textbf{Between passes.} For each \texttt{auto} field, the converter applies Formula~\ref{formula:dictionary-pays} to the optimistic count. If a dictionary may win, the field becomes a candidate; otherwise it uses offset encoding. Without candidates, pass 2 is skipped.
+\textbf{Between passes.} For each \texttt{auto} field, the converter applies Formula~\ref{formula:dictionary-pays} to the optimistic count, and for each \texttt{auto-renumber} field the narrower-index rule of Section~\ref{sec:renumbering}. If indices may win, the field becomes a candidate; otherwise it uses offset encoding. Without candidates, pass 2 is skipped.
 
-\textbf{Pass 2: dictionaries.} Each thread collects the exact values of every candidate in a hash set. The sets are merged, and the exact count decides between dictionary and offset encoding. The pass also repeats the statistics of pass 1, which come out the same.
+\textbf{Pass 2: dictionaries.} Each thread collects the exact values of every candidate. The threads' sorted values are merged, and the exact count decides between indices and offset encoding. The pass also repeats the statistics of pass 1, which come out the same.
 
 \textbf{Layout.} The converter now fixes each field's encoding, base, width and bit position, the record size and the width of node indices, and writes them to the header.
 
@@ -566,7 +567,7 @@ Rules that hold across the passes:
 \textbf{Memory.} Besides the ranks the threads are working on, each pass keeps:
 \begin{itemize}
 \item \textbf{pass 1:} per thread and field, a range, plus a 4\,KiB sketch for each \texttt{auto} field;
-\item \textbf{pass 2:} per thread and candidate, a hash set of its values, limited to a quarter of the memory in total (Formula~\ref{formula:collection-limit});
+\item \textbf{pass 2:} per thread and candidate, its values at 16 bytes each, limited to the memory limit in total (Formula~\ref{formula:collection-limit});
 \item \textbf{pass 3:} packed ranks waiting for their turn, and 20 bytes per rank for the rank table.
 \end{itemize}
 
@@ -584,7 +585,7 @@ A single rank with a large value range still determines that field's width for t
 \item \textbf{Many tiny ranks.} sparse\_64k has 65,536 ranks of a few operations, and handing out each one separately costs more than processing it.
 \end{itemize}
 
-\textbf{What a task is.} A task is the piece of work a thread takes at once: a run of consecutive nodes, in rank order, of about 32,768 nodes. The thread does the pass's work on all of them (collecting statistics, or packing records), then takes the next task. Tasks are made from the ranks in two ways, shown at the top of the figure below:
+\textbf{What a task is.} A task is the piece of work a thread takes at once: a run of consecutive nodes, in rank order, of about 32,768 nodes. The thread does the pass's work on all of them (collecting statistics, or packing records), then takes the next task. Tasks are made from the ranks in two ways, shown on the left of the figure below:
 \begin{itemize}
 \item \textbf{A large rank is cut} into pieces of 32,768 nodes. Rank 0, with 80,000 nodes, becomes tasks T0--T2, which three threads can process at the same time.
 \item \textbf{Small ranks are grouped}: consecutive ranks are put into one task until it holds about 32,768 nodes. Ranks 1--4, with 10,000 nodes each, become task T3.
@@ -640,20 +641,20 @@ A single rank with a large value range still determines that field's width for t
 \subsection{Reading the input}
 \label{sec:reading-the-input}
 
-Every pass needs every rank, but parsing the GOAL text dominates conversion time. \texttt{txt2bin -\allowbreak{}-\allowbreak{}read} chooses one of five ways to give the passes their ranks, shown below and each described in its own subsection: parse once and keep a temporary file (\texttt{parse-once}), parse in every pass (\texttt{parse-each-pass}), scan once into columns in memory on CPU threads or the GPU (\texttt{scan-cpu}, \texttt{scan-gpu}), or scan once into columns in temporary files (\texttt{scan-disk}). The default, \texttt{auto}, scans in memory on CPU threads, scans to disk when the columns would not fit in memory, and parses once when the scan cannot read the input (Section~\ref{sec:comparing-the-ways}). All produce byte-identical output; they differ only in time, memory and disk use.
+Every pass needs every rank, but parsing the GOAL text dominates conversion time. \texttt{txt2bin -\allowbreak{}-\allowbreak{}read} chooses how to give the passes their ranks, in one of three ways shown below and each described in its own subsection: parse once and keep a temporary file (\texttt{parse-once}), parse in every pass (\texttt{parse-each-pass}), or scan once into columns on CPU threads or the GPU (\texttt{scan-cpu}, \texttt{scan-gpu}). The columns stay in memory, or, when they would not fit, are written to temporary files window by window. The default, \texttt{auto}, scans on CPU threads and parses once when the scan cannot read the input (Section~\ref{sec:comparing-the-ways}). All produce byte-identical output; they differ only in time, memory and disk use.
 
 How much memory is too much is set by \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit}, by default a quarter of the physical memory. The limit decides four things:
 \begin{itemize}
-\item \textbf{The way of reading.} \texttt{auto} scans to disk when the columns of the scan in memory could exceed the limit (Section~\ref{sec:comparing-the-ways}).
+\item \textbf{Where the scan's columns go.} A scan goes to disk when its columns in memory could exceed the limit (Section~\ref{sec:comparing-the-ways}).
 \item \textbf{The parse threads.} Parsing runs on as many threads as their parsed ranks fit the limit (Section~\ref{sec:parsing-in-every-pass}).
-\item \textbf{The dictionary pass.} It collects each field's distinct values only up to a share of the limit (Formula~\ref{formula:collection-limit}).
+\item \textbf{The collected values.} Dictionaries and renumbering collect each field's distinct values only up to a share of the limit (Formula~\ref{formula:collection-limit}).
 \item \textbf{The disk scan's windows.} They are a sixteenth of the limit, at most 16\,MiB (Section~\ref{sec:scanning-to-disk}).
 \end{itemize}
 The limit does not bound a single rank. Every way of reading holds at least the rank it is reading: parsing holds a parsed rank, several times its text, and the scan to disk the labels of the ranks still open, a few tens of bytes per operation. A rank too large for the limit is still read, beyond it.
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{diagrams/input-reading.tex}}
-\par\nopagebreak\small\itshape Thick arrows read the text. Parsing once keeps the parsed ranks in a temporary file; a scan keeps columns of the whole trace in memory, or with \texttt{scan-disk} in temporary files.
+\par\nopagebreak\small\itshape Thick arrows read the text. Parsing once keeps the parsed ranks in a temporary file; a scan keeps columns of the whole trace in memory, or beyond the memory limit in temporary files.
 \end{center}
 
 \subsubsection{Parsing once: the temporary file}\label{sec:parsing-once}
@@ -724,7 +725,7 @@ With \texttt{-\allowbreak{}-\allowbreak{}read scan-cpu} or \texttt{scan-gpu}, th
 \par\nopagebreak\small\itshape Two alternative ways to read Llama in the first pass, to scale. Parsing gives each thread a rank, so four of 12 cores work; the scan splits every step over all cores, and with the statistics it takes a fifth of the time.
 \end{center}
 
-\textbf{The seven steps, in three phases.} Each step handles one item per thread and finishes before the next one starts. The steps fall into three phases: first the lines, then the ranks, then the operations and dependencies.
+\textbf{The eight steps, in three phases.} Each step handles one item per thread and finishes before the next one starts. The steps fall into three phases: first the lines, then the ranks, then the operations and dependencies.
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{diagrams/scan-pipeline.tex}}
@@ -733,13 +734,12 @@ With \texttt{-\allowbreak{}-\allowbreak{}read scan-cpu} or \texttt{scan-gpu}, th
 
 The steps below follow an example: a trace of two ranks, in which rank 0 sends 8 bytes to rank 1 and then computes, and its computation waits for the send. Each step's figure shows what it produces for this trace.
 
-\phase{1}{lines (steps 1--3)}{Find where every line ends and what kind of statement it holds. Every step works on chunks of text or single lines, independently of the ranks.}
+\phase{1}{lines (steps 1--4)}{Find where every line ends and what kind of statement it holds. Every step works on chunks of text or single lines, independently of the ranks.}
 
 \textbf{Step 1: count line ends.}
 \begin{itemize}
 \item The text is cut into chunks of 4\,KiB, and one thread per chunk counts the newline characters in it.
 \item It tests eight bytes at a time: a few arithmetic operations on a 64-bit word set one bit for every byte that is a newline, and a population count adds them up. Testing a byte at a time would branch on every byte; the word-wide test has no branches.
-\item A prefix sum over the counts, on the CPU, then gives each chunk the number of lines that end before it: the index of its first line. In the example, chunk 2 holds three line ends and starts at line 4. The prefix sum is serial, but adds only one number per chunk, about 233,000 for Llama.
 \end{itemize}
 
 \begin{center}
@@ -747,28 +747,35 @@ The steps below follow an example: a trace of two ranks, in which rank 0 sends 8
 \par\nopagebreak\small\itshape Finding newlines in a 64-bit word. Bytes are hexadecimal; the additions cannot carry into the next byte, because both summands are at most 7F.
 \end{center}
 
-\textbf{Step 2: find line ends.} Each chunk searches its text again and writes the offset of every line end it finds, starting at its first line's index. No two chunks write the same entry, so the threads need no coordination.
+\textbf{Step 2: prefix sum (serial).} Step 1 only counts, as a chunk cannot know yet where in the array of line ends its own belong. A prefix sum over the counts, on the CPU, gives each chunk the number of lines that end before it: the index of its first line. In the example, the chunks hold 2, 2, 3 and 2 line ends, so they start at lines 0, 2, 4 and 7. The prefix sum is serial, but adds only one number per chunk, about 233,000 for Llama.
 
-\textbf{Step 3: classify.} One thread per line reads the line's first words and records its kind:
+\textbf{Step 3: record line ends.} Each chunk searches its text again and writes the byte offset of every line end it finds into one array for the whole trace, starting at its first line's index. No two chunks write the same entry, so the threads need no coordination.
+
+\begin{center}
+\resizebox{0.85\linewidth}{!}{\input{diagrams/scan-line-ends.tex}}
+\par\nopagebreak\small\itshape Steps 1--3 on the example, in chunks of 32 bytes: the counts, each chunk's first line, and the line ends each chunk writes (in its colour).
+\end{center}
+
+\textbf{Step 4: classify lines.} One thread per line reads the line's first words and records its kind:
 
 \begin{itemize}
 \item \textbf{blank}: empty, or only a comment;
 \item \textbf{\texttt{num\_ranks}}: \texttt{num\_ranks 2};
 \item \textbf{rank}: a rank header, \texttt{rank 0 \{};
 \item \textbf{close}: a closing brace, \texttt{\}};
-\item \textbf{operation}: a label followed by \texttt{send}, \texttt{recv} or \texttt{calc}, as \texttt{l1: send 8b to 1 tag 5}; only the keyword is checked here, step 5 reads the rest;
+\item \textbf{operation}: a label followed by \texttt{send}, \texttt{recv} or \texttt{calc}, as \texttt{l1: send 8b to 1 tag 5}; only the keyword is checked here, step 6 reads the rest;
 \item \textbf{dependency}: \texttt{l2 requires l1} or \texttt{l2 irequires l1};
 \item \textbf{unsupported}: anything else, such as two statements on one line or a block comment.
 \end{itemize}
 
 \begin{center}
 \resizebox{0.95\linewidth}{!}{\input{diagrams/scan-example-lines.tex}}
-\par\nopagebreak\small\itshape Phase 1 on the example: the chunks that count and find the line ends (steps 1 and 2; 32 bytes here, 4\,KiB in \texttt{txt2bin}), and each line's end and kind (step 3).
+\par\nopagebreak\small\itshape Phase 1 on the example: the chunks that count and record the line ends (steps 1--3; 32 bytes here, 4\,KiB in \texttt{txt2bin}), and each line's end and kind (step 4).
 \end{center}
 
-\phase{2}{ranks (step 4)}{Assign every operation and dependency to its rank, and check that the ranks' blocks are well formed. This needs the lines in order, so it is the one serial step.}
+\phase{2}{ranks (step 5)}{Assign every operation and dependency to its rank, and check that the ranks' blocks are well formed. This needs the lines in order, so it runs serially.}
 
-\textbf{Step 4: index ranks (serial).} One CPU thread walks the kinds in order and
+\textbf{Step 5: find ranks (serial).} One CPU thread walks the kinds in order and
 \begin{itemize}
 \item checks the structure as the parser does: \texttt{num\_ranks} first, rank blocks numbered and closed, statements only inside blocks;
 \item lists each operation's and dependency's line and rank, plus each rank's first operation.
@@ -780,9 +787,9 @@ This is the only step that needs the lines in order. It reads one byte per line,
 \par\nopagebreak\small\itshape Phase 2 on the example: the line and rank of each operation and of the dependency, and where each rank's operations start.
 \end{center}
 
-\phase{3}{operations and dependencies (steps 5--7)}{Read every operation's values into columns and turn every dependency's labels into node indices. Each operation and dependency is handled on its own, through a shared label table.}
+\phase{3}{operations and dependencies (steps 6--8)}{Read every operation's values into columns and turn every dependency's labels into node indices. Each operation and dependency is handled on its own, through a shared label table.}
 
-\textbf{Step 5: read operations.} One thread per operation reads its line completely, as the parser's scanner would:
+\textbf{Step 6: collect operations.} One thread per operation reads its line completely, as the parser's scanner would:
 \begin{itemize}
 \item the type, peer, size and tag, then \texttt{cpu}, \texttt{nic} and the custom fields in any order;
 \item the same checks, for example peers against the rank count, and every custom field exactly once;
@@ -791,13 +798,13 @@ This is the only step that needs the lines in order. It reads one byte per line,
 
 \begin{center}
 \resizebox{0.85\linewidth}{!}{\input{diagrams/scan-example-columns.tex}}
-\par\nopagebreak\small\itshape Step 5 on the example: the columns, one row per operation.
+\par\nopagebreak\small\itshape Step 6 on the example: from the line of each operation that step 5 listed, one thread per operation fills the columns, one row per operation.
 \end{center}
 
-\textbf{Step 6: insert labels.} A dependency names its two operations by label, as in \texttt{l2 requires l1}, but the output stores them as node indices, the operations' positions in their rank. Step 7 must therefore find the operation that defines each label. Labels are arbitrary names, not positions (\texttt{l1} need not be a rank's first operation), and every rank reuses the same names. The parser keeps one map from label to node while it reads a rank; the scan reads all ranks at once, so it builds one table for the whole trace, keyed by rank and label. One thread per labelled operation enters it:
+\textbf{Step 7: map labels to operations.} A dependency names its two operations by label, as in \texttt{l2 requires l1}, but the output stores them as node indices, the operations' positions in their rank. Step 8 must therefore find the operation that defines each label. Labels are arbitrary names, not positions (\texttt{l1} need not be a rank's first operation), and every rank reuses the same names. The parser keeps one map from label to node while it reads a rank; the scan reads all ranks at once, so it builds one table for the whole trace, keyed by rank and label. One thread per labelled operation enters it:
 \begin{itemize}
 \item \textbf{What a slot holds.} Only the operation's number, in 4 bytes. The key is not copied: to compare keys, a thread reads the stored operation's rank from its column and its label from the text, at the operation's line.
-\item \textbf{Why a step of its own.} A dependency is read by a different thread than the operations it names, so every label must be in the table before step 7 looks any up.
+\item \textbf{Why a step of its own.} A dependency is read by a different thread than the operations it names, so every label must be in the table before step 8 looks any up.
 \item \textbf{Size.} The table uses open addressing with at least twice as many slots as operations, so that searches stay short: \(2^{24}\) slots, 64\,MiB, for Llama.
 \item \textbf{Claiming a slot.} A thread claims a free slot with an atomic compare-and-swap, so threads inserting into the same slot cannot overwrite each other.
 \item \textbf{Duplicates.} A label defined twice in a rank fails.
@@ -805,7 +812,7 @@ This is the only step that needs the lines in order. It reads one byte per line,
 
 \begin{center}
 \resizebox{0.75\linewidth}{!}{\input{diagrams/scan-example-table.tex}}
-\par\nopagebreak\small\itshape Step 6 on the example: the label table with 8 slots. Operations are numbered across the trace. Both ranks define \texttt{l1}, under different keys.
+\par\nopagebreak\small\itshape Step 7 on the example: the label table with 8 slots. Operations are numbered across the trace. Both ranks define \texttt{l1}, under different keys.
 \end{center}
 
 The figure below shows how two threads that hash to the same slot share the table, and how a failure is recorded:
@@ -815,11 +822,11 @@ The figure below shows how two threads that hash to the same slot share the tabl
 \par\nopagebreak\small\itshape The scan's only two points where threads meet: claiming a slot of the label table, and recording the lowest line that could not be read.
 \end{center}
 
-\textbf{Step 7: resolve labels.} One thread per dependency looks up both labels in its rank, checks that both are defined on earlier lines, and stores the two operations as node indices within the rank, plus whether the dependency is an \texttt{irequires}.
+\textbf{Step 8: turn labels into node indices.} One thread per dependency looks up both labels in its rank, checks that both are defined on earlier lines, and stores the two operations as node indices within the rank (node = operation \(-\) the rank's first operation), plus whether the dependency is an \texttt{irequires}.
 
 \begin{center}
 \resizebox{0.9\linewidth}{!}{\input{diagrams/scan-example-resolve.tex}}
-\par\nopagebreak\small\itshape Step 7 on the example: the one dependency, resolved through the label table.
+\par\nopagebreak\small\itshape Step 8 on the example: the one dependency, resolved through the label table and the ranks' first operations. Matching numbers mark which table entry each result uses.
 \end{center}
 
 \textbf{When the scan cannot read a line.}
@@ -880,14 +887,14 @@ On both, a step ends only when all its items are done, so labels are looked up o
 \toprule
 \textbf{Step} & \textbf{1 thread} & \textbf{4 threads} & \textbf{12 threads} \\
 \midrule
-1 Count line ends & 138 & 37 & 29 \\
-2 Find line ends & 72 & 23 & 16 \\
-3 Classify & 189 & 51 & 29 \\
-4 Index ranks (serial) & 28 & 29 & 28 \\
+1--2 Count line ends, prefix sum & 138 & 37 & 29 \\
+3 Record line ends & 72 & 23 & 16 \\
+4 Classify lines & 189 & 51 & 29 \\
+5 Find ranks (serial) & 28 & 29 & 28 \\
 Allocate columns and table (serial) & 27 & 26 & 28 \\
-5 Read operations & 721 & 197 & 97 \\
-6 Insert labels & 213 & 65 & 42 \\
-7 Resolve labels & 827 & 220 & 117 \\
+6 Collect operations & 721 & 197 & 97 \\
+7 Map labels to operations & 213 & 65 & 42 \\
+8 Labels to nodes & 827 & 220 & 117 \\
 \midrule
 Total & 2,214 & 648 & 386 \\
 \bottomrule
@@ -899,17 +906,17 @@ Total & 2,214 & 648 & 386 \\
 \item \textbf{Scaling.} Twelve threads are 5.7\(\times\) faster than one. Half of the cores are efficiency cores, and the two serial steps take 56\,ms of the 386.
 \end{itemize}
 
-\subsubsection{Scanning to disk: \texttt{scan-disk}}\label{sec:scanning-to-disk}
+\subsubsection{Scanning to disk}\label{sec:scanning-to-disk}
 
 \keyidea{The disk scan reads the text in windows and appends their columns to temporary files. Its label table holds only the ranks still open, so its memory follows the window size and the largest rank, not the trace.}
 
 \textbf{Why.} The in-memory scan holds the columns of the whole trace. Formula~\ref{formula:scan-memory} estimates an upper bound of about twice the text size for Grok and 1.6 times for Llama. At Grok's line density, 1.1\,TB of text would need about 2\,TB of memory under that estimate. Parsing once holds one rank per thread. Traces with few ranks or ranks large enough to reduce parser concurrency can leave cores idle (Section~\ref{sec:parsing-in-every-pass}).
 
-\textbf{Windows.} The text is read in windows that end at a line end. On each window, steps 1--3 and 5 run as on the whole text, on all CPU threads. Step 4 walks the lines in order anyway, so it simply continues where the previous window stopped. Each window's columns are appended to temporary files, which the passes later read through memory mappings, as they read the temporary file of parsing once (Section~\ref{sec:parsing-once}). Only one window's lines are in memory at a time.
+\textbf{Windows.} The text is read in windows that end at a line end. On each window, steps 1--4 and 6 run as on the whole text. Step 5 walks the lines in order anyway, so it simply continues where the previous window stopped. Each window's columns are appended to temporary files, which the passes later read through memory mappings, as they read the temporary file of parsing once (Section~\ref{sec:parsing-once}). Only one window's lines are in memory at a time.
 
-\textbf{Labels of the open ranks.} Steps 6 and 7 build a table of every label in the trace, which would not fit in memory either. But a label only names an operation of its own rank, defined on an earlier line, so a rank's labels are no longer needed once its block closes. The disk scan therefore keeps a table of the ranks still open:
+\textbf{Labels of the open ranks.} Steps 7 and 8 build a table of every label in the trace, which would not fit in memory either. But a label only names an operation of its own rank, defined on an earlier line, so a rank's labels are no longer needed once its block closes. The disk scan therefore keeps a table of the ranks still open:
 \begin{itemize}
-\item \textbf{Insert and resolve.} Each window enters its labels as in step 6 and resolves its dependencies as in step 7, on all threads. A dependency may name a label from an earlier window: the table still holds it, and the label's text, which stays mapped, is read again to compare keys.
+\item \textbf{Insert and resolve.} Each window enters its labels as in step 7 and resolves its dependencies as in step 8, on all threads. A dependency may name a label from an earlier window: the table still holds it, and the label's text, which stays mapped, is read again to compare keys.
 \item \textbf{Collect.} When a rank's block closes, its dependency lists are built with the counting sort the view uses (``After the scan'') and appended to files, so the passes read finished lists.
 \item \textbf{Drop.} When the table fills, it is rebuilt with only the open ranks' labels, and with room for twice as many as stay. Rebuilding thus costs at most as much as entering the labels did.
 \end{itemize}
@@ -922,7 +929,7 @@ Total & 2,214 & 648 & 386 \\
 \begin{itemize}
 \item \textbf{Memory.} Windows are a sixteenth of the limit, as a window's lines and columns take about four times its text, but at most 16\,MiB: on the Mac, larger windows converted Llama and Grok no faster, while Grok's peak memory grew from 0.08\,GB with 4\,MiB windows to 0.74\,GB with 256\,MiB. The table and the open ranks' dependencies take a few tens of bytes per operation, about 100\,MB for a Llama rank of 1.4 million operations; like a parsed rank, they are not bounded by the limit (Section~\ref{sec:reading-the-input}).
 \item \textbf{Disk.} The temporary files hold only the columns, about two thirds of the text: 0.59\,GB for Llama's 0.95\,GB.
-\item \textbf{CPU only.} The windows run on CPU threads. A GPU would need each window copied to it, and the table carried from window to window.
+\item \textbf{CPU only.} The windows run on CPU threads, also for \texttt{scan-gpu}. A GPU would need each window copied to it, and the table carried from window to window.
 \item \textbf{When it fails.} Input the scan to disk does not read, including a full disk, is parsed once instead, as with the other scans.
 \end{itemize}
 
@@ -982,7 +989,7 @@ Grok, 32 ranks & 256\,MiB & disk & 2.34 & 0.09 & -- & -- & 3.10 & 0.12 \\
 
 What the numbers show:
 \begin{itemize}
-\item \textbf{The disk scan costs little time.} Forced on traces that fit in memory, it took 18\,\% longer than the scan in memory on both traces. On the Mac, writing the columns to files took most of the extra time.
+\item \textbf{The disk scan costs little time.} Forced on traces that fit in memory (by the environment variable \texttt{TXT2BIN\_FORCE\_DISK\_SCAN}, meant for tests and measurements), it took 18\,\% longer than the scan in memory on both traces. On the Mac, writing the columns to files took most of the extra time.
 \item \textbf{It beats parsing at every budget.} At 1\,GiB and below, parsing Llama ran on a single thread and took 3.2 to 3.3 times as long as the disk scan. Grok's ranks are small, so it parses on all threads, but the disk scan still took 25\,\% less time.
 \item \textbf{It needs little memory at any budget.} Its windows are at most 16\,MiB, so it peaked at 0.17 to 0.19\,GB for Llama and 0.09\,GB for Grok, within even the 256\,MiB budget, and below parsing once on both traces.
 \end{itemize}
@@ -996,8 +1003,8 @@ scan in memory \(\xrightarrow{\text{columns too large}}\) scan to disk \(\xright
 \end{center}
 \begin{itemize}
 \item \textbf{Why the scan.} The CPU scan was at least as fast as parsing once on every trace we measured, scales with the cores whatever the rank count, and needs no GPU. Its memory is not always worse: on Llama at 12 threads it held 0.86\,GB, parsing once 1.98\,GB, because parsing holds one large rank per thread.
-\item \textbf{Why a fallback.} The scan holds the whole trace, about 150 bytes per operation for Llama with its eight custom fields, so a trace of 100 times as many operations would need about 90\,GB. \texttt{auto} therefore checks, once step~1 has counted the lines and before any column is allocated, whether the columns could exceed the memory limit (Formula~\ref{formula:scan-memory}). If so, it scans to disk instead.
-\item \textbf{Giving up early.} Counting the lines reads the whole text, minutes for a terabyte. So \texttt{auto} first extrapolates the line count from the first 64\,MiB, which takes about 10\,ms, and gives up at once if the columns would need more than twice the limit. The factor two leaves room for lines that grow longer later in the text; nearer the limit, the exact count decides.
+\item \textbf{Why a fallback.} The scan holds the whole trace, about 150 bytes per operation for Llama with its eight custom fields, so a trace of 100 times as many operations would need about 90\,GB. Every scan therefore checks, once step~1 has counted the lines and before any column is allocated, whether the columns could exceed the memory limit (Formula~\ref{formula:scan-memory}). If so, it scans to disk instead.
+\item \textbf{Giving up early.} Counting the lines reads the whole text, minutes for a terabyte. So the scan first extrapolates the line count from the first 64\,MiB, which takes about 10\,ms, and gives up at once if the columns would need more than twice the limit. The factor two leaves room for lines that grow longer later in the text; nearer the limit, the exact count decides.
 \item \textbf{Input the scan does not read} is parsed once, as with \texttt{scan-cpu}, but without a warning: for the default, falling back is expected. The scan to disk reads the same lines, so it is not tried then. \texttt{-\allowbreak{}-\allowbreak{}report-\allowbreak{}schema} says how the input was read and why the scan was given up.
 \item \textbf{Why not the GPU.} It needs a Metal or CUDA GPU, is slower than the CPU scan on sparse\_64k, gains little on 12 threads (0.69 instead of 0.76\,s on Llama), and with CUDA must first copy the text. It pays with few CPU threads, so it stays an option.
 \end{itemize}
@@ -1016,9 +1023,8 @@ For Llama, \(13.4 \text{ million lines} \times 116\,\text{B} \approx 1.55\,\text
 The other modes remain for special cases:
 \begin{itemize}
 \item \textbf{\texttt{parse-once}}: to parse even a trace that would fit, for example to compare against the scan;
-\item \textbf{\texttt{scan-cpu}}: to scan even beyond the memory check, with a warning when the scan cannot read the input;
+\item \textbf{\texttt{scan-cpu}}: to scan with a warning when the scan cannot read the input;
 \item \textbf{\texttt{scan-gpu}}: with a GPU and few CPU cores;
-\item \textbf{\texttt{scan-disk}}: to scan to disk even a trace that would fit in memory, for example to measure it;
 \item \textbf{\texttt{parse-each-pass}}: when neither disk nor memory can be spared; also the fallback when the temporary file cannot be written.
 \end{itemize}
 
@@ -1069,7 +1075,7 @@ Each simulator creates its own adapter object. The adapter provides the connecti
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{diagrams/schema-agreement.tex}}
-\par\nopagebreak\small\itshape Both adapters inherit the same interface, specialized for their node type. Each simulator owns a separate adapter and reader instance.
+\par\nopagebreak\small\itshape Both adapters inherit the same interface. Each fills its own node struct, which extends the shared base node with the fields its simulator needs; the scheduler only sees that struct. Each simulator owns a separate adapter and reader instance.
 \end{center}
 
 The node type tells the adapter what to return; it is not a buffer containing every node. Both adapters use the same reader implementation. For file input, each adapter owns its reader and mapping, keeping the bytes alive until the reader is destroyed. The simulators are independent programs and can read a compatible binary concurrently using separate private mappings. Both must support its operations and message-matching convention; the explicit ATLAHS convention in Section~\ref{sec:case-study-explicit-atlahs-metadata} currently requires its backend.
@@ -1193,6 +1199,11 @@ We implemented all four approaches, the in-process JIT with LLVM ORC. All are bu
 \label{sec:decode-plan-and-plan-runners}
 
 When the reader is constructed, it builds a decode plan with one step per selected field: where the field's bits are (first byte, shift, mask, base, maximum offset) and where its value goes (output struct, member offset and size, value for ANY). The plan is only data. The \texttt{Decoder} resolves and validates the requested fields, builds the plan and selects a runner. The shared \texttt{PlanRunner::decode} uses that runner's fast \texttt{run} when its wide loads are safe, or bounded reads near the end of the mapping. Invalid records are rejected directly. The environment variable \texttt{LOGGOPSIM\_\allowbreak{}DECODER} selects the runner; the shared interface and implementations are shown above.
+
+\begin{center}
+\resizebox{\linewidth}{!}{\input{diagrams/decode-once.tex}}
+\par\nopagebreak\small\itshape The plan is built and a runner picked once per file; the runner then decodes every node.
+\end{center}
 
 The runners are:
 
@@ -1905,6 +1916,8 @@ The study above covers decoding on one laptop. The full benchmarking study is st
 \textbf{Memory beyond the scan.} The writing pass packs whole ranks in memory before writing them. Writing node ranges at their final file offsets could reduce this cost. The format and converter use 32-bit counts and indices within a rank. The default budget is a quarter of the machine's physical memory. A cluster job can use \texttt{-\allowbreak{}-\allowbreak{}memory-\allowbreak{}limit} to account for a smaller allocation.
 
 \textbf{Better compression.} The start-dependency position \texttt{sDepIx} always equals \texttt{depIx + nDep\allowbreak{}} and could be derived instead of stored.
+
+\textbf{Compressed execution.} Some fields are only compared, never used as numbers: a tag only has to match. A simulator could work on the stored codes directly instead of decoding them. Decoding is no longer the bottleneck, however: with the cached \texttt{jit} runner, complete simulations are within 2\% of \texttt{templated\_schema}, which hard-codes the layout (Section 5.3.2), so the expected gain is small.
 
 \textbf{Richer metadata.} The header does not yet describe units, which operations a field applies to, default values or provenance. A canonical schema hash would let decoders be cached by layout.
 

@@ -21,7 +21,7 @@
 \draw[arrow] (b1) -- (f);
 \draw[message] (f) -- (b2); \draw[message] (f) -- (b3);
 \node[title,above=2mm of gb] {\texttt{parse-once}};
-% scan-cpu, scan-gpu and scan-disk: one scan fills columns in memory or in temporary files,
+% scan-cpu and scan-gpu: one scan fills columns in memory or, beyond the memory limit, in temporary files,
 % which every pass reads.
 \node[processbox,text width=16mm,right=14mm of b2,yshift=-6mm] (s) {Scan\\{\footnotesize CPU or GPU}};
 \node[outputbox,text width=17mm,right=of s] (c) {Columns\\{\footnotesize in memory or files}};
@@ -32,7 +32,7 @@
 \draw[parse] (gc) -- (s);
 \draw[arrow] (s) -- (c);
 \foreach \p in {c1,c2,c3} \draw[message] (c) -- (\p.west);
-\node[title,above=2mm of gc] {\texttt{scan-cpu}, \texttt{scan-gpu}, \texttt{scan-disk}};
+\node[title,above=2mm of gc] {\texttt{scan-cpu}, \texttt{scan-gpu}};
 % Notes align with the lowest box.
 \node[note] at (a2 |- c3.south) [below=2mm] {three parses, nothing kept};
 \node[note] at (f |- c3.south) [below=2mm] {one parse; a file on disk};

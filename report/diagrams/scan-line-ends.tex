@@ -1,0 +1,30 @@
+\begin{tikzpicture}[x=1mm,y=1cm,
+  row/.style={font=\footnotesize\bfseries,anchor=east,align=right,inner sep=0pt},
+  chunk/.style={draw=black!50,minimum height=7mm,anchor=west,inner sep=0pt,font=\footnotesize},
+  value/.style={font=\footnotesize},
+  cell/.style={draw=black!50,minimum height=6mm,minimum width=11mm,inner sep=0pt,font=\footnotesize,anchor=west},
+  index/.style={font=\scriptsize\itshape,text=black!60},
+  c0/.style={fill=blue!12},c1/.style={fill=green!15},c2/.style={fill=orange!22},c3/.style={fill=violet!14}]
+% The example's 110 bytes of text, 1 mm per byte, in chunks of 32 bytes (4 KiB in txt2bin).
+% The ticks are its line ends, at bytes 11, 20, 43, 56, 71, 73, 82, 107 and 109.
+\node[row] at (-4,0) {text};
+\foreach \x/\w/\c/\n in {0/32/c0/0, 32/32/c1/1, 64/32/c2/2, 96/14/c3/3}
+  \node[chunk,\c,minimum width=\w mm] at (\x,0) {};
+\foreach \x/\n in {16/0, 48/1, 80/2, 103/3} \node[font=\scriptsize,anchor=south,inner sep=1pt] at (\x,0.37) {chunk \n};
+\foreach \e in {11,20,43,56,71,73,82,107,109} \draw[red!70!black,very thick] (\e,-0.3) -- (\e,0.3);
+\node[font=\scriptsize,text=red!70!black,anchor=west] at (113,0) {line ends};
+% Step 1: each chunk counts its line ends; it cannot write them yet, not knowing where they go.
+\node[row] at (-4,-0.85) {1 count};
+\foreach \x/\v in {16/2, 48/2, 80/3, 103/2} \node[value] at (\x,-0.85) {\v};
+% Step 2: a serial prefix sum turns the counts into each chunk's first line.
+\node[row] at (-4,-1.55) {2 prefix sum\\[-0.5mm]{\scriptsize\mdseries first line}};
+\foreach \x/\v in {16/0, 48/2, 80/4, 103/7} \node[value] (f\v) at (\x,-1.55) {\v};
+% Step 3: each chunk reads its bytes again and writes the offset of each line end it meets,
+% from its first line on, into one array for the whole trace.
+\node[row] at (-4,-2.9) {3 line ends\\[-0.5mm]{\scriptsize\mdseries byte offsets}};
+\foreach \i/\e/\c in {0/11/c0, 1/20/c0, 2/43/c1, 3/56/c1, 4/71/c2, 5/73/c2, 6/82/c2, 7/107/c3, 8/109/c3} {
+  \node[cell,\c] (e\i) at (\i*12.5,-2.9) {\e};
+  \node[index,anchor=south] at ([yshift=0.5mm]e\i.north) {line \i};
+}
+\foreach \v in {0,2,4,7} \draw[arrow,black!55,dashed] (f\v.south) -- ([yshift=4mm]e\v.north);
+\end{tikzpicture}

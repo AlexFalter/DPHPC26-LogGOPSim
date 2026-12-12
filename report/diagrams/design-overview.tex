@@ -1,26 +1,26 @@
 % \secnum{...} prints the report section on a new line; the slides define it as empty.
 \begin{tikzpicture}
-\node[inputbox,text width=22mm] (t) at (-0.2,1.5) {GOAL text\\\texttt{.goal}};
-\node[inputbox,text width=22mm] (d) at (-0.2,-1.5) {Configuration\\\texttt{txt2bin.toml}\secnum{\ref{sec:configuration-file-and-command-line}}};
-\node[processbox,text width=22mm] (rd) at (3.0,0) {Read the input\\{\footnotesize parse or scan}\secnum{\ref{sec:reading-the-input}}};
-\node[processbox,text width=22mm] (p1) at (6.4,1.5) {Pass 1:\\statistics};
-\node[processbox,dashed,text width=22mm] (p2) at (6.4,0) {Pass 2:\\dictionaries};
-\node[processbox,text width=22mm] (l) at (6.4,-1.5) {Layout and\\encodings\secnum{\ref{sec:field-encoding}}};
-\node[processbox,text width=22mm] (w) at (9.6,0) {Pass 3:\\write ranks};
+% Writing: every pass reads every rank; --read only decides where from. Passes 1 and 2 decide
+% the layout, which pass 3 writes.
+\node[inputbox,text width=20mm] (t) at (-2.2,0) {GOAL text\\\texttt{.goal}};
+\node[processbox,dashed,text width=32mm] (rd) at (1.6,0) {Compact\\representation\\of the GOAL text\secnum{\ref{sec:reading-the-input}}};
+\node[processbox,text width=24mm] (w) at (6.0,0) {Pass 3:\\write ranks};
+\node[processbox,text width=24mm] (p12) at (6.0,-2.4) {Passes 1 and 2:\\{\footnotesize statistics, dictionaries}};
+\node[inputbox,text width=24mm] (d) at (6.0,-4.8) {Configuration\\\texttt{txt2bin.toml}\secnum{\ref{sec:configuration-file-and-command-line}}};
 \begin{scope}[on background layer]
-\node[draw=black!35,fill=black!2,rounded corners=5pt,inner sep=3.5mm,fit=(p1)(l)(w)] (passes) {};
+\node[draw=black!35,fill=black!2,rounded corners=5pt,inner sep=3mm,fit=(rd)(w)(p12)] (passes) {};
 \end{scope}
 \node[font=\small,anchor=south,align=center] at ([yshift=1mm]passes.north) {Passes over all ranks\secnum{\ref{sec:converting-in-passes}}};
-\node[outputbox,text width=22mm] (f) at (13,0) {Binary file\secnum{\ref{sec:the-file-format}}};
+\node[outputbox,text width=22mm] (f) at (9.6,0) {Binary file\secnum{\ref{sec:the-file-format}}};
 % Reading: one reader, adapter and simulator per row; the dashed row stands for any further ones.
 \foreach \k/\y/\sim/\adapter in {1/2.3/LogGOPSim/LogGOPSimAdapter,2/0.6/ATLAHS htsim/AtlahsAdapter} {
-  \node[processbox,text width=20mm] (r\k) at (16.4,\y) {Reader \k\secnum{\ref{sec:reading-through-simulator-adapters}}};
-  \node[processbox,text width=29mm] (a\k) at (20.1,\y) {\texttt{\adapter}\secnum{\ref{sec:reading-through-simulator-adapters}}};
-  \node[outputbox,text width=26mm] (s\k) at (23.8,\y) {Simulator \k\\\footnotesize \sim};
+  \node[processbox,text width=20mm] (r\k) at (12.6,\y) {Reader \k\secnum{\ref{sec:reading-through-simulator-adapters}}};
+  \node[processbox,text width=29mm] (a\k) at (16.3,\y) {\texttt{\adapter}\secnum{\ref{sec:reading-through-simulator-adapters}}};
+  \node[outputbox,text width=26mm] (s\k) at (20.0,\y) {Simulator \k\\\footnotesize \sim};
 }
-\node[processbox,dashed,text width=20mm] (r3) at (16.4,-1.1) {Reader $n$};
-\node[processbox,dashed,text width=29mm] (a3) at (20.1,-1.1) {Adapter};
-\node[outputbox,dashed,text width=26mm] (s3) at (23.8,-1.1) {Simulator $n$};
+\node[processbox,dashed,text width=20mm] (r3) at (12.6,-1.1) {Reader $n$};
+\node[processbox,dashed,text width=29mm] (a3) at (16.3,-1.1) {Adapter};
+\node[outputbox,dashed,text width=26mm] (s3) at (20.0,-1.1) {Simulator $n$};
 \begin{scope}[on background layer]
 \coordinate (stackcorner) at ([xshift=2.4mm,yshift=-2.4mm]r3.south east);
 \node[draw=black!30,fill=black!2,rounded corners=5pt,inner sep=2.5mm,fit=(r1)(r3)(stackcorner)] (readers) {};
@@ -29,10 +29,10 @@
     \draw[draw=black!40,dashed,fill=\color,rounded corners=3pt]
       ([xshift=\offset*1.2mm,yshift=-\offset*1.2mm]\col.south west) rectangle ([xshift=\offset*1.2mm,yshift=-\offset*1.2mm]\col.north east);
 \end{scope}
-\node[inputbox,text width=18mm] (j) at (16.4,-3.4) {Decoder\secnum{\ref{sec:runtime-specialization}}};
+\node[inputbox,text width=18mm] (j) at (12.6,-3.4) {Decoder\secnum{\ref{sec:runtime-specialization}}};
 % The decoder uses one runner: a radio-button list with the default selected.
 \foreach \name [count=\i] in {plan,jit,orc,templated\_node,templated\_schema} {
-  \node[anchor=west,font=\footnotesize\ttfamily,inner sep=1pt] (run\i) at (18.55,{-2.2-0.4*\i}) {\name};
+  \node[anchor=west,font=\footnotesize\ttfamily,inner sep=1pt] (run\i) at (14.75,{-2.2-0.4*\i}) {\name};
   \draw[black!65,fill=white] ([xshift=-1.9mm]run\i.west) circle (0.95mm);
 }
 \fill[black!65] ([xshift=-1.9mm]run1.west) circle (0.55mm);
@@ -41,13 +41,11 @@
 \node[draw=black!30,fill=black!3,rounded corners=3pt,inner sep=1.5mm,fit=(run1)(run5)(radioleft)] (runners) {};
 \end{scope}
 \draw[black!45] (j.east) -- (runners.west);
-\draw[arrow] (t.east) -- (rd.west);
-\draw[arrow] (d.east) -- (rd.west);
-\draw[arrow] (d.east) -- node[below,font=\small] {encodings} (l.west);
-\draw[arrow] (rd.east) -- (passes.west |- rd.east);
-\draw[arrow] (p1) -- (p2);
-\draw[arrow] (p2) -- (l);
-\draw[arrow] (l.east) -| node[pos=0.25,below,font=\small] {layout} (w.south);
+\draw[arrow] (t) -- (rd);
+\draw[arrow] (rd) -- (w);
+\draw[arrow] (rd.south) |- (p12.west);
+\draw[arrow] (d) -- node[right,pos=0.3,font=\footnotesize,align=left] {custom fields,\\encodings} (p12);
+\draw[arrow] (p12) -- node[right,font=\footnotesize,align=left] {layout and\\encodings\secnum{\ref{sec:field-encoding}}} (w);
 \draw[arrow] (w)--(f);
 \foreach \k in {1,2,3} {
   \draw[arrow] (f.east)--(r\k.west);
@@ -57,7 +55,7 @@
 \draw[arrow] (j)--node[right,font=\small]{decode}(readers.south -| j);
 % The two halves: writing the binary (conversion) and reading it (simulation).
 \draw[decorate,decoration={brace,mirror,amplitude=6pt},thick,black!60]
-  (-1.3,-4.6) -- node[below=8pt,font=\small,align=center] {\textbf{Writing:} \texttt{txt2bin}, once per schedule} (12.9,-4.6);
+  (-3.3,-5.7) -- node[below=8pt,font=\small,align=center] {\textbf{Writing:} \texttt{txt2bin}, once per schedule} (10.3,-5.7);
 \draw[decorate,decoration={brace,mirror,amplitude=6pt},thick,black!60]
-  (13.1,-4.6) -- node[below=8pt,font=\small,align=center] {\textbf{Reading:} each simulator, once per run} (25.3,-4.6);
+  (10.5,-5.7) -- node[below=8pt,font=\small,align=center] {\textbf{Reading:} each simulator, once per run} (21.5,-5.7);
 \end{tikzpicture}

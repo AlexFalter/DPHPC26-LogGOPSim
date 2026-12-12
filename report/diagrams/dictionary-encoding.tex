@@ -1,3 +1,5 @@
+% The dictionary is itself offset-encoded: the header stores the base (the smallest value) and
+% each entry as entry - base; the record stores only the index.
 \begin{tikzpicture}[
   cell/.style={draw=black!65,minimum height=7mm,font=\small,inner sep=2pt},
   other/.style={cell,minimum width=9mm,fill=black!6},
@@ -5,19 +7,22 @@
   bit/.style={cell,minimum width=6mm,fill=orange!25,line width=0.9pt,font=\small\ttfamily}]
 \node[font=\small\bfseries,anchor=east] at (-0.2,0) {Header};
 \node[other,anchor=west] (h1) at (0,0) {};
-\node[entry,right=0mm of h1] (d0) {1};
-\node[entry,right=0mm of d0] (d1) {1000000};
-\node[other,right=0mm of d1] (h2) {};
-\node[font=\scriptsize,below=0.5mm of d0] {[0]};
+\node[cell,fill=blue!12,line width=0.9pt,minimum width=14mm,right=0mm of h1] (base) {base 1};
+\node[other,right=0mm of base] (h2) {};
+\node[entry,right=0mm of h2] (d0) {0};
+\node[entry,right=0mm of d0] (d1) {999999};
+\node[other,right=0mm of d1] (h3) {};
+\node[font=\scriptsize,below=0.5mm of d0] (i0) {[0]};
 \node[font=\scriptsize,below=0.5mm of d1] {[1]};
-\node[font=\scriptsize,above=0.5mm of d0] {dictionary};
+\node[font=\scriptsize,anchor=north] at ([yshift=-0.3mm]i0.south -| d0.east) {dictionary: entry $-$ base};
 \node[font=\small\bfseries,anchor=east] at (-0.2,-1.9) {Record};
 \node[other,anchor=west] (r1) at (0,-1.9) {};
 \node[other,right=0mm of r1] (r2) {};
 \node[other,right=0mm of r2] (r3) {};
 \node[bit,right=0mm of r3] (f1) {1};
-\node[font=\scriptsize,above=0.5mm of f1.north] {index = 1 (1 bit)};
-\node[outputbox,text width=40mm,right=10mm of h2.east,yshift=-9.5mm] (value) {value = dictionary[index]\\dictionary[1] = \textbf{1000000}};
-\draw[arrow] (d1.north) -- ++(0,2.5mm) -| (value.north);
+\node[font=\scriptsize,below=0.5mm of f1.south] {index = 1 (1 bit)};
+\node[outputbox,text width=36mm,right=10mm of h3.east,yshift=-9.5mm] (value) {value = base + entry\\$1 + 999999 =$ \textbf{1000000}};
+\draw[arrow] (base.north) -- ++(0,7mm) -| (value.north);
+\draw[thick] (d1.north) -- ++(0,7mm) node[circle,fill,inner sep=1.2pt] {};
 \draw[arrow] (f1.east) -| (value.south);
 \end{tikzpicture}

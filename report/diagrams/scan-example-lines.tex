@@ -25,6 +25,8 @@
   \node[cell,draw=black!25,minimum width=17mm,kind\kindkey] (k\lineno) at (6.3,-\lineno*0.62) {\kindname};
 }
 % Chunks of 32 bytes here (4 KiB in txt2bin): a line belongs to the chunk holding its '\n'.
+% \withoutchunks leaves them out, for the result alone.
+\ifdefined\withoutchunks\else
 \foreach \fromline/\toline/\chunk/\bytes/\count/\first in
     {0/1/0/0--31/2/0, 2/3/1/32--63/2/2, 4/6/2/64--95/3/4, 7/8/3/96--109/2/7} {
   \draw[decorate,decoration={brace,amplitude=4pt},thick,black!60]
@@ -32,4 +34,5 @@
     node[midway,right=5pt,font=\footnotesize,align=left] {chunk \chunk{} (bytes \bytes):\\count \count, first line \first};
 }
 \node[head] at (8.4,0.62) {chunks};
+\fi
 \end{tikzpicture}

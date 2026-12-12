@@ -1,0 +1,1016 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{array,booktabs}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+% Same TikZ styles as project_report.tex, so the report's diagrams render unchanged.
+\tikzset{box/.style={draw=black!65,rounded corners=3pt,minimum height=9mm,
+ align=center,font=\small,inner sep=5pt},
+ inputbox/.style={box,fill=blue!10},processbox/.style={box,fill=green!12},
+ outputbox/.style={box,fill=orange!20},arrow/.style={-{Stealth[length=2mm]},thick},
+ message/.style={arrow,dashed,draw=orange!85!black}}
+\tikzset{card/.style={draw=black!25,fill=#1,rounded corners=4pt,minimum width=44mm,minimum height=30mm,align=center,inner sep=5pt}}
+\newcommand{\compatpick}[2]{#2} % diagrams/backward-compat.tex: compact figure
+\newif\ifranktable % diagrams/header-details.tex: no rank table on the slides
+\newif\ifencodingcells\encodingcellstrue % diagrams/header-details.tex: version 3 with the encoding byte
+% diagrams/header-details.tex: point at the magic number in the fixed prefix.
+\newcommand{\magicmark}[1]{{\bfseries\color{gold!75!black}#1}}
+\newcommand{\headerextra}{%
+  \draw[gold!85!black,line width=1.6pt,rounded corners=1pt] (prefix.south west) rectangle (prefix.north east);
+  \node[anchor=east,align=right,font=\small\bfseries,text=gold!75!black] (magicnote) at ([xshift=-9mm]prefix.west) {Magic number};
+  \draw[arrow,gold!85!black] (magicnote.east) -- (prefix.west);
+  \draw[decorate,decoration={brace,amplitude=4pt},gold!85!black,thick] ([yshift=1.5mm]b.north west) -- ([yshift=1.5mm]mo.north east)
+    node[midway,above=4pt,font=\small\bfseries,text=gold!75!black] {offset encoding};
+  \draw[gold!85!black,line width=1.6pt,rounded corners=1pt] (en.south west) rectangle (en.north east);
+  \node[anchor=south,font=\small\bfseries,text=gold!75!black] at ([yshift=1.5mm]en.north) {next slides};
+  \draw[decorate,decoration={brace,amplitude=4pt},gold!85!black,thick] ([yshift=1.5mm]dict.north west) -- ([yshift=1.5mm]dict.north east)
+    node[midway,above=4pt,font=\small\bfseries,text=gold!75!black] {dictionary encoding};}
+\newcommand{\secnum}[1]{}
+\newcommand{\diagram}[1]{\resizebox{\linewidth}{!}{\input{diagrams/#1.tex}}}
+% Shared encoding figures (diagrams/offset-encoding.tex, diagrams/dictionary-encoding.tex).
+\newcommand{\encodingfig}[1]{\begingroup\def\encodingextra{#1}\input{diagrams/offset-encoding.tex}\endgroup}
+\newcommand{\dictfig}{\input{diagrams/dictionary-encoding.tex}}
+% A row of example values for the encoding slides.
+
+\tikzset{runnercard/.style={draw=black!35,fill=#1,rounded corners=3pt,text width=44mm,align=left,
+  inner sep=2.5mm,minimum height=27mm,anchor=north}}
+% Contents of a runner card: name, role, how it decodes, strength, weakness.
+\newcommand{\runner}[5]{%
+  \scriptsize{\usebeamercolor[fg]{title}{\footnotesize\bfseries\ttfamily #1}}\\
+  {\itshape\color{black!65}#2}\\[1.5mm]
+  #3\\[1.5mm]
+  {\color{green!45!black}$+$} #4\\
+  {\color{red!60!black}$-$} #5\par}
+
+\definecolor{navy}{HTML}{1B2340}
+\definecolor{gold}{HTML}{D4A537}
+\definecolor{cream}{HTML}{F6EDCF}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{item}{fg=gold!85!black}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{black!50}
+ DPHPC 2026 · Self-describing GOAL traces\quad\insertframenumber\hspace*{4mm}\vspace*{2mm}}
+\setbeamertemplate{itemize items}[circle]
+
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,keepspaces=true,
+ breaklines=true,showstringspaces=false,frame=single,rulecolor=\color{black!18},
+ backgroundcolor=\color{black!3},xleftmargin=3pt,xrightmargin=3pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% A consequence of the line above, on its own line after a gold arrow.
+\newcommand{\thento}[1]{\par\vspace{1mm}\noindent\makebox[1.4em][l]{\color{gold!85!black}$\Rightarrow$}\parbox[t]{\dimexpr\linewidth-1.4em}{\raggedright #1}\par}
+\newcommand{\highlight}[1]{\colorbox{cream}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #1}}}
+\newcommand{\source}[1]{{\scriptsize\color{black!55}\par\vspace{2mm}#1\par}}
+% Step title slide: the four-step pipeline with this step highlighted, and the question it answers.
+\newcommand{\stepframe}[3]{%
+\begin{frame}
+\vfill
+{\centering
+{\usebeamercolor[fg]{title}\large\bfseries Step #1\par}
+\vspace{1mm}
+{\usebeamercolor[fg]{title}\huge\bfseries #2\par}
+\vspace{3mm}
+{\color{black!60}#3\par}
+\vspace{9mm}
+\def\activestep{#1}%
+\resizebox{0.85\linewidth}{!}{\input{diagrams/design-steps.tex}}\par}
+\vfill
+\end{frame}}
+
+\title{Self-describing GOAL traces for LogGOPSim}
+\subtitle{DPHPC 2026 progress presentation}
+\author{Joshua Durrant, Alexander Falter, Samuel Garcin, Mykhaylo Gershman}
+\date{Supervised by Timo Schneider \\ 17.11.26}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ================================================================ old design
+
+\begin{frame}{LogGOPSim today}
+\small
+LogGOPSim predicts how long an MPI program runs. Input: per rank, a graph of sends, receives and computations. Output: the predicted runtime.
+\vspace{5mm}
+
+{\centering\diagram{original-overview}\par}
+\vspace{5mm}
+\begin{itemize}
+\item \texttt{txt2bin} converts the text schedule once; each simulation then reads the binary file.
+\item The reader is built into LogGOPSim and knows the record layout by heart.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The problem: a fixed 39-byte record}
+\diagram{legacy-record}
+\vspace{4mm}
+\begin{itemize}
+\item \textbf{Wasteful:} every field at full width, whatever values occur. Most traces need 2--4 bytes per node.
+\item \textbf{Closed:} no room for extra information. ATLAHS hides the GPU in \texttt{nic} and packs five numbers into the tag; a wrong guess gives wrong results silently.
+\item \textbf{Hard-wired:} each simulator needs its own copy of the byte offsets.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Structure of our implementation}
+\centering\vfill
+\diagram{design-overview}
+\vfill
+\end{frame}
+
+\begin{frame}{Our design in four steps}
+\centering\vfill
+\diagram{design-steps}
+\vfill
+\par\raggedright
+\highlight{Step 1 solves the problem. Steps 2--4 make sure the new format costs nothing: reading, converting and simulating get faster, not slower.}
+\end{frame}
+
+% ================================================================ step 1
+
+\stepframe{1}{Self-describing format}{The file says what is in it}
+
+\begin{frame}{The file describes itself}
+\begin{columns}[c]
+\begin{column}{0.4\textwidth}
+\centering\resizebox{\linewidth}{!}{\input{diagrams/file-strip.tex}}
+\end{column}
+\begin{column}{0.57\textwidth}
+\begin{itemize}
+\item The \textbf{schema header} describes every field.
+\thento{A reader needs no built-in knowledge of the layout.}
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The header describes every field}
+\centering\vfill
+\resizebox{\linewidth}{!}{\input{diagrams/header-details.tex}}
+\vfill
+\par\raggedright
+\begin{itemize}
+\item A new magic number tells the formats apart.
+\thento{Legacy files stay readable through the same reader.}
+\item Each field names its own encoding, so one file can mix them.
+\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}{Two encodings}
+Each field already gets only as many bits as it needs; an \textbf{encoding} stores even less.
+\vspace{3mm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Offset:} values close together
+\begin{itemize}\small
+\item The header stores the smallest value, the \textbf{base}.
+\item Each record stores value $-$ base.
+\end{itemize}
+\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\encodingfig{}}\par}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Dictionary:} few values far apart
+\begin{itemize}\small
+\item The header stores the distinct values, \textbf{offset-encoded} from the base.
+\item Each record stores an index.
+\end{itemize}
+\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\dictfig}\par}
+\vspace{2mm}
+\small\textbf{Renumber:} the index without the dictionary; only set in the configuration file.
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+\begin{frame}{\texttt{auto} picks the cheaper encoding for each field}
+\vfill
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/auto-encoding.tex}}\par}
+\vfill
+\begin{itemize}
+\item \textbf{HyperLogLog} estimates a field's distinct values in 4\,KiB, without keeping them; thread sketches merge exactly.
+\item A dictionary pays if the bits it saves on the records exceed its header.
+\item Only fields where a dictionary may win cost a second pass and memory.
+\item \textbf{\texttt{auto-renumber}:} the same choice for renumbering, which wins whenever its index is narrower.
+\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}
+\vfill
+{\centering
+{\usebeamercolor[fg]{title}\large\bfseries Example\par}
+\vspace{1mm}
+{\usebeamercolor[fg]{title}\huge\bfseries ATLAHS\par}
+\vspace{3mm}
+{\color{black!60}A trace that needs fields of its own\par}}
+\vfill
+\end{frame}
+
+\begin{frame}{ATLAHS: hidden fields}
+\vspace{6mm}
+\diagram{legacy-gpu-record}
+\vspace{5mm}
+\begin{itemize}
+\item \textbf{Message identity is stuffed into the tag:} five numbers glued together as decimal digits.
+\item \textbf{Stream and GPU are stuffed into \texttt{cpu} and \texttt{nic}}, fields ATLAHS doesn't otherwise need.
+\end{itemize}
+\thento{Nothing in the file says so: htsim has to know, and a wrong guess gives wrong results without an error.}
+\end{frame}
+
+\begin{frame}{Explicit fields exposed two htsim bugs}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Different messages, same tag}\par\vspace{2mm}
+\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{\linewidth}{!}{\input{diagrams/tag-collision.tex}}}
+\vspace{2mm}
+\small
+\begin{itemize}
+\item htsim could match a receive with the wrong send, silently.
+\item \textbf{Fix:} compare the five fields separately.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Messages went to the wrong GPU}\par\vspace{2mm}
+\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{!}{0.36\textheight}{\input{diagrams/gpu-routing.tex}}}
+\vspace{2mm}
+\small
+\begin{itemize}
+\item Upstream used the sender's GPU at both ends: GPU 0 $\to$ GPU 2 arrived at GPU 0.
+\item \textbf{Fix:} send from \texttt{gpu\_id} to the new \texttt{peer\_gpu\_id}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Standard and custom fields (example: ATLAHS)}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\begin{lstlisting}
+# txt2bin.toml
+[[custom]]
+name = "gpu_id"
+type = "unsigned"
+
+[[custom]]
+name = "sequence_id"
+type = "unsigned"
+encoding = "auto-renumber"
+# ... six more
+\end{lstlisting}
+\end{column}
+\begin{column}{0.54\textwidth}
+\begin{itemize}
+\item \textbf{Custom fields} are declared in the configuration file, each with an optional encoding.
+\item From then on they're treated exactly like standard fields.
+\item The five message-identity fields are only compared, so they can be \textbf{renumbered}.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{5mm}
+\begin{lstlisting}
+before: l2: send 1024b to 1 tag 3050012001 cpu 0 nic 2
+after:  l2: send 1024b to 1 tag 0 cpu 0 nic 0 stream_id 0 gpu_id 2 peer_gpu_id 2
+            chunk_id 3 channel_id 5 sequence_id 12 message_kind 0 communicator_id 1
+\end{lstlisting}
+\end{frame}
+
+% ================================================================ step 2
+
+\stepframe{2}{JIT decoding}{A flexible format must not be slower to read}
+
+\begin{frame}{Backward compatibility: one reader, both formats}
+\vfill\centering\resizebox{0.9\linewidth}{!}{\input{diagrams/backward-compat.tex}}
+\vfill\par\raggedright
+\begin{itemize}
+\item Existing legacy files run unchanged: the reader detects the format by its magic number.
+\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}{Reusable traces}
+\vfill
+{\centering\resizebox{0.95\linewidth}{!}{\begin{tikzpicture}[
+  sim/.style={box,fill=orange!20,text width=34mm,align=center},
+  adp/.style={box,fill=green!12,text width=40mm,align=center},
+  check/.style={font=\small,text=green!45!black}]
+\node[box,fill=blue!8,text width=28mm,minimum height=22mm,align=center] (trace) at (0,0)
+  {\textbf{One trace}\\[2pt]{\footnotesize header}\\{\footnotesize + records}};
+\node[adp] (la) at (6,1.3) {\textbf{LogGOPSimAdapter}\\\footnotesize checks its bindings\\against the header \textcolor{green!45!black}{\checkmark}};
+\node[adp,fill=red!12,draw=red!60!black] (aa) at (6,-1.3) {\textbf{AtlahsAdapter}\\\footnotesize no \texttt{gpu\_id} in the header\\\textcolor{red!70!black}{$\times$ throws an error}};
+\node[sim] (lgs) at (11.4,1.3) {\textbf{LogGOPSim}\\\footnotesize reads its 6 fields};
+\node[sim,fill=black!5,draw=black!35,text=black!45] (atl) at (11.4,-1.3) {\textbf{ATLAHS htsim}\\\footnotesize does not start};
+\draw[arrow] (trace.east) -- (la.west);
+\draw[arrow] (trace.east) -- (aa.west);
+\draw[arrow] (la) -- (lgs);
+\draw[arrow,dashed,red!60!black] (aa) -- (atl);
+\end{tikzpicture}}\par}
+\vfill
+\begin{itemize}
+\item One trace can be read by several simulators, even at the same time.
+\item Each simulator's adapter checks its bindings against the header when it is created. A missing or ill-fitting field is an error before the first node.
+\item Each simulator reads only the fields it needs.
+\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}{One reader for every simulator}
+\vfill\centering\resizebox{!}{0.75\textheight}{\input{diagrams/schema-agreement.tex}}
+\vfill
+\end{frame}
+
+\begin{frame}{Flexibility has a cost at read time}
+\centering
+\begin{tabular}{lr}
+\toprule
+\textbf{Trace} & \textbf{Time spent decoding} \\
+\midrule
+bcast\_64k & 40\% \\
+dissem\_16k & 47\% \\
+alltoall\_256 & 2\% \\
+\bottomrule
+\end{tabular}
+\par\raggedright\vspace{6mm}
+\begin{itemize}
+\item This is the share of the simulation time spent decoding with the first, generic decoder.
+\item Bit positions are only known when the file is opened. For every field of every node, the generic decoder read the field's metadata, passed the value through a \texttt{std::variant} and called an assignment function.
+\item alltoall\_256 spends almost all its time matching messages.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Build the decoder once, run it for every node}
+\vfill\centering\resizebox{\linewidth}{!}{\input{diagrams/decode-once.tex}}
+\vfill\par\raggedright
+\begin{itemize}
+\item \textbf{Once:} the decoder combines the header and the simulator's bindings into a \textbf{decode plan} and picks a runner.
+\item \textbf{For every node:} the runner applies the plan to the record's bits and fills the node struct.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Compiled runners hard-code the layout}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{lstlisting}
+int decode(const u8* r, u8* const* t) {
+  u64 w, c;
+  // peer: 16 bits at bit 3
+  memcpy(&w, r + 0x0, 8);
+  c = (w >> 0x3) & 0xffff;
+  store32(t[0] + 0x3c, c);
+  // size: 0 bits, constant 1024
+  store64(t[0] + 0x40, 0x400);
+  // ... further fields
+  return 1;
+}
+\end{lstlisting}
+{\scriptsize\color{black!55}Generated C for bcast\_64k, simplified.\par}
+\end{column}
+\begin{column}{0.5\textwidth}
+\small
+\begin{itemize}
+\item All positions and masks are constants, so there is no loop and no lookup.
+\item \texttt{jit} compiles it with \texttt{cc} and caches it. The first run takes about 340\,ms.
+\item \texttt{orc} builds it in memory with LLVM. Every run starts about 9\,ms later than \texttt{plan}, mostly to load LLVM.
+\item \texttt{plan} is the interpreter, the default and the fallback.
+\item Only numbers from the header go into the code, so a trace can't inject code.
+\end{itemize}
+\vspace{1mm}
+\highlight{When only decoding, \texttt{jit} takes 12--18\,ns per node, about 2$\times$ faster than the interpreter and within 6\% of code compiled ahead of time.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ step 3
+
+\stepframe{3}{Parallel conversion}{Every pass on all cores, whatever the ranks look like}
+
+\begin{frame}{Why conversion reads the input several times}
+\vspace{4mm}
+{\def\passeswithoutinput{}\diagram{conversion-passes}}
+\vspace{8mm}
+\begin{itemize}
+\item The layout must be fixed before the first record is written, so conversion reads every rank several times.
+\end{itemize}
+\thento{But each pass can be parallelized.}
+\end{frame}
+
+\begin{frame}{Different ways to read the input}
+\vspace{1mm}
+\diagram{input-reading}
+\vspace{2mm}
+\thento{All give the same output, so you don't have to choose: \texttt{-{}-read auto} picks one, falling back only when it must.}
+\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=26mm,
+  mode/.style={processbox,text width=21mm,minimum height=8mm},
+  why/.style={font=\footnotesize,align=center,midway,below=1mm}]
+\node[mode] (a) {scan in memory};
+\node[mode,right=of a] (b) {scan to disk};
+\node[mode,right=of b] (c) {parse once};
+\node[mode,right=of c] (d) {parse in every pass};
+\draw[arrow] (a) -- node[why] {columns exceed\\\texttt{-{}-memory-limit}} (b);
+\draw[arrow] (b) -- node[why] {scan can't\\read the input} (c);
+\draw[arrow] (c) -- node[why] {temporary\\file fails} (d);
+\end{tikzpicture}}\par}
+\end{frame}
+
+\begin{frame}{Parsing once into a temporary file}
+\vspace{2mm}
+{\centering\resizebox{!}{0.45\textheight}{\input{diagrams/temporary-file.tex}}\par}
+\vspace{3mm}
+\begin{itemize}
+\item Each thread parses whole ranks and encodes them into its \textbf{own buffer}, offset-encoded over each rank's own value ranges.
+\item Full buffers are appended to the \textbf{temporary file}, and a table notes where each rank landed.
+\item Later passes read the ranks from the file in place instead of parsing again, which is much faster.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Per rank is a good speedup, but we can do better}
+\vspace{2mm}
+{\centering\resizebox{!}{0.6\textheight}{\def\coresparseonly{}\input{diagrams/parse-vs-scan-cores.tex}}\par}
+\vfill
+\thento{A parser splits the work by rank, so few large ranks leave cores idle.}
+\end{frame}
+
+\begin{frame}{Ideally: tasks of similar size}
+\vspace{2mm}
+{\centering\resizebox{!}{0.55\textheight}{\input{diagrams/rank-tasks.tex}}\par}
+\vspace{3mm}
+\begin{itemize}
+\item Large ranks are cut into several tasks, small ranks grouped into one.
+\item A thread that finishes takes the next task, so no thread idles while tasks remain; each rank is written once its last task is done, in rank order.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{How? The scan splits the work by line, not by rank}
+\vspace{1mm}
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/scan-pipeline.tex}}\par}
+\vspace{2mm}
+\begin{itemize}
+\item The green steps run one thread per chunk, line, operation or dependency, on CPU threads or the GPU.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Steps 1--3: find where each line ends}
+\vspace{1mm}
+{\centering\resizebox{0.82\linewidth}{!}{\input{diagrams/scan-line-ends.tex}}\par}
+\vspace{3mm}
+\begin{itemize}
+\item The text is cut into \textbf{chunks}, and each thread takes a chunk.
+\item \textbf{Step 1:} each chunk counts its line ends.
+\item \textbf{Step 2:} a serial prefix sum over the counts gives each chunk its first line number.
+\item \textbf{Step 3:} each chunk reads its bytes again and writes the offset of every line end into an array, starting at its first line.
+\end{itemize}
+\vspace{1mm}
+\thento{Now the lines are separated, so the next steps can work on each line on its own.}
+\end{frame}
+
+\begin{frame}{Step 4: what each line holds}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering\resizebox{\linewidth}{!}{\def\withoutchunks{}\input{diagrams/scan-example-lines.tex}}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{itemize}
+\item Now every line's start and end are known.
+\item One thread per line reads its first words and records its \textbf{kind}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 5: find which rank each line belongs to}
+\vspace{6mm}
+{\centering\resizebox{0.92\linewidth}{!}{\input{diagrams/scan-example-index.tex}}\par}
+\vspace{6mm}
+\begin{itemize}
+\item One thread walks the kinds in order, as a line's rank depends on the \texttt{rank} lines before it; it also checks the structure.
+\item It collects the line and rank of every operation and dependency, and where each rank's operations start.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Step 6: collect all operations}
+\vfill
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/scan-example-columns.tex}}\par}
+\vfill
+\end{frame}
+
+\begin{frame}{Step 7: map labels to operations}
+\vspace{1mm}
+\begin{columns}[c]
+\begin{column}{0.42\textwidth}
+\centering\resizebox{!}{0.36\textheight}{\def\withouttablenote{}\input{diagrams/scan-example-table.tex}}
+\end{column}
+\begin{column}{0.56\textwidth}
+\centering\resizebox{!}{0.42\textheight}{\def\collisiononly{}\input{diagrams/scan-atomics.tex}}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}
+\item Step 8 resolves all dependencies at once, but labels can overlap between ranks, so we need a table that maps a rank and label to the operation it refers to.
+\item Each thread tries to claim its slot with an atomic compare-and-swap; if that fails because another label holds it, it takes the next slot.
+\end{itemize}
+\vspace{1mm}
+\thento{Looking up a dependency's label, the rank and label in a slot tell whether it is the right one; if not, try the next slot.}
+\end{frame}
+
+\begin{frame}{Step 8: turn labels into node indices}
+\vspace{3mm}
+{\centering\resizebox{0.95\linewidth}{!}{\input{diagrams/scan-example-resolve.tex}}\par}
+\vspace{6mm}
+\begin{itemize}
+\item One thread per dependency looks up both labels in the label table.
+\item Now we compute the relative index:\\[1mm]
+{\centering\small relative index (node) = absolute index (operation) \(-\) offset (rank's first operation)\par}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Next steps}
+\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=7mm,
+  p/.style={processbox,text width=22mm,minimum height=12mm,align=center}]
+\node[outputbox,align=center,inner sep=4pt] (c) {\textbf{Columns}\\[1mm]
+  {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{l|cccccc}
+  & \textit{type} & \textit{peer} & \textit{size} & \textit{tag} & \textit{cpu} & \textit{nic} \\\hline
+  op.\ 0 & send & 1 & 8 & 5 & 0 & 0 \\
+  op.\ 1 & calc & 0 & 100 & 0 & 0 & 0 \\
+  op.\ 2 & recv & 0 & 8 & 5 & 0 & 0
+  \end{tabular}}\\[1.5mm]
+  {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{l|cc}
+  & \textit{dependent} & \textit{prerequisite} \\\hline
+  dep.\ 0 & node 1 & node 0
+  \end{tabular}}};
+\node[p,right=of c] (p1) {\textbf{Pass 1}\\{\footnotesize statistics}};
+\node[p,right=of p1] (p2) {\textbf{Pass 2}\\{\footnotesize dictionary values}};
+\node[p,right=of p2] (p3) {\textbf{Pass 3}\\{\footnotesize write the file}};
+\draw[arrow] (c) -- (p1); \draw[arrow] (p1) -- (p2); \draw[arrow] (p2) -- (p3);
+\end{tikzpicture}}\par}
+\vspace{3mm}
+\begin{itemize}
+\item The same passes as before, but much faster: each reads its ranks from the columns instead of parsing the text.
+\item The columns can be read from any node, so every pass cuts the ranks into tasks and runs on all cores.
+\end{itemize}
+\vfill
+\thento{The columns hold the whole trace, which can take a lot of memory.}
+\vspace{2mm}
+\textbf{Disk scan:} the scan then reads the text in windows of at most 16\,MiB, appends each window's columns to temporary files, and keeps labels only for the ranks still open.
+\vfill
+\end{frame}
+
+% ================================================================ step 4
+
+\stepframe{4}{Lazy decoding}{Decode a node only when the simulator runs it}
+
+\begin{frame}{Where the simulator spends memory}
+\centering\diagram{lazy-flow}
+\par\raggedright\vspace{5mm}
+\small
+\begin{itemize}
+\item \textbf{Before:} counters are decremented in the memory-mapped file. The mapping is private, so the file stays reusable, but every page written is copied: a long run copies most of the file.
+\item \textbf{Lazy:} counters move to a small array, ready nodes are indices, and each node is decoded once, when it runs.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Implementation}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\begin{lstlisting}[language=C++]
+// A node finished: release its dependents.
+for (auto i : dependents) {
+  auto& c = counters_[i];  // remaining + 1
+  if (c == 0)              // first use
+    c = reader.read_dependency_count(rank, i) + 1;
+  if (--c == 1)            // none left
+    ready_.push_back(i);   // 4-byte index
+}
+
+// The simulator takes the ready nodes: decode now.
+for (auto i : ready_)
+  out.push_back(reader.read_node(rank, i));
+\end{lstlisting}
+{\scriptsize\color{black!55}From \texttt{SimulationSchedule.hpp}, simplified.\par}
+\end{column}
+\begin{column}{0.37\textwidth}
+\small
+\begin{itemize}
+\item Counters are read from the file only on their first decrement: no extra pass over the file at startup.
+\item 0 means ``not read yet'', so the stored value is the remaining count plus one.
+\item Works for both formats and every decoder, through the same reader.
+\item Opt-in flag \texttt{-{}-lazy-decoding}; the default is unchanged.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{One counter, three meanings}
+\begin{columns}[c]
+\begin{column}{0.45\textwidth}
+\centering\small
+\begin{tabular}{cl}
+\toprule
+\textbf{Stored} & \textbf{Meaning} \\
+\midrule
+0 & not read from the file yet \\
+$k+1$ & $k$ dependencies still open \\
+1 & none left: the node is ready \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.52\textwidth}
+\small
+\begin{itemize}
+\item The array starts zero-filled, without touching the file.
+\item Each count is read once, when its node is first released.
+\item Storing the count $+1$ frees the 0, so no extra ``already read'' flag is needed.
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+\textbf{A node with 3 dependencies}\par\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\begin{tikzpicture}[
+  ctr/.style={draw=black!65,fill=blue!8,rounded corners=2pt,minimum width=12mm,minimum height=9mm,font=\Large\bfseries},
+  lbl/.style={font=\small,align=center},
+  state/.style={font=\small,text=black!60}]
+\node[ctr] (a) at (0,0) {0};
+\node[ctr] (b) at (4,0) {4};
+\node[ctr] (c) at (8,0) {3};
+\node[ctr] (d) at (12,0) {2};
+\node[ctr,fill=green!15,draw=green!45!black] (e) at (16,0) {1};
+\draw[arrow,dashed] (a) -- node[above=1mm,lbl] {read 3\\from the file} (b);
+\draw[arrow] (b) -- node[above=1mm,lbl] {$-1$} (c);
+\draw[arrow] (c) -- node[above=1mm,lbl] {2nd release:\\$-1$} (d);
+\draw[arrow] (d) -- node[above=1mm,lbl] {3rd release:\\$-1$} (e);
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},black!50,thick]
+  ([yshift=-8mm]a.south west) -- ([yshift=-8mm]c.south east)
+  node[midway,below=4pt,font=\small,text=black!70] {1st release};
+\node[state,below=1.5mm of a] {not read yet};
+\node[state,below=1.5mm of b] {3 open};
+\node[state,below=1.5mm of c] {2 open};
+\node[state,below=1.5mm of d] {1 open};
+\node[state,below=1.5mm of e,text=green!40!black,font=\small\bfseries] {ready};
+\end{tikzpicture}}\par}
+\vfill
+\end{frame}
+
+% ================================================================ correctness
+
+\begin{frame}[fragile]{A bug in the original LogGOPSim}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{lstlisting}
+num_ranks 2
+rank 0 {
+l1: send 8b to 1 tag 5
+l2: calc 100
+l3: calc 100
+l3 requires l1
+l3 requires l2
+}
+rank 1 {
+l1: calc 100000
+l2: recv 100000b from 0 tag 5
+l2 requires l1
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.6\textwidth}
+\small
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item Rank 0 sends 8\,B. That is below the eager threshold, so the send completes at once.
+\item The message reaches rank 1 while it still computes, and waits as unexpected.
+\item Rank 1 posts a 100,000\,B receive. The original picks the protocol by the \textbf{receive's} size, ``rendezvous'', and completes rank 0's send a second time.
+\end{enumerate}
+\thento{Rank 0 is reported at \textbf{100,000} instead of 1,700. The counter underflows without an error.}
+\vspace{1mm}
+\begin{lstlisting}
+if (elem.size > S)          // original: the receive
+if (matched_elem.size > S)  // fixed: the message
+\end{lstlisting}
+\end{column}
+\end{columns}
+\vfill
+\highlight{Real traces can contain this: when Schedgen converts a recorded MPI run, a receive gets the size of the posted buffer, and MPI allows a buffer larger than the message.}
+\end{frame}
+
+% ================================================================ benchmarking study
+
+% A speedup inside the +-5% band that code layout alone can cause: shown in grey.
+\newcommand{\nz}[1]{\textcolor{black!40}{#1}}
+\newcommand{\studysource}{Intel i9-9900K, WSL2; builds and method: \emph{How we measured}.}
+
+\begin{frame}
+\centering\vfill
+{\usebeamercolor[fg]{title}\huge\bfseries Benchmarking study\par}
+\vspace{3mm}
+{\color{black!60}Every branch on one harness: original, new format, lazy decoding, parallel conversion\par}
+\vfill
+\end{frame}
+
+\begin{frame}{How we measured}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{What}
+\small
+\begin{itemize}
+\item 5 builds from their branches, with the same compiler and flags. The original is never modified.
+\item 7 generated workloads: 3D stencil, ring and recursive-doubling allreduce, alltoall, data-parallel (NCCL-style), 1F1B pipeline, MoE all-to-all.
+\item $10^4$--$10^8$ nodes, 8--32,768 ranks.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{How} {\small (Hoefler \& Belli, SC'15)}
+\small
+\begin{itemize}
+\item Repeat until the 95\% CI of the median is within $\pm$5\% (10--50 runs).
+\item Configurations interleaved in random order, pinned to one core.
+\item Bootstrap CIs for speedups; memory sampled from \texttt{/proc}.
+\item Every result checked against the original: identical, including the per-operation timeline.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{4mm}
+\highlight{\raggedright One command, \texttt{bench/run\_all.sh}, builds all branches, generates the traces, runs, checks and plots.}
+\source{Intel i9-9900K, 16\,GB, WSL2, g++ 13.3. Commits: original 76451de, master d7b342d, lazy 81436e9, parallel 34cd5fc.}
+\end{frame}
+
+\begin{frame}[t]{$10^8$ nodes: up to 1.36$\times$ faster than the original}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Simulator} & \textbf{Reads} & \textbf{Time} & \textbf{vs.\ original} & \textbf{95\% CI} \\
+\midrule
+Original & legacy file & 53.0\,s & & \\
+\midrule
+Ours, \texttt{plan} & new format & 51.1\,s & \nz{1.04$\times$} & \nz{1.03--1.04} \\
+Ours, \texttt{templated\_node} & new format & 49.6\,s & 1.07$\times$ & 1.06--1.07 \\
+Ours, \texttt{jit} (cached) & new format & 48.1\,s & 1.10$\times$ & 1.09--1.11 \\
+Ours, \texttt{jit} (empty cache) & new format & 47.9\,s & 1.11$\times$ & 1.09--1.11 \\
+Ours & legacy file & 43.5\,s & 1.22$\times$ & 1.20--1.23 \\
+\midrule
+Lazy, \texttt{plan} & new format & 49.2\,s & 1.08$\times$ & 1.07--1.08 \\
+Lazy, \texttt{jit} (cached) & new format & 46.1\,s & 1.15$\times$ & 1.14--1.16 \\
+Lazy & legacy file & \textbf{39.0\,s} & \textbf{1.36$\times$} & 1.35--1.37 \\
+\bottomrule
+\end{tabular}
+\par\raggedright\vspace{2mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Most of the gain comes from the restructured reader and lazy decoding; reading the legacy file is still fastest.
+\item Grey: within 5\%. The same code with and without our timing hooks differs by 5\% (code layout), so smaller gaps are not ours.
+\end{itemize}
+\source{3D stencil, 64 ranks, warm page cache. \studysource}
+\end{frame}
+
+\begin{frame}{Lazy decoding: 10$\times$ less memory the kernel can't reclaim}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\centering\textbf{One run, $10^8$ nodes}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=\linewidth,height=34mm,bar width=4.5mm,xmin=0,xmax=4.6,
+  symbolic y coords={Lazy,New format,Original},ytick=data,enlarge y limits=0.3,
+  xlabel={non-reclaimable memory (GB)},axis lines*=left,xmajorgrids,grid style={black!10},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},
+  nodes near coords,nodes near coords style={font=\scriptsize,anchor=west,xshift=1pt},
+  point meta=explicit symbolic]
+\addplot[fill=navy!75,draw=none] coordinates {(3.72,Original)[3.72] (1.05,New format)[1.05] (0.38,Lazy)[0.38]};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering\textbf{8 runs of one trace at once, $10^7$ nodes}\par\vspace{2mm}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+& \shortstack[r]{\textbf{Non-reclaimable}\\\textbf{memory, all 8}} & \shortstack[r]{\textbf{Simulations}\\\textbf{per second}} \\
+\midrule
+Original & 2.98\,GB & 1.12 \\
+New format & 0.77\,GB & 1.17 \\
+Lazy & \textbf{0.31\,GB} & \textbf{1.22} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{4mm}
+\small
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Original: decrementing counters in the private mapping copies almost every page of the 4.6\,GB file.
+\item Lazy: the file is never written, so its pages are shared between runs and can be dropped. Only the 4\,B-per-node counters remain.
+\item \texttt{-{}-save-mem} avoids the copies by overwriting the file (950,000 major page faults).
+\end{itemize}
+\source{Peak anonymous RSS. Total peak RSS, which also counts clean file pages: 4.4 / 1.5 / 1.9\,GB. \studysource}
+\end{frame}
+
+\begin{frame}[t]{When does compiling the decoder pay off?}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\centering\textbf{Complete runs, \texttt{jit} vs.\ \texttt{plan}}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=\linewidth,height=44mm,xmin=5e3,xmax=2e8,ymin=0,ymax=1.25,
+  xlabel={trace size (nodes)},ylabel={\texttt{jit} (empty cache) speedup},axis lines=left,
+  grid=major,grid style={black!10},tick label style={font=\scriptsize},label style={font=\scriptsize}]
+\fill[gold!30] (axis cs:6.36e6,0) rectangle (axis cs:7.85e6,1.25);
+\draw[black!50,dashed] (axis cs:5e3,1) -- (axis cs:2e8,1);
+\addplot[navy,thick,mark=*,mark size=1.4pt] coordinates
+  {(1e4,0.054) (1e5,0.198) (1e6,0.715) (2e6,0.848) (5e6,0.965) (1e7,1.017) (2e7,1.046) (5e7,1.061) (1e8,1.068)};
+\draw[gold!80!black,thick] (axis cs:7.98e6,0) -- (axis cs:7.98e6,1.25);
+\node[anchor=west,font=\scriptsize,align=left,text=gold!70!black] at (axis cs:1.2e7,0.45) {break-even\\8.0M nodes};
+\end{semilogxaxis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.44\textwidth}
+\centering\textbf{Decoding alone, ns per node}\par\vspace{2mm}
+\footnotesize
+\begin{tabular}{lr}
+\toprule
+\textbf{Reader} & \textbf{ns/node} \\
+\midrule
+Original, legacy file & 41.6 \\
+Ours, legacy file & 41.5 \\
+\texttt{jit} & 56.5 \\
+\texttt{templated\_node} & 78.8 \\
+\texttt{plan} & 94.4 \\
+\midrule
+\texttt{jit} compile (empty cache) & 241\,ms \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Model: 241\,ms / (94.4 $-$ 56.5)\,ns = 6.4--7.8M nodes (gold band). Measured: 8.0M.
+\item Against legacy files, \texttt{jit} never breaks even: 57 vs.\ 41\,ns per node.
+\end{itemize}
+\source{Decoding alone: a 1.6\,GB trace, with dependency lists. \studysource}
+\end{frame}
+
+\begin{frame}[t]{Workloads and scale}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\centering\textbf{Speedup vs.\ original, $10^6$ nodes}\par\vspace{1mm}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Workload} & \texttt{plan} & \shortstack[r]{\texttt{jit}\\(cached)} & \shortstack[r]{legacy\\file} & \shortstack[r]{lazy,\\\texttt{plan}} \\
+\midrule
+allreduce, rec.\ doubling & \nz{1.05} & 1.22 & 1.32 & 1.07 \\
+allreduce, ring & 1.07 & 1.20 & 1.29 & 1.06 \\
+1F1B pipeline & \nz{0.98} & 1.10 & 1.25 & \nz{0.98} \\
+3D stencil & \nz{1.04} & 1.11 & 1.23 & 1.06 \\
+data-parallel (NCCL) & \nz{0.99} & \nz{1.04} & 1.10 & \nz{0.98} \\
+MoE all-to-all & \nz{0.99} & \nz{1.03} & \nz{1.05} & \nz{1.02} \\
+alltoall & \nz{0.96} & \nz{0.98} & \nz{1.00} & \nz{0.97} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.41\textwidth}
+\centering\textbf{3D stencil, $10^7$ nodes}\par\vspace{1mm}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrr}
+\toprule
+\textbf{Ranks} & \texttt{plan} & \shortstack[r]{\texttt{jit}\\(cached)} \\
+\midrule
+8 & 0.89 & \nz{0.98} \\
+64 & \nz{1.03} & 1.10 \\
+512 & 1.07 & 1.13 \\
+4,096 & 1.12 & 1.17 \\
+32,768 & 1.11 & 1.15 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Where message matching dominates (alltoall, MoE, data-parallel), the new format is within 5\% of the original.
+\item With few ranks the new format is slower (0.89$\times$ at 8 ranks); from 512 ranks on it is 7--17\% faster.
+\end{itemize}
+\source{Grey: within 5\%. \studysource}
+\end{frame}
+
+\begin{frame}[t]{Conversion is now the slowest step}
+\centering\textbf{\texttt{txt2bin}, $10^7$ nodes (1.35\,GB of GOAL text), seconds}\par\vspace{2mm}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Threads} & \textbf{1} & \textbf{2} & \textbf{4} & \textbf{8} & \textbf{16} \\
+\midrule
+Original, legacy & 12.4 & & & & \\
+Parallel branch, legacy & 16.5 & 9.1 & 5.3 & 3.8 & \textbf{3.7} \\
+Parallel branch, new format & 30.4 & 23.5 & 19.7 & 18.6 & 18.4 \\
+\bottomrule
+\end{tabular}
+\par\raggedright\vspace{5mm}
+\small
+\begin{itemize}
+\item Writing the new format is 2.5$\times$ slower than the original on one thread: two passes plus bit packing.
+\item With 16 threads the legacy file is written 3.3$\times$ faster than by the original, but the new format only gains 1.65$\times$: pass 2 is still sequential.
+\item The parallel branch maps the whole text: 0.8--1.3\,GB peak memory instead of 45\,MB.
+\end{itemize}
+\highlight{Parallelising pass 2 is the next target: it now bounds the new format's conversion time.}
+\source{Median of 10--15 runs. \studysource}
+\end{frame}
+
+\begin{frame}{What the study shows}
+\centering\vfill
+\begin{tikzpicture}[choice/.style={text width=29mm,minimum width=0pt,minimum height=36mm}]
+\node[card=green!12,choice] at (0,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries Identical}\\[2mm]\small results to the original on every trace and configuration};
+\node[card=blue!8,choice] at (36mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 10$\times$}\\[2mm]\small less non-reclaimable memory with lazy decoding};
+\node[card=orange!15,choice] at (72mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 1.36$\times$}\\[2mm]\small faster complete runs at best ($10^8$ nodes)};
+\node[card=red!10,choice] at (108mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 2.5$\times$}\\[2mm]\small slower conversion to the new format};
+\end{tikzpicture}
+\vfill
+\par\raggedright
+\highlight{Next: the same harness on the ETH student cluster (bare Linux, aarch64 and x86), with cold page caches and enforced memory limits, which WSL can't provide.}
+\end{frame}
+
+% ================================================================ outlook
+
+\section{Outlook}
+
+\begin{frame}{Outlook}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\textbf{Next optimisations}
+\begin{itemize}
+\item Parallelise pass 2 and the legacy writer.
+\item Dictionary encoding for few, far-apart values.
+\item Choose the decoder automatically from trace size and startup cost.
+\item Repeat the benchmark study on the ETH student cluster.
+\item Benchmark a trace larger than main memory, for conversion and simulation.
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\textbf{Conversion on the GPU (CUDA)}
+\begin{itemize}
+\item Ranks and nodes are independent: one GPU thread per node instead of one CPU thread per rank.
+\item Field statistics are min/max reductions; packing records is independent per node.
+\item GPU memory bandwidth for streaming very large traces.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ team
+
+\begin{frame}{Who did what}
+\footnotesize
+\setlength{\leftmargini}{1.2em}
+% Tight lists, so that four people fit on one slide.
+\newenvironment{work}{\begin{itemize}\setlength{\itemsep}{0.3mm}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}}{\end{itemize}\vspace{1mm}}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Joshua Durrant}
+\begin{work}
+\item Benchmark harness, workload generator and first study; full study upcoming
+\item GPU decoding experiments
+\end{work}
+\textbf{Alexander Falter}
+\begin{work}
+\item OpenMP-parallel first and second pass: parallel GOAL reader, mergeable statistics, in-order writing, \texttt{-{}-threads}
+\item Lazy decoding (\texttt{-{}-lazy-decoding})
+\item Differential tests and benchmarks
+\end{work}
+\textbf{Samuel Garcin}
+\begin{work}
+\item Decode replay benchmark and decode plan (optimized interpreter)
+\item C JIT with cache, in-process JIT (LLVM ORC)
+\item Differential test against the generic decoder
+\end{work}
+\end{column}
+\begin{column}{0.50\textwidth}
+\textbf{Mykhaylo Gershman}
+\begin{work}
+\item Self-describing format and converter: bit packing (including 0-bit constant fields), custom fields
+\item Dictionary encoding and renumbering, chosen automatically (HyperLogLog)
+\item Faster conversion: parsing once into a temporary file, scanning the text on CPU threads or the GPU (Metal, CUDA), scanning to disk under \texttt{-{}-memory-limit}, large ranks split across threads
+\item Validating reader, simulator adapters, LogGOPSim restructuring, ATLAHS integration
+\item Runner architecture and registry, templated runners
+\item Test suite (GoogleTest, pytest), benchmark suite and profiler, cluster benchmarks, report
+\end{work}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\centering\vfill
+{\usebeamercolor[fg]{title}\Huge\bfseries Questions?\par}
+\vfill
+\end{frame}
+
+\end{document}
