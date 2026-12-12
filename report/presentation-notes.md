@@ -140,8 +140,13 @@ The thread through the talk: **Step 1 fixes the format; steps 2–4 make sure it
 **Next steps.**
 - The passes are the same as before: statistics, dictionary values if needed, writing. But each reads its ranks from the columns instead of parsing, and cuts them into tasks on all cores.
 - Only small parts stay serial: merging statistics, choosing the layout between passes, appending finished ranks in order.
-- The columns hold the whole trace, about 150 bytes per operation for Llama, so beyond the memory limit the scan goes to disk: windows of at most 16 MiB, columns appended to temporary files, labels kept only for open ranks.
 - If asked for numbers: Llama converts in 0.76 s on the laptop (original converter 6.5 s, parsing once 2.7 s); on a cluster node at a 1 GiB limit the disk scan takes 5.5 s and 0.19 GB, parsing once 17.4 s. Conversion is 0.5% of the pipeline.
+
+**When the columns don't fit: scan to disk.**
+- Both rows read the same GOAL text from disk; they differ in where the scan's result goes.
+- Problem: the columns of the whole trace, plus the line ends and the label table used to build them, are in memory at once, about the size of the text (0.86 GB for Llama).
+- Solution: scan one window of at most 16 MiB at a time, append its columns to temporary files, and let the passes read them back. Only the current window and the labels of ranks still open stay in memory, since a label only names an operation of its own rank.
+- Trade-off: 0.19 instead of 0.86 GB for Llama, about 18% slower, mostly from writing the columns to the files and reading them back.
 
 ## Step 4: Lazy decoding
 

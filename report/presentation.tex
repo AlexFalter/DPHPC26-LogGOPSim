@@ -561,11 +561,37 @@ int decode(const u8* r, u8* const* t) {
 \item The same passes as before, but much faster: each reads its ranks from the columns instead of parsing the text.
 \item The columns can be read from any node, so every pass cuts the ranks into tasks and runs on all cores.
 \end{itemize}
-\vfill
-\thento{The columns hold the whole trace, which can take a lot of memory.}
+
+\end{frame}
+
+\begin{frame}{When the columns don't fit: scan to disk}
+\vspace{3mm}
+{\centering\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=5mm and 16mm,
+  b/.style={box,text width=30mm,minimum height=12mm,align=center},
+  head/.style={font=\small\bfseries,anchor=east}]
+% Top: the scan in memory. Bottom: the scan to disk, window by window.
+\node[head] at (-0.4,0) {In memory};
+\node[b,inputbox] (t1) at (1.6,0) {GOAL text\\{\footnotesize on disk}};
+\node[b,processbox,right=of t1] (s1) {Scan\\{\footnotesize the whole text}};
+\node[b,outputbox,right=of s1] (c1) {Columns\\{\footnotesize in memory}};
+\node[b,processbox,right=of c1] (p1) {Passes 1--3};
+\draw[arrow] (t1) -- (s1); \draw[arrow] (s1) -- (c1); \draw[arrow] (c1) -- (p1);
+\node[head] at (-0.4,-2.2) {To disk};
+\node[b,inputbox] (t2) at (1.6,-2.2) {GOAL text\\{\footnotesize on disk}};
+\node[b,processbox,right=of t2] (s2) {Scan\\{\footnotesize one window at a time}};
+\node[b,outputbox,dashed,right=of s2] (c2) {Columns\\{\footnotesize in temporary files}};
+\node[b,processbox,right=of c2] (p2) {Passes 1--3};
+\draw[arrow] (t2) -- node[above,font=\footnotesize,align=center] {windows of\\16\,MiB} (s2);
+\draw[arrow] (s2) -- node[above,font=\footnotesize] {append} (c2);
+\draw[arrow] (c2) -- node[above,font=\footnotesize] {read back} (p2);
+\end{tikzpicture}}\par}
+\vspace{5mm}
+\begin{itemize}
+\item \textbf{Problem:} the columns of the whole trace, and the line ends and label table that build them, are all in memory at once: about the size of the text.
+\item \textbf{Solution:} scan one window at a time; instead of keeping the columns, write them to temporary files and read them back from there in the passes.
+\end{itemize}
 \vspace{2mm}
-\textbf{Disk scan:} the scan then reads the text in windows of at most 16\,MiB, appends each window's columns to temporary files, and keeps labels only for the ranks still open.
-\vfill
+\thento{Trade-off: much less memory, but a bit slower, mostly from writing the columns to the files and reading them back.}
 \end{frame}
 
 % ================================================================ step 4
