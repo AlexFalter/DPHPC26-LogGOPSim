@@ -23,18 +23,50 @@ void TraceAnalysis::observe_rank_totals(const GoalRankView& rank) {
     observe_rank_totals<GoalRankView>(rank);
 }
 
+// The indices an automatic mode may choose instead of offsets; nullopt for the other modes.
+static std::optional<EncodingMode> get_automatic_indices(EncodingMode mode) {
+    if (mode == EncodingMode::Auto) return EncodingMode::Dictionary;
+    if (mode == EncodingMode::AutoRenumber) return EncodingMode::Renumber;
+    return std::nullopt;
+}
+
 TraceAnalysis::DistinctValues TraceAnalysis::DistinctValues::create(EncodingMode mode, const FieldIdentity& field) {
     require_encoding(field, mode);
     DistinctValues distinct;
     if (mode == EncodingMode::Dictionary || mode == EncodingMode::Renumber) distinct.collected.emplace();
-    if (mode == EncodingMode::Auto && can_use_encoding(field, EncodingMode::Dictionary)) distinct.estimated.emplace();
+    if ((mode == EncodingMode::Auto && can_use_encoding(field, EncodingMode::Dictionary)) ||
+        mode == EncodingMode::AutoRenumber)
+        distinct.estimated.emplace();
     return distinct;
 }
 
-void TraceAnalysis::DistinctValues::add(std::uint64_t bits) {
-    if (collected && collected->insert(bits).second && collected->size() > collect_limit) {
+// Sorts and deduplicates values whose first sorted_count are sorted and distinct already.
+static void sort_distinct(std::vector<std::uint64_t>& values, std::size_t sorted_count) {
+    const auto middle = values.begin() + static_cast<std::ptrdiff_t>(sorted_count);
+    std::sort(middle, values.end());
+    std::inplace_merge(values.begin(), middle, values.end());
+    values.erase(std::ranges::unique(values).begin(), values.end());
+}
+
+void TraceAnalysis::DistinctValues::compact() {
+    sort_distinct(*collected, sorted_count);
+    sorted_count = collected->size();
+    if (collected->size() > collect_limit) {
         collected.reset();
+        sorted_count = 0;
         exceeded_limit = true;
+        return;
+    }
+    constexpr std::size_t minimum_capacity = 4096;
+    const auto capacity = std::max(2 * collected->size(), minimum_capacity);
+    if (collected->capacity() > 2 * capacity) collected->shrink_to_fit();
+    collected->reserve(capacity);
+}
+
+void TraceAnalysis::DistinctValues::add(std::uint64_t bits) {
+    if (collected) {
+        if (collected->size() == collected->capacity()) compact();
+        if (collected) collected->push_back(bits);
     }
     if (estimated) estimated->add(bits);
 }
@@ -42,19 +74,31 @@ void TraceAnalysis::DistinctValues::add(std::uint64_t bits) {
 void TraceAnalysis::DistinctValues::merge(const DistinctValues& other) {
     if (other.exceeded_limit) {
         collected.reset();
+        sorted_count = 0;
         exceeded_limit = true;
     }
     if (collected && other.collected) {
-        collected->insert(other.collected->begin(), other.collected->end());
-        if (collected->size() > collect_limit) {
-            collected.reset();
-            exceeded_limit = true;
-        }
+        collected->insert(collected->end(), other.collected->begin(), other.collected->end());
+        compact();
     }
     if (estimated) estimated->merge(*other.estimated);
 }
 
-TraceAnalysis::TraceAnalysis(std::vector<FieldValueInfo> custom_fields, StandardEncodingModes standard_encodings)
+std::optional<std::vector<std::uint64_t>> TraceAnalysis::DistinctValues::get_values() const {
+    if (!collected) return std::nullopt;
+    auto values = *collected;
+    sort_distinct(values, sorted_count);
+    if (values.size() > collect_limit) return std::nullopt;
+    return values;
+}
+
+bool TraceAnalysis::DistinctValues::exceeds_limit() const {
+    // Values beyond the last compaction may still exceed it.
+    return exceeded_limit || (collected && collected->size() > collect_limit && !get_values());
+}
+
+TraceAnalysis::TraceAnalysis(std::vector<FieldValueInfo> custom_fields, StandardEncodingModes standard_encodings,
+                             std::uint64_t memory_budget_bytes, std::uint32_t partial_count)
     : custom_fields_(std::move(custom_fields)), standard_encodings_(standard_encodings) {
     validate_custom_fields(custom_fields_);
     for (const auto& definition : standard_fields) {
@@ -62,6 +106,21 @@ TraceAnalysis::TraceAnalysis(std::vector<FieldValueInfo> custom_fields, Standard
         standard_distinct_[index] = DistinctValues::create(standard_encodings_[index], definition.id);
     }
     for (const auto& field : custom_fields_) custom_distinct_.push_back(DistinctValues::create(field.encoding, field.field));
+    limit_collection(memory_budget_bytes, partial_count);
+}
+
+void TraceAnalysis::limit_collection(std::uint64_t memory_budget_bytes, std::uint32_t partial_count) {
+    constexpr std::uint64_t bytes_per_value = 16;
+    const auto collects = [](const DistinctValues& distinct) { return distinct.collected.has_value(); };
+    const auto fields = static_cast<std::uint64_t>(std::ranges::count_if(standard_distinct_, collects) +
+                                                   std::ranges::count_if(custom_distinct_, collects));
+    if (fields == 0) return;
+    const auto limit = memory_budget_bytes / bytes_per_value / std::max<std::uint32_t>(partial_count, 1) / fields;
+    const auto apply = [&](DistinctValues& distinct) {
+        if (distinct.collected) distinct.collect_limit = limit;
+    };
+    std::ranges::for_each(standard_distinct_, apply);
+    std::ranges::for_each(custom_distinct_, apply);
 }
 
 void TraceAnalysis::observe_custom_values(std::span<const FieldValue> values) {
@@ -176,21 +235,23 @@ FieldValueInfo TraceAnalysis::get_custom_field(std::size_t index) const {
     return field;
 }
 
-// Compares the field's total size in both encodings. A dictionary never needs more bits per node
-// than offset encoding, as its codes only cover the values that occur; it pays when the bits it
-// saves over all nodes exceed its header: a width byte and one entry per value, each as wide as
-// the observed range (value - smallest value).
+// Compares the field's total size in both encodings. Indices never need more bits per node than
+// offsets, as they only cover the values that occur. Renumbering pays whenever they are narrower,
+// as it stores nothing else; a dictionary pays when the bits it saves over all nodes exceed its
+// header: a width byte and one entry per value, each as wide as the observed range (value -
+// smallest value).
 // Decoding adds no penalty because decode_bench measured none: a field read through a dictionary
 // and the same field stored as renumbered codes (equal records, no lookup) decode within noise of
 // each other, sequentially and in random order, for tables of 2 to 900,000 entries (8 MB; Apple
 // M3 Pro, every runner). Smaller records, in contrast, made random reads measurably faster.
-bool TraceAnalysis::prefers_dictionary(const FieldValueInfo& field, std::uint64_t distinct_values,
-                                       std::uint64_t num_ranks) const {
+bool TraceAnalysis::prefers_indices(const FieldValueInfo& field, EncodingMode indices,
+                                    std::uint64_t distinct_values, std::uint64_t num_ranks) const {
     if (distinct_values == 0) return false;
     const auto offset_bits = FieldEncoding(create_offset_encoding(field, num_ranks)).get_code_bits();
     const auto dictionary_bits =
         static_cast<std::uint32_t>(std::bit_width(distinct_values - 1 + (field.has_wildcard ? 1 : 0)));
     if (dictionary_bits >= offset_bits) return false;
+    if (indices == EncodingMode::Renumber) return true;
     const auto entry_bits = std::bit_width(create_integer_encoding(field.type, *field.value_range, false).maximum_offset);
     // 128-bit products cannot overflow.
     using Bits = unsigned __int128;
@@ -199,15 +260,16 @@ bool TraceAnalysis::prefers_dictionary(const FieldValueInfo& field, std::uint64_
 
 std::optional<TraceAnalysis> TraceAnalysis::prepare_dictionary_pass(
     std::uint64_t num_ranks, std::uint64_t memory_budget_bytes, std::uint32_t partial_count) const {
-    std::uint64_t candidates = 0;
-    // Fewer distinct values only favour a dictionary, so the optimistic bound keeps every field
-    // that may gain; the exact count decides in the next pass.
+    bool any_candidate = false;
+    // Fewer distinct values only favour indices, so the optimistic bound keeps every field that
+    // may gain; the exact count decides in the next pass.
     const auto choose = [&](const FieldValueInfo& field, const DistinctValues& distinct) {
-        if (field.encoding != EncodingMode::Auto) return field.encoding;
-        const bool candidate =
-            distinct.estimated && prefers_dictionary(field, distinct.estimated->estimate_lower_bound(), num_ranks);
-        candidates += candidate;
-        return candidate ? EncodingMode::Auto : EncodingMode::Offset;
+        const auto indices = get_automatic_indices(field.encoding);
+        if (!indices) return field.encoding;
+        const bool candidate = distinct.estimated &&
+            prefers_indices(field, *indices, distinct.estimated->estimate_lower_bound(), num_ranks);
+        any_candidate |= candidate;
+        return candidate ? field.encoding : EncodingMode::Offset;
     };
     auto standard_encodings = standard_encodings_;
     for (const auto& definition : standard_fields) {
@@ -219,29 +281,29 @@ std::optional<TraceAnalysis> TraceAnalysis::prepare_dictionary_pass(
         custom_fields[index].encoding = choose(get_custom_field(index), custom_distinct_[index]);
         custom_fields[index].value_range.reset(); // The new pass observes them again.
     }
-    if (candidates == 0) return std::nullopt;
+    if (!any_candidate) return std::nullopt;
     TraceAnalysis dictionary_pass(std::move(custom_fields), standard_encodings);
     dictionary_pass.is_dictionary_pass_ = true;
-    // The candidates collect their values instead of estimating them. A hash set needs about
-    // 64 bytes per value, node and bucket included.
-    constexpr std::uint64_t bytes_per_value = 64;
-    const auto limit = memory_budget_bytes / bytes_per_value / std::max<std::uint32_t>(partial_count, 1) / candidates;
-    const auto collect = [&](DistinctValues& distinct) {
-        if (distinct.estimated)
-            distinct = {.collected = std::unordered_set<std::uint64_t>{}, .estimated = std::nullopt, .collect_limit = limit};
+    // The candidates collect their values instead of estimating them, sharing the budget with the
+    // Dictionary and Renumber fields, which collect theirs again.
+    const auto collect = [](DistinctValues& distinct) {
+        if (distinct.estimated) distinct = {.collected = std::vector<std::uint64_t>{}, .estimated = std::nullopt};
     };
     std::ranges::for_each(dictionary_pass.standard_distinct_, collect);
     std::ranges::for_each(dictionary_pass.custom_distinct_, collect);
+    dictionary_pass.limit_collection(memory_budget_bytes, partial_count);
     return dictionary_pass;
 }
 
 FieldValueInfo TraceAnalysis::resolve_encoding(FieldValueInfo field, const DistinctValues& distinct,
                                                std::uint64_t num_ranks) const {
-    if (field.encoding == EncodingMode::Auto)
-        field.encoding = distinct.collected && prefers_dictionary(field, distinct.collected->size(), num_ranks)
-                             ? EncodingMode::Dictionary : EncodingMode::Offset;
-    if (distinct.collected && field.encoding != EncodingMode::Offset)
-        field.distinct_values.assign(distinct.collected->begin(), distinct.collected->end());
+    // A field that ran out of memory for its values keeps them all with offset encoding instead.
+    auto values = distinct.get_values();
+    if (distinct.exceeds_limit()) field.encoding = EncodingMode::Offset;
+    if (const auto indices = get_automatic_indices(field.encoding))
+        field.encoding = values && prefers_indices(field, *indices, values->size(), num_ranks)
+                             ? *indices : EncodingMode::Offset;
+    if (values && field.encoding != EncodingMode::Offset) field.distinct_values = std::move(*values);
     return field;
 }
 
@@ -302,7 +364,7 @@ void TraceAnalysis::print_report(std::ostream& output, const RecordLayout& schem
     }
     std::string exceeded;
     const auto note_exceeded = [&](const DistinctValues& distinct, std::string_view name) {
-        if (distinct.exceeded_limit) exceeded += (exceeded.empty() ? "" : ", ") + std::string(name);
+        if (distinct.exceeds_limit()) exceeded += (exceeded.empty() ? "" : ", ") + std::string(name);
     };
     for (const auto& definition : standard_fields)
         note_exceeded(standard_distinct_[std::to_underlying(definition.id) - 1], definition.name);

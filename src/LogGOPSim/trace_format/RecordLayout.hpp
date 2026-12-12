@@ -17,12 +17,14 @@
 
 namespace traceschema {
 
-// How a field's encoding is chosen. Dictionary and Renumber need distinct_values; Auto lets
-// TraceAnalysis pick offset or dictionary, whichever stores the trace in fewer bits, and is
-// offset without trace statistics. The chosen encoding is a FieldEncoding.
-enum class EncodingMode : std::uint8_t { Auto, Offset, Dictionary, Renumber };
+// How a field's encoding is chosen. Dictionary and Renumber need distinct_values. Auto lets
+// TraceAnalysis pick offset or dictionary, whichever stores the trace in fewer bits; AutoRenumber
+// picks offset or renumber, renumbering whenever its codes are narrower, as it stores no values.
+// Both are offset without trace statistics. The chosen encoding is a FieldEncoding.
+enum class EncodingMode : std::uint8_t { Auto, Offset, Dictionary, Renumber, AutoRenumber };
 
-// Configuration spells the modes in lower case: "auto", "offset", "dictionary", "renumber".
+// Configuration spells the modes in lower case: "auto", "offset", "dictionary", "renumber",
+// "auto-renumber".
 [[nodiscard]] EncodingMode parse_encoding_mode(std::string_view name);
 [[nodiscard]] std::string get_encoding_mode_name(EncodingMode mode);
 // The mode a chosen encoding corresponds to: Offset, Dictionary or Renumber.
@@ -31,7 +33,8 @@ enum class EncodingMode : std::uint8_t { Auto, Offset, Dictionary, Renumber };
 // Whether a field may use a mode. Not a dictionary for the dependency count, which the simulators
 // decrement in place and so must store the count itself, nor for the three operation types, which
 // need two bits either way. Renumbered codes keep only equality and order of the values, so only
-// custom fields, whose meaning the user knows, and tags, which are only matched, use them.
+// custom fields, whose meaning the user knows, and tags, which are only matched, use them, with
+// Renumber or AutoRenumber.
 [[nodiscard]] bool can_use_encoding(const FieldIdentity& field, EncodingMode mode);
 // Throws std::invalid_argument naming the field unless it can use mode; returns mode.
 EncodingMode require_encoding(const FieldIdentity& field, EncodingMode mode);

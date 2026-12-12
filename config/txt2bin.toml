@@ -7,8 +7,9 @@
 #   "auto"        offset or dictionary, whichever stores the trace in fewer bits, header
 #                 included. The first pass estimates the number of distinct values; if a
 #                 dictionary may win, another pass collects the values and their exact number
-#                 decides. A field with too many values to collect in a quarter of the memory
-#                 uses offset encoding. Auto never picks renumber.
+#                 decides. A field with too many values to collect within --memory-limit
+#                 (default: a quarter of the memory) uses offset encoding. Auto never picks
+#                 renumber; auto-renumber does.
 #   "offset"      stores value - smallest value.
 #   "dictionary"  stores the value's position among the field's sorted distinct values; the
 #                 file header lists the values, so readers get the original value back. Pays off
@@ -17,6 +18,11 @@
 #   "renumber"    stores the same position, but the header lists no values: readers get the
 #                 position (0, 1, 2, ...) instead of the value. Only equality and order survive,
 #                 so only tag and custom fields can use it.
+#   "auto-renumber" offset or renumber, for the fields that can renumber: renumber whenever the
+#                 position needs fewer bits than the value - smallest value, as the header lists
+#                 nothing. The values are collected as for auto.
+#   A "dictionary" or "renumber" field with too many values to collect within --memory-limit
+#   uses offset encoding instead, which keeps every value.
 
 # Standard fields. Uncomment [standard] and a line to choose that field's encoding; the values
 # shown are the defaults with --encoding auto.
@@ -26,7 +32,8 @@
 #   type      send, recv or calc                            auto, offset
 #   peer      destination or source rank                    auto, offset, dictionary
 #   size      bytes sent or received; cycles computed       auto, offset, dictionary
-#   tag       message tag                                   auto, offset, dictionary, renumber
+#   tag       message tag                                   auto, offset, dictionary, renumber,
+#                                                           auto-renumber
 #   cpu       CPU the operation runs on                     auto, offset, dictionary
 #   nic       NIC a message uses                            auto, offset, dictionary
 #   nDep      nodes that start when this one finishes       auto, offset, dictionary

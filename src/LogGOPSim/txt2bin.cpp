@@ -171,7 +171,8 @@ int main(int argc, char** argv) try {
     RankSource source(args.input_arg, custom_fields, args.threads_arg, args.progress_given, spool_directory, scan,
                       memory_limit);
 
-    TraceAnalysis statistics(custom_fields, standard_encodings);
+    TraceAnalysis statistics(custom_fields, standard_encodings, memory_limit,
+                             static_cast<std::uint32_t>(source.get_thread_count()));
     const auto num_ranks = run_analysis_pass(source, statistics, self_describing ? nullptr : args.output_arg,
                                              self_describing ? "analysed" : "converted");
     // The first pass only estimated how many distinct values the auto fields have; a dictionary

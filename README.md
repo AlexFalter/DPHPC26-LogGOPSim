@@ -108,14 +108,19 @@ without one use `--encoding` (default `auto`). The file documents each choice:
 - `renumber` stores the same index but the header lists no values, so readers get the index
   itself (0, 1, 2, …). Only custom fields and `tag` can use it, since only equality and order
   survive.
+- `auto-renumber` picks offset or renumber per field, for the same fields as `renumber`: it
+  renumbers whenever the index needs fewer bits than the offset, as no values are stored.
+- A `dictionary` or `renumber` field whose values do not fit its share of `--memory-limit` uses
+  offset encoding instead, which keeps every value; the schema report names it.
 - `auto` picks offset or dictionary per field: a dictionary when the bits it saves over all
   nodes exceed its header entries. The first pass estimates each field's number of distinct
   values in constant memory (HyperLogLog, 4 KiB per field). Fields that may gain even for a
   count three standard errors below the estimate collect their values in another pass, and
   the exact count then decides. Collecting stops for a field whose values exceed its share of
-  a quarter of the physical memory (split among threads and fields); that field uses offset
-  encoding, and the schema report names it. Table lookups cost no measurable decode time (see
-  `prefers_dictionary` in `conversion/TraceAnalysis.cpp`), so they carry no penalty.
+  `--memory-limit` (split among threads and the fields collecting values, 16 bytes per value);
+  that field uses offset encoding, and the schema report names it. Table lookups cost no
+  measurable decode time (see `prefers_indices` in `conversion/TraceAnalysis.cpp`), so they
+  carry no penalty.
 
 `depcnt` and `type` cannot use a dictionary or renumbered codes.
 

@@ -11,7 +11,7 @@
 #include <ostream>
 #include <optional>
 #include <span>
-#include <unordered_set>
+#include <vector>
 
 class Goal;
 
@@ -25,11 +25,16 @@ enum class ReportedLayoutUsage { ProposedOnly, UsedInOutput };
 // Dictionary or Renumber collect their distinct values; Auto fields only estimate how many there
 // are, in constant memory. If a dictionary may shrink an Auto field, prepare_dictionary_pass sets
 // up another pass that collects its values, and the layout then decides on the exact count.
+// The fields that collect values share memory_budget_bytes evenly, and so do the partial analyses
+// (copies, e.g. one per thread); a field with more values stops collecting and uses offset
+// encoding, even if Dictionary or Renumber was requested. Offset keeps every value, so whatever
+// a reader relied on still holds.
 class TraceAnalysis {
 public:
     explicit TraceAnalysis(
         std::vector<FieldValueInfo> custom_fields = {},
-        StandardEncodingModes standard_encodings = create_standard_encoding_modes(EncodingMode::Offset));
+        StandardEncodingModes standard_encodings = create_standard_encoding_modes(EncodingMode::Offset),
+        std::uint64_t memory_budget_bytes = std::numeric_limits<std::uint64_t>::max(), std::uint32_t partial_count = 1);
     // A whole rank: observe_rank_totals and observe_nodes over all its nodes.
     template<RankView View>
     void observe_rank(const View& rank);
@@ -54,10 +59,9 @@ public:
     [[nodiscard]] std::uint32_t get_node_index_bits() const;
     // An empty analysis for another pass over the trace. The Auto fields a dictionary may shrink,
     // judged by an optimistic bound on their estimated distinct values, stay Auto and collect
-    // their values; the other Auto fields become Offset fields. nullopt if no Auto field may gain.
-    // The collected values of the partial analyses (copies, e.g. one per thread) together stay
-    // within about memory_budget_bytes: a field with more values stops collecting and uses offset
-    // encoding instead.
+    // their values; the other Auto fields become Offset fields. AutoRenumber fields alike, judged
+    // for renumbering. nullopt if no such field may gain.
+    // The candidates and the Dictionary and Renumber fields share memory_budget_bytes (see above).
     [[nodiscard]] std::optional<TraceAnalysis> prepare_dictionary_pass(
         std::uint64_t num_ranks, std::uint64_t memory_budget_bytes = std::numeric_limits<std::uint64_t>::max(),
         std::uint32_t partial_count = 1) const;
@@ -75,24 +79,42 @@ private:
     // The distinct values (64-bit patterns) a field has: collected for a Dictionary or Renumber
     // field and for the Auto fields of a dictionary pass, estimated for the other Auto fields
     // that can use a dictionary, neither otherwise.
+    // Collected values are appended and, whenever the vector is full, sorted and deduplicated, so
+    // it holds at most twice as many values as are distinct, at 8 bytes each. Its first
+    // sorted_count values are sorted and distinct; only the values after them need sorting.
     struct DistinctValues {
-        std::optional<std::unordered_set<std::uint64_t>> collected;
+        std::optional<std::vector<std::uint64_t>> collected;
+        std::size_t sorted_count = 0;
         std::optional<HyperLogLog> estimated;
-        // A dictionary pass's candidate drops its values beyond this many, and then uses offset.
+        // A field drops its values beyond this many distinct ones, and then uses offset (see
+        // limit_collection).
         std::uint64_t collect_limit = std::numeric_limits<std::uint64_t>::max();
         bool exceeded_limit = false;
 
         [[nodiscard]] static DistinctValues create(EncodingMode mode, const FieldIdentity& field);
         void add(std::uint64_t bits);
         void merge(const DistinctValues& other);
+        // The distinct collected values, sorted; nullopt if not collected or beyond the limit.
+        [[nodiscard]] std::optional<std::vector<std::uint64_t>> get_values() const;
+        [[nodiscard]] bool exceeds_limit() const;
+
+    private:
+        // Sorts and deduplicates, drops the values beyond the limit, and leaves room for as many
+        // again.
+        void compact();
     };
 
+    // Shares the budget among the fields that collect values, at 16 bytes per distinct value (see
+    // DistinctValues), in each of partial_count partial analyses.
+    void limit_collection(std::uint64_t memory_budget_bytes, std::uint32_t partial_count);
     // A field as observed, before its encoding is resolved.
     [[nodiscard]] FieldValueInfo get_standard_field(FieldId id) const;
     [[nodiscard]] FieldValueInfo get_custom_field(std::size_t index) const;
-    // Whether a dictionary of this many entries stores the field in fewer bits, header included.
-    [[nodiscard]] bool prefers_dictionary(const FieldValueInfo& field, std::uint64_t distinct_values,
-                                          std::uint64_t num_ranks) const;
+    // Whether indices into this many distinct values store the field in fewer bits than offsets:
+    // for Dictionary with its header included, for Renumber, which stores no values, whenever the
+    // indices are narrower.
+    [[nodiscard]] bool prefers_indices(const FieldValueInfo& field, EncodingMode indices,
+                                       std::uint64_t distinct_values, std::uint64_t num_ranks) const;
     // The field with its encoding resolved (see create_schema); a dictionary gets its values.
     [[nodiscard]] FieldValueInfo resolve_encoding(FieldValueInfo field, const DistinctValues& distinct,
                                                   std::uint64_t num_ranks) const;

@@ -535,6 +535,32 @@ TEST(TraceAnalysis, AutoPicksTheSmallerEncoding) {
     EXPECT_EQ(chosen_encoding(EncodingMode::Dictionary, {0, 1, 2, 3}, 1), EncodingKind::Dictionary);
 }
 
+// auto-renumber renumbers whenever the indices are narrower than offsets, as it stores no values:
+// even where every value is distinct and a dictionary's header would never pay.
+TEST(TraceAnalysis, AutoRenumberRenumbersWhenTheIndicesAreNarrower) {
+    const auto chosen_mode = [](const std::vector<std::uint64_t>& values, std::uint64_t nodes) {
+        auto declared = FieldValueInfo::create_custom("x", u);
+        declared.encoding = EncodingMode::AutoRenumber;
+        auto analysis = analyse(TraceAnalysis({declared}), values, nodes);
+        if (auto dictionary_pass = analysis.prepare_dictionary_pass(2))
+            analysis = analyse(std::move(*dictionary_pass), values, nodes);
+        return get_encoding_mode(analysis.create_schema(2).find_field(std::string("x"))->encoding);
+    };
+    const std::vector<std::uint64_t> sparse{7, 123456, std::uint64_t{1} << 40}; // 2 bits instead of 40
+    EXPECT_EQ(chosen_mode(sparse, 3), EncodingMode::Renumber) << "a dictionary needs 4 nodes here";
+    EXPECT_EQ(chosen_encoding(EncodingMode::Auto, sparse, 3), EncodingKind::Offset);
+    // Dense values: the indices are as wide as the offsets.
+    EXPECT_EQ(chosen_mode({0, 1, 2, 3}, 1000), EncodingMode::Offset);
+    EXPECT_EQ(chosen_mode({}, 0), EncodingMode::Offset);
+
+    EXPECT_EQ(parse_encoding_mode("Auto-Renumber"), EncodingMode::AutoRenumber);
+    EXPECT_EQ(get_encoding_mode_name(EncodingMode::AutoRenumber), "auto-renumber");
+    EXPECT_FALSE(can_use_encoding(FieldId::Size, EncodingMode::AutoRenumber));
+    EXPECT_TRUE(can_use_encoding(FieldId::Tag, EncodingMode::AutoRenumber));
+    EXPECT_EQ(create_standard_encoding_modes(EncodingMode::AutoRenumber)[std::to_underlying(FieldId::Size) - 1],
+              EncodingMode::Auto) << "fields that cannot renumber choose between offset and dictionary";
+}
+
 // The first pass only estimates; its schema stores Auto fields as offsets, and the dictionary
 // pass lists exactly the values.
 TEST(TraceAnalysis, AutoCollectsDictionariesInAnotherPass) {
@@ -555,15 +581,15 @@ TEST(TraceAnalysis, AutoCollectsDictionariesInAnotherPass) {
 
 // A candidate whose values exceed its share of the memory budget stops collecting them and is
 // stored with offset encoding; the report names it. The budget is split among the partial
-// analyses (threads) and the candidates, at 64 bytes per value.
+// analyses (threads) and the candidates, at 16 bytes per value.
 TEST(TraceAnalysis, AutoFallsBackToOffsetBeyondTheMemoryBudget) {
     const std::vector<std::uint64_t> sparse{7, 123456, std::uint64_t{1} << 40};
     auto declared = FieldValueInfo::create_custom("x", u);
     declared.encoding = EncodingMode::Auto;
     const auto first = analyse(TraceAnalysis({declared}), sparse, 100);
-    for (const auto [budget, partials, kind] : {std::tuple{std::uint64_t{3 * 64}, 1u, EncodingKind::Dictionary},
-                                                {std::uint64_t{2 * 64}, 1u, EncodingKind::Offset},
-                                                {std::uint64_t{3 * 64}, 2u, EncodingKind::Offset}}) {
+    for (const auto [budget, partials, kind] : {std::tuple{std::uint64_t{3 * 16}, 1u, EncodingKind::Dictionary},
+                                                {std::uint64_t{2 * 16}, 1u, EncodingKind::Offset},
+                                                {std::uint64_t{3 * 16}, 2u, EncodingKind::Offset}}) {
         SCOPED_TRACE(std::to_string(budget) + " bytes, " + std::to_string(partials) + " partial analyses");
         auto dictionary_pass = first.prepare_dictionary_pass(2, budget, partials);
         ASSERT_TRUE(dictionary_pass);
@@ -576,6 +602,53 @@ TEST(TraceAnalysis, AutoFallsBackToOffsetBeyondTheMemoryBudget) {
         whole.print_report(report, schema, ReportedLayoutUsage::UsedInOutput);
         EXPECT_EQ(report.str().find("exceeded the memory for collecting them: x") != std::string::npos,
                   kind == EncodingKind::Offset) << report.str();
+    }
+}
+
+// Dictionary and Renumber fields collect their values within the same budget, shared with each
+// other and, in a dictionary pass, with the candidates. Beyond it they keep every value as offsets.
+TEST(TraceAnalysis, RequestedEncodingsFallBackToOffsetBeyondTheMemoryBudget) {
+    const std::vector<std::uint64_t> sparse{7, 123456, std::uint64_t{1} << 40};
+    for (const auto mode : {EncodingMode::Dictionary, EncodingMode::Renumber}) {
+        auto declared = FieldValueInfo::create_custom("x", u);
+        declared.encoding = mode;
+        for (const auto [budget, partials, kind] : {std::tuple{std::uint64_t{3 * 16}, 1u, EncodingKind::Dictionary},
+                                                    {std::uint64_t{2 * 16}, 1u, EncodingKind::Offset},
+                                                    {std::uint64_t{3 * 16}, 2u, EncodingKind::Offset}}) {
+            SCOPED_TRACE(std::to_string(budget) + " bytes, " + std::to_string(partials) + " partial analyses");
+            const auto analysis = analyse(TraceAnalysis({declared}, create_standard_encoding_modes(EncodingMode::Offset),
+                                                        budget, partials), sparse, 100);
+            const auto schema = analysis.create_schema(2);
+            const auto& field = *schema.find_field(std::string("x"));
+            // A renumbered field is stored as offsets from 0 over its indices, in 2 bits; the
+            // values themselves need 40.
+            EXPECT_EQ(field.bit_width == 40, kind == EncodingKind::Offset);
+            std::ostringstream report;
+            analysis.print_report(report, schema, ReportedLayoutUsage::UsedInOutput);
+            EXPECT_EQ(report.str().find("exceeded the memory for collecting them: x") != std::string::npos,
+                      kind == EncodingKind::Offset) << report.str();
+        }
+    }
+
+    // In a dictionary pass, a candidate and a Dictionary field share the budget: 3 values each fit
+    // 6 values' worth, not 5.
+    auto candidate = FieldValueInfo::create_custom("x", u);
+    candidate.encoding = EncodingMode::Auto;
+    auto requested = FieldValueInfo::create_custom("y", u);
+    requested.encoding = EncodingMode::Dictionary;
+    const auto observe = [&](TraceAnalysis analysis) {
+        for (const auto value : sparse) analysis.observe_custom_values(std::vector{FieldValue{value}, FieldValue{value}});
+        analysis.finish_rank(100, 1, 0);
+        return analysis;
+    };
+    for (const auto [values, fits] : {std::pair{std::uint64_t{6}, true}, {std::uint64_t{5}, false}}) {
+        const auto first = observe(TraceAnalysis({candidate, requested}));
+        auto dictionary_pass = first.prepare_dictionary_pass(2, values * 16);
+        ASSERT_TRUE(dictionary_pass);
+        const auto schema = observe(std::move(*dictionary_pass)).create_schema(2);
+        for (const auto* name : {"x", "y"})
+            EXPECT_EQ(schema.find_field(std::string(name))->encoding.get_kind() == EncodingKind::Dictionary, fits)
+                << name << ", " << values << " values";
     }
 }
 

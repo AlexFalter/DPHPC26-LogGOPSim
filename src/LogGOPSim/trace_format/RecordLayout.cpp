@@ -178,18 +178,21 @@ OffsetEncoding create_offset_encoding(const FieldValueInfo& input, std::uint64_t
     return create_integer_encoding(input.type, resolve_value_range(input, num_ranks), input.has_wildcard);
 }
 
+// The configuration names in enum order.
+static constexpr std::array<std::string_view, magic_enum::enum_count<EncodingMode>()> encoding_mode_names{
+    "auto", "offset", "dictionary", "renumber", "auto-renumber"};
+
 EncodingMode parse_encoding_mode(std::string_view name) {
-    if (const auto mode = magic_enum::enum_cast<EncodingMode>(name, magic_enum::case_insensitive)) return *mode;
-    std::string expected;
+    const auto lower_equal = [](unsigned char a, unsigned char b) { return std::tolower(a) == b; };
     for (const auto mode : magic_enum::enum_values<EncodingMode>())
-        expected += (expected.empty() ? "" : ", ") + get_encoding_mode_name(mode);
+        if (std::ranges::equal(name, encoding_mode_names[std::to_underlying(mode)], lower_equal)) return mode;
+    std::string expected;
+    for (const auto known : encoding_mode_names) expected += (expected.empty() ? "" : ", ") + std::string(known);
     throw std::invalid_argument("Unknown encoding '" + std::string(name) + "'; expected one of: " + expected);
 }
 
 std::string get_encoding_mode_name(EncodingMode mode) {
-    std::string name(magic_enum::enum_name(mode));
-    std::ranges::transform(name, name.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    return name;
+    return std::string(encoding_mode_names.at(std::to_underlying(mode)));
 }
 
 EncodingMode get_encoding_mode(const FieldEncoding& encoding) {
@@ -204,7 +207,8 @@ bool can_use_encoding(const FieldIdentity& field, EncodingMode mode) {
     case EncodingMode::Auto:
     case EncodingMode::Offset: return true;
     case EncodingMode::Dictionary: return !id || (*id != FieldId::DependencyCount && *id != FieldId::Type);
-    case EncodingMode::Renumber: return !id || *id == FieldId::Tag;
+    case EncodingMode::Renumber:
+    case EncodingMode::AutoRenumber: return !id || *id == FieldId::Tag;
     }
     std::unreachable();
 }
@@ -237,7 +241,8 @@ RecordLayout build_record_layout(const std::vector<FieldValueInfo>& fields,
     resolved.reserve(fields.size());
     for (const auto& input : fields) {
         validate_layout_input(input, num_ranks);
-        // Without statistics to choose with (TraceAnalysis resolves it), Auto means offset.
+        // Without statistics to choose with (TraceAnalysis resolves them), Auto and AutoRenumber
+        // mean offset.
         const auto encoding = input.encoding == EncodingMode::Dictionary || input.encoding == EncodingMode::Renumber
             ? FieldEncoding(create_dictionary(input))
             : FieldEncoding(create_offset_encoding(input, num_ranks));
