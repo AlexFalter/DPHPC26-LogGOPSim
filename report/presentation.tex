@@ -425,41 +425,51 @@ int decode(const u8* r, u8* const* t) {
 \end{tikzpicture}}\par}
 \end{frame}
 
-\begin{frame}{Parsing once into a temporary file}
+\begin{frame}{Old approach: parse in each pass, one rank per thread}
 \vspace{2mm}
-{\centering\resizebox{!}{0.45\textheight}{\input{diagrams/temporary-file.tex}}\par}
-\vspace{3mm}
-\begin{itemize}
-\item Each thread parses whole ranks and encodes them into its \textbf{own buffer}, offset-encoded over each rank's own value ranges.
-\item Full buffers are appended to the \textbf{temporary file}, and a table notes where each rank landed.
-\item Later passes read the ranks from the file in place instead of parsing again, which is much faster.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Per rank is a good speedup, but we can do better}
-\vspace{2mm}
-{\centering\resizebox{!}{0.6\textheight}{\def\coresparseonly{}\input{diagrams/parse-vs-scan-cores.tex}}\par}
+{\centering\resizebox{0.95\linewidth}{!}{\def\coresparseonly{}\input{diagrams/parse-vs-scan-cores.tex}}\par}
 \vfill
-\thento{A parser splits the work by rank, so few large ranks leave cores idle.}
+\thento{Each pass splits the work by rank, so few large ranks leave cores idle.}
 \end{frame}
 
 \begin{frame}{Ideally: tasks of similar size}
 \vspace{2mm}
-{\centering\resizebox{!}{0.55\textheight}{\input{diagrams/rank-tasks.tex}}\par}
+{\centering\resizebox{!}{0.43\textheight}{\input{diagrams/rank-tasks.tex}}\par}
 \vspace{3mm}
 \begin{itemize}
 \item Large ranks are cut into several tasks, small ranks grouped into one.
 \item A thread that finishes takes the next task, so no thread idles while tasks remain; each rank is written once its last task is done, in rank order.
 \end{itemize}
+\vspace{1mm}
+\thento{\textbf{But} the GOAL text can't be cut like this.}
 \end{frame}
 
-\begin{frame}{How? The scan splits the work by line, not by rank}
+\begin{frame}{What keeps us from cutting inside a rank?}
+\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/cut-rank-example.tex}}\par}
+\vspace{3mm}
+\thento{So the ranks must first be turned into \textbf{a structure we can index}, which has all three.}
+\end{frame}
+
+\begin{frame}{Approach 1: parsing once into a temporary file}
+\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/temporary-file.tex}}\par}
+\vspace{3mm}
+\begin{itemize}
+\item Each thread parses whole ranks and encodes them into its \textbf{own buffer}, offset-encoded over each rank's own value ranges.
+\item Full buffers are appended to the \textbf{temporary file}, and a table notes where each rank landed.
+\item Passes 2 and 3 read the ranks from the file in place instead of parsing again, and \textbf{split them into tasks}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Approach 2: scanning the text into columns}
 \vspace{1mm}
 {\centering\resizebox{\linewidth}{!}{\input{diagrams/scan-pipeline.tex}}\par}
 \vspace{2mm}
 \begin{itemize}
-\item The green steps run one thread per chunk, line, operation or dependency, on CPU threads or the GPU.
+\item With the temporary file, the later passes are quick, but building it is slow: parsing goes rank by rank.
 \end{itemize}
+\thento{The scan parallelizes even the pass that builds the ranks, across the whole trace.}
 \end{frame}
 
 \begin{frame}{Steps 1--3: find where each line ends}

@@ -1,0 +1,30 @@
+\begin{tikzpicture}[
+  cell/.style={minimum height=5.6mm,inner sep=2pt,font=\footnotesize,anchor=west},
+  head/.style={font=\footnotesize\bfseries,anchor=west},
+  line/.style={cell,font=\footnotesize\ttfamily,draw=black!25,text width=44mm,align=left},
+  problem/.style={draw=black!45,fill=black!4,rounded corners,text width=62mm,align=flush left,font=\footnotesize,inner sep=4pt}]
+% One rank of the GOAL text, cut after node 2: a second thread wants to start at node 3.
+\node[head] at (0,0.62) {node};
+\node[head] at (0.9,0.62) {rank 0 in the GOAL text};
+\foreach \i/\nd/\linetext/\shade in {
+    0//rank 0 \{/black!8,
+    1/0/l1: send 8b to 1 tag 5/green!15,
+    2/1/l2: calc 100/green!15,
+    3/2/l3: recv 8b from 1 tag 6/green!15,
+    4/3/l4: calc 50/green!15,
+    5/4/l5: send 16b to 1 tag 7/green!15,
+    6//l2 requires l1/orange!22,
+    7//l4 requires l3/orange!22,
+    8//l5 requires l4/orange!22,
+    9//\}/black!8} {
+  \node[cell] at (0.2,-\i*0.62) {\nd};
+  \node[line,fill=\shade] (l\i) at (0.9,-\i*0.62) {\linetext};
+}
+% The cut.
+\draw[red!70!black,thick,dashed] ([xshift=-9mm,yshift=-0.3mm]l3.south west) -- ([xshift=4mm,yshift=-0.3mm]l3.south east)
+  node[right,font=\footnotesize,text=red!70!black,align=left] {cut: a second thread\\starts at node 3};
+% Each problem, and what we would need instead, centred beside the text.
+\node[problem,anchor=south west] (p1) at (9.6,-1.75) {\textbf{How many nodes, to plan the cuts?}\\Only known at the rank's end.\\[0.5mm]$\Rightarrow$ need \textbf{each rank's node count up front}};
+\node[problem,below=3mm of p1] (p2) {\textbf{Where does node 3 start?}\\Lines differ in length: everything before must be read.\\[0.5mm]$\Rightarrow$ need \textbf{where each node starts}};
+\node[problem,below=3mm of p2] (p3) {\textbf{\texttt{l4 requires l3}: which node is \texttt{l3}?}\\Its label was defined before the cut.\\[0.5mm]$\Rightarrow$ need \textbf{dependencies as node indices}};
+\end{tikzpicture}

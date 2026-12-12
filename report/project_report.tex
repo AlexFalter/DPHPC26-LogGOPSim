@@ -605,7 +605,7 @@ A single rank with a large value range still determines that field's width for t
 
 \textbf{Small traces.} A trace of, say, 10,000 nodes in all becomes a single task, so one thread does the whole pass, in about 1.5\,ms. More threads could save at most that.
 
-\textbf{When ranks are parsed.} Cutting needs each rank's node count in advance, and a cut rank must be readable from the middle. Both hold when a pass reads the scanned columns or the temporary file (Section~\ref{sec:reading-the-input}). A pass that parses the text cannot cut: a rank's node count is only known once it is parsed, and parsing reads a rank's text from its start. Parsing passes, which are the first pass of \texttt{parse-once} and every pass of \texttt{parse-each-pass}, therefore make tasks from the text instead: small ranks are grouped into about 64\,KiB of text, and each larger rank is one task.
+\textbf{When ranks are parsed.} Cutting needs each rank's node count in advance, and a cut rank must be readable from the middle. Both hold when a pass reads the scanned columns or the temporary file (Section~\ref{sec:reading-the-input}). A pass that parses the text cannot cut: a rank's node count is only known once it is parsed, and a rank's text can only be read from its start, as lines differ in length and a dependency names a label defined earlier in the rank. The temporary file and the columns store each rank's counts up front, every node at a fixed width and dependencies as node indices, so any node is found directly. Parsing passes, which are the first pass of \texttt{parse-once} and every pass of \texttt{parse-each-pass}, therefore make tasks from the text instead: small ranks are grouped into about 64\,KiB of text, and each larger rank is one task.
 
 \textbf{Handing out tasks.} A thread takes its next task from one atomic counter: it reads the counter's value and adds one in a single step. So
 \begin{itemize}
@@ -663,7 +663,7 @@ With \texttt{-\allowbreak{}-\allowbreak{}read parse-once}, and whenever the defa
 
 \begin{center}
 \resizebox{\linewidth}{!}{\input{diagrams/temporary-file.tex}}
-\par\nopagebreak\small\itshape Each thread encodes its ranks into its own buffer and appends full buffers to the file; later passes read each rank in place.
+\par\nopagebreak\small\itshape Each thread encodes its ranks into its own buffer and appends full buffers to the file; later passes read each rank in place and split the ranks into tasks.
 \end{center}
 
 Storing and reading a rank must cost little compared with parsing it, also for ranks of a few operations:

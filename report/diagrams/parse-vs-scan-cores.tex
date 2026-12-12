@@ -8,7 +8,7 @@
   note/.style={font=\footnotesize,anchor=west,align=left}]
 % Time axis shared by both panels: 5 cm per second, to scale. \coresparseonly draws the top one alone.
 % Top: the first pass of parse-once on Llama, 12 threads: one rank per thread.
-\node[head] at (0,13.6) {\ifdefined\coresparseonly\else Either \fi\texttt{-\/-read parse-once}: parse one rank per thread, with statistics (2.1\,s)};
+\node[head] at (0,13.6) {\ifdefined\coresparseonly Example: Llama, in every pass\else Either \texttt{-\/-read parse-once}: parse one rank per thread, with statistics (2.1\,s)\fi};
 \foreach \core in {0,...,11} {
   \node[lane] at (0,12-\core) {core \core};
   \ifnum\core<4
@@ -43,10 +43,10 @@
 \draw[decorate,decoration={brace,amplitude=3pt,mirror},black!60] (0.130,-14.6) -- node[below=3pt,font=\scriptsize] {6--8} (0.386,-14.6);
 \node[note] at (0.52,-10) {the scan's steps 1--8, by chunk, line, operation or dependency;\\step 5 takes long on one core};
 \fi
-% Axis, below the lowest panel drawn.
+% Axis, below the lowest panel drawn; the slide (\coresparseonly) shows no times.
 \ifdefined\coresparseonly\def\axisy{-0.2}\else\def\axisy{-17}\fi
 \draw[->,black!60] (0,\axisy) -- (2.3,\axisy) node[right,font=\scriptsize] {time};
-\foreach \t in {0,0.5,1,1.5,2} \draw[black!60] (\t,\axisy+0.2) -- (\t,\axisy-0.2) node[below,font=\scriptsize] {\t\,s};
+\ifdefined\coresparseonly\else\foreach \t in {0,0.5,1,1.5,2} \draw[black!60] (\t,\axisy+0.2) -- (\t,\axisy-0.2) node[below,font=\scriptsize] {\t\,s};\fi
 % Legend.
 \ifdefined\coresparseonly
 \draw[busy] (2.15,11.6) rectangle (2.21,12.4); \node[note] at (2.23,12) {working};

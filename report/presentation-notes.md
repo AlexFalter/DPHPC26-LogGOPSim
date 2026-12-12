@@ -95,20 +95,29 @@ The thread through the talk: **Step 1 fixes the format; steps 2–4 make sure it
 - The default chooses automatically and falls back only when it must: to disk if the columns would exceed `--memory-limit`, to parsing once if the scan can't read the input, to parsing in every pass if the temporary file can't be written.
 - All produce byte-identical output.
 
-**Parsing once into a temporary file.**
-- Threads parse whole ranks in parallel. Each encodes its ranks into its own buffer, offset-encoded over the rank's own value ranges, and appends full buffers to the temporary file; a table notes where each rank landed.
-- Later passes read the ranks in place through a memory mapping instead of parsing again, which is much faster (0.4 and 0.2 s instead of about 2 s each, if asked).
-- Parsing is kept because the scan only reads the common forms of GOAL, one statement per line; the parser reads all of GOAL and reports errors exactly. Parsing in every pass remains as the last resort, without disk.
-
-**Per rank is a good speedup, but we can do better.**
-- Parsing gives each thread a rank, so Llama's four ranks keep four of 12 cores busy for 2.1 s.
+**Old approach: parse in each pass, one rank per thread.**
+- Example: parse-each-pass on Llama. Every pass parses again and gives each thread a rank, so the four ranks keep four of 12 cores busy, pass after pass. (Parse once does this only in its first pass.)
 
 **Ideally: tasks of similar size.**
 - Large ranks are cut into several tasks, small ones grouped into one, and an atomic counter divides them among the threads; whole ranks fail for Llama (4 ranks) and sparse_64k (65,536 tiny ranks) alike. A rank is written once its last task is done, in rank order (the "written" row).
 - Threads take the next task from one atomic counter, so tasks start in rank order; the thread that completes the next rank writes it, so nobody waits.
-- Cutting needs each rank's node count in advance and must read a rank from the middle, which a parser can't. Hence the scan.
+- But the text can't be cut like this.
 
-**How? The scan splits the work by line, not by rank.**
+**What keeps us from cutting inside a rank?**
+- Example: rank 0 has five nodes, and we want a second thread to start at node 3.
+- To plan the cuts we need the node count, but in the text it is only known at the rank's end.
+- The thread must find where node 3 starts, but lines differ in length, so everything before must be read.
+- Node 3's dependency names l3, a label defined before the cut, so the thread can't tell which node it is.
+- So the ranks must first be turned into a structure we can index, with node counts up front, every node findable directly, and dependencies as node indices.
+
+**Approach 1: parsing once into a temporary file.**
+- Threads parse whole ranks in parallel. Each encodes its ranks into its own buffer, offset-encoded over the rank's own value ranges, and appends full buffers to the temporary file; a table notes where each rank landed.
+- Later passes read the ranks in place through a memory mapping instead of parsing again, which is much faster (0.4 and 0.2 s instead of about 2 s each, if asked), and since each rank's node count is known and it can be read from the middle, they cut the ranks into tasks.
+- Parsing is kept because the scan only reads the common forms of GOAL, one statement per line; the parser reads all of GOAL and reports errors exactly. Parsing in every pass remains as the last resort, without disk.
+
+**Approach 2: scanning the text into columns.**
+- With the temporary file, the later passes are quick, but building it is slow (2.1 s for Llama), because parsing goes rank by rank.
+- The scan parallelizes even this first pass across the whole trace, split by line instead of by rank (0.39 s). Each green step runs one thread per item, on CPU threads or the GPU (the legend).
 - Count line ends, prefix sum, record line ends, classify lines, index the ranks (serial, like the prefix sum), collect the operations, map labels to operations, resolve the labels. Each green step runs one thread per item, on CPU threads or the GPU.
 - If asked: input the scan can't read (two statements on one line, invalid input) is parsed once instead, and the parser reports any error.
 - The next slides follow one example: two ranks; rank 0 sends 8 bytes to rank 1, then computes after the send.
