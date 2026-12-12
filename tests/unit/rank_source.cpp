@@ -193,7 +193,7 @@ std::expected<ScannedTrace, ScanFailure> scan(const std::string& path, std::span
 }
 
 ScanRequest request_scan(ScanMethod method) {
-    if (method == ScanMethod::Disk) return {.to_disk = true};
+    if (method == ScanMethod::Disk) return {.force_disk = true};
     return {.processor = method == ScanMethod::Cpu ? ScanProcessor::Cpu : ScanProcessor::Gpu};
 }
 

@@ -167,7 +167,8 @@ int main(int argc, char** argv) try {
     if (self_describing && read == "auto") scan = {.processor = traceschema::ScanProcessor::Cpu, .automatic = true};
     if (self_describing && read == "scan-cpu") scan = {.processor = traceschema::ScanProcessor::Cpu};
     if (self_describing && read == "scan-gpu") scan = {.processor = traceschema::ScanProcessor::Gpu};
-    if (self_describing && read == "scan-disk") scan = {.to_disk = true};
+    // For tests and measurements only: scan to disk even if the columns fit in memory.
+    if (scan && std::getenv(std::string(traceschema::force_disk_scan_variable).c_str())) scan->force_disk = true;
     RankSource source(args.input_arg, custom_fields, args.threads_arg, args.progress_given, spool_directory, scan,
                       memory_limit);
 

@@ -1,6 +1,9 @@
-"""The scan (txt2bin --read=auto, the default, scan-cpu, scan-gpu or scan-disk) through the command
-line: the output and errors of parsing, and an input that really is scanned instead of falling
-back to parsing; on the GPU only in builds with a GPU scan (--gpu-scan METAL or CUDA)."""
+"""The scan (txt2bin --read=auto, the default, scan-cpu or scan-gpu, and the scan to disk, forced
+with TXT2BIN_FORCE_DISK_SCAN) through the command line: the output and errors of parsing, and an
+input that really is scanned instead of falling back to parsing; on the GPU only in builds with a
+GPU scan (--gpu-scan METAL or CUDA)."""
+
+import os
 
 import pytest
 
@@ -30,7 +33,8 @@ l2 requires l1
 """, lambda line: f" gpu_id {len(line)} priority {-len(line)}")
 
 
-SCANS = ["auto", "scan-cpu", "scan-gpu", "scan-disk"]
+# "disk" is --read=scan-cpu with the scan to disk forced, as on inputs whose columns do not fit.
+SCANS = ["auto", "scan-cpu", "scan-gpu", "disk"]
 
 
 @pytest.fixture
@@ -42,8 +46,10 @@ def convert(converter, custom_fields, tmp_path):
         config = tmp_path / ("fields.toml" if fields else "empty.toml")
         config.write_text(custom_fields.read_text() if fields else "")
         output = tmp_path / f"{read}.bin"
-        result = Converter(converter.executable, config)(source, output, "--report-schema", "--read", read, *options,
-                                                         check=check)
+        env = {**os.environ, "TXT2BIN_FORCE_DISK_SCAN": "1"} if read == "disk" else None
+        result = Converter(converter.executable, config)(
+            source, output, "--report-schema", "--read", "scan-cpu" if read == "disk" else read, *options,
+            check=check, env=env)
         return result, output.read_bytes() if result.returncode == 0 else None
     return convert
 
@@ -54,9 +60,9 @@ def check_scanned(result, read, gpu_scan):
         assert "Input scanned once on CPU threads (--read=auto)." in result.stdout, result.stdout + result.stderr
     elif read == "scan-cpu":
         assert "Input scanned once on CPU threads (--read=scan-cpu)." in result.stdout, result.stdout + result.stderr
-    elif read == "scan-disk":
-        assert "Input scanned once on CPU threads into temporary files (--read=scan-disk)." in result.stdout, \
-            result.stdout + result.stderr
+    elif read == "disk":
+        assert ("Input scanned once on CPU threads into temporary files (--read=scan-cpu), as forced by "
+                "TXT2BIN_FORCE_DISK_SCAN.") in result.stdout, result.stdout + result.stderr
     elif gpu_scan in ("METAL", "CUDA"):
         assert "Input scanned once on the GPU (--read=scan-gpu)." in result.stdout, result.stdout + result.stderr
     elif gpu_scan == "OFF":
@@ -111,14 +117,16 @@ def test_reports_the_parsers_errors(convert, read, change, error):
     assert result.returncode != 0 and error in result.stderr, result.stderr
 
 
-# --read=auto scans to disk if the columns would not fit --memory-limit, which also bounds the
-# dictionary pass, so the output is compared with parsing under the same limit.
-def test_scans_to_disk_beyond_the_memory_limit(convert):
+# Every scan goes to disk if the columns would not fit --memory-limit, which also bounds the
+# dictionary pass, so the output is compared with parsing under the same limit. The scan to disk
+# runs on CPU threads, also for scan-gpu.
+@pytest.mark.parametrize("read", ["auto", "scan-cpu", "scan-gpu"])
+def test_scans_to_disk_beyond_the_memory_limit(convert, read):
     _, expected = convert(SCHEDULE, "parse-once", "--memory-limit", "1K")
-    scanned, actual = convert(SCHEDULE, "auto", "--memory-limit", "1K")
+    scanned, actual = convert(SCHEDULE, read, "--memory-limit", "1K")
     assert actual == expected
-    assert ("Input scanned once on CPU threads into temporary files (--read=auto), as its columns did not fit in "
-            "memory: its columns could need up to ") in scanned.stdout, scanned.stdout + scanned.stderr
+    assert (f"Input scanned once on CPU threads into temporary files (--read={read}), as its columns did not fit "
+            "in memory: its columns could need up to ") in scanned.stdout, scanned.stdout + scanned.stderr
 
 
 @pytest.mark.parametrize("limit", ["0", "1T", "K", "-5", "99999999999999999999"])

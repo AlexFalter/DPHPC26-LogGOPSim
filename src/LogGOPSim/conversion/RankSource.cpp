@@ -177,12 +177,12 @@ std::uint32_t RankSource::parse(const Callbacks& callbacks, std::string_view pro
 void RankSource::scan() {
     if (!scan_) return;
     std::expected<ScannedTrace, ScanFailure> scanned = std::unexpected(ScanFailure{.message = "the input is not a regular file"});
-    if (rereadable_ && scan_->to_disk) {
+    if (rereadable_ && scan_->force_disk) {
         scanned = scan_to_disk();
     } else if (rereadable_) {
-        scanned = scan_goal(path_, custom_fields_, scan_->processor, threads_, scan_->automatic ? memory_limit_ : std::nullopt);
-        // Columns too large for memory: an automatic scan goes to disk instead.
-        if (!scanned && scanned.error().reason == ScanFailure::Reason::TooLarge && scan_->automatic && spool_directory_) {
+        scanned = scan_goal(path_, custom_fields_, scan_->processor, threads_, memory_limit_);
+        // Columns too large for memory: the scan goes to disk instead.
+        if (!scanned && scanned.error().reason == ScanFailure::Reason::TooLarge && spool_directory_) {
             scan_failure_ = std::move(scanned.error().message);
             scanned = scan_to_disk();
             if (!scanned) scanned.error().message = *scan_failure_ + "; so did the scan to disk: " + scanned.error().message;
@@ -254,10 +254,10 @@ void RankSource::read_loaded(const Callbacks& callbacks, std::string_view progre
 
 std::string RankSource::describe() const {
     if (scanned_ && scanned_to_disk_) {
-        if (scan_->automatic)
-            return "Input scanned once on CPU threads into temporary files (--read=auto), as its columns did not fit in "
-                   "memory: " + *scan_failure_ + '.';
-        return "Input scanned once on CPU threads into temporary files (--read=scan-disk).";
+        const auto read = scan_->automatic ? "auto" : scan_->processor == ScanProcessor::Cpu ? "scan-cpu" : "scan-gpu";
+        const auto description = std::string("Input scanned once on CPU threads into temporary files (--read=") + read + ")";
+        if (scan_->force_disk) return description + ", as forced by " + std::string(force_disk_scan_variable) + '.';
+        return description + ", as its columns did not fit in memory: " + *scan_failure_ + '.';
     }
     if (scanned_) {
         if (scan_->automatic) return "Input scanned once on CPU threads (--read=auto).";

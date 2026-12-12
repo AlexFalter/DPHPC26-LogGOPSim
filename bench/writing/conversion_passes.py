@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Time each conversion pass of one GOAL trace in the ways txt2bin reads its input (--read).
 
-    auto             the default: scan-cpu, or scan-disk if the columns would not fit the memory limit
+    auto             the default: scan-cpu, or parse-once if the scan cannot read the input
     parse-once       parse once and keep the ranks in a temporary file
     parse-each-pass  parse in every pass
-    scan-cpu         scan once on CPU threads and read every pass from the scanned columns
-    scan-gpu         the same on the GPU
-    scan-disk        scan once on CPU threads window by window, into columns in temporary files
+    scan-cpu         scan once on CPU threads and read every pass from the scanned columns, or scan
+                     window by window into columns in temporary files if they would not fit the
+                     memory limit
+    scan-gpu         the same on the GPU, scanning to disk on CPU threads
+    scan-disk        not a txt2bin mode: scan-cpu with the scan to disk forced
+                     (TXT2BIN_FORCE_DISK_SCAN), even if the columns would fit
 
 Pass times come from timestamped --progress lines, so they include little more than the pass.
 On Linux, peak is the highest sampled anonymous RSS (every 20 ms), excluding file-backed pages.
@@ -48,9 +51,12 @@ def sample_anonymous_memory(pid, peak):
 def run(txt2bin, goal, config, output, read, threads, options):
     """Seconds in all and per pass by phase name, how the input was read, and the peak resident bytes."""
     start = time.monotonic()
+    env = None
+    if read == "scan-disk":
+        read, env = "scan-cpu", {**os.environ, "TXT2BIN_FORCE_DISK_SCAN": "1"}
     process = subprocess.Popen([txt2bin, "-i", goal, "-o", output, "--config", config, "--read", read,
                                 "--progress", "--report-schema", "-t", str(threads), *options],
-                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
     anonymous = [0]
     sampler = None
     if Path("/proc/self/status").exists():

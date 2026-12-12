@@ -138,18 +138,17 @@ takes two or three passes over the input, and `--read` chooses how they read it:
 
 | `--read` | What happens | Costs |
 |---|---|---|
-| `auto` (default) | Scan in memory on the CPU, switch to `scan-disk` if the columns could exceed the memory limit, or use `parse-once` if the scan cannot read the input. | Those of the mode it picks. |
+| `auto` (default) | `scan-cpu`, or `parse-once` if the scan cannot read the input. | Those of the mode it picks. |
 | `parse-once` | The first pass parses the text and keeps each parsed rank in a temporary file, offset-encoded with that rank's own value ranges; the later passes read it. | Disk about the size of an offset-encoded output; one rank per thread in memory. Works for pipes. |
 | `parse-each-pass` | Every pass parses the text. | No file, but two or three parses; needs a regular file. |
-| `scan-cpu` | The first pass scans the text on all CPU threads into columns of the whole trace; every pass reads the ranks from them. | The columns stay in memory (about 0.9 GB for a 1 GB trace); the fastest way for traces with few, large ranks. |
-| `scan-gpu` | The same scan on the GPU (Metal or CUDA). | As `scan-cpu`, plus a GPU. |
-| `scan-disk` | Scan on the CPU in windows, store the columns in temporary files, and resolve the labels of each rank in a table until the rank ends. | Memory for a window and for the labels of the largest rank. Disk for the columns, about two thirds of the input. |
+| `scan-cpu` | The first pass scans the text on all CPU threads into columns of the whole trace; every pass reads the ranks from them. If the columns could exceed the memory limit, it scans in windows instead, stores the columns in temporary files, and resolves the labels of each rank in a table until the rank ends. | In memory, the columns (about 0.9 GB for a 1 GB trace); the fastest way for traces with few, large ranks. On disk, memory for a window and the labels of the largest rank, and disk for the columns, about two thirds of the input. |
+| `scan-gpu` | The same scan on the GPU (Metal or CUDA); the scan to disk still runs on the CPU. | As `scan-cpu`, plus a GPU. |
 
 Parsing runs one rank per thread, so a trace with fewer ranks than cores leaves cores idle; the
 scan splits the work by line instead. The scan reads the common forms of GOAL lines; for any
 other input, including invalid input and pipes, `txt2bin` parses once instead (with a warning
-when a scan was explicitly requested). `--memory-limit` sets the budget for automatic scan
-selection, disk scan windows, parser concurrency, and dictionary collection. It defaults to a
+when a scan was explicitly requested). `--memory-limit` sets the budget for scanning to disk
+instead of memory, disk scan windows, parser concurrency, and dictionary collection. It defaults to a
 quarter of physical memory and accepts byte counts or suffixes `K`, `M`, and `G` in powers of
 1,024. Parsing still needs room for at least one rank, and the final pass buffers packed rank
 data. Use the same budget when comparing output bytes because the dictionary budget can affect

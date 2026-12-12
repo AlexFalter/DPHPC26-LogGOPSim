@@ -12,6 +12,7 @@
 #include <expected>
 #include <filesystem>
 #include <functional>
+#include <string_view>
 #include <memory>
 #include <optional>
 #include <string>
@@ -40,17 +41,19 @@ using AnyRankView = std::variant<GoalRankView, SpooledRankView, ScannedRankView>
 // the scan, with a warning unless the scan was chosen automatically.
 //
 // A memory limit bounds what the ranks being parsed take, by parsing on fewer threads when ranks
-// are large, what the scan to disk takes, and whether an automatic scan fits in memory.
+// are large, what the scan to disk takes, and whether a scan fits in memory: if its columns could
+// exceed the limit, the scan to disk on CPU threads takes over.
 //
 // How to scan the input.
+// The environment variable that txt2bin reads to force the scan to disk (ScanRequest::force_disk).
+inline constexpr std::string_view force_disk_scan_variable = "TXT2BIN_FORCE_DISK_SCAN";
+
 struct ScanRequest {
     ScanProcessor processor = ScanProcessor::Cpu;
-    // Scan to disk on CPU threads (scan_goal_to_disk); processor is not used.
-    bool to_disk = false;
-    // Chosen by --read=auto rather than asked for: the scan in memory is given up if its columns
-    // could exceed the memory limit, and the scan to disk takes over; parsing instead is expected,
-    // so it does not warn.
+    // Chosen by --read=auto rather than asked for: parsing instead is expected, so it does not warn.
     bool automatic = false;
+    // Scan to disk even if the columns fit in memory, to test or measure it; processor is not used.
+    bool force_disk = false;
 };
 
 class RankSource {

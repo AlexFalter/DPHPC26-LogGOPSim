@@ -53,12 +53,13 @@ class Converter:
         self.executable = executable
         self.config = config
 
-    def __call__(self, source, output, *options, format=None, config=None, check=True, cwd=None, input=None):
+    def __call__(self, source, output, *options, format=None, config=None, check=True, cwd=None, input=None,
+                 env=None):
         command = [self.executable, "-i", source, "-o", output]
         if format:
             command += ["--format", format]
         command += [*options, "--config", config or self.config]
-        return run(command, check=check, cwd=cwd, input=input)
+        return run(command, check=check, cwd=cwd, input=input, env=env)
 
     def convert_text(self, text, directory, name, *arguments, **options):
         """Writes the GOAL text next to the output and converts it; returns the output path."""
