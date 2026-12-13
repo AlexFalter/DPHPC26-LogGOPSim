@@ -1,0 +1,18 @@
+# The "custom" schema's fields (see ../custom_fields.toml) in feature/disk-scan-conversion's --config
+# syntax ([[custom]] instead of [[fields]]). No encodings are set here: each field uses txt2bin's
+# --encoding (default auto), so a convert tool's "encoding" applies to every field.
+[[custom]]
+name = "comm_id"
+type = "unsigned"
+
+[[custom]]
+name = "gpu_id"
+type = "unsigned"
+
+[[custom]]
+name = "stream_id"
+type = "unsigned"
+
+[[custom]]
+name = "channel"
+type = "unsigned"

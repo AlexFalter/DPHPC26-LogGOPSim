@@ -38,6 +38,9 @@ import goalgen  # noqa: E402
 
 CUSTOM_TOML = bl.BENCH / "workloads" / "custom_fields.toml"
 NO_CUSTOM_TOML = bl.BENCH / "workloads" / "no_custom_fields.toml"
+# Files written by feature/disk-scan-conversion's txt2bin when the "dsc" build exists: its default
+# output (--encoding auto: offset or dictionary per field, whichever is smaller) and offset-only.
+DSC_KINDS = {"dsc": [], "dsc-offset": ["--encoding", "offset"]}
 
 
 def estimate_bytes(t):
@@ -56,6 +59,52 @@ def run_tool(cmd, log_dir, name, env=None):
     return res
 
 
+def files_ok_kind(entry, directory: Path, kind: str):
+    f = entry.get("files", {}).get(kind)
+    return bool(f) and (directory / f["name"]).exists() and (directory / f["name"]).stat().st_size == f["bytes"]
+
+
+def write_dsc_files(entry, t, goal: Path, directory: Path, logs: Path, builds, check_identity: bool):
+    """<id>.dsc.bin / <id>.dsc-offset.bin with the dsc build's txt2bin (default --read auto), its
+    --report-schema as <id>.dsc.schema.txt and, for small traces, byte identity of the other read
+    modes (every mode must write the same bytes; scan-gpu only if the build has CUDA)."""
+    tid = t["id"]
+    txt2bin = builds["dsc"]["binaries"]["txt2bin"]
+    toml = bl.fields_toml(t["schema"], "config")
+    base_cmd = ["--format", "self-describing", "--config", toml]
+    tmpdir = ["--temporary-directory", directory]  # not accepted with --read parse-each-pass
+    entry.setdefault("times", {})
+    for kind, extra in DSC_KINDS.items():
+        path = directory / f"{tid}.{kind}.bin"
+        r = run_tool([txt2bin, "-i", goal, "-o", path, "--report-schema"] + base_cmd + tmpdir + extra, logs, f"{tid}.{kind}")
+        entry["times"][f"txt2bin_{kind}_s"] = r["wall_ns"] / 1e9
+        entry["files"][kind] = {"name": path.name, "bytes": path.stat().st_size, "sha256": bl.sha256_file(path)}
+        if kind == "dsc":
+            shutil.copyfile(logs / f"{tid}.{kind}.out", directory / f"{tid}.dsc.schema.txt")
+            header = bl.self_describing_header(path)
+            if header:
+                import hashlib
+                entry["dsc_header_sha256"] = hashlib.sha256(header[0]).hexdigest()
+                entry["dsc_header_bytes"] = len(header[0])
+                entry["dsc_record_bits"] = header[1]
+    if check_identity:
+        reference = directory / entry["files"]["dsc"]["name"]
+        modes = ["parse-once", "parse-each-pass", "scan-cpu"]
+        if "LOGGOPSIM_GPU_SCAN=CUDA" in builds["dsc"].get("cmake_args", ""):
+            modes.append("scan-gpu")
+        tmp = directory / f"{tid}.check.bin"
+        ident = entry.setdefault("byte_identity", {})
+        for mode in modes + ["scan-disk"]:
+            env = None
+            if mode == "scan-disk":  # the scan to disk, forced (the branch's test/measurement switch)
+                env = {**os.environ, "TXT2BIN_FORCE_DISK_SCAN": "1"}
+            r = run_tool([txt2bin, "-i", goal, "-o", tmp, "--read", "scan-cpu" if mode == "scan-disk" else mode,
+                          "--threads", "4"] + base_cmd + ([] if mode == "parse-each-pass" else tmpdir),
+                         logs, f"{tid}.dsc-{mode}", env=env)
+            ident[f"dsc-{mode}-t4"] = {"reference": reference.name, "identical": tmp.read_bytes() == reference.read_bytes()}
+            tmp.unlink()
+
+
 def files_ok(entry, directory: Path, needs_goal: bool):
     if not entry or entry.get("status") != "ok":
         return False
@@ -68,6 +117,21 @@ def files_ok(entry, directory: Path, needs_goal: bool):
     return True
 
 
+def count_goal(goal: Path):
+    """Operations (records), dependency lines (edges) and ranks of a GOAL text."""
+    records = edges = ranks = 0
+    with open(goal, "rb") as f:
+        for line in f:
+            s = line.strip()
+            if s.startswith(b"l") and b":" in s:
+                records += 1
+            elif b" requires " in s or b" irequires " in s:
+                edges += 1
+            elif s.startswith(b"rank "):
+                ranks += 1
+    return {"records": records, "edges": edges, "ranks_found": ranks}
+
+
 def generate_goal(t, goal: Path, plain: Path | None, jobs: int, builds):
     workload = t["workload"]
     if workload.startswith("schedgen:"):
@@ -75,18 +139,19 @@ def generate_goal(t, goal: Path, plain: Path | None, jobs: int, builds):
         if not schedgen:
             raise RuntimeError("master's schedgen was not built")
         bl.run_measured([schedgen, "-p", workload.split(":", 1)[1], "-s", str(t["ranks"]), "-o", str(goal)])
-        records = edges = 0
-        with open(goal) as f:
-            for line in f:
-                s = line.strip()
-                if ":" in s and s.startswith("l"):
-                    records += 1
-                elif " requires " in s or " irequires " in s:
-                    edges += 1
-        return {"generator": "schedgen", "records": records, "edges": edges}
-    if workload.startswith("goal:"):
-        shutil.copyfile(workload.split(":", 1)[1], goal)
-        return {"generator": "import", "source": workload.split(":", 1)[1]}
+        return {"generator": "schedgen", **count_goal(goal)}
+    if workload.startswith(("goal:", "atlahs:")):  # an existing GOAL text: hard link if possible
+        name = workload.split(":", 1)[1]
+        source = bl.atlahs_dir() / f"{name}.goal" if workload.startswith("atlahs:") else Path(name).expanduser()
+        if not source.exists():
+            raise RuntimeError(f"{source} missing (ATLAHS traces: bash bench/atlahs/fetch.sh)")
+        goal.unlink(missing_ok=True)
+        try:
+            os.link(source, goal)
+        except OSError:
+            shutil.copyfile(source, goal)
+        return {"generator": "import", "source": str(source), "source_bytes": source.stat().st_size,
+                **count_goal(goal)}
     info = goalgen.generate(workload, t["ranks"], t["records"], str(goal), t["schema"], jobs,
                             str(plain) if plain else None)
     info["generator"] = "goalgen"
@@ -128,7 +193,7 @@ def main():
         return
 
     builds = {n: bl.load_build_manifest(n) for n in ("base", "master")}
-    for optional in ("omp",):
+    for optional in ("omp", "main", "dsc"):
         try:
             builds[optional] = bl.load_build_manifest(optional)
         except SystemExit:
@@ -142,8 +207,29 @@ def main():
         spec = {k: t[k] for k in grid.TRACE_KEYS}
         if not a.force and entry and entry.get("spec") == spec \
                 and entry.get("generator_version") == goalgen.VERSION and files_ok(entry, directory, t["needs_goal"] or a.keep_goal):
-            print(f"= {tid} (up to date)")
             entry["experiments"] = t["experiments"]
+            if "dsc" not in builds or all(files_ok_kind(entry, directory, k) for k in DSC_KINDS):
+                print(f"= {tid} (up to date)")
+                continue
+            # Only the disk-scan-conversion files are missing: regenerate the GOAL text if needed.
+            print(f"+ {tid} (dsc files)", flush=True)
+            goal = directory / f"{tid}.goal"
+            had_goal = goal.exists()
+            try:
+                if not had_goal:
+                    plain = directory / f"{tid}.plain.goal" if t["schema"] == "custom" else None
+                    generate_goal(t, goal, plain, a.jobs, builds)
+                    if plain and plain.exists() and "plain_goal" not in entry["files"]:
+                        plain.unlink()
+                write_dsc_files(entry, t, goal, directory, logs, builds, t["records"] <= identity_max)
+            except Exception as e:
+                entry["dsc_error"] = str(e)
+                failures += 1
+                print(f"! {tid} dsc failed: {e}", file=sys.stderr)
+            if not had_goal and "goal" not in entry["files"]:
+                goal.unlink(missing_ok=True)
+            manifest["traces"][tid] = entry
+            bl.write_json(manifest_path, manifest)
             continue
         free = shutil.disk_usage(directory).free
         if estimate_bytes(t) > free * 0.9:
@@ -175,6 +261,9 @@ def main():
                 # Legacy output is written from BASE's input (no custom fields), self-describing from the full GOAL.
                 plain_fields = ["--custom-fields", NO_CUSTOM_TOML]
                 checks = [("master-legacy", "master", ["--format", "legacy"] + plain_fields, legacy)]
+                if "main" in builds and builds["main"]["binaries"].get("txt2bin"):
+                    checks += [("main-sd-t4", "main", ["--format", "self-describing", "--custom-fields", toml,
+                                                       "--threads", "4"], sd)]
                 if "omp" in builds and builds["omp"]["binaries"].get("txt2bin"):
                     checks += [("omp-legacy-t4", "omp", ["--format", "legacy", "--threads", "4"] + plain_fields, legacy),
                                ("omp-sd-t4", "omp", ["--format", "self-describing", "--custom-fields", toml, "--threads", "4"], sd)]
@@ -186,6 +275,8 @@ def main():
                 new["byte_identity"] = ident
             for kind, path in (("legacy", legacy), ("sd", sd)):
                 new["files"][kind] = {"name": path.name, "bytes": path.stat().st_size, "sha256": bl.sha256_file(path)}
+            if "dsc" in builds:
+                write_dsc_files(new, t, goal, directory, logs, builds, t["records"] <= identity_max)
             header = bl.self_describing_header(sd)
             if header:
                 import hashlib

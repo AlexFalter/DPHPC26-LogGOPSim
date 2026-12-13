@@ -21,7 +21,16 @@
     "LAZY-eager-interp":   {"build": "lazy", "file": "sd", "decoder": "plan", "phase_timing": true},
     "BASE-savemem":        {"build": "base",   "file": "legacy", "args": ["--save-mem"], "copy_trace": true},
     "NEW-savemem-interp":  {"build": "master", "file": "sd", "decoder": "plan", "args": ["--save-mem"],
-                            "copy_trace": true, "phase_timing": true}
+                            "copy_trace": true, "phase_timing": true},
+    "MAIN-legacyfile":     {"build": "main", "file": "legacy", "phase_timing": true},
+    "MAIN-interp":         {"build": "main", "file": "sd", "decoder": "plan", "phase_timing": true},
+    "MAIN-spec-warm":      {"build": "main", "file": "sd", "decoder": "jit", "jit_cache": "warm", "phase_timing": true},
+    "DSC-legacyfile":      {"build": "dsc", "file": "legacy", "phase_timing": true},
+    "DSC-interp":          {"build": "dsc", "file": "dsc", "decoder": "plan", "phase_timing": true},
+    "DSC-spec-warm":       {"build": "dsc", "file": "dsc", "decoder": "jit", "jit_cache": "warm", "phase_timing": true},
+    "DSC-offset-interp":   {"build": "dsc", "file": "dsc-offset", "decoder": "plan", "phase_timing": true},
+    "DSC-offset-spec-warm": {"build": "dsc", "file": "dsc-offset", "decoder": "jit", "jit_cache": "warm", "phase_timing": true},
+    "DSC-mainfile-interp": {"build": "dsc", "file": "sd", "decoder": "plan", "phase_timing": true, "optional": true}
   },
   "convert_tools": {
     "_doc": "txt2bin variants for the conversion experiment: build, output format, --threads (omp/lazy only; 0 = OMP_NUM_THREADS or all cores).",
@@ -38,6 +47,25 @@
     "omp-sd-t4":     {"build": "omp", "format": "self-describing", "threads": 4},
     "omp-sd-t8":     {"build": "omp", "format": "self-describing", "threads": 8},
     "omp-sd-t16":    {"build": "omp", "format": "self-describing", "threads": 16},
-    "omp-sd-t20":    {"build": "omp", "format": "self-describing", "threads": 20}
+    "omp-sd-t20":    {"build": "omp", "format": "self-describing", "threads": 20},
+    "_doc_dsc": "main = origin/master (OpenMP txt2bin); dsc = feature/disk-scan-conversion: config_style=config passes --config ([[custom]]); read/encoding/memory_limit map to --read/--encoding/--memory-limit; env TXT2BIN_FORCE_DISK_SCAN=1 forces the scan to disk (the branch's own measurement switch).",
+    "main-legacy-t8":   {"build": "main", "format": "legacy", "threads": 8},
+    "main-sd-t1":       {"build": "main", "format": "self-describing", "threads": 1},
+    "main-sd-t8":       {"build": "main", "format": "self-describing", "threads": 8},
+    "dsc-legacy-t8":    {"build": "dsc", "format": "legacy", "threads": 8, "config_style": "config", "report_schema": true},
+    "dsc-auto-t1":      {"build": "dsc", "format": "self-describing", "threads": 1, "config_style": "config", "report_schema": true},
+    "dsc-auto-t8":      {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true},
+    "dsc-offset-t8":    {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true, "encoding": "offset"},
+    "dsc-parse-once-t1": {"build": "dsc", "format": "self-describing", "threads": 1, "config_style": "config", "report_schema": true, "read": "parse-once"},
+    "dsc-parse-once-t8": {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true, "read": "parse-once"},
+    "dsc-parse-each-t8": {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true, "read": "parse-each-pass"},
+    "dsc-scan-gpu-t1":  {"build": "dsc", "format": "self-describing", "threads": 1, "config_style": "config", "report_schema": true, "read": "scan-gpu"},
+    "dsc-scan-gpu-t8":  {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true, "read": "scan-gpu"},
+    "dsc-scan-disk-t8": {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true, "read": "scan-cpu",
+                         "env": {"TXT2BIN_FORCE_DISK_SCAN": "1"}},
+    "dsc-auto-t8-m1G":  {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true, "memory_limit": "1G"},
+    "dsc-auto-t8-m256M": {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true, "memory_limit": "256M"},
+    "dsc-parse-once-t8-m256M": {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true,
+                                "read": "parse-once", "memory_limit": "256M"}
   }
 }

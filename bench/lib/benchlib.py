@@ -88,7 +88,23 @@ def records_label(n) -> str:
 
 
 def trace_id(workload: str, ranks: int, records, schema: str) -> str:
+    # "atlahs:icon_64" -> "atlahs_icon_64": ids are file names.
+    workload = workload.replace(":", "_").replace("/", "_")
     return f"{workload}-p{ranks}-n{records_label(records)}-{schema}"
+
+
+def atlahs_dir() -> Path:
+    """GOAL traces of the ATLAHS trace collection, fetched by bench/atlahs/fetch.sh."""
+    return Path(os.environ.get("BENCH_ATLAHS", work_dir() / "atlahs"))
+
+
+def fields_toml(schema: str, style: str = "fields") -> Path:
+    """Custom-field declarations passed to NEW txt2bin for a trace schema. style "fields": master's
+    --custom-fields ([[fields]]); style "config": feature/disk-scan-conversion's --config ([[custom]],
+    encodings left at the command line's --encoding). Always explicit, so that a worktree's default
+    config file can never change what is benchmarked."""
+    name = "custom_fields.toml" if schema == "custom" else "no_custom_fields.toml"
+    return BENCH / "workloads" / ("dsc" if style == "config" else "") / name
 
 
 # ------------------------------------------------------------------ statistics

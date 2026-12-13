@@ -1,0 +1,125 @@
+{
+  "configs": {
+    "BASE": {
+      "detail": "reference",
+      "events": 1206736,
+      "exit_code": 0,
+      "max_time": 12007382784,
+      "result_sha256": "b121c5c89354c5c025555f727be73a7574fe1989438561b3fcb8b321d78ec7fe",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.45
+    },
+    "DSC-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 1206736,
+      "exit_code": 0,
+      "max_time": 12007382784,
+      "result_sha256": "b121c5c89354c5c025555f727be73a7574fe1989438561b3fcb8b321d78ec7fe",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.41
+    },
+    "DSC-legacyfile": {
+      "decoder_actual": "legacy",
+      "detail": "identical to BASE",
+      "events": 1206736,
+      "exit_code": 0,
+      "max_time": 12007382784,
+      "result_sha256": "b121c5c89354c5c025555f727be73a7574fe1989438561b3fcb8b321d78ec7fe",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.32
+    },
+    "DSC-mainfile-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 1206736,
+      "exit_code": 0,
+      "max_time": 12007382784,
+      "result_sha256": "b121c5c89354c5c025555f727be73a7574fe1989438561b3fcb8b321d78ec7fe",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.75
+    },
+    "DSC-offset-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 1206736,
+      "exit_code": 0,
+      "max_time": 12007382784,
+      "result_sha256": "b121c5c89354c5c025555f727be73a7574fe1989438561b3fcb8b321d78ec7fe",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.44
+    },
+    "DSC-spec-warm": {
+      "decoder_actual": "jit",
+      "detail": "identical to BASE",
+      "events": 1206736,
+      "exit_code": 0,
+      "max_time": 12007382784,
+      "result_sha256": "b121c5c89354c5c025555f727be73a7574fe1989438561b3fcb8b321d78ec7fe",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.7
+    },
+    "MAIN-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 1206736,
+      "exit_code": 0,
+      "max_time": 12007382784,
+      "result_sha256": "b121c5c89354c5c025555f727be73a7574fe1989438561b3fcb8b321d78ec7fe",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.36
+    },
+    "MAIN-legacyfile": {
+      "decoder_actual": "legacy",
+      "detail": "identical to BASE",
+      "events": 1206736,
+      "exit_code": 0,
+      "max_time": 12007382784,
+      "result_sha256": "b121c5c89354c5c025555f727be73a7574fe1989438561b3fcb8b321d78ec7fe",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.28
+    },
+    "MAIN-spec-warm": {
+      "decoder_actual": "jit",
+      "detail": "identical to BASE",
+      "events": 1206736,
+      "exit_code": 0,
+      "max_time": 12007382784,
+      "result_sha256": "b121c5c89354c5c025555f727be73a7574fe1989438561b3fcb8b321d78ec7fe",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.85
+    }
+  },
+  "files_key": {
+    "dsc": "37a61897ad4a48841dbd78be38ee139d27b87f3f86cc5f6ddba4616bbcb84f38",
+    "dsc-offset": "4a7969b3f7780d2089e0512c36f1579cd09071ea431b19ee33617ecde0e3d680",
+    "goal": null,
+    "legacy": "83cd75c693170198a44d87180cee9e127b32890482a2ea0297d33170fa1e0ebc",
+    "sd": "7d2072d0b48b4dc47d705a7f4adff766cbfe47fab63b295e5abc1f74e8523ba7"
+  },
+  "reference": {
+    "decoder_actual": null,
+    "error": null,
+    "events": 1206736,
+    "exit_code": 0,
+    "expected_decoder": null,
+    "fallback": null,
+    "has_phases": false,
+    "incomplete": false,
+    "max_time": 12007382784,
+    "phase_timing": false,
+    "result_sha256": "b121c5c89354c5c025555f727be73a7574fe1989438561b3fcb8b321d78ec7fe",
+    "viz_sha256": null,
+    "wall_s": 0.45
+  },
+  "viz_compared": false
+}

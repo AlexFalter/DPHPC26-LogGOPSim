@@ -337,6 +337,118 @@ extern "C" __global__ void lgs_validate(const u64* __restrict__ words, const Ran
     }
     lgs_block_add(bad, result + 2);
 }
+
+// ---- Writing a trace on the GPU (bench/gpu/README.md, "Creating the file on the GPU") ----
+// The inverse of lgs_decode: from decoded columns (as a GPU scan of the GOAL text would produce
+// them) back to the file's bit-packed records and dependency lists. The plan is a kernel parameter.
+
+__device__ __forceinline__ u64 lgs_load_column(void* const* columns, int s, u64 g) {
+    switch (s) {
+    case 0: case 4: case 5: return ((const u8*)columns[s])[g];
+    case 2: return ((const u64*)columns[s])[g];
+    default: return ((const u32*)columns[s])[g];
+    }
+}
+
+// Statistics pass: per field the smallest and largest value that is not the wildcard, and whether
+// the wildcard occurs (stats: min[11], max[11], wildcard[11]); the layout follows from these.
+extern "C" __global__ void lgs_stats(void* const* columns, u64 total, Plan plan, u64* stats) {
+    u64 low[11], high[11];
+    u32 wild = 0;
+#pragma unroll
+    for (int s = 0; s < 11; ++s) { low[s] = ~0ull; high[s] = 0; }
+    for (u64 g = (u64)blockIdx.x * blockDim.x + threadIdx.x; g < total; g += (u64)gridDim.x * blockDim.x) {
+#pragma unroll
+        for (int s = 0; s < 11; ++s) {
+            const u64 v = lgs_load_column(columns, s, g);
+            if (plan.steps[s].wildcard && v == (plan.steps[s].wildcard_value & plan.steps[s].destination_mask)) wild |= 1u << s;
+            else { low[s] = v < low[s] ? v : low[s]; high[s] = v > high[s] ? v : high[s]; }
+        }
+    }
+#pragma unroll
+    for (int s = 0; s < 11; ++s) {
+        for (int offset = 16; offset > 0; offset >>= 1) {
+            const u64 l = __shfl_down_sync(0xffffffffu, low[s], offset), h = __shfl_down_sync(0xffffffffu, high[s], offset);
+            low[s] = l < low[s] ? l : low[s];
+            high[s] = h > high[s] ? h : high[s];
+        }
+    }
+    for (int offset = 16; offset > 0; offset >>= 1) wild |= __shfl_down_sync(0xffffffffu, wild, offset);
+    if ((threadIdx.x & 31) == 0) {
+#pragma unroll
+        for (int s = 0; s < 11; ++s) {
+            if (low[s] != ~0ull) atomicMin(stats + s, low[s]);
+            if (high[s] != 0) atomicMax(stats + 11 + s, high[s]);
+            if (wild & (1u << s)) stats[22 + s] = 1;
+        }
+    }
+}
+
+// Packing pass: one thread per node assembles its record from the columns and stores its bytes;
+// records are byte-aligned, so threads never share a byte. result[0] counts values the layout
+// cannot hold. record_bytes <= 64 (checked on the host).
+extern "C" __global__ void lgs_encode(u8* __restrict__ out, const Rank* __restrict__ ranks, u32 rank_count, u64 total,
+                                      Plan plan, void* const* columns, u64* result) {
+    __shared__ u32 block_rank;
+    const u64 first = (u64)blockIdx.x * blockDim.x;
+    if (threadIdx.x == 0) block_rank = lgs_find_rank<false>(ranks, rank_count, first);
+    __syncthreads();
+    const u64 g = first + threadIdx.x;
+    if (g >= total) return;
+    const u32 r = lgs_walk_rank<false>(ranks, rank_count, block_rank, g);
+    const Rank rank = ranks[r];
+    const u32 index = (u32)(g - rank.first_node);
+    u64 record[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    bool ok = true;
+#pragma unroll
+    for (int s = 0; s < 11; ++s) {
+        const Step& step = plan.steps[s];
+        const u64 v = lgs_load_column(columns, s, g);
+        if (step.width == 0) { if (v != (step.base & step.destination_mask)) ok = false; continue; }
+        u64 c;
+        if (step.wildcard && v == (step.wildcard_value & step.destination_mask)) c = step.maximum_offset + 1;
+        else { c = v - step.base; if (v < step.base || c > step.maximum_offset) ok = false; }
+        const u32 word = step.bit_offset >> 6, shift = step.bit_offset & 63;
+        record[word] |= c << shift;
+        if (shift != 0 && shift + step.width > 64) record[word + 1] |= c >> (64 - shift);
+    }
+    if (!ok) atomicAdd(result, 1ull);
+    u8* p = out + rank.node_byte + (u64)index * plan.record_bytes;
+    for (u32 b = 0; b < plan.record_bytes; ++b) p[b] = (u8)(record[b >> 3] >> ((b & 7) * 8));
+}
+
+// The dependency lists as a column (one thread per entry), as a scan would produce them.
+extern "C" __global__ void lgs_dependency_column(const u64* __restrict__ words, const Rank* __restrict__ ranks,
+                                                 u32 rank_count, u64 total, u32 bits, u32* __restrict__ column) {
+    __shared__ u32 block_rank;
+    const u64 first = (u64)blockIdx.x * blockDim.x;
+    if (threadIdx.x == 0) block_rank = lgs_find_rank<true>(ranks, rank_count, first);
+    __syncthreads();
+    const u64 d = first + threadIdx.x;
+    if (d >= total) return;
+    const Rank rank = ranks[lgs_walk_rank<true>(ranks, rank_count, block_rank, d)];
+    const u64 mask = bits >= 64 ? ~0ull : (1ull << bits) - 1;
+    column[d] = (u32)(lgs_window(words, rank.dependency_byte * 8 + (d - rank.first_dependency) * bits) & mask);
+}
+
+// Packs the dependency lists (bits <= 32 per entry): entries share bytes, so each ORs its bits into
+// the (zeroed) output with 32-bit atomics.
+extern "C" __global__ void lgs_encode_dependencies(u32* __restrict__ out, const Rank* __restrict__ ranks,
+                                                   u32 rank_count, u64 total, u32 bits,
+                                                   const u32* __restrict__ column) {
+    __shared__ u32 block_rank;
+    const u64 first = (u64)blockIdx.x * blockDim.x;
+    if (threadIdx.x == 0) block_rank = lgs_find_rank<true>(ranks, rank_count, first);
+    __syncthreads();
+    const u64 d = first + threadIdx.x;
+    if (d >= total) return;
+    const Rank rank = ranks[lgs_walk_rank<true>(ranks, rank_count, block_rank, d)];
+    const u64 bit = rank.dependency_byte * 8 + (d - rank.first_dependency) * bits;
+    const u64 value = column[d];
+    const u32 shift = (u32)(bit & 31);
+    atomicOr(out + (bit >> 5), (u32)(value << shift));
+    if (shift + bits > 32) atomicOr(out + (bit >> 5) + 1, (u32)(value >> (32 - shift)));
+}
 )cuda";
 
 // The prologue and epilogue of lgs_decode: one thread per node, nodes numbered across ranks.

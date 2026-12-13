@@ -1,0 +1,326 @@
+{
+  "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "records": 16676,
+    "edges": 33120,
+    "sizes": {
+      "GOAL text": {
+        "raw": 1304640,
+        "gzip": 183770,
+        "xz": 27380,
+        "files": 1
+      },
+      "legacy binary": {
+        "raw": 782970,
+        "gzip": 137753,
+        "xz": 17768,
+        "files": 1
+      },
+      "self-describing (main)": {
+        "raw": 254415,
+        "gzip": 123094,
+        "xz": 19312,
+        "files": 1
+      },
+      "self-describing (dsc, auto)": {
+        "raw": 204541,
+        "gzip": 106828,
+        "xz": 22516,
+        "files": 1
+      },
+      "Chakra ET (protobuf)": {
+        "raw": 922310,
+        "gzip": 101909,
+        "xz": 38492,
+        "files": 4
+      }
+    }
+  },
+  "atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "records": 132846,
+    "edges": 180149,
+    "sizes": {
+      "GOAL text": {
+        "raw": 7095557,
+        "gzip": 1280004,
+        "xz": 385096,
+        "files": 1
+      },
+      "legacy binary": {
+        "raw": 5901828,
+        "gzip": 1162627,
+        "xz": 351440,
+        "files": 1
+      },
+      "self-describing (main)": {
+        "raw": 1932506,
+        "gzip": 1140338,
+        "xz": 415024,
+        "files": 1
+      },
+      "self-describing (dsc, auto)": {
+        "raw": 1549692,
+        "gzip": 1119453,
+        "xz": 417004,
+        "files": 1
+      },
+      "Chakra ET (protobuf)": {
+        "raw": 4281471,
+        "gzip": 1017634,
+        "xz": 443720,
+        "files": 8
+      }
+    }
+  },
+  "stencil3d-p64-n1e6-inferred": {
+    "records": 1000064,
+    "edges": 1845504,
+    "sizes": {
+      "GOAL text": {
+        "raw": 71663060,
+        "gzip": 8889525,
+        "xz": 872460,
+        "files": 1
+      },
+      "legacy binary": {
+        "raw": 46386318,
+        "gzip": 6620024,
+        "xz": 261816,
+        "files": 1
+      },
+      "self-describing (main)": {
+        "raw": 12232011,
+        "gzip": 6490020,
+        "xz": 213960,
+        "files": 1
+      },
+      "self-describing (dsc, auto)": {
+        "raw": 9290403,
+        "gzip": 6476376,
+        "xz": 318220,
+        "files": 1
+      },
+      "Chakra ET (protobuf)": {
+        "raw": 53517184,
+        "gzip": 6147491,
+        "xz": 2805508,
+        "files": 64
+      }
+    }
+  },
+  "stencil3d-p64-n1e6-custom": {
+    "records": 1000064,
+    "edges": 1845504,
+    "sizes": {
+      "GOAL text": {
+        "raw": 130205268,
+        "gzip": 9310502,
+        "xz": 1851420,
+        "files": 1
+      },
+      "legacy binary": {
+        "raw": 46386318,
+        "gzip": 6620024,
+        "xz": 261816,
+        "files": 1
+      },
+      "self-describing (main)": {
+        "raw": 21232744,
+        "gzip": 7107719,
+        "xz": 198776,
+        "files": 1
+      },
+      "self-describing (dsc, auto)": {
+        "raw": 10290645,
+        "gzip": 6493580,
+        "xz": 238184,
+        "files": 1
+      },
+      "Chakra ET (protobuf)": {
+        "raw": 53517184,
+        "gzip": 6147491,
+        "xz": 2805508,
+        "files": 64
+      }
+    }
+  },
+  "alltoall-p64-n1e6-inferred": {
+    "records": 999744,
+    "edges": 1975680,
+    "sizes": {
+      "GOAL text": {
+        "raw": 74155680,
+        "gzip": 9933839,
+        "xz": 1220164,
+        "files": 1
+      },
+      "legacy binary": {
+        "raw": 46894542,
+        "gzip": 8594568,
+        "xz": 323364,
+        "files": 1
+      },
+      "self-describing (main)": {
+        "raw": 13456715,
+        "gzip": 7264599,
+        "xz": 280704,
+        "files": 1
+      },
+      "self-describing (dsc, auto)": {
+        "raw": 9515875,
+        "gzip": 7211822,
+        "xz": 378736,
+        "files": 1
+      },
+      "Chakra ET (protobuf)": {
+        "raw": 55606592,
+        "gzip": 6515903,
+        "xz": 2475848,
+        "files": 64
+      }
+    }
+  },
+  "atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "records": 1018528,
+    "edges": 1204112,
+    "sizes": {
+      "GOAL text": {
+        "raw": 49494448,
+        "gzip": 9669580,
+        "xz": 1572040,
+        "files": 1
+      },
+      "legacy binary": {
+        "raw": 44540846,
+        "gzip": 8669808,
+        "xz": 1096284,
+        "files": 1
+      },
+      "self-describing (main)": {
+        "raw": 14331367,
+        "gzip": 7403376,
+        "xz": 849576,
+        "files": 1
+      },
+      "self-describing (dsc, auto)": {
+        "raw": 11304048,
+        "gzip": 7391001,
+        "xz": 761748,
+        "files": 1
+      },
+      "Chakra ET (protobuf)": {
+        "raw": 29083241,
+        "gzip": 6968828,
+        "xz": 2054516,
+        "files": 64
+      }
+    }
+  },
+  "atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "records": 3098152,
+    "edges": 3817348,
+    "sizes": {
+      "GOAL text": {
+        "raw": 162627463,
+        "gzip": 30986849,
+        "xz": 11246272,
+        "files": 1
+      },
+      "legacy binary": {
+        "raw": 136099126,
+        "gzip": 25534502,
+        "xz": 8693116,
+        "files": 1
+      },
+      "self-describing (main)": {
+        "raw": 44814323,
+        "gzip": 23698263,
+        "xz": 6177288,
+        "files": 1
+      },
+      "self-describing (dsc, auto)": {
+        "raw": 35543068,
+        "gzip": 23299094,
+        "xz": 6238092,
+        "files": 1
+      },
+      "Chakra ET (protobuf)": {
+        "raw": 106050271,
+        "gzip": 22731555,
+        "xz": 11046520,
+        "files": 64
+      }
+    }
+  },
+  "atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "records": 4061600,
+    "edges": 4912512,
+    "sizes": {
+      "GOAL text": {
+        "raw": 245245210,
+        "gzip": 37860911,
+        "xz": 15512936,
+        "files": 1
+      },
+      "legacy binary": {
+        "raw": 178053742,
+        "gzip": 33603617,
+        "xz": 12810504,
+        "files": 1
+      },
+      "self-describing (main)": {
+        "raw": 71364427,
+        "gzip": 34267732,
+        "xz": 4612444,
+        "files": 1
+      },
+      "self-describing (dsc, auto)": {
+        "raw": 59691911,
+        "gzip": 34536203,
+        "xz": 3694616,
+        "files": 1
+      },
+      "Chakra ET (protobuf)": {
+        "raw": 152957380,
+        "gzip": 28151280,
+        "xz": 16302676,
+        "files": 32
+      }
+    }
+  },
+  "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "records": 5324230,
+    "edges": 8556960,
+    "sizes": {
+      "GOAL text": {
+        "raw": 378761916,
+        "gzip": 58990909,
+        "xz": 21734804,
+        "files": 1
+      },
+      "legacy binary": {
+        "raw": 241872936,
+        "gzip": 42335602,
+        "xz": 15667896,
+        "files": 1
+      },
+      "self-describing (main)": {
+        "raw": 107650189,
+        "gzip": 44144391,
+        "xz": 21823888,
+        "files": 1
+      },
+      "self-describing (dsc, auto)": {
+        "raw": 91688842,
+        "gzip": 43560367,
+        "xz": 23107448,
+        "files": 1
+      },
+      "Chakra ET (protobuf)": {
+        "raw": 183614273,
+        "gzip": 35384544,
+        "xz": 14129764,
+        "files": 4
+      }
+    }
+  }
+}

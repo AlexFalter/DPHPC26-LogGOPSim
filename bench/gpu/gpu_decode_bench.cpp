@@ -15,6 +15,10 @@
 //          [--transfer copy|pinned|mapped|direct] [--output checksum|columns] [--columns-to-host]
 //          [--validate] [--reps N] [--warmup W] [--block B] [--device D]
 //          [--gpu-cache DIR] [--gpu-cold] [--cpu-check] [--dump-source FILE] [--dump-columns PREFIX]
+//          [--encode]
+//
+// --encode: the file's records and dependency lists packed again on the GPU from the decoded
+// columns (statistics + packing pass of a GPU writer), checked byte for byte; see run_encode.
 //
 // --dump-columns writes the decoded fields as one array per field (PREFIX.<field>.u<bits>, global
 // node order: rank 0's nodes, then rank 1's, ...), e.g. for numpy.fromfile; implies columns output.
@@ -67,14 +71,14 @@ namespace {
               << "\nusage: gpu_decode_bench --trace FILE [--kernel generic|specialized] [--fields sim|scalar]"
                  " [--transfer copy|pinned|mapped|direct] [--output checksum|columns] [--columns-to-host]"
                  " [--validate] [--reps N] [--warmup W] [--block B] [--device D] [--gpu-cache DIR] [--gpu-cold]"
-                 " [--cpu-check] [--dump-source FILE]\n";
+                 " [--cpu-check] [--dump-source FILE] [--dump-columns PREFIX] [--encode]\n";
     std::exit(2);
 }
 
 struct Options {
     std::string trace, kernel = "specialized", fields = "sim", transfer = "copy", output = "checksum";
     std::string gpu_cache, dump_source, dump_columns;
-    bool columns_to_host = false, validate = false, gpu_cold = false, cpu_check = false;
+    bool columns_to_host = false, validate = false, gpu_cold = false, cpu_check = false, encode = false;
     int reps = 10, warmup = 1, block = 256, device = 0;
 };
 
@@ -102,6 +106,7 @@ Options parse(int argc, char** argv) {
         else if (arg == "--cpu-check") options.cpu_check = true;
         else if (arg == "--dump-source") options.dump_source = value();
         else if (arg == "--dump-columns") options.dump_columns = value();
+        else if (arg == "--encode") options.encode = true;
         else usage("unknown argument " + arg);
     }
     if (options.trace.empty()) usage("--trace is required");
@@ -519,10 +524,294 @@ int run(const Options& options) {
     return 0;
 }
 
+// ---------------- --encode: writing the file on the GPU ----------------
+//
+// Supervisor question "can we create the file on the GPU?". The branch feature/disk-scan-conversion
+// already scans the GOAL text on the GPU into columns (txt2bin --read scan-gpu); what stays on the
+// CPU are the statistics pass (field ranges -> layout) and the packing pass (columns -> bit-packed
+// records and dependency lists). This mode runs both on the GPU, starting from the columns that
+// decoding the file produces (setup, not timed), and checks that the packed bytes equal the file's:
+// header and rank table are the CPU's part (copied), every record and list byte comes from the GPU.
+// A single-threaded CPU packer over the same columns is the baseline.
+
+struct EncodeRep {
+    bool warmup;
+    double stats_ms, pack_ms, lists_ms, d2h_ms, total_ms;
+};
+
+std::uint64_t encode_offset(const gpu::Step& step, std::uint64_t v, bool& ok) {
+    if (step.wildcard && v == (step.wildcard_value & step.destination_mask)) return step.maximum_offset + 1;
+    if (v < step.base || v - step.base > step.maximum_offset) ok = false;
+    return v - step.base;
+}
+
+int run_encode(const Options& options) {
+    const auto process_start = Clock::now();
+    HostMapping mapping(options.trace);
+    const auto file = mapping.bytes();
+    if (traceschema::detect_trace_format(file) != traceschema::TraceFormat::SelfDescribing)
+        throw std::runtime_error("--encode needs a self-describing trace");
+    const auto header = traceschema::read_binary_header(file);
+    if (header.layout.fields.size() != gpu::RoleCount)
+        throw std::runtime_error("--encode packs the standard fields only; this layout has custom fields");
+    const auto image = gpu::create_image(file);
+    const auto plan = gpu::create_plan(header.layout, header.node_index_bits);
+    if (plan.record_bytes > 64) throw std::runtime_error("--encode: records over 64 bytes");
+    const std::uint32_t bits = image.node_index_bits;
+    if (bits > 32) throw std::runtime_error("--encode: node indices over 32 bits");
+
+    auto start = Clock::now();
+    gpu::Context context(options.device);
+    const double context_ms = ms_since(start);
+    const fs::path cache = options.gpu_cache.empty() ? gpu::get_cache_directory() : fs::path(options.gpu_cache);
+    const auto compiled = gpu::compile(gpu::get_generic_source(), context, cache);
+    const gpu::Module module(compiled);
+    const CUfunction decode = module.get_function("lgs_decode"), stats = module.get_function("lgs_stats"),
+                     pack = module.get_function("lgs_encode"), lists = module.get_function("lgs_dependency_column"),
+                     pack_lists = module.get_function("lgs_encode_dependencies");
+    {
+        std::size_t bytes = 0;
+        const auto global = module.get_global("lgs_plan", &bytes);
+        gpu::check(cuMemcpyHtoD(global, &plan, sizeof plan), "copy plan");
+    }
+
+    // Setup (not timed): the file on the device, decoded into node and dependency columns.
+    const std::size_t padded = (file.size() + gpu::tail_padding_bytes + 7) / 8 * 8;
+    gpu::DeviceBuffer input(padded), output(padded);
+    gpu::check(cuMemsetD8(input.get() + file.size(), 0, padded - file.size()), "clear tail");
+    gpu::check(cuMemcpyHtoD(input.get(), file.data(), file.size()), "copy trace");
+    gpu::DeviceBuffer ranks(std::max<std::size_t>(1, image.ranks.size() * sizeof(gpu::Rank)));
+    if (!image.ranks.empty()) gpu::check(cuMemcpyHtoD(ranks.get(), image.ranks.data(), image.ranks.size() * sizeof(gpu::Rank)), "copy ranks");
+    gpu::DeviceBuffer result(3 * sizeof(std::uint64_t)), stats_buffer(33 * sizeof(std::uint64_t));
+    std::vector<gpu::DeviceBuffer> columns;
+    std::array<CUdeviceptr, gpu::RoleCount> column_pointers{};
+    for (std::uint32_t role = 0; role < gpu::RoleCount; ++role) {
+        columns.emplace_back(std::max<std::size_t>(1, image.node_count * column_sizes[role]));
+        column_pointers[role] = columns.back().get();
+    }
+    gpu::DeviceBuffer column_table(sizeof column_pointers), dependency_column(std::max<std::size_t>(4, image.dependency_count * 4));
+    gpu::check(cuMemcpyHtoD(column_table.get(), column_pointers.data(), sizeof column_pointers), "copy columns");
+    const std::uint32_t rank_count = static_cast<std::uint32_t>(image.ranks.size());
+    const std::uint64_t node_total = image.node_count, dependency_total = image.dependency_count;
+    const auto block = static_cast<unsigned>(options.block);
+    const auto blocks = [&](std::uint64_t n) { return static_cast<unsigned>(std::max<std::uint64_t>(1, (n + block - 1) / block)); };
+    CUdeviceptr words = input.get(), ranks_pointer = ranks.get(), result_pointer = result.get(),
+                columns_pointer = column_table.get(), stats_pointer = stats_buffer.get(), out = output.get(),
+                dependency_pointer = dependency_column.get();
+    std::uint32_t decode_flags = 2; // columns, no list hashing
+    gpu::check(cuMemsetD8(result.get(), 0, result.size()), "clear result");
+    void* decode_args[] = {&words, &ranks_pointer, const_cast<std::uint32_t*>(&rank_count),
+                           const_cast<std::uint64_t*>(&node_total), &decode_flags, &result_pointer, &columns_pointer};
+    void* column_args[] = {&words, &ranks_pointer, const_cast<std::uint32_t*>(&rank_count),
+                           const_cast<std::uint64_t*>(&dependency_total), const_cast<std::uint32_t*>(&bits),
+                           &dependency_pointer};
+    if (node_total) gpu::check(cuLaunchKernel(decode, blocks(node_total), 1, 1, block, 1, 1, 0, nullptr, decode_args, nullptr), "decode");
+    if (dependency_total) gpu::check(cuLaunchKernel(lists, blocks(dependency_total), 1, 1, block, 1, 1, 0, nullptr, column_args, nullptr), "lists");
+    gpu::check(cuCtxSynchronize(), "setup");
+    std::uint64_t setup_values[3] = {};
+    gpu::check(cuMemcpyDtoH(setup_values, result.get(), sizeof setup_values), "copy setup result");
+    if (setup_values[1]) throw std::runtime_error("--encode: the file has invalid records");
+    input = gpu::DeviceBuffer(); // the packing passes read only the columns: room for 1e8 records on 8 GB
+
+    // Timed: statistics, packing, list packing, copy of the packed file to the host.
+    gpu::Plan plan_argument = plan;
+    void* stats_args[] = {&columns_pointer, const_cast<std::uint64_t*>(&node_total), &plan_argument, &stats_pointer};
+    void* pack_args[] = {&out, &ranks_pointer, const_cast<std::uint32_t*>(&rank_count),
+                         const_cast<std::uint64_t*>(&node_total), &plan_argument, &columns_pointer, &result_pointer};
+    void* list_args[] = {&out, &ranks_pointer, const_cast<std::uint32_t*>(&rank_count),
+                         const_cast<std::uint64_t*>(&dependency_total), const_cast<std::uint32_t*>(&bits),
+                         &dependency_pointer};
+    int multiprocessors = 0;
+    cuDeviceGetAttribute(&multiprocessors, CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT, context.device);
+    const unsigned stats_blocks = static_cast<unsigned>(std::min<std::uint64_t>(blocks(node_total), 8ull * multiprocessors));
+    std::vector<std::byte> produced(file.size());
+    std::uint64_t stats_host[33] = {};
+    std::uint64_t unencodable = 0;
+    Event e0, e1, e2, e3, e4;
+    std::vector<EncodeRep> reps;
+    for (int iteration = 0; iteration < options.warmup + options.reps; ++iteration) {
+        const auto wall = Clock::now();
+        std::uint64_t init[33];
+        for (int s = 0; s < 11; ++s) init[s] = ~0ull, init[11 + s] = 0, init[22 + s] = 0;
+        gpu::check(cuMemcpyHtoD(stats_buffer.get(), init, sizeof init), "init stats");
+        gpu::check(cuMemsetD8(result.get(), 0, result.size()), "clear result");
+        gpu::check(cuMemsetD8(output.get(), 0, output.size()), "clear output");
+        e0.record();
+        if (node_total) gpu::check(cuLaunchKernel(stats, stats_blocks, 1, 1, block, 1, 1, 0, nullptr, stats_args, nullptr), "stats");
+        e1.record();
+        if (node_total) gpu::check(cuLaunchKernel(pack, blocks(node_total), 1, 1, block, 1, 1, 0, nullptr, pack_args, nullptr), "pack");
+        e2.record();
+        if (dependency_total) gpu::check(cuLaunchKernel(pack_lists, blocks(dependency_total), 1, 1, block, 1, 1, 0, nullptr, list_args, nullptr), "pack lists");
+        e3.record();
+        gpu::check(cuMemcpyDtoH(produced.data(), output.get(), file.size()), "copy packed file");
+        e4.record();
+        gpu::check(cuEventSynchronize(e4.get()), "sync");
+        gpu::check(cuMemcpyDtoH(stats_host, stats_buffer.get(), sizeof stats_host), "copy stats");
+        gpu::check(cuMemcpyDtoH(&unencodable, result.get(), sizeof unencodable), "copy result");
+        reps.push_back({iteration < options.warmup, e1.since(e0), e2.since(e1), e3.since(e2), e4.since(e3), ms_since(wall)});
+    }
+
+    // The CPU's part: everything outside the record and list sections (header, rank table, padding).
+    std::vector<bool> gpu_byte(file.size(), false);
+    std::uint64_t gpu_bytes = 0;
+    for (const auto& rank : image.ranks) {
+        const auto records = std::uint64_t{rank.node_count} * plan.record_bytes;
+        const auto list_bytes = (std::uint64_t{rank.dependency_count} * bits + 7) / 8;
+        for (auto b = rank.node_byte; b < rank.node_byte + records; ++b) gpu_byte[b] = true;
+        for (auto b = rank.dependency_byte; b < rank.dependency_byte + list_bytes; ++b) gpu_byte[b] = true;
+        gpu_bytes += records + list_bytes;
+    }
+    for (std::size_t b = 0; b < file.size(); ++b)
+        if (!gpu_byte[b]) produced[b] = file[b];
+    std::size_t differing = 0;
+    for (std::size_t b = 0; b < file.size(); ++b) differing += produced[b] != file[b];
+
+    // The layout implied by the statistics must be the file's: base = smallest value, largest
+    // offset = largest - smallest, one more code if the wildcard occurs.
+    std::uint32_t layout_mismatches = 0;
+    std::ostringstream fields_json;
+    for (std::uint32_t s = 0; s < gpu::RoleCount; ++s) {
+        const auto& step = plan.steps[s];
+        const bool any = stats_host[s] != ~0ull;
+        const std::uint64_t low = any ? stats_host[s] : 0, high = any ? stats_host[11 + s] : 0;
+        const bool wildcard = stats_host[22 + s] != 0;
+        const std::uint64_t codes = (high - low) + (wildcard ? 1 : 0);
+        std::uint32_t width = 0;
+        while (width < 64 && (codes >> width) != 0) ++width;
+        // The writer may also keep a constant field (width 0) whose base is its value.
+        const bool match = !any || (low == (step.base & step.destination_mask) && width <= step.width &&
+                                    (high - low) <= step.maximum_offset && (!wildcard || step.wildcard));
+        const bool tight = !any || (width == step.width && high - low == step.maximum_offset);
+        layout_mismatches += !match;
+        fields_json << (s ? "," : "") << "{\"field\":\"" << role_names[s] << "\",\"min\":" << low << ",\"max\":" << high
+                     << ",\"wildcard\":" << (wildcard ? "true" : "false") << ",\"derived_width\":" << width
+                     << ",\"file_width\":" << step.width << ",\"file_base\":" << step.base
+                     << ",\"file_maximum_offset\":" << step.maximum_offset << ",\"consistent\":" << (match ? "true" : "false")
+                     << ",\"tight\":" << (tight ? "true" : "false") << "}";
+    }
+
+    // CPU baseline: the same statistics and packing, one thread, from the same columns in host memory.
+    std::vector<std::vector<std::byte>> host_columns(gpu::RoleCount);
+    for (std::uint32_t role = 0; role < gpu::RoleCount; ++role) {
+        host_columns[role].resize(columns[role].size());
+        gpu::check(cuMemcpyDtoH(host_columns[role].data(), columns[role].get(), columns[role].size()), "copy column");
+    }
+    std::vector<std::uint32_t> host_lists(dependency_total);
+    if (dependency_total) gpu::check(cuMemcpyDtoH(host_lists.data(), dependency_column.get(), dependency_total * 4), "copy lists");
+    const auto load = [&](std::uint32_t s, std::uint64_t g) -> std::uint64_t {
+        const auto* p = host_columns[s].data() + g * column_sizes[s];
+        switch (column_sizes[s]) {
+        case 1: return std::to_integer<std::uint8_t>(*p);
+        case 4: { std::uint32_t v; std::memcpy(&v, p, 4); return v; }
+        default: { std::uint64_t v; std::memcpy(&v, p, 8); return v; }
+        }
+    };
+    std::vector<double> cpu_stats_ms, cpu_pack_ms, cpu_lists_ms;
+    std::vector<std::byte> cpu_out(file.size());
+    std::uint32_t cpu_stats_mismatches = 0;
+    for (int iteration = 0; iteration < std::max(1, std::min(options.reps, 3)); ++iteration) {
+        std::fill(cpu_out.begin(), cpu_out.end(), std::byte{0});
+        auto t = Clock::now();
+        std::uint64_t low[gpu::RoleCount], high[gpu::RoleCount];
+        bool wild[gpu::RoleCount] = {};
+        for (std::uint32_t s = 0; s < gpu::RoleCount; ++s) low[s] = ~0ull, high[s] = 0;
+        for (std::uint64_t g = 0; g < node_total; ++g)
+            for (std::uint32_t s = 0; s < gpu::RoleCount; ++s) {
+                const auto v = load(s, g);
+                const auto& step = plan.steps[s];
+                if (step.wildcard && v == (step.wildcard_value & step.destination_mask)) wild[s] = true;
+                else low[s] = std::min(low[s], v), high[s] = std::max(high[s], v);
+            }
+        cpu_stats_ms.push_back(ms_since(t));
+        cpu_stats_mismatches = 0; // the CPU's statistics must equal the GPU's (also keeps the loop alive)
+        for (std::uint32_t s = 0; s < gpu::RoleCount; ++s)
+            cpu_stats_mismatches += low[s] != stats_host[s] || high[s] != stats_host[11 + s] || wild[s] != (stats_host[22 + s] != 0);
+        t = Clock::now();
+        bool ok = true;
+        std::uint64_t g = 0;
+        for (const auto& rank : image.ranks)
+            for (std::uint32_t index = 0; index < rank.node_count; ++index, ++g) {
+                std::uint64_t record[8] = {};
+                for (std::uint32_t s = 0; s < gpu::RoleCount; ++s) {
+                    const auto& step = plan.steps[s];
+                    if (step.width == 0) continue;
+                    const auto c = encode_offset(step, load(s, g), ok);
+                    const auto word = step.bit_offset >> 6, shift = step.bit_offset & 63;
+                    record[word] |= c << shift;
+                    if (shift != 0 && shift + step.width > 64) record[word + 1] |= c >> (64 - shift);
+                }
+                auto* p = cpu_out.data() + rank.node_byte + std::uint64_t{index} * plan.record_bytes;
+                std::memcpy(p, record, plan.record_bytes); // little-endian host
+            }
+        cpu_pack_ms.push_back(ms_since(t));
+        t = Clock::now();
+        for (std::size_t r = 0; r < image.ranks.size(); ++r) {
+            const auto& rank = image.ranks[r];
+            auto* base = reinterpret_cast<std::uint8_t*>(cpu_out.data() + rank.dependency_byte);
+            std::uint64_t buffer = 0;
+            std::uint32_t filled = 0;
+            for (std::uint32_t j = 0; j < rank.dependency_count; ++j) {
+                buffer |= std::uint64_t{host_lists[rank.first_dependency + j]} << filled;
+                filled += bits;
+                while (filled >= 8) { *base++ = static_cast<std::uint8_t>(buffer); buffer >>= 8; filled -= 8; }
+            }
+            if (filled) *base = static_cast<std::uint8_t>(buffer);
+        }
+        cpu_lists_ms.push_back(ms_since(t));
+        if (!ok) ++cpu_stats_mismatches;
+    }
+    for (std::size_t b = 0; b < file.size(); ++b)
+        if (!gpu_byte[b]) cpu_out[b] = file[b];
+    std::size_t cpu_differing = 0;
+    for (std::size_t b = 0; b < file.size(); ++b) cpu_differing += cpu_out[b] != file[b];
+
+    std::vector<double> stats_ms, pack_ms, lists_ms, d2h_ms, total_ms;
+    for (const auto& rep : reps)
+        if (!rep.warmup) {
+            stats_ms.push_back(rep.stats_ms);
+            pack_ms.push_back(rep.pack_ms);
+            lists_ms.push_back(rep.lists_ms);
+            d2h_ms.push_back(rep.d2h_ms);
+            total_ms.push_back(rep.total_ms);
+        }
+    const double n = static_cast<double>(std::max<std::uint64_t>(1, node_total));
+    const double gpu_kernels = median(stats_ms) + median(pack_ms) + median(lists_ms);
+    const double cpu_total = median(cpu_stats_ms) + median(cpu_pack_ms) + median(cpu_lists_ms);
+    std::ostringstream out_json;
+    out_json << "{\"tool\":\"gpu_decode_bench\",\"mode\":\"encode\",\"trace\":" << json_string(options.trace)
+             << ",\"records\":" << node_total << ",\"dependencies\":" << dependency_total << ",\"ranks\":" << rank_count
+             << ",\"record_bytes\":" << plan.record_bytes << ",\"node_index_bits\":" << bits
+             << ",\"file_bytes\":" << file.size() << ",\"gpu_written_bytes\":" << gpu_bytes
+             << ",\"cpu_written_bytes\":" << file.size() - gpu_bytes
+             << ",\"device\":" << json_string(context.name) << ",\"context_ms\":" << context_ms
+             << ",\"identical\":" << (differing == 0 ? "true" : "false") << ",\"differing_bytes\":" << differing
+             << ",\"unencodable_records\":" << unencodable << ",\"layout_mismatches\":" << layout_mismatches
+             << ",\"cpu_identical\":" << (cpu_differing == 0 ? "true" : "false")
+             << ",\"cpu_stats_mismatches\":" << cpu_stats_mismatches
+             << ",\"median_ms\":{\"stats\":" << median(stats_ms) << ",\"pack\":" << median(pack_ms)
+             << ",\"lists\":" << median(lists_ms) << ",\"d2h\":" << median(d2h_ms) << ",\"kernels\":" << gpu_kernels
+             << ",\"total\":" << median(total_ms) << "}"
+             << ",\"gpu_kernel_ns_per_record\":" << gpu_kernels * 1e6 / n
+             << ",\"gpu_with_d2h_ns_per_record\":" << (gpu_kernels + median(d2h_ms)) * 1e6 / n
+             << ",\"cpu_1thread_ms\":{\"stats\":" << median(cpu_stats_ms) << ",\"pack\":" << median(cpu_pack_ms)
+             << ",\"lists\":" << median(cpu_lists_ms) << ",\"total\":" << cpu_total << "}"
+             << ",\"cpu_1thread_ns_per_record\":" << cpu_total * 1e6 / n
+             << ",\"fields\":[" << fields_json.str() << "],\"process_ms\":" << ms_since(process_start) << "}";
+    std::cout << out_json.str() << std::endl;
+    if (differing || cpu_differing || unencodable || layout_mismatches || cpu_stats_mismatches) {
+        std::cerr << "gpu_decode_bench --encode: " << differing << " GPU bytes and " << cpu_differing
+                  << " CPU bytes differ, " << unencodable << " unencodable records, " << layout_mismatches
+                  << " layout mismatches\n";
+        return 5;
+    }
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) try {
-    return run(parse(argc, argv));
+    const auto options = parse(argc, argv);
+    return options.encode ? run_encode(options) : run(options);
 } catch (const std::exception& error) {
     std::cerr << "gpu_decode_bench: " << error.what() << "\n";
     return 1;

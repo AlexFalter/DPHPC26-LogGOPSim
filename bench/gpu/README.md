@@ -120,6 +120,48 @@ takes 240 ms.
    39 B/record (≈ 4× the packed record), and copying them back took 34 ms at 1e7. The compact
    form should stay compact as long as possible.
 
+## Creating the file on the GPU (supervisor question, 2026-12-13)
+
+A converter has three steps:
+
+1. Read the GOAL text into per-operation values.
+2. Run a statistics pass: each field's range gives its base and width (and, on
+   `feature/disk-scan-conversion`, which distinct values a dictionary needs).
+3. Run a packing pass: write the bit-packed records and dependency lists.
+
+The branch already does step 1 on the GPU (`txt2bin --read scan-gpu`, CUDA or Metal); its
+statistics, dictionary and packing passes run on CPU threads. `gpu_decode_bench --encode`
+implements steps 2 and 3 on the GPU (kernels `lgs_stats`, `lgs_encode`,
+`lgs_encode_dependencies` in `GpuPlan.cpp`). It starts from the columns that decoding a file
+produces, the form a GPU scan delivers, and checks the result byte for byte against the file.
+The CPU's part is only the header and the rank table.
+
+```sh
+gpu_decode_bench --trace stencil3d-p64-n1e8-inferred.sd.bin --encode --reps 5
+```
+
+* **Correct:** every trace tried, from 1.7e4 to 1e8 records (stencil3d at 64–32768 ranks,
+  alltoall, dp_nccl, `wide`, ATLAHS dlrm/icon/llama/grok/milc), is **byte-identical** to the CPU writer's
+  file. The layout implied by the GPU statistics (base = minimum, width = bits of max − min, plus
+  one code if the wildcard occurs) equals the header's for every field.
+* **Fast:** the three kernels take 0.45–0.53 ns per record on the RTX 2080 (1e8 records: statistics
+  12 ms, records 36 ms, lists 5 ms). Copying the packed file back adds 179 ms at 1e8 (1.6 GB over
+  PCIe). The same statistics and packing take 48–62 ns per record on one i9-9900K thread (1e8:
+  5.7 s), so even eight perfectly scaling threads (~0.7 s) are about 3× slower than kernels + copy.
+* **Limits:** standard fields only (custom fields are rejected), offset encoding only (main's
+  format; dictionaries need a GPU sort/unique, e.g. CUB radix sort, which is not written).
+  Packing 1e8 records needs the input buffer freed first: with every buffer resident (7.8 of 8 GB)
+  a kernel faulted. That was not investigated further.
+
+**Answer: yes, but it is not where the time goes.** Packing on the GPU is cheap. The expensive
+part of a GPU converter is getting the GOAL text onto the device: text is 49–130 B per operation
+on the campaign's traces, 3.2–6.3× main's packed file (3.9–14× the branch's), and crosses PCIe at
+~9 GB/s. The branch's measurements of `scan-gpu` vs
+`scan-cpu` in `bench/results/dsc/README.md` show the consequence: the GPU scan wins only with few
+CPU threads. A full GPU converter (scan + statistics + packing, columns kept on the device) would
+be bound by the text copy, on this machine roughly 1 s per 10 GB of GOAL text, unless the device
+reads host memory in place (GB10, Apple unified memory).
+
 ## Caveats
 
 * Single machine, WSL2 (no frequency control, WSL pinned-memory cap), warm page cache, no CIs

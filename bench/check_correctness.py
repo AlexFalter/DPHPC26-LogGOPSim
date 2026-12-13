@@ -46,9 +46,12 @@ def sha_file(path):
 def simulate(ctx, config, tid, workdir, viz):
     run = ctx.sim_run(config, tid, viz=workdir / f"{config}.viz" if viz else None)
     try:
+        t0 = time.monotonic()
         p = subprocess.run(run["cmd"], env=run["env"], capture_output=True, text=True, timeout=7200)
+        wall = time.monotonic() - t0  # not a measurement (traces run in parallel): for planning only
         parsed = bl.parse_loggopsim(p.stdout, p.stderr)
-        res = {"exit_code": p.returncode, "result_sha256": parsed["result_sha256"], "events": parsed.get("events"),
+        res = {"exit_code": p.returncode, "wall_s": round(wall, 2),
+               "result_sha256": parsed["result_sha256"], "events": parsed.get("events"),
                "max_time": parsed.get("max_time"), "decoder_actual": parsed.get("decoder_actual"),
                "fallback": parsed.get("decoder_fallback"), "has_phases": "phases" in parsed,
                "incomplete": parsed.get("incomplete"),
@@ -179,6 +182,8 @@ def main():
 def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="correctness-", dir=out))
+    cache = out / "per-trace"
+    cache.mkdir(exist_ok=True)
     ctx = rn.Context(cfg, tmp / "scratch", traces_dir)
     viz_max = float(cfg.get("check", {}).get("viz_max_records", 1e6))
     traces = grid.all_traces(cfg, only)
@@ -192,19 +197,34 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
         configs = [c for c in t["configs"] if c != "BASE"]
         if not configs:
             return tid, {"status": "no_simulator_configs"}
-        work = tmp / tid
-        work.mkdir(exist_ok=True)
         viz = t["records"] <= viz_max
-        ref = simulate(ctx, "BASE", tid, work, viz)
-        per = {"BASE": {"status": "pass" if ref["exit_code"] == 0 else "error", "detail": "reference",
-                        **{k: ref[k] for k in ("events", "max_time", "result_sha256", "viz_sha256", "exit_code")}}}
-        for config in configs:
-            res = simulate(ctx, config, tid, work, viz)
-            status, detail = judge(res, ref)
-            per[config] = {"status": status, "detail": detail,
-                           **{k: res[k] for k in ("events", "max_time", "result_sha256", "viz_sha256",
-                                                  "decoder_actual", "exit_code")}}
-        shutil.rmtree(work, ignore_errors=True)
+        # Per-trace cache, so that a gate that was interrupted continues where it stopped. Reused only
+        # for the same trace files (manifest hashes) and the same viz setting; configs not yet checked
+        # are run against the cached BASE reference.
+        cache_file = cache / f"{tid}.json"
+        files_key = {k: v.get("sha256") for k, v in (entry.get("files") or {}).items()}
+        cached = json.loads(cache_file.read_text()) if cache_file.exists() else None
+        if not cached or cached.get("files_key") != files_key or cached.get("viz_compared") != viz:
+            cached = None
+        per = dict(cached["configs"]) if cached else {}
+        todo = [c for c in configs if c not in per]
+        if todo or "BASE" not in per:
+            work = tmp / tid
+            work.mkdir(exist_ok=True)
+            ref = cached["reference"] if cached else simulate(ctx, "BASE", tid, work, viz)
+            per["BASE"] = {"status": "pass" if ref["exit_code"] == 0 else "error", "detail": "reference",
+                           **{k: ref.get(k) for k in ("events", "max_time", "result_sha256", "viz_sha256",
+                                                      "exit_code", "wall_s")}}
+            for config in todo:
+                res = simulate(ctx, config, tid, work, viz)
+                status, detail = judge(res, ref)
+                per[config] = {"status": status, "detail": detail,
+                               **{k: res.get(k) for k in ("events", "max_time", "result_sha256", "viz_sha256",
+                                                          "decoder_actual", "exit_code", "wall_s")}}
+                bl.write_json(cache_file, {"files_key": files_key, "viz_compared": viz, "configs": per,
+                                           "reference": {k: v for k, v in ref.items() if k != "result_lines"}})
+            shutil.rmtree(work, ignore_errors=True)
+        per = {c: v for c, v in per.items() if c == "BASE" or c in configs}
         return tid, {"status": "checked", "records": t["records"], "viz_compared": viz, "configs": per,
                      "byte_identity": entry.get("byte_identity")}
 

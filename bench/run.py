@@ -191,7 +191,7 @@ class Campaign:
     # ------------------------------------------------------------ adaptive repetition loop
     def adaptive(self, exp, cells, run_once, metric_name="wall_ns", fixed_reps=None):
         """cells: dicts with 'key' and 'records'. run_once(cell, rep, warmup, round) -> metric or None."""
-        warmup = self.reps.get("warmup", 1)
+        warmup = exp.get("warmup", self.reps.get("warmup", 1))  # per-experiment override
         rel, conf = self.reps.get("ci_rel", 0.05), self.reps.get("confidence", 0.95)
         failures = {}
         for w in range(warmup):
@@ -203,6 +203,8 @@ class Campaign:
             """False once the cell converged, hit its cap or failed twice (and records why)."""
             xs = self.samples.get(c["key"], [])
             lo, hi = (fixed_reps, fixed_reps) if fixed_reps else grid.caps_for(self.cfg, c["records"])
+            if exp.get("max_reps"):  # per-experiment cap, e.g. for traces whose simulation takes minutes
+                lo, hi = min(lo, exp["max_reps"]), min(hi, exp["max_reps"])
             if failures.get(c["key"], 0) >= 2:
                 self.status[c["key"]] = {"state": "failed", "n": len(xs)}
                 return False
@@ -380,16 +382,18 @@ class Campaign:
 
     # ------------------------------------------------------------ micro
     def run_micro(self, exp):
-        micro = self.ctx.build("master")["binaries"].get("bench_decode_micro")
+        # build/file: which build's bench_decode_micro and which self-describing file kind (sd, dsc, ...).
+        mbuild, sd_kind = exp.get("build", "master"), exp.get("file", "sd")
+        micro = self.ctx.build(mbuild)["binaries"].get("bench_decode_micro")
         if not micro:
-            print(f"[{exp['name']}] skipped: master has no bench_decode_micro")
+            print(f"[{exp['name']}] skipped: {mbuild} has no bench_decode_micro")
             return
         cells = []
         for t in grid.experiment_traces(self.cfg, exp):
             if not self.ctx.trace_entry(t["id"]):
                 continue
             for v in exp["variants"]:
-                if v in ("orc",) and not self.ctx.build("master").get("llvm_enabled"):
+                if v in ("orc",) and not self.ctx.build(mbuild).get("llvm_enabled"):
                     self.status[f"{exp['name']}|{v}|{t['id']}"] = {"state": "unavailable", "reason": "no LLVM"}
                     continue
                 for o in exp.get("orders", ["seq"]):
@@ -403,14 +407,14 @@ class Campaign:
         print(f"[{exp['name']}] {len(cells)} cells x {exp.get('processes', 3)} processes x {exp.get('reps', 10)} reps")
         if self.a.dry_run:
             return
-        warm_jit = self.ctx.warm_jit_dir("micro")
+        warm_jit = self.ctx.warm_jit_dir("micro" if mbuild == "master" else f"micro-{mbuild}")
         for proc_index in range(exp.get("processes", 3)):
             for c in self.rng.sample(cells, len(cells)):
                 if self.budget.exceeded():
                     break
                 if proc_index in self.micro_done.get(c["key"], set()):
                     continue
-                kind = "legacy" if c["variant"] in ("upstream", "legacy") else "sd"
+                kind = "legacy" if c["variant"] in ("upstream", "legacy") else sd_kind
                 trace = self.ctx.trace_file(c["trace"], kind)
                 cpus = self.cpus(1, exp.get("core_class", "fast"))
                 snap = self.env_snapshot(cpus)
@@ -420,7 +424,7 @@ class Campaign:
                 if exp.get("jit_cold"):
                     cmd.append("--jit-cold")
                 env = self.ctx.base_env()
-                env["LOGGOPSIM_JIT_CC"] = self.ctx.build("master")["jit_cc"]
+                env["LOGGOPSIM_JIT_CC"] = self.ctx.build(mbuild)["jit_cc"]
                 out = self.scratch / "micro.out"
                 res = bl.run_measured(cmd, env=env, cpus=cpus, membind=snap.get("membind"),
                                       timeout=self.env_cfg.get("timeout_s"), stdout_path=out,
@@ -429,7 +433,7 @@ class Campaign:
                     "variant", "trace", "order", "fields", "cache", "records", "ranks", "workload", "schema")},
                     "jit_cold": bool(exp.get("jit_cold")), "process": proc_index, "core_class": exp.get("core_class", "fast"),
                     **snap, "cmd": cmd, "process_wall_ns": res["wall_ns"], "process_maxrss_kb": res["maxrss_kb"],
-                    "trace_file": trace.name, "trace_bytes": trace.stat().st_size}
+                    "trace_file": trace.name, "trace_bytes": trace.stat().st_size, "build": mbuild, "file_kind": kind}
                 try:
                     data = json.loads(out.read_text())
                 except (json.JSONDecodeError, OSError):
@@ -484,12 +488,23 @@ class Campaign:
             cmd = [build["binaries"]["txt2bin"], "-i", str(src), "-o", str(out)]
             env = self.ctx.base_env()
             if build["kind"] == "new":
-                toml = bl.BENCH / "workloads" / ("custom_fields.toml" if c["schema"] == "custom" and not legacy_fmt
-                                                 else "no_custom_fields.toml")
-                cmd += ["--format", spec["format"], "--custom-fields", str(toml)]
+                # feature/disk-scan-conversion reads --config ([[custom]]) instead of --custom-fields ([[fields]]).
+                toml = bl.fields_toml(c["schema"] if not legacy_fmt else "inferred", spec.get("config_style", "fields"))
+                cmd += ["--format", spec["format"],
+                        "--config" if spec.get("config_style") == "config" else "--custom-fields", str(toml)]
                 if "threads" in spec:
                     cmd += ["--threads", str(spec["threads"])]
                     env["OMP_NUM_THREADS"] = str(spec["threads"])
+                for key, flag in (("read", "--read"), ("encoding", "--encoding"), ("memory_limit", "--memory-limit")):
+                    if key in spec:
+                        cmd += [flag, str(spec[key])]
+                if spec.get("config_style") == "config" and spec.get("format") != "legacy" \
+                        and spec.get("read") != "parse-each-pass":
+                    # parse-once / disk-scan temporaries next to the output, in the campaign's scratch
+                    cmd += ["--temporary-directory", str(self.scratch)]
+                if spec.get("report_schema"):
+                    cmd += ["--report-schema"]
+                env.update(spec.get("env", {}))
             cpus = self.cpus(c["threads"])
             snap = self.env_snapshot(cpus)
             cache = self.cache_state([str(src)], "warm")
@@ -500,12 +515,17 @@ class Campaign:
             if out.exists():
                 out.unlink()
             ok = res["exit_code"] == 0
+            read_how = None  # dsc --report-schema: how the input was read (scan in memory / to disk / parse)
+            if spec.get("report_schema"):
+                text = (self.scratch / "convert.out").read_text(errors="replace")
+                read_how = next((line.strip() for line in text.splitlines() if line.startswith("Input ")), None)
             self.record({"key": c["key"], "experiment": exp["name"], "kind": "convert", "tool": c["tool"],
                          "build": spec["build"], "commit": build["commit"], "format": spec["format"],
                          "threads": c["threads"], "trace": c["trace"], "records": c["records"], "ranks": c["ranks"],
                          "workload": c["workload"], "schema": c["schema"], "rep": rep, "warmup": w, "round": r,
                          "status": "ok" if ok else "error", "metric": res["wall_ns"] if ok and not w else None,
-                         "input_bytes": src.stat().st_size, "output_bytes": size, **res, **snap, **cache, "cmd": cmd})
+                         "input_bytes": src.stat().st_size, "output_bytes": size, "read_how": read_how,
+                         **res, **snap, **cache, "cmd": cmd})
             if not w:
                 print(f"    {c['tool']:16s} {c['trace']:38s} {res['wall_ns'] / 1e6:10.1f} ms", flush=True)
             return res["wall_ns"] if ok and not w else None

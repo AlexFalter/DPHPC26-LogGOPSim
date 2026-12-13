@@ -3,7 +3,96 @@
 Working notes for Claude Code sessions in this repository. Read `README.md` (toolchain, source
 layout) and `bench/README.md` (benchmark harness, system under test) first.
 
-## Current work: CUDA exploration (branch `cuda-experiments`)
+## Current work (2026-12-13): main vs `feature/disk-scan-conversion` + supervisor notes
+
+Request: benchmark main (`origin/master` = 18ee959, "before") against Mischa's
+`origin/feature/disk-scan-conversion` (8173cac, 15 commits on main, "after"), and act on the
+supervisor's (Timo's) notes: (a) explain why each trace is benchmarked, (b) worst-case memory
+analysis scaling different dimensions, (c) praise for parallelization, (d) "can we create the file
+on the GPU?", (e) compare with other trace formats (Chakra, ns-3, ...), (f) use the ATLAHS paper's
+traces as sources. Still on branch `cuda-experiments`; nothing committed for this task yet.
+
+What the branch changes (from its README/report, `git show origin/feature/disk-scan-conversion:report/project_report.tex`):
+txt2bin `--config` TOML (`[[custom]]`, not `[[fields]]`), `--encoding auto|offset|dictionary|renumber|auto-renumber`
+(default auto ⇒ dictionary where smaller), `--read auto|parse-once|parse-each-pass|scan-cpu|scan-gpu`
+(default auto = scan-cpu), scan to disk in 16 MiB windows when columns exceed `--memory-limit`
+(default ¼ RAM; `TXT2BIN_FORCE_DISK_SCAN=1` forces it), CMake `LOGGOPSIM_GPU_SCAN=CUDA`. Decoder:
+dictionary lookups in plan/jit/orc. Its own numbers are one-run, one laptop (M3 Pro) + cluster.
+
+Harness changes (uncommitted):
+- [x] `bench/configs/builds.json`: builds `main` (origin/master) and `dsc` (branch, `gpu_scan: true`).
+- [x] `bench/build.sh`: `gpu_scan` → `-DLOGGOPSIM_GPU_SCAN=CUDA` + nvcc from PATH/CUDA_HOME//usr/local/cuda.
+- [x] `bench/.gitattributes` (`*.sh eol=lf`): with `core.autocrlf=true` the .sh files had CRLF and
+      bash in WSL failed (`set: pipefail: invalid option`); renormalised.
+- [x] Built main + dsc in WSL (`BENCH_WORK=~/lgs-bench bash bench/build.sh --builds main,dsc`); flags
+      identical across all builds; dsc has the CUDA scan (sm_75).
+- [x] `gen_traces.py`: file kinds `dsc` (default auto encoding) and `dsc-offset` (`--encoding offset`),
+      `<id>.dsc.schema.txt`, byte identity of every `--read` mode (+ forced disk scan, scan-gpu) and of
+      main's sd output; `atlahs:<name>` workloads (hard link from `$BENCH_WORK/atlahs`), ids sanitised.
+- [x] `run.py`: convert tools with `read`, `encoding`, `memory_limit`, `env`, `config_style`
+      (`--temporary-directory` only for dsc and not with parse-each-pass); micro experiments with
+      `build`/`file`; `benchlib.fields_toml`; `bench/workloads/dsc/*.toml`; runner header hash for dsc.
+- [x] `configs.json`: MAIN-*, DSC-* runtime configs, main-*/dsc-* convert tools; campaigns
+      `bench/configs/dsc.json` (full) and `dsc-quick.json` (smoke, passed: gate all pass, all read
+      modes byte-identical, dsc reads main's files).
+- [x] ATLAHS: `bench/atlahs/fetch.sh` (13 traces, 2.9 GB, from http://storage2.spcl.ethz.ch/traces/),
+      `renumber_tags.py`: 5 AI traces (dlrm, llama7b, mmada, vllm, moe) have tags up to 2.5e12;
+      upstream txt2bin truncates silently (uint32), main AND dsc reject ("Legacy tag exceeds
+      uint32_t") → `<name>_rt.goal` (order-preserving renumbering; truncation would not merge tags).
+- [x] Traces generated (29, 0 failed); manifest has dsc/dsc-offset files + byte identity.
+- [x] Full campaign **done 2026-12-13 20:18** (5,933 runs, gate 156/156 pass): `bench/results/raw/20261213-132514-DESKTOP-FIJTQDO-dsc`, log
+      `~/lgs-bench/dsc-campaign.log` (gate → dsc_convert → dsc_memory_limit → mem_sweep_convert →
+      dsc_e2e → dsc_e2e_large → mem_sweep_e2e → micro). dsc tools pass `--report-schema`; run.py records
+      `read_how` (how the branch read the input) per convert run. The first run was stopped in the gate
+      (moe8x8b = ~4 min per simulation × 9 configs). Changes since: `check_correctness.py` caches each
+      trace in `<dir>/correctness/per-trace/<id>.json` (resumable, keyed by manifest file hashes) and
+      records `wall_s`; run.py experiments accept `warmup` and `max_reps`; moe8x8b moved to
+      `dsc_e2e_large` (BASE/MAIN-interp/DSC-interp, warmup 0, ≤3 reps); mmada_8_rt/vllm_8_rt removed
+      from e2e: they **deadlock in upstream LogGOPSim too** (46 unmatched messages after 9632 events,
+      identical with the original tags) → conversion-only. Gate re-run standalone 13:50:
+      `BENCH_WORK=~/lgs-bench python3 bench/check_correctness.py --config bench/configs/dsc.json
+      --out <dir>/correctness --jobs 8`, then `python3 bench/run.py --config bench/configs/dsc.json
+      --resume <dir>` (reads `<dir>/correctness/correctness.json`).
+- [x] `bench/analyze_dsc.py CAMPAIGN_DIR` → `bench/results/dsc/tables.md` (convert/size/memory-limit/e2e/
+      micro/sweep tables, bootstrap CIs); tested on the quick campaign.
+- [x] `bench/results/dsc/README.md` written (summary, conversion, worst-case memory model (b) with fitted
+      formulas, file size, e2e/decoding, notes (a)-(f), team findings, caveats, reproduce);
+      `tables.md`/`summary.json`/`plots/` from `~/venvs/ezgatr/bin/python bench/analyze_dsc.py <dir>`
+      (memory in MB = 1e6 B, sampled RssAnon everywhere); `bench/results/formats/sizes.md`;
+      `traces.md/json`. Headline: dsc converts 6.1x faster (t8), files 0.78x, sim unchanged, scan memory
+      49 B/op + 27 B/edge (+8/custom field) up to 1/4 RAM then disk scan 0.06-0.43 GB.
+      New finding: `--encoding auto` ignores byte padding (stencil 5e7: depIx/sDepIx dictionaries save
+      2 bits but the record stays 64 bits -> +4.1 MB header, file 634.9 vs 630.8 MB).
+- [ ] Not done / optional: nothing committed (user did not ask); GB10/cluster runs; tell Mischa the
+      auto-encoding padding finding.
+- [x] (d) `gpu_decode_bench --encode`: GPU statistics pass (min/max/wildcard per field → layout) +
+      packing pass (records, byte stores; dependency lists, 32-bit atomicOr) from decoded columns;
+      byte-identical to main's files on every trace tried (1e4–1e8 records, ATLAHS too); layout from
+      GPU stats is exactly the header's. RTX 2080: kernels ≈0.45–0.53 ns/record (1e8: 53 ms) + D2H
+      (1e8: 179 ms) vs 1 CPU thread 48–62 ns/record (1e8: 5.7 s). Needed: free the input buffer
+      before packing at 1e8 (all buffers = 7.8 GB of 8 GB → a kernel faulted; not investigated).
+      Standard fields only (custom fields rejected). Results in `~/lgs-bench/gpu-encode/*.json`;
+      re-run 1e6/1e7 stencil after the campaign (gen was rewriting them → "Truncated node records").
+- [x] (e) `bench/formats/goal_to_chakra.py` (hand-written protobuf wire format, per-rank .et,
+      length-prefixed), `bench/formats/compare_formats.py` (raw/gzip/xz sizes). dlrm: Chakra 55 B/op
+      vs GOAL 78, legacy 47, main sd 15.3, dsc 12.3. Run after the campaign (CPU-heavy).
+- [x] (a) `bench/trace_characteristics.py --config ... --op-mix` (schema reports + GOAL op mix).
+
+Caveats found: `ru_maxrss` has a ~19.7 MB floor (Python's forked image before exec) → use sampled
+`peak_rss_anon_kb` for small runs. `scan-gpu` pays ~0.45 s CUDA context per process.
+main's txt2bin defaults to `--format legacy`, dsc's to self-describing.
+
+Supervisor notes, plan:
+- (a) `bench/trace_characteristics.py`: per-trace table (ranks, records/rank skew, op mix, deps/node,
+      record bits per field, distinct values) + "why this trace" rationale doc, correlated with results.
+- (b) memory sweep experiment (ranks, records/rank, fan-out, field entropy, custom fields) for
+      txt2bin (main vs dsc read modes, memory limits) and LogGOPSim; analytical bytes/record model.
+- (d) dsc's `scan-gpu` measured vs `scan-cpu` (t1/t8) + GPU encoder prototype in
+      `gpu_decode_bench` (columns → packed records, byte-identical round trip) for the writing pass.
+- (e) Chakra ET (protobuf) / ns-3 / OTF2: qualitative table + sizes (raw, zstd) of the same workload.
+- (f) ATLAHS traces (Llama/Grok recordings used by the branch; spcl/atlahs artifact) as `goal:` workloads.
+
+## Previous work: CUDA exploration (branch `cuda-experiments`)
 
 Started 2026-11-18. If a session ends mid-task, continue from "Next steps" below and keep this
 file up to date after every step.

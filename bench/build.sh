@@ -137,6 +137,19 @@ for name in "${NAMES[@]}"; do
   if [ "$kind" = "new" ]; then
     args+=(-DBUILD_TESTING=OFF "-DLOGGOPSIM_BUILD_BENCHMARKS=$GBENCH" -DBUILD_ATLAHS=OFF "${LLVM_ARGS[@]}")
     case " $targets " in *" bench_decode_micro "*) args+=("-DCMAKE_PROJECT_LogGOPSim_INCLUDE=$BENCH/micro/inject.cmake") ;; esac
+    if [ "$(build_field "$name" gpu_scan)" = "True" ]; then
+      # txt2bin --read scan-gpu (feature/disk-scan-conversion): CUDA only if a toolkit is installed.
+      nvcc="$(command -v nvcc || true)"
+      for d in "${CUDA_HOME:-}" /usr/local/cuda; do
+        [ -z "$nvcc" ] && [ -n "$d" ] && [ -x "$d/bin/nvcc" ] && nvcc="$d/bin/nvcc"
+      done
+      if [ -n "$nvcc" ]; then
+        args+=(-DLOGGOPSIM_GPU_SCAN=CUDA "-DCMAKE_CUDA_COMPILER=$nvcc" "-DCMAKE_CUDA_ARCHITECTURES=${CUDA_ARCHITECTURES:-native}")
+      else
+        args+=(-DLOGGOPSIM_GPU_SCAN=OFF)
+        echo "NOTE: $name: nvcc not found, built without the GPU scan (txt2bin --read scan-gpu unavailable)" >&2
+      fi
+    fi
   fi
   rm -f "$bdir/CMakeCache.txt"
   cmake "${args[@]}" > "$WORK/build-$name.configure.log" 2>&1 || {

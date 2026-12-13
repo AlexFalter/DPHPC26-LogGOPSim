@@ -1,0 +1,525 @@
+{
+  "_doc": "Before/after: main (origin/master, OpenMP txt2bin) vs feature/disk-scan-conversion (dsc): conversion time, peak memory and file size for every --read mode, the scan on the GPU, the scan to disk under memory limits, end-to-end simulation on each build's own files, decoding micro-benchmarks; plus the supervisor's memory sweep over dimensions (ranks, records, schema, workload structure, rank skew) and the ATLAHS paper's traces (bench/atlahs/fetch.sh). Results: bench/results/dsc/README.md.",
+  "include": [
+    "builds.json",
+    "configs.json"
+  ],
+  "repetitions": {
+    "warmup": 1,
+    "min": 5,
+    "max": 20,
+    "ci_rel": 0.05,
+    "confidence": 0.95,
+    "caps": [
+      {
+        "min_records": 5000000.0,
+        "min": 3,
+        "max": 8
+      },
+      {
+        "min_records": 30000000.0,
+        "min": 3,
+        "max": 4
+      }
+    ]
+  },
+  "environment": {
+    "pin": true,
+    "membind": true,
+    "env_padding": true,
+    "noisy_loadavg_per_cpu": 0.25,
+    "timeout_s": 3600,
+    "cache_method": "auto"
+  },
+  "check": {
+    "viz_max_records": 1000000,
+    "byte_identity_max_records": 1100000
+  },
+  "trace_defaults": {
+    "workload": "stencil3d",
+    "ranks": 64,
+    "records": 1000000.0,
+    "schema": "inferred"
+  },
+  "experiments": [
+    {
+      "name": "dsc_convert",
+      "kind": "convert",
+      "_doc": "Every way of converting, on synthetic traces chosen for one property each (see bench/results/dsc/README.md, 'Why these traces') and on the ATLAHS traces.",
+      "traces": [
+        {
+          "records": [
+            1000000.0,
+            10000000.0
+          ]
+        },
+        {
+          "ranks": 32768,
+          "records": 10000000.0
+        },
+        {
+          "schema": [
+            "custom",
+            "wide"
+          ]
+        },
+        {
+          "workload": "alltoall"
+        },
+        {
+          "workload": "dp_nccl",
+          "records": 10000000.0
+        },
+        {
+          "workload": "atlahs:dlrm_4_rt",
+          "ranks": 4,
+          "records": 16676
+        },
+        {
+          "workload": "atlahs:cloverleaf_8",
+          "ranks": 8,
+          "records": 132846
+        },
+        {
+          "workload": "atlahs:lammps_64",
+          "ranks": 64,
+          "records": 1018528
+        },
+        {
+          "workload": "atlahs:openmx_32",
+          "ranks": 32,
+          "records": 1388220
+        },
+        {
+          "workload": "atlahs:mmada_8_rt",
+          "ranks": 2,
+          "records": 1917080
+        },
+        {
+          "workload": "atlahs:vllm_8_rt",
+          "ranks": 2,
+          "records": 2317668
+        },
+        {
+          "workload": "atlahs:icon_64",
+          "ranks": 64,
+          "records": 3098152
+        },
+        {
+          "workload": "atlahs:lulesh_27",
+          "ranks": 27,
+          "records": 3882181
+        },
+        {
+          "workload": "atlahs:grok_32",
+          "ranks": 32,
+          "records": 4061600
+        },
+        {
+          "workload": "atlahs:hpcg_32",
+          "ranks": 32,
+          "records": 4094816
+        },
+        {
+          "workload": "atlahs:llama7b_16_rt",
+          "ranks": 4,
+          "records": 5324230
+        },
+        {
+          "workload": "atlahs:milc_32",
+          "ranks": 32,
+          "records": 10553878
+        },
+        {
+          "workload": "atlahs:moe8x8b_64_rt",
+          "ranks": 16,
+          "records": 11481690
+        }
+      ],
+      "tools": [
+        "main-legacy-t8",
+        "main-sd-t1",
+        "main-sd-t8",
+        "dsc-legacy-t8",
+        "dsc-auto-t1",
+        "dsc-auto-t8",
+        "dsc-offset-t8",
+        "dsc-parse-once-t8",
+        "dsc-parse-each-t8",
+        "dsc-scan-gpu-t1",
+        "dsc-scan-gpu-t8",
+        "dsc-scan-disk-t8"
+      ]
+    },
+    {
+      "name": "dsc_memory_limit",
+      "kind": "convert",
+      "_doc": "The branch's memory limit: default (a quarter of RAM), 1 GiB, 256 MiB; parsing once under 256 MiB; main for reference. Peak anonymous RSS is the metric that matters.",
+      "traces": [
+        {
+          "records": [
+            10000000.0,
+            50000000.0
+          ]
+        },
+        {
+          "workload": "atlahs:llama7b_16_rt",
+          "ranks": 4,
+          "records": 5324230
+        },
+        {
+          "workload": "atlahs:milc_32",
+          "ranks": 32,
+          "records": 10553878
+        },
+        {
+          "workload": "atlahs:moe8x8b_64_rt",
+          "ranks": 16,
+          "records": 11481690
+        }
+      ],
+      "tools": [
+        "main-sd-t8",
+        "dsc-auto-t8",
+        "dsc-auto-t8-m1G",
+        "dsc-auto-t8-m256M",
+        "dsc-parse-once-t8-m256M"
+      ]
+    },
+    {
+      "name": "mem_sweep_convert",
+      "kind": "convert",
+      "_doc": "Supervisor note (b): scale one dimension at a time. Ranks at fixed records; records at fixed ranks (incl. 5e7); field entropy (schema); workload structure (fan-out). Converter memory per thread count.",
+      "traces": [
+        {
+          "ranks": [
+            512,
+            4096
+          ],
+          "records": 10000000.0
+        },
+        {
+          "records": [
+            100000.0,
+            50000000.0
+          ]
+        },
+        {
+          "workload": [
+            "allreduce_rd",
+            "allreduce_ring"
+          ]
+        },
+        {
+          "workload": "moe_alltoall",
+          "ranks": 32
+        },
+        {
+          "workload": "pipeline_1f1b",
+          "ranks": 16
+        },
+        {
+          "workload": "dp_nccl",
+          "ranks": 16
+        }
+      ],
+      "tools": [
+        "main-sd-t1",
+        "main-sd-t8",
+        "dsc-auto-t1",
+        "dsc-auto-t8",
+        "dsc-parse-once-t8"
+      ]
+    },
+    {
+      "name": "dsc_e2e",
+      "kind": "e2e",
+      "_doc": "Simulation on each build's own files: BASE (upstream), main and dsc reading legacy, their self-describing files (dsc: auto = dictionary where smaller; offset), plan and warm jit; dsc reading main's file (compatibility). ATLAHS mmada_8 and vllm_8 are left out: they deadlock in upstream LogGOPSim too (BASE ends with 46 unmatched messages after 9632 events, with the original tags as well), so they are conversion-only. moe8x8b_64 has its own experiment (dsc_e2e_large): one simulation takes minutes.",
+      "traces": [
+        {
+          "records": [
+            1000000.0,
+            10000000.0
+          ]
+        },
+        {
+          "ranks": 32768,
+          "records": 10000000.0
+        },
+        {
+          "schema": [
+            "custom",
+            "wide"
+          ]
+        },
+        {
+          "workload": "alltoall"
+        },
+        {
+          "workload": "dp_nccl",
+          "records": 10000000.0
+        },
+        {
+          "workload": "atlahs:dlrm_4_rt",
+          "ranks": 4,
+          "records": 16676
+        },
+        {
+          "workload": "atlahs:cloverleaf_8",
+          "ranks": 8,
+          "records": 132846
+        },
+        {
+          "workload": "atlahs:lammps_64",
+          "ranks": 64,
+          "records": 1018528
+        },
+        {
+          "workload": "atlahs:openmx_32",
+          "ranks": 32,
+          "records": 1388220
+        },
+        {
+          "workload": "atlahs:icon_64",
+          "ranks": 64,
+          "records": 3098152
+        },
+        {
+          "workload": "atlahs:lulesh_27",
+          "ranks": 27,
+          "records": 3882181
+        },
+        {
+          "workload": "atlahs:grok_32",
+          "ranks": 32,
+          "records": 4061600
+        },
+        {
+          "workload": "atlahs:hpcg_32",
+          "ranks": 32,
+          "records": 4094816
+        },
+        {
+          "workload": "atlahs:llama7b_16_rt",
+          "ranks": 4,
+          "records": 5324230
+        },
+        {
+          "workload": "atlahs:milc_32",
+          "ranks": 32,
+          "records": 10553878
+        }
+      ],
+      "configs": [
+        "BASE",
+        "MAIN-legacyfile",
+        "MAIN-interp",
+        "MAIN-spec-warm",
+        "DSC-legacyfile",
+        "DSC-interp",
+        "DSC-spec-warm",
+        "DSC-offset-interp",
+        "DSC-mainfile-interp"
+      ],
+      "cache": [
+        "warm"
+      ]
+    },
+    {
+      "name": "dsc_e2e_large",
+      "kind": "e2e",
+      "_doc": "The largest ATLAHS trace (moe8x8b_64, 11.5M operations): one simulation takes minutes, so only BASE, main and dsc on their own self-describing files, no warm-up run and at most 3 repetitions. Shows how much of an AI-trace simulation the file format can affect at all.",
+      "configs": [
+        "BASE",
+        "MAIN-interp",
+        "DSC-interp"
+      ],
+      "cache": [
+        "warm"
+      ],
+      "warmup": 0,
+      "max_reps": 3,
+      "traces": [
+        {
+          "workload": "atlahs:moe8x8b_64_rt",
+          "ranks": 16,
+          "records": 11481690
+        }
+      ]
+    },
+    {
+      "name": "mem_sweep_e2e",
+      "kind": "e2e",
+      "_doc": "Supervisor note (b): simulator peak memory along the same dimensions.",
+      "traces": [
+        {
+          "ranks": [
+            512,
+            4096
+          ],
+          "records": 10000000.0
+        },
+        {
+          "records": [
+            100000.0,
+            50000000.0
+          ]
+        },
+        {
+          "workload": [
+            "allreduce_rd",
+            "allreduce_ring"
+          ]
+        },
+        {
+          "workload": "moe_alltoall",
+          "ranks": 32
+        },
+        {
+          "workload": "pipeline_1f1b",
+          "ranks": 16
+        },
+        {
+          "workload": "dp_nccl",
+          "ranks": 16
+        }
+      ],
+      "configs": [
+        "BASE",
+        "MAIN-interp",
+        "DSC-interp"
+      ],
+      "cache": [
+        "warm"
+      ]
+    },
+    {
+      "name": "dsc_micro_main",
+      "kind": "micro",
+      "build": "main",
+      "file": "sd",
+      "traces": [
+        {
+          "records": 1000000.0
+        },
+        {
+          "schema": "custom"
+        },
+        {
+          "workload": "alltoall"
+        },
+        {
+          "workload": "atlahs:icon_64",
+          "ranks": 64,
+          "records": 3098152
+        },
+        {
+          "workload": "atlahs:llama7b_16_rt",
+          "ranks": 4,
+          "records": 5324230
+        }
+      ],
+      "variants": [
+        "legacy",
+        "plan",
+        "jit"
+      ],
+      "orders": [
+        "seq"
+      ],
+      "fields": [
+        "sim"
+      ],
+      "cache": [
+        "warm"
+      ],
+      "processes": 3,
+      "reps": 5
+    },
+    {
+      "name": "dsc_micro_dsc",
+      "kind": "micro",
+      "build": "dsc",
+      "file": "dsc",
+      "traces": [
+        {
+          "records": 1000000.0
+        },
+        {
+          "schema": "custom"
+        },
+        {
+          "workload": "alltoall"
+        },
+        {
+          "workload": "atlahs:icon_64",
+          "ranks": 64,
+          "records": 3098152
+        },
+        {
+          "workload": "atlahs:llama7b_16_rt",
+          "ranks": 4,
+          "records": 5324230
+        }
+      ],
+      "variants": [
+        "legacy",
+        "plan",
+        "jit"
+      ],
+      "orders": [
+        "seq"
+      ],
+      "fields": [
+        "sim"
+      ],
+      "cache": [
+        "warm"
+      ],
+      "processes": 3,
+      "reps": 5
+    },
+    {
+      "name": "dsc_micro_dsc_offset",
+      "kind": "micro",
+      "build": "dsc",
+      "file": "dsc-offset",
+      "traces": [
+        {
+          "records": 1000000.0
+        },
+        {
+          "schema": "custom"
+        },
+        {
+          "workload": "alltoall"
+        },
+        {
+          "workload": "atlahs:icon_64",
+          "ranks": 64,
+          "records": 3098152
+        },
+        {
+          "workload": "atlahs:llama7b_16_rt",
+          "ranks": 4,
+          "records": 5324230
+        }
+      ],
+      "variants": [
+        "plan",
+        "jit"
+      ],
+      "orders": [
+        "seq"
+      ],
+      "fields": [
+        "sim"
+      ],
+      "cache": [
+        "warm"
+      ],
+      "processes": 3,
+      "reps": 5
+    }
+  ]
+}

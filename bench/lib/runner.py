@@ -102,7 +102,7 @@ class Context:
             "jit_cache": c.get("jit_cache"), "phase_timing": bool(c.get("phase_timing") and build.get("instrumented")),
             "file_kind": c["file"],
             "trace_file": {"name": trace.name, **entry["files"][c["file"]]},
-            "header_sha256": entry.get("header_sha256") if c["file"] == "sd" else None,
+            "header_sha256": {"sd": entry.get("header_sha256"), "dsc": entry.get("dsc_header_sha256")}.get(c["file"]),
         }
 
     @staticmethod
