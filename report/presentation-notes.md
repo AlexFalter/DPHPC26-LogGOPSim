@@ -198,6 +198,79 @@ The thread through the talk: **Step 1 fixes the format; steps 2–4 make sure it
 - Does it happen in practice? Not in generated collectives, where send and receive sizes match. But when Schedgen converts a recorded MPI run (`src/Schedgen/process_trace.cpp:618`), a receive gets the posted buffer size (`count × type size`), not the size that arrived. MPI allows a larger buffer, so a recorded trace can hit it. We have not seen it in a real trace ourselves.
 - The 1,480-schedule audit excluded this case.
 
+## Simulator audit: five more bugs (Alexander)
+
+Slide numbers in this section match the current PDF (43–53). About 7 minutes: 40 seconds per bug slide, 30 per fix slide. If time is short, show bugs 1–3 with their fixes and only name bugs 4 and 5 ("silent cycles, unsigned wraparound; details in the backup").
+
+Times are in ns with the default parameters: L = 2,500, o = 1,500, g = 1,000, G = 6, O = 0, S = 65,535. Line numbers are in `src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp`.
+
+**43. Title slide.**
+- After the eager/rendezvous bug, we audited the simulator itself: read the code, list suspicious spots, and write a small GOAL trace for each one that makes it visible.
+- All five bugs give the same numbers in upstream (`76451de`), master and Mischa's branch. None comes from our changes, and our speedups compare equal (buggy) behaviour, so the benchmark results still hold.
+- The audit is a script that can be rerun (`audit/run_all.sh`). It records today's outputs, so a fix shows up as a reviewed change in the expected results.
+
+**44. Bug 1: the order of ready operations is left to chance.**
+- Rank 0 has 15 sends and 15 receives, all ready at time 0. Each batch of ready operations is sorted with `gnp_op_comp_func`, which compares only the type, so it only groups sends, receives and calcs.
+- `std::sort` is not stable. libstdc++ uses insertion sort up to 16 elements, which happens to keep the order. Above 16 it switches to introsort, and operations of the same type come out in an arbitrary order: rank 0 sends to 2, 1, 15, 14, …, 3.
+- A control trace with 8 sends and 8 receives (16 operations) gives the same result with both sorts. On macOS (libc++), the same trace can give yet another result.
+- The deadlock: in Schedgen's `allreduce_ring` and `allreduce_recdoub`, every receive is ready at the start, all with the same source and tag. Posted in scrambled order, an early message matches a late receive, whose dependent send has to wait for earlier rounds, and the ring stops. We first took these as broken workloads; the cause is the simulator. Ring already deadlocks at 16 ranks.
+
+**45. Fix 1: `std::stable_sort`.**
+- Both places: `:227` (the roots at startup) and `:525` (each batch released during the run). Operations of the same type then keep the order they became ready in, which for roots is the order in the file.
+- This one is measured: a build of master with only this change completes every Schedgen size we tried (table).
+- Results change only for traces where more than 16 operations become ready at once, and those were arbitrary before. Not merged yet.
+
+**46. Bug 2: a dependent on another CPU starts too early.**
+- A calc is marked done when it starts (`:286–287`), and so is an eager send when it is issued (`:333`). Its dependents are then scheduled at their own CPU's clock (`:541–549`).
+- On the same CPU, that clock is already past the end of the prerequisite, which hides the problem. On another CPU, the clock can still be at 0: `b` runs from 0 to 100 while `a` runs until 5,000.
+- Second example: a receive on CPU 0 and a 10,000 calc on CPU 1 that requires it give 10,000 instead of 15,542.
+- Standard Schedgen patterns use only CPU 0 and NIC 0, so they are not affected. Any trace that uses `cpu` or `nic` is.
+
+**47. Fix 2: a dependent starts when its prerequisite ends.**
+- `check_hosts` carries, for each host, the time the operation it finished ends. Released operations start at the later of their CPU's clock and that time. The slide shows the calc case; sends and receives pass their own end times.
+- Expected after the fix: 5,100 and 15,542.
+- Not applied, because it changes the model: results change for every trace with several CPUs. The team, and ideally Timo, should agree first.
+- If asked about `irequires`: those dependents are released when an operation starts, so they should keep using the start time, not the end.
+
+**48. Bug 3: rendezvous frees the sender on the wrong CPU.**
+- 100,000 B is above S, so this is a rendezvous message: the send is only complete when the receiver posts its receive.
+- The message reaches rank 1 at 4,000, while it computes, and waits in the unexpected queue. At 50,000 rank 1 posts the receive and matches it.
+- The code then frees the sender and raises its clocks to 50,000 (`:389–390`), but indexes them with `elem.proc`, the receiver's CPU, which is 0. Rank 0's `l2` runs on CPU 1, whose clock is at 1,500, so it runs from 1,500 to 1,510.
+- Rank 0 is reported at 50,000 only because CPU 0 was raised. Correct: `l2` runs 50,000–50,010.
+- Upstream knew this part was fragile: the comment at `:379–388` calls it "ugly" and warns against changing it without thinking.
+
+**49. Fix 3: remember the sender's CPU with the queued message.**
+- `ruqelem_t` gets `proc` and `nic`. A message stores the sender's values when it goes into the unexpected queue; the match then raises the right clocks. Expected: 50,010.
+- The other path, where the receive is posted first (`:465`), already uses the sender's index, because there `elem` is still the message.
+- Still open, and a model change: an arriving message is charged to the receiver at once (`:427`, `:431`), on the sender's CPU index, before any receive is posted. In this trace rank 1 pays for the 100,000 B from 4,000 to 605,494 on CPU 1, although a rendezvous only moves the data after 50,000. Decide it together with fix 2.
+
+**50. Bug 4: operations in a cycle never run, silently.**
+- `a` and `b` each wait for the other, so their counters never reach 0. `c` runs, and the run ends when the event queue is empty.
+- The final check (`:579–600`) only looks for leftover messages in the queues. Operations that never became ready are not noticed, and their time is simply missing.
+- Output: `Host 0: 5000`, no warning. With `a requires a` and a 10 ns calc, rank 0 is reported at 10.
+- In practice this means a mistake in a generated or hand-written trace gives a runtime that looks plausible.
+
+**51. Fix 4: check that every operation ran.**
+- Count in `RankSchedule::MarkNodeAsDone` and compare with `GetNumNodes()` at the end, like the queue check. On a mismatch, report it and don't print the times.
+- The count is exact because each operation is marked done exactly once: a calc at `:287`, an eager send at `:333`, a rendezvous send at `:376` or `:453`, a receive at `:398` or `:474`.
+- A nicer version names the operations that never ran.
+
+**52. Bug 5: times wrap around.**
+- Sizes and times are `uint64_t`. For a 0-byte message, `size - 1` wraps to 2^64 − 1, and multiplied by G = 6 that is −6 modulo 2^64.
+- The message arrives at 4,000 (o + L), and the receiver is charged o plus the bytes after the first: 4,000 + 1,500 − 6 = 5,494. A 1-byte message gives 5,500.
+- Schedgen writes 0-byte messages when `--datasize` is not given, so it is small per message but systematic.
+- Second trace: 18,446,744,073,709,551,000 is 616 below 2^64. Adding 1,000 wraps around to 384.
+
+**53. Fix 5: charge no bytes for an empty message, reject overflow.**
+- `rest = max(size, 1) − 1` at the four places that charge bytes (`:309–310`, `:431–432`). The timeline output at `:471–472` has the same expression, but it only affects the visualization.
+- Overflow: reject a calc whose end does not fit, here or already in the converter. A trace that large is a mistake, so an error is better than a result.
+- Smaller things the audit found, if asked: tag 4,294,967,295 on a send equals the any-tag wildcard; a receive smaller than its message is accepted without a warning.
+
+**Questions about the audit.** Prepare for:
+- Do these bugs change our benchmark numbers? (No. Every build has the same simulator logic, so the original and ours give the same, equally wrong, times. The speedups compare like with like.)
+- Why not just fix them? (Fixes 1, 4 and 5 are small and local. Fixes 2 and 3 change what the model predicts, so the team, and ideally the original authors, should agree first. Only fix 1 is measured so far.)
+- How sure are the "correct" values? (Worked out by hand under the LogGOPS model for each small trace. Only fix 1 has been run.)
+
 ## Benchmarking study (Joshua)
 
 Slide numbers in this section and below match the PDF (slide 30 is the "Benchmarking study" title). About 6–7 minutes in total. If time is short, skip 35 (workloads) and 36 (conversion) and only mention the summary cards on 37.
