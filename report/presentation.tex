@@ -739,6 +739,366 @@ if (matched_elem.size > S)  // fixed: the message
 \highlight{Real traces can contain this: when Schedgen converts a recorded MPI run, a receive gets the size of the posted buffer, and MPI allows a buffer larger than the message.}
 \end{frame}
 
+% ================================================================ simulator audit
+
+% Code on the fix slides: @-...-@ marks what goes, @+...+@ what comes.
+\lstdefinestyle{fix}{language=C++,
+ moredelim=[is][\bfseries\color{red!65!black}]{@-}{-@},
+ moredelim=[is][\bfseries\color{green!40!black}]{@+}{+@}}
+% Column heads on the fix slides.
+\newcommand{\fixhead}[1]{{\small\textbf{#1}}\par\vspace{1mm}}
+
+\begin{frame}
+\centering\vfill
+{\usebeamercolor[fg]{title}\huge\bfseries Five more bugs in the original\par}
+\vspace{3mm}
+{\color{black!60}An audit with 17 hand-written traces. All five come from upstream LogGOPSim;\\ our fork gives the same numbers.\par}
+\vfill
+\end{frame}
+
+% ---------------------------------------------------------------- 1: sort order
+
+\begin{frame}[fragile]{Bug 1: the order of ready operations is left to chance}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{lstlisting}
+num_ranks 16
+rank 0 {
+s1:  send 100b to 1 tag 1
+s2:  send 200b to 2 tag 2
+...
+s15: send 1500b to 15 tag 15
+r1:  recv 8b from 1 tag 1
+...
+r15: recv 8b from 15 tag 15
+}
+rank k {   # k = 1..15
+r: recv 100*k b from 0 tag k
+s: send 8b to 0 tag k
+s requires r
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.6\textwidth}
+\small
+\begin{itemize}
+\item All 30 operations of rank 0 are ready at once. \texttt{std::sort} orders them by type only, and is not stable.
+\item Above 16 elements, libstdc++ switches to introsort: the sends leave to ranks 2, 1, 15, 14, \dots, 3.
+\end{itemize}
+\thento{Rank 0 is reported at 103,350 instead of 99,654.}
+\thento{Schedgen's \texttt{allreduce\_ring} and \texttt{allreduce\_recdoub} deadlock: receives are posted out of order and match the wrong round.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Fix 1: keep the order in which operations became ready}
+\begin{lstlisting}[style=fix]
+std::@-sort-@(free_ops.begin(), free_ops.end(), gnp_op_comp_func());          // original
+std::@+stable_sort+@(free_ops.begin(), free_ops.end(), gnp_op_comp_func());   // fixed
+\end{lstlisting}
+\vspace{4mm}
+{\centering\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Schedgen pattern} & \textbf{\texttt{std::sort}} & \textbf{\texttt{std::stable\_sort}} \\
+\midrule
+\texttt{allreduce\_ring}, 16 ranks & deadlock: 28 receives left per host & 164,820\,ns \\
+\texttt{allreduce\_ring}, 2,048 ranks & deadlock: 2,719 receives left per host & 22,492,436\,ns \\
+\texttt{allreduce\_recdoub}, 1,024 ranks & deadlock: 19 receives left per host & 109,880\,ns \\
+\bottomrule
+\end{tabular}\par}
+\vspace{3mm}
+\begin{itemize}
+\item Measured. Results change only where more than 16 operations become ready together; those were arbitrary before.
+\end{itemize}
+\source{\texttt{LogGOPSim.cpp:227} and \texttt{:525}.}
+\end{frame}
+
+% ---------------------------------------------------------------- 2: dependent too early
+
+\begin{frame}[fragile]{Bug 2: a dependent on another CPU starts too early}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{lstlisting}
+num_ranks 1
+rank 0 {
+a: calc 5000 cpu 0
+b: calc 100 cpu 1
+b requires a
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.6\textwidth}
+\small
+\begin{itemize}
+\item A released operation starts at its own CPU's clock. CPU 1 is still at 0.
+\item So \texttt{b} runs from 0 to 100, while \texttt{a} runs until 5,000.
+\end{itemize}
+\thento{Reported: 5,000. Correct: 5,100.}
+\end{column}
+\end{columns}
+\vfill
+{\centering\begin{tikzpicture}[x=20mm,y=9mm,
+  bar/.style={draw=black!60,minimum height=6mm,inner sep=0pt,anchor=west,font=\small}]
+\node[anchor=east,font=\small] at (-0.1,1) {CPU 0};
+\node[anchor=east,font=\small] at (-0.1,0) {CPU 1};
+\node[bar,fill=blue!12,minimum width=100mm] at (0,1) {\quad\texttt{a}};
+\node[bar,fill=red!45,minimum width=2mm] (obs) at (0,0) {};
+\node[bar,fill=green!35,minimum width=2mm] (cor) at (5,0) {};
+\node[right=1mm of obs,font=\small,text=red!65!black] {\texttt{b} observed};
+\node[right=1mm of cor,font=\small,text=green!40!black] {\texttt{b} correct};
+\draw[black!50] (0,-0.6) -- (5.6,-0.6);
+\foreach \t/\l in {0/0,2.5/2{,}500,5/5{,}000}
+  \draw[black!50] (\t,-0.55) -- (\t,-0.65) node[below,font=\scriptsize] {\l};
+\end{tikzpicture}\par}
+\vfill
+\end{frame}
+
+\begin{frame}[fragile]{Fix 2: a dependent starts when its prerequisite ends}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\fixhead{Original}
+\begin{lstlisting}[style=fix]
+std::vector<@-int-@> check_hosts;
+
+case OP_LOCOP:  // a calc ran
+  nexto[h][p] = elem.time+elem.size+noise;
+  check_hosts.push_back(@-h-@);
+
+// release the ready operations of each host
+for(@-int host-@ : check_hosts) ...
+  freeop->time = @-nexto[host][freeop->proc]-@;
+\end{lstlisting}
+\end{column}
+\begin{column}{0.49\textwidth}\fixhead{Suggested fix}
+\begin{lstlisting}[style=fix]
+@+struct Done { int host; btime_t end; };+@
+std::vector<@+Done+@> check_hosts;
+case OP_LOCOP:  // a calc ran
+  nexto[h][p] = elem.time+elem.size+noise;
+  check_hosts.push_back(@+{h, nexto[h][p]}+@);
+
+// release the ready operations of each host
+for(@+auto [host, end]+@ : check_hosts) ...
+  freeop->time = @+std::max(end,+@
+      @+nexto[host][freeop->proc])+@;
+\end{lstlisting}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}
+\item Each case passes on when the operation it finished ends.
+\item On one CPU nothing changes: its clock is already past that time.
+\end{itemize}
+\source{\texttt{LogGOPSim.cpp:269}, \texttt{:281--288}, \texttt{:540--549}; code simplified. Not applied: it changes results with several CPUs, so the team should agree first.}
+\end{frame}
+
+% ---------------------------------------------------------------- 3: rendezvous, wrong CPU
+
+\begin{frame}[fragile]{Bug 3: rendezvous frees the sender on the wrong CPU}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{lstlisting}
+num_ranks 2
+rank 0 {
+l1: send 100000b to 1 cpu 1
+l2: calc 10 cpu 1
+l2 requires l1
+}
+rank 1 {
+l0: calc 50000 cpu 0
+l1: recv 100000b from 0 cpu 0
+l1 requires l0
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.6\textwidth}
+\small
+\begin{itemize}
+\item 100,000\,B is a rendezvous message: the send ends when rank 1 posts its receive, at 50,000.
+\item The simulator then raises rank 0's clock at the \textbf{receiver's} CPU index: CPU 0, not CPU 1.
+\end{itemize}
+\thento{\texttt{l2} runs at 1,500 instead of 50,000. Reported: 50,000, only because CPU 0 was raised. Correct: 50,010.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Fix 3: remember the sender's CPU with the queued message}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\fixhead{Original}
+\begin{lstlisting}[style=fix]
+typedef struct {
+  btime_t starttime;
+  uint32_t size, src, tag, node_index;
+} ruqelem_t;
+
+// a receive matches a queued rendezvous msg
+auto& t = nexto[matched_elem.src]
+               [@-elem.proc-@];
+t = std::max(t, elem.time);
+\end{lstlisting}
+\end{column}
+\begin{column}{0.49\textwidth}\fixhead{Suggested fix}
+\begin{lstlisting}[style=fix]
+typedef struct {
+  btime_t starttime;
+  uint32_t size, src, tag, node_index;
+  @+uint8_t proc, nic;  // the sender's+@
+} ruqelem_t;
+// a receive matches a queued rendezvous msg
+auto& t = nexto[matched_elem.src]
+               [@+matched_elem.proc+@];
+t = std::max(t, elem.time);
+\end{lstlisting}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}
+\item The same for \texttt{nextgs} with \texttt{nic}; the message stores both when it is queued.
+\item Still open, to decide with fix 2: an arriving message is charged to the receiver at once, on the sender's CPU index, before its receive is posted.
+\end{itemize}
+\source{\texttt{LogGOPSim.cpp:54--58}, \texttt{:389--390}; code simplified.}
+\end{frame}
+
+% ---------------------------------------------------------------- 4: silent cycles
+
+\begin{frame}[fragile]{Bug 4: operations in a cycle never run, silently}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{lstlisting}
+num_ranks 1
+rank 0 {
+a: calc 100
+b: calc 100
+c: calc 5000
+a requires b
+b requires a
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.6\textwidth}
+\small
+\begin{itemize}
+\item \texttt{a} and \texttt{b} wait for each other, so neither ever becomes ready.
+\item At the end, the simulator only checks that the message queues are empty.
+\end{itemize}
+\thento{It prints \texttt{Host 0: 5000} as if the run were complete, without a warning. The same for \texttt{a requires a}.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Fix 4: check that every operation ran}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\fixhead{Original}
+\begin{lstlisting}[style=fix]
+void MarkNodeAsDone(uint32_t i) {
+
+  release_dependents(...);
+}
+// end of the run
+for(uint i=0; i<p; ++i) {
+  if(!uq[i].empty()) { ...; ok=false; }
+  if(!rq[i].empty()) { ...; ok=false; }
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.49\textwidth}\fixhead{Suggested fix}
+\begin{lstlisting}[style=fix]
+void MarkNodeAsDone(uint32_t i) {
+  @+++done_;+@
+  release_dependents(...);
+}
+// end of the run
+for(uint i=0; i<p; ++i) {
+  if(!uq[i].empty()) { ...; ok=false; }
+  if(!rq[i].empty()) { ...; ok=false; }
+  @+auto& s = schedule.schedules[i];+@
+  @+if(s.GetNumDone() < s.GetNumNodes()) {+@
+    @+printf("host %u: ops never ran\n", i);+@
+    @+ok=false;+@
+  @+}+@
+}
+\end{lstlisting}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\begin{itemize}
+\item Each operation is marked done exactly once, so the count is exact.
+\end{itemize}
+\source{\texttt{SimulationSchedule.hpp:49--51}, \texttt{LogGOPSim.cpp:579--600}.}
+\end{frame}
+
+% ---------------------------------------------------------------- 5: wraparound
+
+\begin{frame}[fragile]{Bug 5: times wrap around}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{lstlisting}
+num_ranks 2
+rank 0 {
+l1: send 0b to 1
+}
+rank 1 {
+l1: recv 0b from 0
+}
+\end{lstlisting}
+\vspace{1mm}
+\begin{lstlisting}
+num_ranks 1
+rank 0 {
+a: calc 18446744073709551000
+b: calc 1000
+b requires a
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.6\textwidth}
+\small
+\begin{itemize}
+\item Sizes are unsigned: for 0 bytes, $(\textit{size}-1)\cdot G$ wraps around to $-G$.
+\item Clocks are unsigned too, and are added to without a check.
+\end{itemize}
+\thento{The 0-byte message is received at 5,494, before a 1-byte one (5,500). Schedgen writes 0-byte messages unless given \texttt{-{}-datasize}.}
+\thento{The second trace ends at 384.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Fix 5: charge no bytes for an empty message, reject overflow}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\fixhead{Original}
+\begin{lstlisting}[style=fix]
+nexto[h][p]  = elem.time+o
+             + @-(elem.size-1)-@*O+noise;
+nextgs[h][n] = elem.time+g
+             + @-(elem.size-1)-@*G;
+
+case OP_LOCOP:
+
+
+  nexto[h][p] = elem.time+elem.size+noise;
+\end{lstlisting}
+\end{column}
+\begin{column}{0.49\textwidth}\fixhead{Suggested fix}
+\begin{lstlisting}[style=fix]
+@+// bytes after the first; 0 if there are none+@
+@+auto rest = elem.size ? elem.size-1 : 0;+@
+nexto[h][p]  = elem.time+o+@+rest+@*O+noise;
+nextgs[h][n] = elem.time+g+@+rest+@*G;
+
+case OP_LOCOP:
+  @+if(elem.size > UINT64_MAX - elem.time)+@
+    @+throw std::overflow_error("clock");+@
+  nexto[h][p] = elem.time+elem.size+noise;
+\end{lstlisting}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}
+\item A 0-byte message then costs what a 1-byte one does.
+\end{itemize}
+\source{\texttt{LogGOPSim.cpp:281}, \texttt{:309--310}, \texttt{:431--432}; code simplified.}
+\end{frame}
+
 % ================================================================ benchmarking study
 
 % A speedup inside the +-5% band that code layout alone can cause: shown in grey.
@@ -1020,7 +1380,7 @@ Parallel branch, new format & 30.4 & 23.5 & 19.7 & 18.6 & 18.4 \\
 \begin{work}
 \item OpenMP-parallel first and second pass: parallel GOAL reader, mergeable statistics, in-order writing, \texttt{-{}-threads}
 \item Lazy decoding (\texttt{-{}-lazy-decoding})
-\item Differential tests and benchmarks
+\item Differential tests, benchmarks and a simulator audit (five upstream bugs)
 \end{work}
 \textbf{Samuel Garcin}
 \begin{work}
