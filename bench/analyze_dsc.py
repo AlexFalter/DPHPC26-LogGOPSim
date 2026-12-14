@@ -137,11 +137,26 @@ def convert_tables(rows, manifest, summary):
     for t in traces:
         row = [short(t)]
         for tool in tools:
-            xs = [r["peak_rss_anon_kb"] * KB_TO_MB for r in g.get((tool, t), []) if r.get("peak_rss_anon_kb")]
-            row.append(fmt(bl.median(xs)) if xs else "–")
+            row.append(anon_mb(g.get((tool, t), [])))
         body.append(row)
     out.append(table(hdr, body))
+    out.append(SHORT_RUN_NOTE)
     return "\n".join(out)
+
+
+def anon_mb(rs):
+    """Median sampled RssAnon (MB) of a cell, with a dagger when the runs are too short for the
+    20 ms sampler (median wall < 60 ms, i.e. fewer than 3 samples): then it is a lower bound."""
+    xs = [r["peak_rss_anon_kb"] * KB_TO_MB for r in rs if r.get("peak_rss_anon_kb")]
+    if not xs:
+        return "–"
+    short_run = bl.median([r["wall_ns"] / 1e6 for r in rs if r.get("wall_ns")] or [1e9]) < SHORT_RUN_MS
+    return fmt(bl.median(xs)) + ("†" if short_run else "")
+
+
+SHORT_RUN_MS = 60
+SHORT_RUN_NOTE = ("† median run shorter than 60 ms (fewer than three 20 ms samples): the sampler may miss the peak, "
+                  "so the value is a lower bound (dlrm's 0.1 MB is a sample taken right after exec).\n")
 
 
 def size_table(manifest, traces, summary):
@@ -231,10 +246,10 @@ def e2e_tables(rows, summary):
                 row.append("–")
                 continue
             rss = bl.median([r["maxrss_kb"] * KB_TO_MB for r in rs])
-            anon = [r["peak_rss_anon_kb"] * KB_TO_MB for r in rs if r.get("peak_rss_anon_kb")]
-            row.append(f"{fmt(rss)} ({fmt(bl.median(anon)) if anon else '–'})")
+            row.append(f"{fmt(rss)} ({anon_mb(rs)})")
         body.append(row)
     out.append(table(["trace"] + configs, body))
+    out.append(SHORT_RUN_NOTE)
     return "\n".join(out)
 
 

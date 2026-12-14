@@ -1,0 +1,30 @@
+{
+  "_doc": "GB10 node of the ETH student cluster (aarch64, 10 Cortex-X925 + 10 Cortex-A725 cores, 128 GB LPDDR5x shared by CPU and GPU): main vs feature/disk-scan-conversion conversion at 1, 4, 10 and 20 threads, the branch's GPU scan on unified memory, parsing once and the forced scan to disk. Same traces as bench/configs/dsc.json's dsc_convert minus the small and schema-only ones. Run by bench/cluster/gb10_followup.sbatch (phase 'campaign'); analyse with bench/analyze_dsc.py. Questions: does the branch's scan keep scaling past the 8 threads of the local machine, does main stay rank-bound, and does the GPU scan pay once copying the text costs no PCIe transfer?",
+  "include": ["builds.json", "configs.json"],
+  "repetitions": {"warmup": 1, "min": 5, "max": 20, "ci_rel": 0.05, "confidence": 0.95,
+                  "caps": [{"min_records": 5e6, "min": 3, "max": 8}, {"min_records": 3e7, "min": 3, "max": 4}]},
+  "environment": {"pin": true, "membind": true, "env_padding": true, "noisy_loadavg_per_cpu": 0.5,
+                  "timeout_s": 3600, "cache_method": "auto"},
+  "check": {"viz_max_records": 1000000, "byte_identity_max_records": 1100000},
+  "trace_defaults": {"workload": "stencil3d", "ranks": 64, "records": 1e6, "schema": "inferred"},
+  "experiments": [
+    {"name": "gb10_convert", "kind": "convert",
+     "_doc": "Thread scaling of both converters and the branch's read modes on the GB10.",
+     "traces": [{"records": [1e6, 1e7]}, {"ranks": 32768, "records": 1e7}, {"workload": "dp_nccl", "records": 1e7},
+                {"workload": "atlahs:dlrm_4_rt", "ranks": 4, "records": 16676},
+                {"workload": "atlahs:vllm_8_rt", "ranks": 2, "records": 2317668},
+                {"workload": "atlahs:icon_64", "ranks": 64, "records": 3098152},
+                {"workload": "atlahs:grok_32", "ranks": 32, "records": 4061600},
+                {"workload": "atlahs:llama7b_16_rt", "ranks": 4, "records": 5324230},
+                {"workload": "atlahs:milc_32", "ranks": 32, "records": 10553878},
+                {"workload": "atlahs:moe8x8b_64_rt", "ranks": 16, "records": 11481690}],
+     "tools": ["main-sd-t1", "main-sd-t4", "main-sd-t10", "main-sd-t20",
+               "dsc-auto-t1", "dsc-auto-t4", "dsc-auto-t10", "dsc-auto-t20",
+               "dsc-scan-gpu-t1", "dsc-scan-gpu-t4", "dsc-scan-gpu-t20",
+               "dsc-parse-once-t20", "dsc-scan-disk-t20"]},
+    {"name": "gb10_memory_sweep", "kind": "convert",
+     "_doc": "Converter memory on more records than the local 15.5 GiB machine could hold in memory: at 1e8 operations the branch's in-memory scan needs ~5 GB, below the default limit (a quarter of RAM).",
+     "traces": [{"records": [5e7, 1e8]}],
+     "tools": ["main-sd-t20", "dsc-auto-t20", "dsc-scan-gpu-t20", "dsc-scan-disk-t20"]}
+  ]
+}

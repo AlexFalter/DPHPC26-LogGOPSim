@@ -78,6 +78,95 @@ Harness changes (uncommitted):
       vs GOAL 78, legacy 47, main sd 15.3, dsc 12.3. Run after the campaign (CPU-heavy).
 - [x] (a) `bench/trace_characteristics.py --config ... --op-mix` (schema reports + GOAL op mix).
 
+## Next: GPU follow-ups (user asked 2026-12-13 22:30; start at 2026-12-14 00:00, not before)
+
+Context: Mischa's `scan-gpu` (branch `goal_scan/`, `ScanKernels.h` shared by CPU/CUDA/Metal,
+`cuda/CudaScanDevice.cu`) does text → columns on the GPU and copies text in (~1 GB Llama) and
+columns back (~0.8 GB); the statistics/dictionary/write passes and the whole disk scan
+(`DiskScan.cpp`, `CpuScanDevice` only) stay on the CPU. Ours (`gpu_decode_bench`) does
+file → columns (decode) and columns → file (`--encode`: stats + packing, main's offset format,
+standard fields only). Campaign: scan-gpu 1.2–1.8× faster at t1 (≥1.9e6 ops), 0.51× at t8.
+Related work is in `bench/results/dsc/README.md` ("Related work", added 22:30).
+
+- [x] 1. Profiled `scan-gpu` (2026-12-14 ~00:00): nsys on WSL records only the CUDA API (no GPU
+      activity), so instead `bench/gpu/scan_marks.py` patches a copy of the branch (marks →
+      stderr with TXT2BIN_SCAN_MARKS=1; built at `~/lgs-bench/build/dsc-prof`, source
+      `~/lgs-bench/src/dsc-prof`), `bench/gpu/profile_scan.py` runs it (+ `--summarise`). Results
+      `bench/results/gpu/scan-profile-rtx2080/`, write-up `bench/gpu/README.md` "Where the branch's
+      --read scan-gpu spends its time" + pointer in dsc README (d). Headline: kernels 93–203 ms vs
+      CPU scan 0.5–1.1 s (t8); CUDA start 0.41–0.46 s; copies 0.21–0.52 s (line-ends round trip
+      97–230 ms > text 57–123 ms); CPU passes 42–49% of a GPU conversion at t8, write pass alone
+      27–33% and scales worst (2.9–4.2× t1→t8). → item 3 justified.
+- [x] 2. GB10 job written, NOT submitted: `bench/cluster/gb10_followup.sbatch` (phases env, build,
+      fetch, traces, profile, large, gpu, campaign; PHASES=..., HUGE=0/1) +
+      `bench/cluster/submit_gb10_followup.sh ACCOUNT [PHASES]`; `bench/configs/dsc-gb10.json`
+      (gb10_convert 130 cells: main/dsc at t1/4/10/20 + scan-gpu + parse-once + disk; memory sweep
+      5e7/1e8); new tools in configs.json (t4/t10/t20); `bench/atlahs/fetch.sh --huge` (grok_256
+      7.8G, llama7b_128 7.3G, grok_512 16G; listing at storage2.spcl.ethz.ch/traces/ai/{grok,llama}/);
+      `bench/gpu/convert_large.py` (huge traces, benchlib.run_measured, warm+cold, byte identity;
+      tested on dlrm copy). Instructions in `bench/gpu/README.md` "GB10 run". Checked: bash -n,
+      config dry-run (88 cells locally, t20 tools skipped on 16 CPUs), cmake-arg rewrite. User must
+      copy the uncommitted tree to the cluster and fetch origin refs.
+- [ ] 3. Fuse: GPU-resident conversion (Mischa's scan kernels → our stats + packing on device →
+      only packed file D2H). Needs dictionary encoding (CUB sort/unique), custom fields, the branch's
+      file format. Byte-identity check vs dsc. Only if 1 shows CPU passes/D2H matter.
+      - [x] 3a. GPU write pass (2026-12-14): `bench/gpu/gpu_write/{GpuWritePass.hpp,.cu,apply.py}`;
+            apply.py patches a branch copy (also runs scan_marks.py) → `TXT2BIN_GPU_WRITE=1` packs
+            records/appendix/roots on the GPU from the scanned host columns (offset + dictionary,
+            custom fields, branch format), TraceWriter writes. Build `~/lgs-bench/build/dsc-gw`
+            (src `~/lgs-bench/src/dsc-gw`). **Byte-identical in 23/23 cases** (15 traces scan-gpu,
+            custom, dsc-offset, scan-cpu, forced disk scan; parse-once falls back with a warning).
+            Profile: `profile_scan.py --read scan-gpu+gw,...` → `~/lgs-bench/scan-profile/gw/`.
+            3a numbers (`~/lgs-bench/scan-profile/gw/`, t8): write pass 448–1000 ms (CPU) →
+            116–290 ms (kernels 3–9 ms, column re-upload 37–79, D2H 10–23, file write 53–130);
+            wall scan-gpu+gw 1259/1978/2041 ms vs scan-cpu 1172/2689/2691 (llama/moe/stencil 1e7).
+      - [x] 3b. GPU statistics + dictionary passes (`TXT2BIN_GPU_WRITE=all`): `gw::Session` uploads
+            columns once; `distinct_values(field)` = gather kernel + CUB Flagged/Max/RadixSort/Unique;
+            host feeds each field's distinct values to the branch's own `TraceAnalysis`
+            (finish_rank per rank, observe/observe_wildcard/observe_custom_value) for both passes —
+            exact because ranges, HLL registers, collected sets and the memory-limit cut depend only
+            on the value set. `RankSource::scan_before_passes()` patch scans before the passes.
+            Byte-identical: 23/23 refs for both modes; CPU vs GPU same binary: 40/40 (5 traces ×
+            auto/dictionary/renumber/auto-renumber × default/2M memory limit; file and report).
+            Profile (`+ga` suffix in profile_scan.py) → `~/lgs-bench/scan-profile/ga/`.
+            3b numbers (t8 wall, llama/moe/stencil): scan-gpu+ga 1095/1822/1524 ms (thread-
+            independent; t1 1103/1794/1548) vs scan-cpu 1365/2654/2609 (t1 5270/11281/11037).
+            Results `bench/results/gpu/gpu-passes-rtx2080/` (runs.jsonl, tables.md, identity.txt).
+      - [x] 3c. `TXT2BIN_GPU_WRITE=resident` (+ scan-gpu): CudaScanDevice::read_operations hands its
+            column buffers to `gw::resident_scan()` instead of D2H; new virtual
+            `ScanDevice::keep_columns` (default false) → `gw::build_resident_lists` (count kernel with
+            atomics + stable CUB SortPairs by (op*2+start) + scans; rank root counts to host);
+            GoalScan.cpp calls it instead of collect_dependency_lists; Session adopts the buffers;
+            also copies only the last line end in (classify_lines). Other read modes = all.
+            `bench/gpu/gpu_write/check_identity.sh TXT2BIN TRACES [THREADS]`: **193/193 identical**
+            (part 1: 31 cases × resident/all/1 vs reference files; part 2: 5 traces × 5 encodings ×
+            2 memory limits × all/resident vs CPU passes, file + report). Profile `+gr` (6 modes,
+            270 runs, all identical) → `bench/results/gpu/gpu-passes-rtx2080/{runs.jsonl,tables.md}`.
+            t8 wall llama/moe/stencil: scan-cpu 1173/2695/2627, scan-gpu 1646/2758/2772, +gr
+            938/1366/1146 (t1 916/1353/1142). CUDA start 0.42 s = 31–47% of +gr. Written up in
+            `bench/gpu/README.md` "All passes on the GPU, in the branch's converter" + dsc README (d).
+            GB10 job: marked build = apply.py (marks + GPU passes), check_identity in profile phase,
+            profile modes +gw/+ga/+gr, convert_large tools dsc-gpu-write/all/resident (--dsc-gpu).
+- [x] 4. Windowed text upload (2026-12-14): `TXT2BIN_GPU_WINDOW=MiB` in apply.py (2 streams,
+      copy window k+1 while counting line ends of k; count_line_ends then only copies counts back).
+      68/68 identical (+120 profiled runs). profile_scan suffix `+wN` (e.g. scan-gpu+gr+w64).
+      Copy+count −17..33 ms (~20%), wall unchanged within ±3% → not worth it on PCIe; results
+      `bench/results/gpu/gpu-passes-rtx2080/window-{runs.jsonl,tables.md}`. Capacity windows not built.
+- [x] 5. Review (user, 2026-12-14):
+      - Benchmarks: t8 pinned one CPU per physical core (ok); sampled memory of runs < 60 ms is a
+        lower bound (dlrm 0.1 MB) → analyze_dsc.py marks † (tables.md regenerated), fit uses ≥1e6
+        only (ok); stencil 5e7 256M faster than 1G = dropped useless dictionaries (−1.5 s, finding
+        1 extended); profile_scan.py does not pin (±10% vs campaign, noted).
+      - LogGOPSim: `bench/lgs_bugs/` (5 bugs + minor incl. exit 0 on deadlock). mmada/vllm are NOT
+        a LogGOPSim bug: dependency cycles inside a rank (+ mmada 352 unmatched recvs); same with
+        -S 2147483647 and original tags; new `bench/atlahs/check_goal.py` (9 other ATLAHS pass).
+      - Literature/traces: dsc README "Further traces and examples" table (ATLAHS ai/ scales,
+        astra-sim-traces Chakra of the same runs → (e) table: real Chakra Llama7B/16 = 483 B/node,
+        ≈2.2 GB vs GOAL 379 MB vs dsc 92 MB, `bench/formats/chakra_stats.py`; case-studies legacy
+        .bin incl. storage.bin (88 ranks, simulates on base/main); NERSC DUMPI needs converter;
+        LogGOPSim2; upstream issues don't mention the bugs). Downloads in `~/lgs-bench/chakra-real`,
+        `~/lgs-bench/case-studies`.
+
 Caveats found: `ru_maxrss` has a ~19.7 MB floor (Python's forked image before exec) → use sampled
 `peak_rss_anon_kb` for small runs. `scan-gpu` pays ~0.45 s CUDA context per process.
 main's txt2bin defaults to `--format legacy`, dsc's to self-describing.

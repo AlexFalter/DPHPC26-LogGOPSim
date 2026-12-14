@@ -4,7 +4,10 @@
 # https://github.com/spcl/atlahs) into $BENCH_ATLAHS (default $BENCH_WORK/atlahs, i.e.
 # ~/lgs-bench/atlahs), where campaign configs refer to them as workload "atlahs:<name>".
 #
-# usage: bench/atlahs/fetch.sh [--large]     (--large adds the multi-GB traces, ~6 GB more)
+# usage: bench/atlahs/fetch.sh [--large] [--huge]
+#   --large adds the multi-GB traces (~6 GB more); --huge the recordings the branch's report could
+#   not convert (Grok 256 and Llama 7B 128 GPUs, 64-bit tags) and Grok 512 (~31 GB more, plus as
+#   much again for the renumbered copies; for the GB10 node's 850 GiB /tmp, not for a laptop)
 #
 # These are the paper's own GOAL schedules, produced by ATLAHS's generators from real recordings:
 # AI traces from Nsight Systems reports of NCCL training/inference runs (Llama, Grok, MoE, MMaDA,
@@ -39,7 +42,18 @@ LARGE='
 grok_128     ai/grok/Grok314B_N32_GPU128_TP4_PP1_CP1_VP1_EP8_ETP4_GBS256/grok.goal          2.5GB
 llama13b_64  ai/llama/Llama13B_N16_GPU64_TP4_PP2_DP8_VPP5_BS32/llama.goal                   3.6GB
 '
-[ "${1:-}" = "--large" ] && LIST="$LIST$LARGE"
+HUGE='
+grok_256     ai/grok/Grok314B_N64_GPU256_TP4_PP1_CP1_VP1_EP8_ETP4_GBS512/grok.goal          7.8GB
+llama7b_128  ai/llama/Llama7B_N32_GPU128_PP1_DP128_7B_BS128/llama.goal                    7.3GB
+grok_512     ai/grok/Grok314B_N128_GPU512_TP4_PP1_CP1_VP1_EP8_ETP4_GBS1024/grok.goal        16GB
+'
+for arg in "$@"; do
+  case "$arg" in
+    --large) LIST="$LIST$LARGE" ;;
+    --huge) LIST="$LIST$HUGE" ;;
+    *) echo "unknown argument $arg" >&2; exit 2 ;;
+  esac
+done
 
 while read -r name path _; do
   [ -n "$name" ] || continue
@@ -53,7 +67,7 @@ done <<< "$LIST"
 # master's nor feature/disk-scan-conversion's txt2bin accepts them, upstream truncates them silently.
 # <name>_rt.goal renumbers them order-preservingly (same matching, same simulation), see
 # renumber_tags.py; <name>_rt.json says whether upstream's truncation would merge distinct tags.
-for name in dlrm_4 llama7b_16 mmada_8 vllm_8 moe8x8b_64 grok_128 llama13b_64; do
+for name in dlrm_4 llama7b_16 mmada_8 vllm_8 moe8x8b_64 grok_128 llama13b_64 grok_256 llama7b_128 grok_512; do
   [ -s "$name.goal" ] || continue
   [ -s "${name}_rt.goal" ] && continue
   echo "renumbering tags of $name"

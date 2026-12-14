@@ -66,6 +66,19 @@
     "dsc-auto-t8-m1G":  {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true, "memory_limit": "1G"},
     "dsc-auto-t8-m256M": {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true, "memory_limit": "256M"},
     "dsc-parse-once-t8-m256M": {"build": "dsc", "format": "self-describing", "threads": 8, "config_style": "config", "report_schema": true,
-                                "read": "parse-once", "memory_limit": "256M"}
+                                "read": "parse-once", "memory_limit": "256M"},
+    "_doc_dsc_gb10": "Thread counts of the GB10 node (bench/configs/dsc-gb10.json): 4 (a 2080 Ti node's cores), 10 (the Cortex-X925 cores), 20 (all cores).",
+    "main-sd-t4":       {"build": "main", "format": "self-describing", "threads": 4},
+    "main-sd-t10":      {"build": "main", "format": "self-describing", "threads": 10},
+    "main-sd-t20":      {"build": "main", "format": "self-describing", "threads": 20},
+    "dsc-auto-t4":      {"build": "dsc", "format": "self-describing", "threads": 4, "config_style": "config", "report_schema": true},
+    "dsc-auto-t10":     {"build": "dsc", "format": "self-describing", "threads": 10, "config_style": "config", "report_schema": true},
+    "dsc-auto-t20":     {"build": "dsc", "format": "self-describing", "threads": 20, "config_style": "config", "report_schema": true},
+    "dsc-scan-gpu-t4":  {"build": "dsc", "format": "self-describing", "threads": 4, "config_style": "config", "report_schema": true, "read": "scan-gpu"},
+    "dsc-scan-gpu-t10": {"build": "dsc", "format": "self-describing", "threads": 10, "config_style": "config", "report_schema": true, "read": "scan-gpu"},
+    "dsc-scan-gpu-t20": {"build": "dsc", "format": "self-describing", "threads": 20, "config_style": "config", "report_schema": true, "read": "scan-gpu"},
+    "dsc-parse-once-t20": {"build": "dsc", "format": "self-describing", "threads": 20, "config_style": "config", "report_schema": true, "read": "parse-once"},
+    "dsc-scan-disk-t20": {"build": "dsc", "format": "self-describing", "threads": 20, "config_style": "config", "report_schema": true, "read": "scan-cpu",
+                          "env": {"TXT2BIN_FORCE_DISK_SCAN": "1"}}
   }
 }

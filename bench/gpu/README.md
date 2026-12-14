@@ -162,6 +162,208 @@ CPU threads. A full GPU converter (scan + statistics + packing, columns kept on 
 be bound by the text copy, on this machine roughly 1 s per 10 GB of GOAL text, unless the device
 reads host memory in place (GB10, Apple unified memory).
 
+## Where the branch's `--read scan-gpu` spends its time (2026-12-14)
+
+`bench/gpu/scan_marks.py` adds timing marks to a copy of `feature/disk-scan-conversion`: around
+the scan's steps, its CUDA context, copies and kernels, and the three passes. With
+`TXT2BIN_SCAN_MARKS=1`, each mark prints a `CLOCK_MONOTONIC` time to stderr.
+`bench/gpu/profile_scan.py` runs that build and turns the marks into intervals. The only change
+besides the marks: the context is created one call earlier (`cudaFree(nullptr)` before the first
+copy), so that it shows apart from the copy. nsys under WSL records only the CUDA API, not the
+GPU side, so it could not split copies from kernels.
+
+```sh
+python3 bench/gpu/scan_marks.py <copy of the branch checkout>   # then build txt2bin as usual
+python3 bench/gpu/profile_scan.py --txt2bin <build>/txt2bin --trace A.goal --read scan-gpu,scan-cpu \
+    --threads 1,4,8 --reps 5 --out runs.jsonl
+```
+
+RTX 2080 + i9-9900K, WSL2, warm cache, 5 runs per cell after a warm-up, medians in ms. Every
+output was byte-identical to the campaign's file. Full tables are in
+[`bench/results/gpu/scan-profile-rtx2080/`](../results/gpu/scan-profile-rtx2080/tables.md).
+
+| trace (ops) | read | threads | total | scan | statistics | dictionary | write |
+|---|---|---|---|---|---|---|---|
+| stencil 1e7 | scan-cpu | 1 | 11,391 | 5,204 | 1,256 | 1,565 | 3,319 |
+| stencil 1e7 | scan-gpu | 1 | 7,545 | 1,323 | 1,270 | 1,579 | 3,329 |
+| stencil 1e7 | scan-cpu | 8 | 2,592 | 1,144 | 197 | 403 | 869 |
+| stencil 1e7 | scan-gpu | 8 | 2,915 | 1,390 | 220 | 419 | 795 |
+| llama7b (5.3e6) | scan-cpu | 8 | 1,250 | 627 | 89 | 92 | 454 |
+| llama7b (5.3e6) | scan-gpu | 8 | 1,564 | 865 | 97 | 96 | 470 |
+| moe8x8b (1.1e7) | scan-cpu | 8 | 2,695 | 1,330 | 192 | 189 | 1,017 |
+| moe8x8b (1.1e7) | scan-gpu | 8 | 2,797 | 1,360 | 201 | 198 | 913 |
+
+"Scan" is everything before the first pass's statistics: on the GPU, setup, copies, kernels and
+the host's serial steps. The GPU scan at 8 threads, in ms (stencil / llama / moe):
+
+| part | ms |
+|---|---|
+| CUDA driver start (`cudaGetDeviceCount`) and mapping the input | 242 / 244 / 237 |
+| CUDA context | 199 / 173 / 173 |
+| copy the text in (0.76 / 0.38 / 0.82 GB) | 122 / 57 / 123 |
+| all kernels (steps 1–8) | 174 / 93 / 203 |
+| copy line ends and line kinds back | 230 / 97 / 213 |
+| copy the line index in, clear the label table | 35 / 18 / 37 |
+| copy the columns back | 130 / 44 / 141 |
+| host: step 5 (find ranks, serial) and dependency lists | 218 / 97 / 202 |
+
+What this shows:
+* **The kernels are fast.** Steps 1–8 take 93–203 ms on the GPU, against 0.5–1.1 s on 8 CPU threads
+  and 2.8–6.0 s on one.
+* **Fixed costs and copies make the GPU scan slower at 8 threads.** Starting CUDA costs 0.41–0.46 s
+  (on WSL; native Linux should start faster), and copies cost another 0.21–0.52 s.
+* **The largest copy is not the text.** Line ends make a round trip: the host's whole array of
+  line ends (8 bytes per line) is copied to the GPU, although only its last entry is set, and then
+  copied back with the line kinds for the serial step 5. That takes 97–230 ms, against 57–123 ms
+  for the text. Copies back into freshly allocated host memory run at only 1–3 GB/s, because each
+  first touch of a page faults.
+* **After the scan, the CPU passes dominate.** Statistics, dictionary and write passes take the
+  same time in both read modes, because they read the same host columns. They make up 42–49% of a
+  GPU conversion at 8 threads and 74–82% at 1 thread. The write pass alone is 27–33% at 8 threads,
+  and it scales worst: 2.9–4.2× from 1 to 8 threads, against 5.8–6.4× for the statistics pass.
+
+**Consequence for a GPU converter.** A path that keeps the columns on the GPU and also runs the
+passes there would drop the copies back and the passes. The estimate for stencil 1e7 was about
+1.0–1.1 s; the next section builds that path and measures 1.15 s, against 2.6 s for the CPU scan
+at 8 threads and 11.0 s at 1 thread.
+
+Cheap improvements to the branch that need no new path:
+* copy only the last line end to the GPU instead of the whole array (the resident mode below does);
+* page-lock or pre-fault the destination arrays of the copies back.
+
+## All passes on the GPU, in the branch's converter (2026-12-14)
+
+`bench/gpu/gpu_write/apply.py` patches a copy of `feature/disk-scan-conversion` (and adds the
+timing marks of `scan_marks.py`). The patched `txt2bin` is the branch's unless
+`TXT2BIN_GPU_WRITE` is set; then passes run on the GPU (`GpuWritePass.{hpp,cu}`, CUDA + CUB) and
+write the branch's own format, with offset and dictionary encodings and custom fields:
+
+| `TXT2BIN_GPU_WRITE` | on the GPU | over PCIe |
+|---|---|---|
+| `1` | write pass: every rank's packed records, dependency appendix and root indices. The branch's `TraceWriter` writes header and ranks | used columns in, packed file out |
+| `all` | also the statistics and dictionary passes: for each field, the distinct values (gather kernel, CUB radix sort and unique) go to the host, which feeds them to the branch's own `TraceAnalysis` | all columns in once; distinct values and packed file out |
+| `resident` (with `--read scan-gpu`) | as `all`, but the scan's column buffers stay on the GPU, and the dependency lists are built there (count kernel, stable CUB pair sort, prefix sums). The scan copies only the last line end in, not all of them | text in; line kinds and ends out (for the serial step 5); distinct values and file out |
+
+**Why the GPU passes give the same file.** `TraceAnalysis` depends only on each field's set of
+values: ranges, wildcard flags, HyperLogLog registers (a maximum over hashed values), the collected
+dictionaries, and the memory-limit cut, which triggers exactly when the number of distinct values
+exceeds the limit. Feeding every distinct value once therefore gives the statistics of observing
+every record. The CPU lists a node's finish dependents, then its start dependents, in line order;
+a stable sort by (prerequisite × 2 + start flag) gives that order.
+
+**Correctness.** `bench/gpu/gpu_write/check_identity.sh TXT2BIN TRACE_DIR [THREADS]`:
+**193/193 byte-identical**
+([`identity.txt`](../results/gpu/gpu-passes-rtx2080/identity.txt)).
+* Part 1: 31 cases × 3 modes against the campaign's files: 15 traces including every ATLAHS trace,
+  custom fields, `--encoding offset`, `scan-cpu`, the forced disk scan, and `parse-once`, which
+  falls back to the CPU passes with a warning.
+* Part 2: 5 traces × 5 encodings × 2 memory limits (default, 2 MB) × `all`/`resident`, against the
+  CPU passes of the same binary; file and `--report-schema`.
+
+Every profiled output was identical too (390 runs).
+
+**Results** (RTX 2080 + i9-9900K, WSL2, warm cache, 5 runs per cell after a warm-up, wall ms,
+medians; [`tables.md`](../results/gpu/gpu-passes-rtx2080/tables.md) has 4 threads and every
+interval). `profile_scan.py` does not pin processes to CPUs, unlike the campaign. Its `scan-cpu`
+times at 8 threads are within ±10% of the campaign's pinned medians: stencil 2,627 vs 2,490 ms,
+moe 2,695 vs 2,561, llama 1,173 vs 1,293. Compare within this table:
+
+| trace | threads | `scan-cpu` (branch default) | `scan-gpu` (branch) | `+gw` (write pass) | `+ga` (all passes) | `+gr` (resident) | `scan-cpu` + all passes on GPU |
+|---|---|---|---|---|---|---|---|
+| llama7b (5.3e6 ops) | 1 | 5,390 | 3,392 | 2,109 | 1,098 | **916** | 3,635 |
+| llama7b | 8 | 1,173 | 1,646 | 1,259 | 1,132 | **938** | 1,322 |
+| moe8x8b (1.1e7) | 1 | 11,399 | 6,530 | 3,894 | 1,923 | **1,353** | 7,207 |
+| moe8x8b | 8 | 2,695 | 2,758 | 2,017 | 2,020 | **1,366** | 2,139 |
+| stencil3d (1e7) | 1 | 11,008 | 7,250 | 4,175 | 1,582 | **1,142** | 5,950 |
+| stencil3d | 8 | 2,627 | 2,772 | 2,059 | 1,511 | **1,146** | 1,847 |
+
+* **Resident conversion is 1.25×/1.97×/2.29× faster than the branch's default at 8 threads**
+  (llama/moe/stencil), and 5.9×/8.4×/9.6× at 1 thread. It needs no CPU threads: 1 and 8 threads
+  give the same time.
+* **Each step pays.** At 8 threads on stencil:
+  * packing on the GPU takes the write pass from 812 to 165 ms (+gw);
+  * moving statistics and dictionary to the GPU takes them from 581 to 8 ms of host time (+ga),
+    plus about 35 ms of GPU work for the distinct values;
+  * keeping the columns resident drops their round trip: copies 533 → 218 ms (+gr).
+* **GPU passes after the CPU scan** (`scan-cpu` + all passes on GPU) also pay at 8 threads on
+  stencil (1.42×) but not on llama (0.89×): uploading the columns costs 0.48–0.52 s.
+
+Where the resident conversion's time goes, 8 threads, ms (stencil / llama / moe):
+
+| part | ms |
+|---|---|
+| CUDA driver start and context | 423 / 440 / 425 |
+| copy the text in | 110 / 58 / 117 |
+| scan on the GPU (kernels, small copies, line kinds and ends back) | 230 / 124 / 270 |
+| host, serial: line-count estimate and step 5 (find ranks) | 125 / 84 / 176 |
+| passes on the GPU (lists, distinct values, feeding `TraceAnalysis`, packing, copying the file back) | 147 / 118 / 200 |
+| write the file | 58 / 52 / 114 |
+| exit (free, unmap) | 47 / 45 / 46 |
+
+**Starting CUDA is now the largest part: 31–47% of the conversion**, and the GPU does not touch
+it. The GB10 job measures it on native Linux.
+
+### Windowed text upload (item 4)
+
+`TXT2BIN_GPU_WINDOW=N` copies the text in N MiB windows on one stream and counts the line ends of
+each window on a second stream while the next window is copied, as ParPaRaw streams its input.
+It is byte-identical in 68/68 checks: 7 traces, windows of 1–256 MiB, with and without the GPU
+passes; also in all 120 profiled runs.
+
+| trace (`+gr`, 8 threads, 10 runs) | no windows | 16 MiB | 64 MiB | 256 MiB |
+|---|---|---|---|---|
+| llama7b: wall | 936 | 906 | 941 | 941 |
+| llama7b: copy + count | 80 | 62 | 63 | 65 |
+| moe8x8b: wall | 1,335 | 1,399 | 1,345 | 1,339 |
+| moe8x8b: copy + count | 161 | 133 | 128 | 139 |
+| stencil3d: wall | 1,197 | 1,210 | 1,166 | 1,174 |
+| stencil3d: copy + count | 153 | 121 | 120 | 134 |
+
+The overlap hides the count kernel (17–33 ms, about 20% of copy and count) but **the conversion
+gets no measurably faster**: the saving is below the run-to-run spread of ±3%
+([`window-tables.md`](../results/gpu/gpu-passes-rtx2080/window-tables.md)). The kernel that could
+overlap is too short. The later steps need every window's line counts first (a global prefix
+sum), so they cannot overlap without restructuring the scan. Windows would matter for capacity
+instead: text and columns must fit in GPU memory, about 6e7 operations on 8 GB. A scan in windows
+that carries labels across windows, as the disk scan does, was not built.
+
+## GB10 run on the student cluster (prepared, not yet run)
+
+The GB10's CPU and GPU share one coherent LPDDR5x memory, so it tests what the RTX 2080 could not:
+whether the GPU paths pay once a copy costs no PCIe transfer. `bench/cluster/gb10_followup.sbatch`
+runs everything in one job of up to 24 h, in phases:
+
+| phase | what | output in `bench/results/gb10/<job>/` |
+|---|---|---|
+| build | `bench/build.sh` (main, dsc with the CUDA scan, base, master), the marked dsc, `gpu_decode_bench` | `build-*.log` |
+| fetch | 13 ATLAHS traces, plus with `HUGE=1` (default) Grok 256, Llama 7B 128 and Grok 512 (31 GB, tags renumbered) | `atlahs-SHA256SUMS`, `*_rt.json` |
+| traces | `gen_traces.py` for `bench/configs/dsc-gb10.json` | `trace-manifest.json` |
+| profile | `check_identity.sh` for the GPU passes; `profile_scan.py`: scan-cpu, scan-gpu and the GPU-pass modes (+gw, +ga, +gr, +gr+w64, scan-cpu+ga) at 1/4/10/20 threads | `gpu-passes-identity.txt`, `scan-profile.{md,jsonl}` |
+| large | `convert_large.py`: main vs the branch's modes on the huge traces, warm and cold cache, 20 threads | `convert-large.{md,jsonl}` |
+| gpu | `gpu_decode_bench`: decode with copy vs direct vs mapped, generic vs specialised; packing (`--encode`); CPU check | `gpu-*.jsonl` |
+| campaign | harness campaign `dsc-gb10` (both converters at 1/4/10/20 threads, scan-gpu, parse-once, disk scan; 5e7/1e8 records) in the time left | `campaign.log`, tables in `bench/results/tables/gb10-<job>/` |
+
+Before submitting (once):
+1. Get this working tree onto the cluster. Nothing is committed yet, so either commit and push
+   the branch, or copy it, e.g.
+   `rsync -a --exclude bench/.work --exclude build ./ <user>@student-cluster.inf.ethz.ch:DPHPC26-LogGOPSim/`.
+2. On the login node, run `git fetch origin master feature/disk-scan-conversion` in the checkout,
+   because `bench/build.sh` builds both from git worktrees.
+3. The job creates the toolchain in `~/.lgs-bench-env/aarch64` itself if it is missing (about
+   10 min, ~1.5 GB of the 20 GiB home quota). CUDA comes from `module load cuda` or
+   `/usr/local/cuda`; the job stops with a message if there is no `nvcc`.
+
+Submit from the repository root on the login node:
+
+```sh
+bench/cluster/submit_gb10_followup.sh <course-tag>                         # all phases, ~24 h
+bench/cluster/submit_gb10_followup.sh <course-tag> env,build,traces,profile,gpu --time 4:00:00
+HUGE=0 bench/cluster/submit_gb10_followup.sh <course-tag>                  # without the 31 GB traces
+```
+
+The campaign's budget comes from the job's remaining time (`squeue %L`) minus 30 minutes. Only
+one job per user runs at a time.
+
 ## Caveats
 
 * Single machine, WSL2 (no frequency control, WSL pinned-memory cap), warm page cache, no CIs
@@ -182,8 +384,12 @@ not these.
 
 ## Next steps
 
-* Cluster: GB10 (`--transfer direct` on unified memory, aarch64) and the 2080 Ti nodes (PCIe).
+* Cluster: submit the GB10 job (above); the 2080 Ti nodes (4 cores, PCIe) would only re-check the
+  few-threads case.
 * Harness integration (a `gpu_micro` experiment kind in `run.py`, a table in `analyze.py`) with
   the usual repetition/CI rules; cold page cache (disk → GPU).
 * Optional: chunked, pipelined copy + decode (overlapping the PCIe transfer with the kernel);
-  decoding custom fields.
+  decoding custom fields. The windowed upload in the converter (above) suggests the gain is small
+  on PCIe when the kernel is much shorter than the copy.
+* Converter: hide the CUDA start (now the largest part) by starting the context on a thread at
+  process start; a windowed scan for traces larger than GPU memory.

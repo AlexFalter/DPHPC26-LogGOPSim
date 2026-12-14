@@ -234,14 +234,32 @@ The CPU keeps only the header and the rank table. Details are in `bench/gpu/READ
   48–62 ns per record on one CPU thread, 5.7 s at 1e8.
 * **Answer: yes, and packing on the GPU is cheap.** The cost of a GPU converter is moving the
   GOAL text to the device: 49–130 B per operation, 3–6× main's file, at ~9 GB/s over PCIe.
-  * Not measured, an estimate for stencil 1e7: the transfers would take ~0.1 s (0.76 GB of text
-    in, 0.11 GB of file out) and the packing ~5 ms. What remains is the GPU scan itself, which we
-    did not isolate, and 0.45 s of CUDA context, against 2.5 s for the branch's 8-thread CPU
-    scan. Today `scan-gpu` runs the statistics, dictionary and packing passes on CPU threads,
-    which is why it gains little at 8 threads.
+  * **Where `scan-gpu`'s time goes** (profiled since; `bench/gpu/README.md`, "Where the branch's
+    `--read scan-gpu` spends its time"):
+    * The scan's kernels take 93–203 ms, against 0.5–1.1 s on 8 CPU threads.
+    * Starting CUDA costs 0.41–0.46 s, and copies cost 0.21–0.52 s. The biggest copy is a
+      round trip of the line ends, not the text.
+    * The statistics, dictionary and write passes stay on the CPU and take 42–49% of a GPU
+      conversion at 8 threads. This is why `scan-gpu` gains little at 8 threads.
+  * **Built since: every pass on the GPU, inside the branch's converter** (`bench/gpu/gpu_write/`,
+    `bench/gpu/README.md`, "All passes on the GPU"). With `TXT2BIN_GPU_WRITE=resident` and
+    `--read scan-gpu`, the scan's columns stay on the GPU. The statistics and dictionary passes
+    run from each field's distinct values (CUB sort and unique), and the GPU builds the
+    dependency lists and packs the file. Output is byte-identical to the branch's: 193/193 cases
+    over encodings, memory limits, custom fields and the disk scan.
+
+    | 8 threads, wall s | branch `scan-cpu` | branch `scan-gpu` | all passes on GPU, resident |
+    |---|---|---|---|
+    | stencil 1e7 | 2.63 | 2.77 | **1.15** |
+    | llama7b | 1.17 | 1.65 | **0.94** |
+    | moe8x8b | 2.70 | 2.76 | **1.37** |
+
+    At 1 thread it is 5.9–9.6× faster than the CPU scan, since it needs no CPU threads.
+    Starting CUDA (0.42 s on WSL) is now 31–47% of the conversion. Copying the text in windows,
+    overlapped with the first kernel as ParPaRaw streams its input, gains nothing measurable.
   * Limits: GPU memory caps the trace size (text + columns ≈ 120 B per operation; 8 GB holds
-    ~6e7 operations), so it would need windows like the disk scan. Dictionaries would need a GPU
-    sort/unique, which the prototype does not have.
+    ~6e7 operations). Larger traces would need a scan in windows like the disk scan, which was
+    not built.
 
 ### (e) Comparison with other trace formats
 
@@ -256,7 +274,23 @@ workload in each representation, written by `goal_to_chakra.py` (MLCommons Chakr
 
 * **Chakra ET is 1.7–4.4× larger than main's self-describing file:** it repeats attribute names and
   varint tags per node, and has no fixed record size. A reader must parse sequentially, so it
-  cannot reach node *i* directly.
+  cannot reach node *i* directly. This is a lower bound: `goal_to_chakra.py` writes only what GOAL
+  holds.
+* **Real Chakra traces of the same recording are far larger.** The ATLAHS collection also has
+  Chakra ETs for six of its AI runs (`astra-sim-traces/`). For Llama 7B on 16 GPUs, the same run
+  as our `llama7b_16`, `bench/formats/chakra_stats.py` reads one GPU's file:
+
+  | Llama7B, 16 GPUs | units | size | bytes per unit |
+  |---|---|---|---|
+  | Chakra ET, as recorded (16 files) | 290,224 nodes per GPU: PyTorch operators, each collective one node (406 per GPU) | ≈ 2.2 GB | 483 per node |
+  | GOAL text | 5.32M operations; collectives expanded into point-to-point messages (222,900 sends and receives on the first of 4 nodes) | 379 MB | 71 |
+  | main, self-describing | same operations | 108 MB | 20.2 |
+  | dsc, default | same operations | 92 MB | 17.2 |
+
+  Inputs and outputs (tensor shapes) take 48% of the Chakra bytes and 9 attributes per node take
+  43%: operator metadata that a network simulator does not use. The two traces describe different
+  things: Chakra keeps collectives whole and leaves their algorithm to the simulator, while GOAL
+  holds the point-to-point schedule NCCL actually ran.
 * **It cannot express GOAL's start-to-start dependencies** (`irequires`). The converter maps them
   to control dependencies, which changes their meaning.
 * **ns-3 has no workload trace format.** ATLAHS feeds GOAL to its ns-3 backend, so "ns-3 traces"
@@ -278,22 +312,132 @@ All are used in the conversion experiments. 11 are used end to end; mmada and vl
   uint32_t"). The campaign uses an order-preserving renumbering (`renumber_tags.py`, `*_rt`),
   which keeps matching and therefore the simulation unchanged. For these five traces, truncation
   would happen to merge no tags.
-* **mmada and vllm deadlock in upstream LogGOPSim:** 46 unmatched messages after 9,632 events.
-  The original tags behave identically, so the renumbering is not the cause. They are used for
-  conversion only.
+* **mmada and vllm cannot run in any simulator:** both traces contain dependency cycles inside a
+  rank. In vllm's rank 0, 9 operations wait on each other in a circle, closed by a dependency
+  appended at the end of the rank. mmada also has 352 receives without a matching send.
+  `bench/atlahs/check_goal.py` finds both. LogGOPSim stops after 9,632 and 155 events, with the
+  original tags too and with rendezvous switched off. Details are in `bench/lgs_bugs/README.md`.
+  Both are used for conversion only.
 * **Syntax:** ATLAHS writes `cpu 3nic 0`, with no space before `nic`. LogGOPSim's lexer accepts
   it; a whitespace tokeniser does not.
+
+## Related work
+
+The branch's report cites format designs (Avro, Arrow, OTF2, Chakra, Cap'n Proto, HyPer). This
+section adds work on parallel parsing, GPU data movement and simulation, and relates each to the
+converter. We found no prior work that converts communication traces on GPUs; the closest is GPU
+parsing of CSV and JSON. This is a short search, not a systematic review.
+
+**Parsing text in parallel and on GPUs**
+* [ParPaRaw](https://arxiv.org/pdf/1905.13415) (Stehle & Jacobsen, PVLDB 13(5), 2020) parses
+  delimiter-separated data on the GPU with a parallel finite-state machine, at up to 14.2 GB/s; 4.8 GB
+  take 0.44 s including transfers, because it streams over PCIe in both directions. It is the closest
+  prior work to the branch's scan. GOAL is easier, as most lines can be read on their own, and
+  ParPaRaw's streaming is the template for a GPU scan in windows. Our windowed upload overlaps
+  only the first kernel with the copy and gains nothing measurable on the RTX 2080. Windows
+  would pay through capacity instead: traces larger than GPU memory.
+* [Data-parallel finite-state machines](https://www.microsoft.com/en-us/research/publication/data-parallel-finite-state-machines/)
+  (Mytkowicz, Musuvathi & Schulte, ASPLOS 2014): the general technique when a chunk's starting state
+  is unknown. A scan would need it if GOAL lines were not self-contained.
+* [GpJSON](https://www.vldb.org/pvldb/vol18/p3216-bonetta.pdf) (PVLDB 18, 2025) and
+  [cuJSON](https://github.com/AutomataLab/cuJSON) parse JSON on GPUs by first building an index of
+  the text's structure, then parsing. The branch's scan has the same shape: find the line ends,
+  classify the lines, then read them.
+
+**Hash tables on GPUs**
+* [WarpCore](https://arxiv.org/abs/2009.07914v1) (Jünger et al., HiPC 2020) reports up to 1.6 billion
+  inserts and 4.3 billion lookups per second on one V100-class GPU;
+  [Better GPU Hash Tables](https://arxiv.org/abs/2108.07232) (Awad et al.) studies bucketed cuckoo
+  and related tables. The scan's label table is this workload: resolving labels takes 827 ms of the
+  branch's 2.2 s single-thread scan of Llama and waits on memory.
+
+**Bit-packing**
+* [Tile-based Lightweight Integer Compression in GPU](https://par.nsf.gov/biblio/10329825-tile-based-lightweight-integer-compression-gpu)
+  (Shanbhag, Yogatama, Yu & Madden, SIGMOD 2022): frame-of-reference bit-packing (GPU-FOR,
+  GPU-DFOR, GPU-RFOR), decoded tile by tile inside the query. Frame of reference is the branch's
+  offset encoding; our GPU decoder and packer do the same per record.
+* [FastLanes](https://vldb.org/pvldb/volumes/16/paper/The%20FastLanes%20Compression%20Layout%3A%20Decoding%20%3E100%20Billion%20Integers%20per%20Second%20with%20Scalar%20Code)
+  (Afroozeh & Boncz, PVLDB 16(9), 2023) interleaves and transposes columns to decode over 100
+  billion integers per second on CPUs. Our records are stored row by row instead, because the
+  simulator reads single records as their dependencies resolve: a column layout would speed up bulk
+  scans, not the simulation.
+
+**Moving data between CPU and GPU**
+* [Crystal](https://arxiv.org/abs/2003.01178v1) (Shanbhag, Madden & Yu, SIGMOD 2020): GPU speedups
+  for analytics assume the data already sits in GPU memory. Our GPU measurements agree: copying
+  takes about 95% of the decoder's GPU time. The branch's report measured 0.7–1.0 s of 5.1 s for
+  copying the text on an RTX 5060 Ti node. On our RTX 2080, the text takes 57–123 ms, but all
+  the scan's copies together take 0.21–0.52 s.
+* [Pump Up the Volume](https://users.cs.utah.edu/~pandey/courses/cs6530/fall24/papers/GPU/3318464.3389705.pdf)
+  (Lutz et al., SIGMOD 2020): a fast CPU–GPU link (NVLink 2.0) is up to 18× faster than PCIe 3.0 for
+  data larger than GPU memory. This predicts that the GB10, whose CPU and GPU share
+  [coherent memory](https://docs.nvidia.com/dgx/dgx-spark/hardware.html?pubDate=20261012), should
+  remove most of the copy, as Metal did on the branch's M3 Pro.
+* [Harnessing Integrated CPU-GPU System Memory for HPC](https://arxiv.org/html/2407.07850v1)
+  (Schieffer et al., 2024) measures first-touch, page-table and page-migration costs on Grace Hopper:
+  the effects to watch for when the GPU reads a mapped trace on the GB10.
+* [GPUDirect Storage with cuDF](https://developer.nvidia.com/blog/boosting-data-ingest-throughput-with-gpudirect-storage-and-rapids-cudf)
+  and [KvikIO](https://github.com/rapidsai/kvikio/) read files straight into GPU memory, skipping the
+  host copy. They need a supported file system, which the student cluster may not have.
+
+**Trace formats and tracing (note (e))**
+* [Chakra](https://arxiv.org/abs/2305.14516) (Sridharan et al., 2023;
+  [MLSys 2026 version](https://proceedings.mlsys.org/paper_files/paper/2026/hash/53fe824f289060ce705ed7c01dae59d2-Abstract-Conference.html)):
+  a graph schema for execution traces that drives ASTRA-sim. Compared in (e).
+* [ATLAHS](https://arxiv.org/html/2505.08936v1) (Shen et al., 2025): converts AI and HPC traces to
+  GOAL and simulates them with LogGOPSim, htsim or ns-3. Source of the traces in (f).
+* [Pilgrim](https://sc21.supercomputing.org/proceedings/tech_paper/tech_paper_pages/pap177.html)
+  (Wang, Balaji & Snir, SC21) compresses MPI traces of regular codes to constant size, whatever the
+  scale. It is a different trade-off from our format: Pilgrim stores repeated patterns once and
+  must expand them, while we store every operation in a fixed-size record that can be read directly.
+
+**Why the simulation itself stays on the CPU**
+* [Kunz et al.](https://www.comsys.rwth-aachen.de/fileadmin/papers/2012/2012-kunz-pads-gpu.pdf)
+  (PADS 2012): GPU threads run in lockstep, which clashes with the unrelated events of discrete-event
+  simulation, so the scheme must feed warps uniform work.
+  [Sang et al.](https://www.doi.org/10.1007/S11227-018-2254-4) (J. Supercomputing, 2019) and
+  [Andelfinger](https://publikationen.bibliothek.kit.edu/1000054019/3872286) (KIT dissertation)
+  report further GPU attempts.
+* [DONS](https://homes.cs.washington.edu/%7Evincent/files/gao23dons.pdf) (Gao et al., SIGCOMM 2023)
+  and Unison (Bai et al., EuroSys 2024; see this
+  [survey](https://arxiv.org/pdf/2603.28394)) speed up network simulation by restructuring the
+  simulator, not by porting it to a GPU. A GPU LogGOPSim would be a research project of its own;
+  the GPU fits the bulk passes over a trace (conversion, decoding, validation).
+
+**Further traces and examples** (checked 14 Dec 2026; what each could add):
+
+| source | what is there | usable as | status |
+|---|---|---|---|
+| [ATLAHS collection](http://storage2.spcl.ethz.ch/traces/), `ai/` | more scales of the same AI runs: Llama 7B on 8/16/128 GPUs, 13B on 64, 70B on 256; MoE 8x8B/8x13B/8x70B on 64/128/256; Grok-1 on 16 to 4,096 GPUs (9 scales); vLLM DeepSeek-V3.1 (16 GPUs) and Llama-3.1-70B (8) | GOAL text, like ours. The Grok series is a real-trace sweep over rank count and size for (b) | we use 6 runs; the GB10 job adds Grok 256/512 and Llama 7B 128 |
+| same, `astra-sim-traces/` | Chakra ETs of six of those runs | the same recording in both formats, for (e) | Llama 7B / 16 GPUs measured (table in (e)) |
+| same, `case-studies/` | LogGOPSim legacy binaries: Llama and LULESH with packed and random placement (231–263 MB), and `storage.bin`, 88 ranks, the collection's only storage workload | simulation only: there is no GOAL text to convert | `storage.bin` simulates identically on base and main (3.68 s) |
+| [NERSC Design Forward](https://portal.nersc.gov/project/CAL/designforward.htm) and [DOE mini-app traces](https://portal.nersc.gov/project/CAL/doe-miniapps.htm) | DUMPI MPI traces of AMG, MOCFE, CNS, MultiGrid, LULESH and others, up to 13,824 ranks | HPC traces at far more ranks than ATLAHS (≤ 64) | needs a DUMPI → GOAL converter (Schedgen reads liballprof traces, ATLAHS's generator PMPI traces); not done |
+| [MLCommons Chakra](https://github.com/mlcommons/chakra) | a "Chakra trace benchmark suite" from several companies was announced | more AI workloads | no public download found |
+| [LogGOPSim2](https://github.com/spcl/LogGOPSim2) | LogGOPSim v2.0: packet-switched network module, gem5 integration; reads GOAL through its own `txt2bin` | another consumer of GOAL | not run; whether its `loggop` module has the timing bugs is unchecked |
+| [LogGOPSim issues](https://github.com/spcl/LogGOPSim/issues) | 7 open issues (profiling, documentation, a binary Schedgen output, noise, …) | | none reports the timing bugs in `bench/lgs_bugs/` |
 
 ## Findings for the team
 
 1. **`--encoding auto` ignores byte padding.** On stencil 5e7 it stores `depIx` and `sDepIx` as
    dictionaries of 781,237 values, using 20 instead of 21 bits each. The record is 64 bits after
    padding either way, so the dictionaries only add 4.1 MB of header: the file is 634.9 MB instead
-   of 630.8 MB (+0.65%), as a 256 MB memory limit shows by dropping them. The "dictionary pays"
-   rule should compare padded record bytes.
+   of 630.8 MB (+0.65%), as a 256 MB memory limit shows by dropping them. They also cost time:
+   16.2 s with a 1 GB limit, which keeps them, against 14.75 s with 256 MB, which drops them
+   (4 runs each, ranges 16.0–16.4 and 13.9–15.0 s). The "dictionary pays" rule should compare
+   padded record bytes.
 2. **64-bit tags in the ATLAHS AI traces** (see (f)). Upstream truncates silently; our converters
    reject them.
-3. **mmada_8 and vllm_8 deadlock in upstream LogGOPSim** (see (f)).
+3. **mmada_8 and vllm_8 contain dependency cycles** (see (f)), so no simulator can run them. A
+   converter could reject such a trace: a topological check is O(operations + dependencies).
+   Today LogGOPSim stops silently with exit status 0.
+6. **LogGOPSim's event loop has timing bugs** (`bench/lgs_bugs/`, with reproducers): a
+   dependency on another CPU does not delay its dependent; receive overheads go to the sender's
+   CPU and NIC index; rendezvous from the unexpected queue indexes the sender with the receiver's
+   CPU and NIC; 0-byte messages underflow `(size-1)·G`; the unexpected queue truncates sizes to
+   32 bits. They affect the ATLAHS AI traces (many `cpu` values per rank) and `wide`. Every build
+   runs the same loop, so the comparisons here are unaffected. The simulated times of the AI
+   traces are not, and the correctness gate cannot see them, because it compares builds with each
+   other. ATLAHS's own copy fixes 1, 2 (partly) and 4.
 4. **main's `txt2bin` defaults to `--format legacy`; the branch defaults to self-describing.**
 5. **Calc operations decode their `tag` differently by format:** legacy files give 0,
    self-describing files give the field's base (the trace's smallest tag). LogGOPSim ignores tags
@@ -307,6 +451,12 @@ All are used in the conversion experiments. 11 are used end to end; mmada and vl
   threads on an M3 Pro; we convert ATLAHS llama7b (5.3M operations) in 1.29 s at 8 threads.
 * **Warm page cache only.** Conversion from a cold cache measures the disk.
 * **Large cells reached their repetition cap** (see Setup); their CIs are wider than ±5%.
+* **Memory of very short runs is a lower bound.** The sampler reads RssAnon every 20 ms, so
+  runs under ~60 ms (dlrm, cloverleaf, stencil 1e5) may miss the peak; dlrm's 0.1 MB is a sample
+  taken right after exec. `tables.md` marks these cells with †. The memory formulas are fitted on
+  traces ≥ 1e6 operations only.
+* **Simulated times inherit LogGOPSim's timing bugs** (finding 6). Comparisons between builds
+  are unaffected; absolute times of the multi-CPU AI traces are not predictions.
 * **moe8x8b end to end** has 3 repetitions per configuration, no warm-up and 8-minute runs.
 * **GPU results are on an RTX 2080 over PCIe 3.0** only; GB10 (unified memory) was not run.
 
