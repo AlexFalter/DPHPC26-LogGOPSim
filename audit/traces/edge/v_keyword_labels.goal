@@ -1,0 +1,14 @@
+num_ranks 2
+rank 0 {
+requires: send 8b to 1
+irequires: calc 1
+to: calc 2
+from: calc 3
+b: calc 4
+num_ranksx: calc 5
+irequires requires requires
+b irequires irequires
+}
+rank 1 {
+r: recv 8b from 0
+}

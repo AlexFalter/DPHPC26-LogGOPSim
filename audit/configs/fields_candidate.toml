@@ -1,0 +1,7 @@
+[[custom]]
+name = "gpu_id"
+type = "unsigned"
+
+[[custom]]
+name = "priority"
+type = "signed"

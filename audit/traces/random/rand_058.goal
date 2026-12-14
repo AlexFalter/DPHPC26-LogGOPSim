@@ -1,0 +1,286 @@
+num_ranks 5
+rank  0	{ // rank 0
+l1: calc 5000 	 cpu  2
+operation_with_a_long_name_2: calc 	 1 	 cpu  1
+operation_with_a_long_name_2 requires  l1
+operation_with_a_long_name_2	requires 	 l1
+operation_with_a_long_name_2 requires 	 l1
+operation_with_a_long_name_3: 	 send 512 b 	 to 1  cpu	0
+operation_with_a_long_name_3  requires 	 l1
+operation_with_a_long_name_3 	 irequires operation_with_a_long_name_2
+operation_with_a_long_name_3 requires	l1
+operation_with_a_long_name_4: 	 send 256b  to 4 tag	46 cpu 2
+operation_with_a_long_name_4 	 requires operation_with_a_long_name_2
+operation_with_a_long_name_4 requires 	 operation_with_a_long_name_2
+operation_with_a_long_name_4	requires operation_with_a_long_name_3
+l5: recv	36625b 	 from	4  cpu  1 	 tag 42
+l6:calc 100
+
+l6	requires 	 operation_with_a_long_name_3
+l7:  calc  5000 cpu 0 
+operation_with_a_long_name_8: calc	8439683  cpu 0
+recv 32 b  from 2 	 cpu 1 tag 2
+operation_with_a_long_name_9: 	 recv 3 b	from 	 2 	 cpu	2  tag 	 1
+operation_with_a_long_name_9 	 requires	l1
+operation_with_a_long_name_10:  recv 2048b	from	3 tag 67
+operation_with_a_long_name_10 requires operation_with_a_long_name_3
+operation_with_a_long_name_10  requires l7
+l11: send  4 b 	 to 	 1 	 cpu 1	tag	0
+operation_with_a_long_name_12: recv 65535 b from	2	tag 42 cpu  0
+operation_with_a_long_name_12	requires operation_with_a_long_name_9
+l13:  recv 99065 b from 1 tag 	 3
+l14:  recv	273474 b  from 	 4 	 cpu 1 tag 65535
+l14 requires	l6
+l14	requires operation_with_a_long_name_2
+l15: recv 	 65535 b from 	 0	cpu 	 2  tag 3
+l16: send	256 b	to  3 tag 	 65535 cpu 1
+l16 requires l6
+tag:calc  100
+send 8 b to	2	tag 	 94 cpu  2
+l18: 	 recv 	 4b	from 1 tag 3 cpu  0
+l19: calc 6148836 	 cpu	1
+
+l19  requires operation_with_a_long_name_12
+l19 irequires 	 operation_with_a_long_name_4
+l20:recv 278598b from 3	tag  0 	 cpu	1
+l20 requires  tag
+send 65535b 	 to 0 	 tag	3
+}
+rank 	 1 {
+l1: 	 recv 4 b from  3	tag 65535
+l2: recv 512b from  3	cpu  2  tag 	 3
+l3:	calc  5000
+l3 requires l2
+operation_with_a_long_name_4: 	 recv  128 b	from 	 2 cpu  0
+operation_with_a_long_name_4  requires l2
+operation_with_a_long_name_4 requires	l3
+l5:  calc 1048576 cpu 0
+
+l5 irequires  l3
+l6: calc	5000  cpu	1
+operation_with_a_long_name_7:	send	4b  to 4
+
+calc  5000 cpu 1	
+l8: calc 3395973
+operation_with_a_long_name_9:calc 5000  cpu 1
+operation_with_a_long_name_9 requires	operation_with_a_long_name_4
+operation_with_a_long_name_9	requires 	 l6
+operation_with_a_long_name_9	requires l2
+l10:recv 4b	from  0 cpu 0	tag 	 0
+operation_with_a_long_name_11:calc	0 cpu	1
+operation_with_a_long_name_11	requires 	 l6
+operation_with_a_long_name_11 requires l5
+operation_with_a_long_name_11 irequires l1
+l12:  send	189373b	to  3	tag  3
+operation_with_a_long_name_13: calc 	 4573704  cpu 	 2
+operation_with_a_long_name_13 irequires operation_with_a_long_name_7
+l14: send 	 80337 b  to 	 4  tag 	 3 cpu	1
+operation_with_a_long_name_15: 	 calc  0 	 cpu  0
+operation_with_a_long_name_15	requires l5
+operation_with_a_long_name_15 requires  l3
+operation_with_a_long_name_15 requires operation_with_a_long_name_7
+l16:	recv 8 b	from  1 tag 	 4000000000
+b: send 2b 	 to 3	cpu 0 tag 	 65535
+b  requires  operation_with_a_long_name_7
+operation_with_a_long_name_18: calc 5000 cpu	0
+operation_with_a_long_name_18 irequires l12
+operation_with_a_long_name_18  requires operation_with_a_long_name_13
+operation_with_a_long_name_19:	send 8 b to  1  tag 4000000000 cpu 	 1
+operation_with_a_long_name_20:	calc 	 0
+operation_with_a_long_name_20 requires	operation_with_a_long_name_18
+operation_with_a_long_name_20  requires operation_with_a_long_name_11
+operation_with_a_long_name_20 requires  l1
+l21: send 211147 b  to 3 	 cpu 0
+recv 512 b 	 from  0 	 cpu  2
+l22: send  256317b to	1  cpu 1 tag  4000000000
+l22	requires  operation_with_a_long_name_15
+l23: calc 	 0 	 cpu  0 
+l24: calc 0
+l24  requires  operation_with_a_long_name_13
+l24  requires 	 l5
+l24	requires l5
+l25: 	 calc 100 	 cpu 1
+l25 requires operation_with_a_long_name_20
+l25	requires 	 l5
+l25 	 requires operation_with_a_long_name_9
+l26: recv	256317 b from	1 	 tag	4000000000	cpu	2
+l26 requires operation_with_a_long_name_15
+l26 requires 	 l1
+l26 requires 	 l2
+l27:recv  21795b from 	 3 tag	32
+num: 	 recv 4 b from	3	cpu 2 	 tag 4000000000
+num	irequires  l26
+l29: 	 calc 3830349 cpu 	 0
+l29  requires operation_with_a_long_name_15
+l29 irequires operation_with_a_long_name_11
+l29  requires 	 l6
+operation_with_a_long_name_30: 	 calc 1 cpu 1
+operation_with_a_long_name_30 requires l12
+operation_with_a_long_name_31: recv  65898 b 	 from 1	cpu  0 	 tag 65535
+operation_with_a_long_name_31 	 irequires  l27
+operation_with_a_long_name_31	requires operation_with_a_long_name_9
+l32: 	 recv 64 b from 3 	 tag 1
+l33:	send	4b	to 	 0	tag  3
+l33  requires l26
+l34:	send	99065 b	to 0 tag	3 cpu 2	
+l34 requires	l23
+l34 requires 	 l14
+l35: 	 send 1b  to 	 3 cpu	1 tag  42
+l35 irequires l1
+l35 	 requires  operation_with_a_long_name_31
+l35	irequires	operation_with_a_long_name_19
+l36:send 	 2048 b  to 1  cpu  1 tag 65535 
+l36 	 requires operation_with_a_long_name_20
+l36 	 requires l2
+l36 	 requires operation_with_a_long_name_19
+}
+rank 2{
+operation_with_a_long_name_1:calc 5000
+send 175382b  to  3 	 cpu 0	tag 42
+operation_with_a_long_name_2:  send 	 2b to 4 tag	100
+l3:send 3b  to 0 tag	1 cpu 0
+l3 requires  operation_with_a_long_name_1
+l4:  recv 8b from 0	tag 94
+
+l4  requires l3
+l4  requires 	 l3
+l5:  send	32768b to 2 tag	3 cpu 0
+l6: recv 2048 b from	3  cpu 0 tag 93
+l7: calc 1 cpu 	 2
+l7 	 irequires l6
+l7 requires operation_with_a_long_name_2
+l7	requires operation_with_a_long_name_1
+l8: 	 calc 100 cpu	1
+l9:send 32b 	 to 0 	 tag 2
+operation_with_a_long_name_10: send 65535b to 4 cpu  0 tag  18
+operation_with_a_long_name_11: 	 send 128 b to 1
+operation_with_a_long_name_11 requires  operation_with_a_long_name_1
+operation_with_a_long_name_11 	 requires 	 l8
+operation_with_a_long_name_11 requires operation_with_a_long_name_1
+l12:calc 	 1 cpu 	 2 
+operation_with_a_long_name_13:	calc  1  cpu  2
+l14: 	 calc	1048576
+l14 requires operation_with_a_long_name_11
+l14 	 requires l4
+l15: recv 6 b from 4 tag  0	cpu 2
+l15 requires operation_with_a_long_name_2
+l15 requires 	 l7
+recv 	 111583b from 4 tag 1
+recv	32768 b from 2 tag 3  cpu 1
+l16:calc 8502473	cpu 2
+l16 requires l4
+send  65535 b to 0  tag  42	cpu	0
+l17: calc 0
+l17  requires 	 l14
+l18: 	 calc	1 cpu 0
+l18	requires	l8
+l18 requires	l5
+l18 requires	l5
+} // end
+
+rank 3{
+l1: recv	211147 b 	 from 1	cpu  0
+l2: send 4 b to	1 tag	65535 	 cpu  1 
+l3: calc	100 cpu 1
+l3	requires 	 l1
+operation_with_a_long_name_4: recv 76809 b from 0 tag 	 65535
+l5:  recv 175382 b  from 2 tag 42  cpu 	 2 
+l5  requires l2
+operation_with_a_long_name_6:	recv	189373 b from  1 cpu 	 1	tag 3
+operation_with_a_long_name_6 requires 	 l1
+operation_with_a_long_name_6  requires  l1
+l7: 	 send 4b to 	 1 tag 4000000000
+l7	requires l3
+l7 	 requires operation_with_a_long_name_4
+l8:  send 2048 b	to 0 cpu 1  tag 	 67
+l8 requires l1
+l9: send 32 b to 4 tag 11
+l9 requires 	 l5
+l9 requires  operation_with_a_long_name_4
+l10:send  2048 b	to 2 cpu	0 tag  93
+l11: send	512b	to 	 1	tag  3 	 cpu 2
+l11	requires	operation_with_a_long_name_6
+l11	requires	l8
+l12:  calc	1 cpu	0
+l12 requires l2
+l12 requires 	 l3
+l12  requires operation_with_a_long_name_6
+operation_with_a_long_name_13: 	 send 	 64 b	to	1 tag	1
+operation_with_a_long_name_13  requires 	 l1
+l14: calc 5000  cpu 0
+l14	requires l7
+l14 requires  l2
+l14 requires l10
+operation_with_a_long_name_15:	calc 1048576 cpu 2
+operation_with_a_long_name_15	requires l8
+l16: calc 5000	cpu  0
+l17:	send 16384b to 1 	 tag  32
+l18:calc  2924154 	 cpu 2
+l18 requires operation_with_a_long_name_13
+l19: 	 recv  2 b from 1 tag 65535 cpu	0
+operation_with_a_long_name_20:	calc	100	cpu  2
+l21: calc 0	cpu  1
+// a comment line
+l22: 	 recv	1 b from	1 cpu 1 tag 	 42
+l22 requires operation_with_a_long_name_15
+l22 requires	l8
+l22 irequires  l8
+l23: 	 calc	1 cpu 2
+l24: calc	0 cpu	0
+
+l24 requires l12
+l25:recv 	 277864 b  from 	 3 cpu	2 tag 2
+l25 requires 	 operation_with_a_long_name_20
+l25 requires	l24
+l26:  calc 1048576 cpu	2
+l26 	 requires l19
+l26 	 requires l23
+l27:	send	278598 b to 0  tag  0 cpu 2
+// a comment line
+operation_with_a_long_name_28: 	 calc  5000 	 cpu	0
+l29: calc 100	cpu 1
+l29 	 irequires l10
+operation_with_a_long_name_30:  send  277864 b to 	 3 tag 2 cpu 	 1
+operation_with_a_long_name_30 irequires	l3
+l31: send	65536b to 4	cpu	2 tag  2
+l31 	 irequires l1
+} // end
+rank	4	{
+operation_with_a_long_name_1: recv 256b from 0	tag 46 cpu 	 0
+irequires: 	 recv 4 b from 1 tag 	 0
+l3:send 	 1024b to 4 	 tag 3
+operation_with_a_long_name_4: recv 82594 b from 	 3 tag 2
+// a comment line
+operation_with_a_long_name_4 	 requires l3
+operation_with_a_long_name_4 requires operation_with_a_long_name_1
+operation_with_a_long_name_4  irequires operation_with_a_long_name_1
+l5: 	 recv  80337 b from	1 cpu 0  tag 	 3
+l5 	 requires operation_with_a_long_name_1
+l5 requires	operation_with_a_long_name_4
+l6:send 65536 b 	 to 2	tag 1
+l6 requires	l3
+l7:	send	273474 b to 	 0 tag 65535  cpu 1
+l7  requires operation_with_a_long_name_1
+to:	calc	1048576 cpu	0	
+
+requires:	calc	5000 	 cpu 2
+requires	requires l7
+requires requires 	 operation_with_a_long_name_4
+l10:	send 6 b	to  2
+l10	requires	l7
+operation_with_a_long_name_11: recv 1024b from 4 tag  3
+operation_with_a_long_name_11 	 requires	l5
+irequires12:calc  1048576 	 cpu 2	
+irequires12 irequires l10
+irequires12  irequires  operation_with_a_long_name_4
+l13: recv	2 b 	 from 2 cpu 2 tag 	 100
+l14: 	 recv 	 32b  from 3  tag 	 11
+l14 requires  requires
+l14	requires  l13
+operation_with_a_long_name_15:	calc  100
+operation_with_a_long_name_15 requires l5
+operation_with_a_long_name_16:recv 65535 b from  2	cpu 0	tag 18
+operation_with_a_long_name_16	requires 	 l3
+operation_with_a_long_name_16 requires  to
+l17: send 1b  to	0  tag  42  cpu  0
+}

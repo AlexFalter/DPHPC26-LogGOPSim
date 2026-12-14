@@ -1,0 +1,6 @@
+num_ranks 1
+rank 0 {
+a: calc 100000
+b: calc 10
+a requires a
+}

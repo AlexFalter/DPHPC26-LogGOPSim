@@ -1,0 +1,8 @@
+num_ranks 1
+rank 0 {
+a: calc 100
+b: calc 100
+c: calc 5000
+a requires b
+b requires a
+}

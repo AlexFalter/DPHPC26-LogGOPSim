@@ -1,0 +1,12 @@
+allreduce_ring_16        upstream  deadlock: leftover queues on 16 hosts, first: receive queue on host 0 contains 28 elements!
+allreduce_ring_16        master    deadlock: leftover queues on 16 hosts, first: receive queue on host 0 contains 28 elements!
+allreduce_ring_16        stable    Maximum finishing time at host 0: 164820
+allreduce_ring_256       upstream  deadlock: leftover queues on 256 hosts, first: receive queue on host 0 contains 349 elements!
+allreduce_ring_256       master    deadlock: leftover queues on 256 hosts, first: receive queue on host 0 contains 349 elements!
+allreduce_ring_256       stable    Maximum finishing time at host 0: 2801940
+allreduce_recdoub_1024   upstream  deadlock: leftover queues on 1024 hosts, first: receive queue on host 0 contains 19 elements!
+allreduce_recdoub_1024   master    deadlock: leftover queues on 1024 hosts, first: receive queue on host 0 contains 19 elements!
+allreduce_recdoub_1024   stable    Maximum finishing time at host 0: 109880
+allreduce_ring_2048      upstream  deadlock: leftover queues on 2048 hosts, first: receive queue on host 0 contains 2719 elements!
+allreduce_ring_2048      master    deadlock: leftover queues on 2048 hosts, first: receive queue on host 0 contains 2719 elements!
+allreduce_ring_2048      stable    Maximum finishing time at host 0: 22492436

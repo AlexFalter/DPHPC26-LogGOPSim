@@ -1,0 +1,12 @@
+num_ranks 2
+rank 0 {
+l1: send 8b to 1 cpu 0
+l2: recv 8b from 1 cpu 0
+l2 requires l1
+}
+rank 1 {
+l1: calc 100000 cpu 0
+l2: recv 8b from 0 cpu 1
+l3: send 8b to 0 cpu 1
+l3 requires l2
+}

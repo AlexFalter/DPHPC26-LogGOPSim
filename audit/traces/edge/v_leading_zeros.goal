@@ -1,0 +1,7 @@
+num_ranks 2
+rank 0 {
+l1: send 0008b to 01 tag 007 cpu 01
+}
+rank 01 {
+r: recv 8b from 00 tag 7
+}

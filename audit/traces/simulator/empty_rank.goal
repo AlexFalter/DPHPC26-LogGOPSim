@@ -1,0 +1,9 @@
+num_ranks 3
+rank 0 {
+l1: send 8b to 2
+}
+rank 1 {
+}
+rank 2 {
+l1: recv 8b from 0
+}
