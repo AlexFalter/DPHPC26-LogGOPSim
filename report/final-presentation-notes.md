@@ -1,283 +1,336 @@
 # Presenter notes: `final-presentation.tex`
 
-The final talk about the whole project: **30 minutes**, slides 1–45. Slides 46–55 are backup for questions. Slide numbers match `final-presentation.pdf`.
+The final talk about the whole project: **30 minutes**, slides 1–63. Slides 64–70 are backup for questions. Slide numbers match `final-presentation.pdf`.
 
-**The thread through the talk:** LogGOPSim's trace format was closed and wasteful. We made it describe itself, and then made sure that nothing got slower: converting, reading and simulating all got faster. Along the way, explicit fields and our tests turned up eight bugs.
+**The thread through the talk:** LogGOPSim's trace format was closed and wasteful. We made it describe itself, then made sure nothing got slower: converting, reading and simulating. Along the way, explicit fields, our tests and an audit turned up eight bugs.
 
 ## Timing
 
 | Part | Slides | Time | Ends at | Suggested speaker |
 |---|---|---|---|---|
-| Title, motivation | 1–6 | 4:00 | 4:00 | Mykhaylo |
-| Format & decoding | 7–20 | 9:25 | 13:25 | Mykhaylo (7–10, 14–20), Samuel (11–13) |
-| Simulator changes | 21–25 | 3:20 | 16:45 | Mykhaylo (21–24), Alexander (25) |
-| Benchmarks | 26–34 | 5:50 | 22:35 | Joshua |
-| Bug reports | 35–41 | 4:40 | 27:15 | Alexander |
-| Conclusion, outlook, team | 42–45 | 1:40 | 28:55 | anyone |
+| Title, motivation | 1–6 | 2:40 | 2:40 | Mykhaylo |
+| Format & decoding: the format, the decoders | 7–13 | 3:35 | 6:15 | Mykhaylo (7–10), Samuel (11–13) |
+| Format & decoding: parallel conversion | 14–28 | 6:40 | 12:55 | Mykhaylo (or Alexander for 14–16) |
+| Simulator changes | 29–33 | 2:15 | 15:10 | Mykhaylo (29–32), Alexander (33) |
+| Benchmarks | 34–40 | 3:40 | 18:50 | Joshua |
+| GPU experiments | 41–45 | 2:35 | 21:25 | Joshua |
+| Bug reports | 46–59 | 6:20 | 27:45 | Alexander |
+| Conclusion, outlook, team | 60–63 | 1:05 | 28:50 | anyone |
 
-About one minute of buffer. The speaker column follows "Who did what" (slide 44); change it as you like.
+About 1:10 of buffer. The pace is brisk: about 30 s per slide. The speaker column follows "Who did what" (slide 62); change it as you like.
 
-**If you run long**, skip in this order (each saves 40–50 s):
-1. Slide 16 (why we can't cut inside a rank): say the one-line conclusion on slide 15 instead.
-2. Slide 19 (steps 7–8): say "the remaining steps classify lines, find their rank, and turn labels into node indices with a lock-free hash table".
-3. Slide 33 (file size): give the one number, "2.6× smaller than the original binary with eight more fields", on slide 10.
-4. Slide 41 (bugs 7–8): name them from the overview table on slide 36.
+**If you run long**, skip in this order:
+1. Slides 22 and 24 (steps 4 and 6): say "one thread per line classifies it; one thread per operation reads it into the columns" on slide 23. Saves 20 s.
+2. Slide 45 (cluster GPUs): mention it on the outlook slide. Saves 25 s.
+3. Slide 39 (file size): give the numbers on slide 9. Saves 30 s.
+4. Slide 48 (htsim bugs): name them from the overview table on slide 47. Saves 25 s.
+5. The fix slides of bugs 7 and 8 (57, 59): one sentence each on the bug slide. Saves 40 s.
 
-Times below are targets, not limits. Numbers are in ns of simulated time unless said otherwise; default LogGOPS parameters: L = 2,500, o = 1,500, g = 1,000, G = 6, O = 0, S = 65,535.
+Numbers are in ns of simulated time unless said otherwise. Default LogGOPS parameters: L = 2,500, o = 1,500, g = 1,000, G = 6, O = 0, S = 65,535. Line numbers refer to `src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp`.
 
 ---
 
-## Part 1: Motivation (4:00)
+## Part 1: Motivation (2:40)
 
-**1. Title (0:20).** Names, supervisor. One sentence: "We made LogGOPSim's trace format describe itself, and then made every stage that touches it faster."
+**1. Title (0:15).** Names, supervisor. One sentence: "We made LogGOPSim's trace format describe itself, then made every stage that touches it faster."
 
-**2. Part 1 title (0:10).** Point at the roadmap: five parts, this is the order of the talk.
+**2. Part 1 title (0:10).** Point at the roadmap: six parts, in this order.
 
-**3. LogGOPSim in one slide (1:00).**
-- LogGOPSim predicts how long an MPI program runs. Input: a GOAL schedule, per rank a dependency graph of sends, receives and computations. Output: the finishing time of every rank; the maximum is the predicted runtime.
-- Walk the diagram: `txt2bin` parses the text and writes the binary in one pass, one rank at a time. Every simulation then maps that binary and reads it.
+**3. LogGOPSim in one slide (0:45).**
+- LogGOPSim predicts how long an MPI program runs. Input: a GOAL schedule, per rank a dependency graph of sends, receives and computations. Output: the finishing time of every rank.
+- `txt2bin` parses the text and writes the binary in one pass, one rank at a time. Every simulation then maps the binary.
 - The reader lives inside the simulator (`Parser.hpp`) and hard-codes the byte offsets.
-- Other tools consume the same files: ATLAHS generates GOAL from recorded AI training runs and replays it in htsim. That's where the format hurts most (slide 5).
+- ATLAHS uses the same files to replay recorded AI training in htsim. That's where the format hurts most.
 
-**4. The problem: a fixed 39-byte record (1:00).**
-- Every node takes 39 bytes, whatever the values. Most traces need 2–4.
-- Closed: there's no place for extra information, such as which GPU a message belongs to.
-- Hard-wired: every simulator needs its own copy of the byte offsets.
+**4. The problem: a fixed 39-byte record (0:40).**
+- 39 bytes per node, whatever the values; most traces need 2–4.
+- Closed: no place for extra information, such as the GPU a message belongs to.
+- Hard-wired: every simulator needs its own copy of the offsets.
 
-**5. In practice: information hidden in other fields (0:45).**
-- ATLAHS needs to know, per message, five IDs (communicator, channel, chunk, sequence, kind). It glues them into the tag as decimal digits.
-- Stream and GPU go into `cpu` and `nic`, which ATLAHS doesn't otherwise use.
-- Nothing in the file says so. The simulator has to know the convention, and a wrong guess gives wrong results without an error. We'll come back to this in the bug part: it did go wrong (bugs 1 and 2).
+**5. In practice: information hidden in other fields (0:30).**
+- ATLAHS glues five message IDs into the tag as decimal digits, and puts stream and GPU into `cpu` and `nic`.
+- Nothing in the file says so. A wrong guess gives wrong results without an error. It did go wrong: bugs 1 and 2 in part 6.
 
-**6. Project goals (0:45).**
-- Read the four goals from the project description and the right column: where each one is answered in the talk.
-- "Beyond the brief": conversion on all cores and on the GPU, lazy decoding, and the audit. They follow from the description's wish that the format should "ideally improve rather than degrade performance", and goal 4 lists memory as a dimension.
-- The highlight is the thread of the talk: the new format must not cost anything.
+**6. Project goals (0:20).** The four goals of the description, and where each is answered. "Beyond the brief" follows from the wish that the format should "ideally improve rather than degrade performance".
 
-## Part 2: Format & decoding (9:25)
+## Part 2: Format & decoding (10:15)
 
-**7. Part 2 title (0:10).** Two halves: what the file looks like, and how it is written and read fast.
+**7. Part 2 title (0:10).** First what the file looks like and how it is read, then how it is written fast.
 
-**8. The header describes every field (0:50).**
-- Walk the field descriptor: kind (standard or custom), value type, width in bits, wildcard, position, base, maximum offset, field ID, encoding, and the dictionary if there is one.
-- Records still have a fixed size within one file, so node *i* is at a known offset: no scanning, the same property the legacy format had.
-- A new magic number distinguishes the formats. Legacy files go through the same reader (slide 22), so nothing old breaks.
+**8. The header describes every field (0:40).**
+- Per field: kind (standard or custom), type, width in bits, wildcard, position, base, encoding, and the dictionary if any.
+- Records still have a fixed size within a file, so node *i* is at a known offset, as in the legacy format.
+- A new magic number tells the formats apart; legacy files go through the same reader.
 
-**9. Each field gets only the bits it needs (0:50).**
-- Offset (left): the header stores the smallest value, the base; each record stores value − base. All values equal means offset 0 always, so the field takes 0 bits.
-- Dictionary (right): for few values far apart, e.g. sizes 1 and 1,000,000. Offset would need 20 bits; a dictionary of two entries needs 1.
-- `auto` decides per field. It estimates the number of distinct values with HyperLogLog (4 KiB per field, sketches of different threads merge exactly), and picks a dictionary only if the bits it saves on the records exceed its size in the header.
-- Result: records of 2–15 bytes instead of 39 on all our traces. 15 bytes is a trace with random 64-bit sizes and tags.
+**9. Each field gets only the bits it needs (0:40).**
+- Offset: base in the header, value − base in the record. A constant field takes 0 bits.
+- Dictionary: for few values far apart (1 and 1,000,000: 20 bits with offsets, 1 bit as a dictionary index).
+- `auto` decides per field, estimating distinct values with HyperLogLog in 4 KiB per field.
 
-**10. Custom fields, declared in one file (0:40).**
-- This is goal 1's "extensible": a name and a type in `txt2bin.toml`. No code change in the converter or the reader.
-- The converter infers range, bit width and encoding exactly as for standard fields.
-- Before/after: the same ATLAHS send. The tag no longer encodes anything; each ID is its own field.
-- Renumbering: fields that are only compared for equality (the five message IDs) can be replaced by 0, 1, 2, … The converter never chooses this itself, because only the simulator knows whether equality is all it needs; the configuration file can.
-- Even with all eight extra fields, the recorded Llama trace is 63% smaller than the legacy file (240.6 → 89.7 MiB).
+**10. Custom fields, declared in one file (0:30).**
+- A name and a type in `txt2bin.toml`; no code change. Range, width and encoding are inferred as for standard fields.
+- Before/after: the tag no longer encodes anything.
+- Fields that are only compared can be renumbered to 0, 1, 2, …; only the configuration file can ask for it, since only the simulator knows that equality is enough.
+- With all eight ATLAHS fields, the Llama trace is still 63% smaller than the legacy file.
 
-**11. Flexibility has a cost at read time (0:40).** *(Samuel)*
-- With the first, generic decoder, decoding was 40–47% of the whole simulation time on broadcast and dissemination.
-- Why: bit positions are only known when the file is opened. For every field of every node, the decoder looked up the field's metadata, passed the value through a `std::variant`, and called an assignment function.
-- alltoall shows 2% because message matching dominates there.
-- That's goal 3: specialize the decoder at run time.
+**11. Flexibility has a cost at read time (0:25).** *(Samuel)*
+- With the first, generic decoder, decoding was 40–47% of the simulation time: every field of every node went through metadata lookups, a `std::variant` and a function call.
+- alltoall: 2%, because message matching dominates. That's goal 3.
 
-**12. Build the decoder once, run it for every node (0:40).**
-- Once per file: the header plus the simulator's bindings (which fields go into which struct members) become a decode plan, one step per field the simulator needs. Fields the simulator doesn't bind are never touched.
-- Per node: a runner applies the plan. Runners differ only in how: interpreted, templated, or compiled.
-- A differential test checks every runner against the exact decoder on 300 random layouts with 2,000 records each.
+**12. Build the decoder once, run it for every node (0:30).**
+- Once per file: header + the simulator's bindings → a decode plan, one step per bound field.
+- Per node: a runner applies the plan. A differential test checks every runner against the exact decoder on 300 random layouts.
 
-**13. Compiled runners hard-code the layout (0:50).**
-- Left: generated C for one trace. Every position and mask is a literal, so the compiler emits a few shifts and masks per field.
-- `plan` is the interpreter: the default and the fallback when no compiler is available.
-- `jit` compiles with the system `cc` and caches the library by layout. First run 240–340 ms (machine-dependent), then cached.
-- `orc` compiles in memory with LLVM in about 2.5 ms, but loading LLVM delays every start by about 9 ms.
-- Safety: only numbers from the header go into the generated code, never strings, so a malicious trace can't inject code.
-- Decoding alone, `jit` is about 2× faster than `plan` and within 6% of code compiled ahead of time. Slide 30 shows when that pays off in a complete run.
+**13. Compiled runners hard-code the layout (0:40).**
+- Generated C: every position and mask is a literal, so a few shifts and masks per field.
+- `plan` interprets; `jit` compiles with `cc` and caches (240–340 ms the first time); `orc` compiles in memory with LLVM (+9 ms per start).
+- Only numbers from the header go into the code, so a trace can't inject code.
+- Highlight: in the new campaign, `jit` decodes 47–56 ns per record, `plan` 81–96, the legacy record 37–39.
 
-**14. Converting: the layout must be known before writing (0:40).**
-- Records already written can't be widened: if the first ranks have tags 0–7 (3 bits) and a later rank uses tag 1000, everything would have to be rewritten. So the layout comes first.
-- Pass 1 collects statistics (min, max, distinct-value sketches), pass 2 collects dictionary values if any field needs them, pass 3 packs and writes.
-- Our first converter, which parsed the text in every pass, was 2.5× slower than the original on one thread. Each pass is a loop over independent ranks, so: parallelize it.
+### Parallel conversion (slides 14–28, the same slides as on `slides/simulator-bugs`)
 
-**15. One rank per thread leaves cores idle (0:30).**
-- GOAL ranks are independent blocks, so the first parallel version (OpenMP, Alexander) gave each thread a rank, and merged the per-thread statistics at the end. Min, max and counts merge in any order, so the result doesn't depend on the thread count.
-- That works for many small ranks. Recorded AI traces have few, huge ranks: Llama has 4, so 4 of 12 cores work, pass after pass.
+**14. Why conversion reads the input several times (0:25).**
+- Records already written can't be widened: tags 0–7 fit in 3 bits until a later rank uses tag 1000. So the layout comes first, and conversion reads every rank several times.
+- Our first converter, parsing in every pass, was 2.5× slower than the original. Each pass is a loop over independent ranks, so it can run in parallel.
 
-**16. Why we can't simply cut inside a rank (0:45).**
-- Say we want a second thread to start at node 3 of rank 0. Three things are missing in the text:
-  - The node count, to plan the cuts: only known at the rank's closing brace.
-  - Where node 3 starts: lines differ in length, so everything before must be read.
-  - Which node `l3` is: the dependency names a label defined before the cut.
-- So the text must first become a structure we can index. That's what the scan builds.
-- (Backup slide 47: an intermediate approach parsed every rank once into a temporary binary file; it is still the fallback.)
+**15. Different ways to read the input (0:35).**
+- Every pass needs every rank; how it gets them is the reading mode: parse in every pass, parse once into a temporary file, or scan once into columns, in memory or on disk.
+- The default chooses and falls back only when it must: to disk if the columns would exceed `--memory-limit`, to parsing once if the scan can't read the input, to parsing in every pass if the temporary file can't be written.
+- All produce byte-identical output.
 
-**17. Scanning the text into columns, in parallel (0:40).**
-- The idea: split the work by line, not by rank. Then the number of ranks doesn't matter.
-- Eight steps; the green ones run one thread per item, on CPU threads (`scan-cpu`) or on the GPU (`scan-gpu`). Two small steps are serial (the prefix sum and finding each line's rank).
-- The result: one column per field, plus dependencies as node indices. Every pass can now cut ranks into tasks of similar size.
+**16. Old approach: parse in each pass, one rank per thread (0:20).**
+- Llama, parsing in every pass: each thread gets a rank, so its four ranks keep 4 of 12 cores busy, pass after pass.
 
-**18. Steps 1–3: find where each line ends (0:45).**
-- The text is cut into chunks, one per thread.
-- Step 1 only counts the line ends of each chunk: a chunk doesn't know yet where its line ends belong in the array.
-- Step 2: a prefix sum over the counts gives each chunk its first line number.
-- Step 3: each chunk reads its bytes again and writes the byte offset of every line end into one shared array, from its first line on. No two threads write the same entry, so no locks.
-- From now on every line's start and end are known, and each line can be handled on its own. Steps 4–6 (backup slide 48): classify each line, find its rank, parse each operation into the columns.
+**17. Ideally: tasks of similar size (0:30).**
+- Large ranks cut into several tasks, small ones grouped; threads take the next task from one atomic counter, so they start in rank order. Whole ranks fail for Llama (4 ranks) and sparse traces with 65,536 tiny ranks alike.
+- A rank is written once its last task is done, in rank order; the thread that completes the next rank writes it, so nobody waits.
+- But the text can't be cut like this.
 
-**19. Steps 7–8: labels become node indices (0:45).**
-- Dependencies name labels, and labels repeat across ranks (every rank has an `l1`). So a hash table maps (rank, label) to the operation.
-- Threads insert in parallel and claim slots with compare-and-swap. On a collision (right), the losing thread takes the next slot. The key isn't stored: a lookup reads the slot's operation, compares its rank and label, and moves on if it doesn't match.
-- Step 8: one thread per dependency looks up both labels. Operations are numbered across the whole trace, but the file stores a node's position within its rank, so subtract the index of the rank's first operation.
-- An undefined or duplicate label makes the scan give up, and the input is parsed instead; the parser reports the exact error.
+**18. What keeps us from cutting inside a rank? (0:35).**
+- We want a second thread to start at node 3 of rank 0.
+- The node count, to plan the cuts, is only known at the rank's end.
+- Where node 3 starts: lines differ in length, so everything before must be read.
+- Node 3's dependency names `l3`, defined before the cut, so the thread can't tell which node it is.
+- So the ranks must first become a structure we can index: node counts up front, every node findable, dependencies as node indices.
 
-**20. When the columns don't fit: scan to disk (0:40).**
-- In memory, the columns plus the line ends and the label table take about the size of the text (0.86 GB for Llama).
-- Above `--memory-limit` (default: a quarter of the RAM), the scan works on one 16 MiB window at a time and appends its columns to temporary files; the passes read them back. Only the current window and the labels of ranks still open stay in memory, since a label only names an operation of its own rank.
-- `--read auto` picks the fastest mode that works and falls back only when it must. All modes write byte-identical files (checked in about 2,900 conversions in the audit).
+**19. Approach 1: parsing once into a temporary file (0:35).**
+- Threads parse whole ranks in parallel, encode them into their own buffers (offset-encoded over each rank's own ranges), and append full buffers to the temporary file; a table notes where each rank landed.
+- Later passes read the ranks in place through a mapping instead of parsing again (0.4 and 0.2 s instead of about 2 s each), and cut them into tasks.
+- Parsing stays because it reads all of GOAL and reports errors exactly; the scan only reads the common one-statement-per-line form.
 
-## Part 3: Simulator changes (3:20)
+**20. Approach 2: scanning the text into columns (0:25).**
+- With the temporary file the later passes are quick, but building it is slow (2.1 s for Llama), because parsing goes rank by rank.
+- The scan parallelizes even this pass, split by line instead of by rank (0.39 s). Green steps run one thread per item, on CPU threads or the GPU.
+- The next slides follow one example: rank 0 sends 8 bytes to rank 1, then computes after the send.
 
-**21. Part 3 title (0:10).** The reading side: one reader for every simulator, and less work per node.
+**21. Steps 1–3: find where each line ends (0:35).**
+- Each thread takes a chunk of text.
+- Step 1 counts each chunk's line ends: a chunk can't know yet where in the array they belong.
+- Step 2, a serial prefix sum over the counts, gives each chunk its first line number.
+- Step 3 reads each chunk again and writes every line end's offset into one array, from that first line on. No two threads write the same entry.
 
-**22. One reader for every simulator (0:45).**
-- This answers "hard-wired" from slide 4.
-- Each simulator declares its node struct and an adapter with bindings: which field goes into which member. LogGOPSim binds six standard fields; ATLAHS binds more of the same file, including its eight custom fields.
-- Both adapters share one `TraceReader`, which detects the format by its magic number. Neither simulator's scheduler contains any format code. Legacy files go through the same bindings.
-- The scheduler asks for nodes by (rank, index); there is no sequential "next node" call.
+**22. Step 4: what each line holds (0:10).** Every line's start and end are now known; one thread per line classifies it by its first words.
 
-**23. Validation before the first node (0:45).** *(Goal 2)*
-- When the adapter is created, the reader checks its bindings against the header: missing fields, incompatible types, values that don't fit the member, unsupported wildcards. All are errors before the first node is read.
-- Example on the slide: a 2-bit field with base 1000 holds 1000–1003. The stored bits fit into a `uint8_t`, the values don't. Copying would silently give 234 for 1002, so the check uses the decoded range.
-- Bottom: ATLAHS on a trace without `gpu_id` refuses to start, instead of guessing. One trace can be read by several simulators, even concurrently, each reading only its own fields.
+**23. Step 5: find which rank each line belongs to (0:25).**
+- A line's rank depends on the `rank` lines before it, so one thread walks the kinds in order and checks the structure.
+- It collects each operation's and dependency's line and rank, and each rank's first operation. It reads one byte per line: 13 million lines of Llama in 28 ms.
 
-**24. LogGOPSim, restructured as the first adapter (0:50).**
-- Walk the table:
-  - The original decoded a full node, including copying both dependency lists into `std::vector`s, three times: when the node became ready, when it started and when it finished.
-  - Ours decodes a node once. Starting and finishing read only the one list they need, as a view into the mapped file: no copy, no allocation.
-  - Ready-node buffers keep their capacity instead of being reallocated for every batch.
-- Result, on the very same legacy file: 1.22× faster at 10^8 nodes, identical output. The gain comes from the simulator, not from the format, which is why it also helps people who never convert their traces.
-- Honesty note if asked how sure we are which change gives how much: the attribution is from reading the code and incremental replay benchmarks, not from a full profile.
+**24. Step 6: collect all operations (0:10).** One thread per operation reads its line into one column per field.
 
-**25. Lazy decoding: never write the trace (0:50).** *(Alexander)*
-- Top row (before): dependency counters are decremented inside the memory-mapped file. The mapping is private, so the file on disk stays unchanged, but every page written gets copied: a long run copies most of the file.
-- Bottom row (lazy): counters live in a separate array (4 B per node), ready nodes are 4-byte indices, and each node is decoded once, when it runs.
-- The trick: the counter stores "remaining + 1", so 0 means "not read from the file yet". The array starts zero-filled, and no startup pass over the file is needed. (Code: backup slide 52.)
-- Opt-in flag, works for both formats and every decoder, and the full `-v` event log is identical. Memory results on slide 29.
-- If asked why it is not in the brief: it isn't one of the four goals; it serves "improve rather than degrade" and the memory dimension of goal 4, and it was about 170 lines.
+**25. Step 7: map labels to operations (0:35).**
+- Step 8 resolves all dependencies at once, but labels repeat across ranks, so a hash table maps (rank, label) to the operation. Slots are claimed with compare-and-swap; on a collision the losing thread tries the next slot.
+- The key isn't stored: a lookup compares the slot's operation's rank and label and moves on if they don't match. An empty slot means an undefined label, a key found twice a duplicate; either way the input is parsed instead.
 
-## Part 4: Benchmarks (5:50) *(Joshua)*
+**26. Step 8: turn labels into node indices (0:25).** One thread per dependency looks up both labels. Operations are numbered across the trace, but the file stores a node's position within its rank, so subtract the rank's first operation.
 
-**26. Part 4 title (0:10).** One question: does the new format cost anything?
+**27. Next steps (0:20).** The same passes as before (statistics, dictionaries, writing), but each reads the columns instead of parsing, and cuts ranks into tasks on all cores. Only merging statistics, choosing the layout and appending ranks in order stay serial.
 
-**27. How we measured (0:40).**
-- Every build straight from its branch, same compiler and flags; the original (last upstream commit, 76451de) is never modified.
-- Seven generated workloads that look like HPC and ML traffic, plus 13 traces recorded and published by ATLAHS. Up to 10^8 nodes (a 4.6 GB legacy file).
-- Method after Hoefler & Belli (SC'15): medians with confidence intervals, repeat until the 95% CI is within ±5%, configurations interleaved randomly so drift hits all of them equally.
-- No speedup counts unless the result is identical to the original, including the per-operation timeline.
+**28. When the columns don't fit: scan to disk (0:35).**
+- Problem: the columns, line ends and label table of the whole trace are in memory at once, about the size of the text (0.86 GB for Llama).
+- Solution: scan 16 MiB windows, append their columns to temporary files, and let the passes read them back. Only the current window and the labels of ranks still open stay in memory.
+- Trade-off: 0.19 instead of 0.86 GB for Llama; across all traces 14% slower (slide 37).
 
-**28. Simulation: up to 1.36× faster (1:00).**
-- Read top to bottom: the new format with the interpreter is level with the original (grey). Compiled decoders give 10–11%.
-- The biggest steps come from the restructured simulator (1.22× on the legacy file, slide 24) and lazy decoding (1.36×).
-- Grey means within 5%: the same source with and without our timing hooks differs by 5% with non-overlapping CIs. That's code layout (Mytkowicz et al., ASPLOS'09), so we don't claim smaller gaps.
-- The jit with an empty cache is as fast as the cached one here: 241 ms of compilation is 0.5% of a 48 s run.
+## Part 3: Simulator changes (2:15)
 
-**29. Lazy decoding: 10× less non-reclaimable memory (0:45).**
-- "Non-reclaimable" = anonymous memory. The kernel can't drop it, only swap it. Clean file pages can be dropped and re-read.
-- Original: 3.7 GB of copied pages from the 4.6 GB file. New format: less, because the file is 3× smaller. Lazy: only the counter array, 0.38 GB.
-- Right: 8 simulations of the same trace at once. The file pages are shared, so lazy needs 0.31 GB in total against 3 GB, and has the highest throughput.
-- If asked: `--save-mem` gets the original to zero anonymous memory, but writes into the trace (it can't be reused) and costs 950,000 major page faults.
+**29. Part 3 title (0:10).**
 
-**30. When does compiling the decoder pay off? (0:45).**
-- Right: decoding alone. jit 57 ns/node vs plan 94 ns; the legacy record is still fastest at 41 ns because it needs no bit unpacking.
-- Compilation costs 241 ms. Divided by the per-node saving: break-even after 6.4–7.8M nodes. Measured end to end (left): 8.0M. Model and measurement agree.
-- Rule of thumb: small traces use `plan` or a cached `jit`; large traces the `jit`.
+**30. One reader for every simulator (0:30).**
+- Answers "hard-wired". Each simulator declares its node struct and an adapter with bindings. LogGOPSim binds six standard fields; ATLAHS binds more of the same file, including its eight custom fields.
+- Both share one `TraceReader`, which detects the format by its magic number. No format code in either scheduler.
 
-**31. Conversion: the scan is 6× faster (0:50).**
-- Before = parsing one rank per thread in every pass, which was the state after the first parallel converter. New = the scan from slides 17–19, now the default.
-- Read the chart bottom up: vLLM has 2 ranks, so before only 2 of 8 threads had work; the scan doesn't care, 11.9× faster. Even with 64 ranks (stencil): 7×.
-- Table: 20 traces, 13 of them recorded by ATLAHS. 2.5× on one thread, 6.1× on eight.
-- Dictionaries make files 22% smaller, and simulating them takes the same time. Scanning to disk kept the converter at or below 0.43 GB on every trace (backup slide 49).
-- If asked about the original converter: on the 10^7-node stencil it took 12.4 s single-threaded for the legacy format; the scan writes the new format in 2.5 s on 8 threads. Different sessions on the same machine, so treat it as indicative.
+**31. Validation before the first node (0:30).** *(Goal 2)*
+- When the adapter is created, its bindings are checked against the header: missing fields, wrong types, values that don't fit.
+- The check uses the decoded range: 1000–1003 fits in 2 stored bits, but not in a `uint8_t`. Copying would silently give 234.
+- ATLAHS on a trace without `gpu_id` refuses to start instead of guessing.
 
-**32. Every conversion pass on the GPU (0:40).**
-- Timo asked whether the file can be created on the GPU. Yes, completely, with byte-identical output in all 193 checks.
-- Bars: `scan-gpu` alone doesn't beat 8 CPU threads, because it has to start CUDA, copy the columns back, and passes 1–3 still run on the CPU. With everything on the GPU: 1.15 s.
-- Table: 1.25–2.3× faster than 8 threads, 6–10× faster than one. Starting CUDA is now the largest part (31–47%).
-- It's a prototype on a copy of the converter, not merged.
+**32. LogGOPSim, restructured as the first adapter (0:30).**
+- The original decoded a full node, copying both dependency lists into `std::vector`s, three times: when the node became ready, started and finished. Ours decodes once; start and finish read only the list they need, as a view into the file. Ready-node buffers are reused.
+- New campaign: on the same legacy file, 1.19× faster than upstream (geometric mean over 17 traces, up to 1.33×), identical results.
+- If asked: the attribution to these changes comes from the code and replay benchmarks, not a full profile.
 
-**33. File size: the same recording in other formats (0:40).**
-- Same Llama 7B run, published by ATLAHS both as Chakra and as GOAL.
-- Ours: 92 MB with dictionaries, 2.6× smaller than the original binary, while carrying eight more fields per node.
-- Say it fairly: Chakra stores something else. Each collective is one node, and the simulator picks the algorithm; 91% of its bytes are tensor shapes and operator attributes a network simulator doesn't use.
-- Fair comparison (last bullet): the same GOAL schedule written as Chakra is still 1.7–4.4× larger, and its node *i* can't be read without parsing everything before it.
+**33. Lazy decoding: never write the trace (0:35).** *(Alexander)*
+- Before: counters are decremented inside the private mapping, so every page written gets copied.
+- Lazy: counters in a 4 B-per-node array, ready nodes as indices, each node decoded once when it runs. "Remaining + 1" makes 0 mean "not read yet", so no startup pass.
+- Opt-in, both formats, identical event log. The new campaign didn't measure it; the earlier study (November, backup slide 69) found 10× less non-reclaimable memory at 10^8 nodes.
 
-**34. What the benchmarks show (0:20).** Read the four cards. Highlight: where message matching dominates, there's little reading left to save, and every version is within 5%.
+## Part 4: Benchmarks (3:40) *(Joshua)*
 
-## Part 5: Bug reports (4:40) *(Alexander)*
+All numbers in this part come from the campaign of 13 Dec 2026 (branch `cuda-experiments`, `bench/results/dsc/`). It replaces the November study, which is only in the backup.
 
-**35. Part 5 title (0:10).** Explicit fields made two htsim bugs visible; comparing our simulator with the original, and then an audit, found six in LogGOPSim.
+**34. Part 4 title (0:10).**
 
-**36. Eight bugs, all inherited from upstream (0:40).**
-- Walk the table quickly; details on the next slides.
-- Status: 1–3 fixed in our fork. 4: fix measured. 5–8: fixes written down, not applied.
-- Key message: none comes from our changes. Upstream, our master and the converter branch give the same numbers, so the benchmark speedups compare like with like.
-- The audit is a script (`audit/run_all.sh` on branch `audit/simulator-converter`). It records today's outputs, so a fix shows up as a reviewed diff in the expected results.
+**35. How we measured (0:35).**
+- Three builds from git with identical flags: upstream (76451de), main (our master: new format, all decoders, restructured simulator) and the converter branch (`feature/disk-scan-conversion`: scan, dictionaries).
+- 29 traces: 16 generated, each varying one property (Timo's note: why each trace, backup slide 65), and 13 recorded by ATLAHS. Five ATLAHS AI traces carry 64-bit tags, which upstream truncates silently and our converters reject; we renumber them, keeping the order, which leaves matching unchanged.
+- Method after Hoefler & Belli: 5–20 runs until the CI of the median is within ±5% (large traces are capped at 3–8 runs, so their CIs are wider), pinned processes, runs under load dropped.
+- Correctness first: 156 of 156 (trace, configuration) pairs simulate exactly like upstream, including the per-operation timeline on traces up to 10^6 operations. Every reading mode writes byte-identical files.
 
-**37. Bugs 1–2: htsim (0:40).**
-- Tag collision (left): message A has sequence 12345, message B has chunk 10. Glued together as digits, both give the same tag. htsim matched on that one number, so it could pair a receive with the wrong send, without an error. Now the five fields are compared separately, and a message that never matches stops the run.
-- Wrong GPU (right): upstream used the sender's GPU index at both ends, so the wrong network endpoints were simulated. The new `peer_gpu_id` field had no place in the old record.
-- Point: these were invisible as long as the information was hidden in other fields.
+**36. Simulation time against upstream (0:50).**
+- Left column: upstream's time. The others: our speedup over it. Grey: within 5%.
+- Legacy file through our reader: 1.19×. That's the restructured simulator (slide 32).
+- New format with `plan`: 0.99× overall, but the large AI traces lose 6–9% (Llama 0.93, MILC 0.94, MoE 0.91): unpacking bits costs more than copying a 39-byte record.
+- With the warm JIT: 1.08×, so the new format is faster than upstream.
+- Dictionaries cost nothing measurable (branch vs main 0.99×; decoding 1.00×).
+- Be honest if asked: the new format isn't free with the interpreter; the gain from restructuring pays for it.
 
-**38. Bug 3: the protocol is chosen by the wrong size (0:50).**
-- Eager vs rendezvous: below S (64 KiB) the sender pushes the data and is done at once; above, it waits until the receiver posts its receive.
-- Walk the trace: rank 0 sends 8 B, eager, done at once. Rank 1 computes for 100,000 and only then posts a 100,000 B receive; the message is already waiting.
-- On that path the original checks the size of the *receive* (`elem` is the receive there), takes the rendezvous branch, completes rank 0's send a second time and moves rank 0's clock to 100,000. Correct: 1,700. The dependency counter underflows without a check.
-- The original contradicts itself: the sender and the receive-first path both decide by the message size.
-- Fix: one word, `matched_elem`. Regression test in `tests/integration/test_simulation_equivalence.py`.
-- Does it happen? Generated collectives have matching sizes. But Schedgen gives a recorded receive the size of the posted buffer, and MPI allows it to be larger than the message.
+**37. Memory: the converter and the simulator (0:40).**
+- Left plot, converter: parsing per rank (blue, yellow) grows with threads × largest rank. The scan (red) grows with the whole trace, 49 B per operation + 27 B per dependency, up to a quarter of the RAM; at 5·10^7 operations it switches to the disk scan by itself and drops to 0.41 GB. On every trace, the disk scan stayed at or below 0.43 GB, at 14% more time.
+- Worst cases (Timo's question): parsing per rank, few huge ranks (vLLM: 542 MB for 2.3M operations; a single rank of 10^8 operations would need about 25 GB). The scan in memory, a trace just below the limit. The disk scan, one huge rank, whose labels stay in memory. Table: backup slide 66.
+- Right plot, simulator: memory follows the file. 39 B per operation upstream, 10 for main, 7 for the branch: 2.9× and 3.9× less (geometric mean over 16 traces). Extrapolated to 10^9 operations: 39 GB upstream, 7–8 GB for the branch.
 
-**39. Bug 4: the order of ready operations is left to chance (0:50).**
-- Rank 0 has 15 sends and 15 receives, all ready at time 0. They are sorted by type only, with `std::sort`, which is not stable.
-- libstdc++ uses insertion sort up to 16 elements, which keeps the order by accident. Above that it switches to introsort: the sends leave to ranks 2, 1, 15, 14, …, 3. Rank 0 ends at 103,350 instead of 99,654. On macOS (libc++) yet another result.
-- The table is the striking part: Schedgen's ring and recursive-doubling allreduce deadlock, because receives with the same source and tag are posted out of order and match the wrong round. We first thought these workloads were broken.
-- `std::stable_sort` (two lines, `LogGOPSim.cpp:227` and `:525`): every size completes. This fix is measured. Results change only where more than 16 operations become ready together, and those were arbitrary before.
+**38. Conversion: the scan is 6× faster (0:40).**
+- Plot: 20 traces ordered by size. Blue (main, parsing per rank) against red (the scan, now the default).
+- 6.1× on 8 threads, 2.5× on one. The few-rank AI traces gain most: vLLM (2 ranks) 6.7 → 0.56 s, Llama 12.7 → 1.29 s.
+- Scaling from 1 to 8 threads: 1.48× when parsing per rank, 3.54× with the scan, the same for 2 ranks as for 32,768.
+- Parsing once alone is already 3.1× faster than main. Green (scan on the GPU) is the next part.
 
-**40. Bugs 5–6: several CPUs per rank (0:50).**
-- Bug 5 (left): a released operation starts at its own CPU's clock. On the same CPU that clock is already past the prerequisite's end, which hides the bug. On another CPU it can still be at 0: `b` runs 0–100 while `a` runs until 5,000. Reported 5,000, correct 5,100.
-- Bug 6 (right): 100,000 B is a rendezvous message. When rank 1 posts its receive at 50,000, the simulator frees the sender and raises its clock, but at the receiver's CPU index (0), not the sender's (1). So `l2` runs at 1,500 instead of after 50,000; rank 0 is reported at 50,000 only because CPU 0 was raised. Correct: 50,010. Upstream's own comment calls this code "ugly".
-- Schedgen patterns use only CPU 0 and NIC 0, so they're unaffected; any trace using `cpu` or `nic` is (ATLAHS uses them for streams and GPUs in legacy files).
-- Both fixes change what the model predicts for every multi-CPU trace, so we propose them rather than apply them. Code: backup slides 53–54.
+**39. File size (0:30).**
+- 8–18 bytes per operation in the new format, against 43–47 in the legacy file (both including dependency lists).
+- Dictionaries make files 22% smaller than offsets alone; up to 52% on the custom schema, where a 64-bit communicator hash with two values becomes a 1-bit index.
+- Chakra: the same Llama recording is 2.2 GB, because it stores PyTorch operators with their metadata; even the same GOAL schedule written as Chakra is 1.7–4.4× larger, and node *i* can't be read without parsing the nodes before it.
+- If asked about compression: xz brings every format to 0.2–4.3 B per operation, and dictionary indices compress slightly worse. The packed formats keep random access.
 
-**41. Bugs 7–8: silent cycles and wraparound (0:40).**
-- Bug 7: `a` and `b` wait for each other, so neither ever runs. The final check only looks at the message queues, so the run prints `Host 0: 5000` as if complete. Two of the 13 published ATLAHS traces (MMaDA, vLLM) contain such cycles; we use them only for conversion. Fix: count finished operations and compare with the node count.
-- Bug 8: sizes and clocks are unsigned. For a 0-byte message, (size − 1) · G wraps around to −G, so it is received at 5,494, before a 1-byte message (5,500). Schedgen writes 0-byte messages unless given `--datasize`. Fix: charge max(size, 1) − 1 bytes, and reject clocks that would overflow (a calc of 2^64 − 616 followed by 1,000 currently ends at 384).
+**40. What the benchmarks show (0:15).** Read the four cards, then the highlight: the one place the format still costs is the interpreter on large AI traces.
 
-## Wrap-up (1:40)
+## Part 5: GPU experiments (2:35) *(Joshua)*
 
-**42. Conclusion (0:50).** Go through the four goals, one sentence each, then the highlight: the format became flexible, and nothing got slower.
+Prototypes on branch `cuda-experiments`, all on one RTX 2080 (PCIe 3.0) under WSL2. Not merged.
 
-**43. Outlook (0:30).**
-- The cluster runs are prepared (scripts on `cuda-experiments`): bare Linux, cold page caches, enforced memory limits, which WSL couldn't give us.
-- GPU: prediction to state, the copy over PCIe decides, not the GPU's speed; the GB10, which shares memory with its CPU, should gain most.
-- Simulator fixes 4–8: agree with the team and ideally the original authors, then upstream.
+**41. Part 5 title (0:10).** Timo asked: can the file be created on the GPU? And can the GPU read it?
 
-**44. Who did what (0:20).** Don't read it; point at it.
+**42. Decoding a whole trace on the GPU (0:40).**
+- `gpu_decode_bench` decodes every record, one GPU thread each. Like our `jit`, it generates its kernel from the header, here with NVRTC: 22 ms to compile, 2 ms from the cache.
+- Table: the kernel takes 7.7 ms for 10^8 records; copying the 1.6 GB file in takes 171 ms. One CPU core needs 5.6–9 s.
+- The point: on the GPU, bytes are the bottleneck. The compact file is scanned 2–3.5× faster than the legacy file, although on the CPU the legacy record decodes 2.6× faster (backup slide 67). The format's small records pay off once decoding isn't instruction-bound.
+- Starting CUDA costs 0.44 s, so a full scan only pays from about 6 million records. LogGOPSim's event loop needs one node at a time, so the simulator stays on the CPU; the GPU fits whole-trace passes like validation and statistics.
 
-**45. Questions.** Likely questions:
-- *Why is the new format slower than the legacy file when only decoding?* Bit unpacking costs instructions; the legacy record is a plain struct copy. In complete runs that's hidden by the simulator work, and on the GPU the smaller file wins because the copy dominates (backup slide 51).
-- *Why does the new format lose at 8 ranks (backup slide 50)?* Not profiled yet. The legacy file through our reader is faster at every rank count, so the cost is in decoding packed records, not in the restructured simulator.
-- *Which decoder should be the default?* Short runs `plan` or a cached `jit`; long runs `jit`. Choosing automatically from the trace size is in the outlook.
-- *Why isn't lazy decoding the default?* It could be; it's opt-in so that default behaviour doesn't change.
-- *What if the counter array doesn't fit?* 4 B per node; a trace that large is already tens of GB on disk. It fails at startup, not mid-run.
-- *Do the bugs change your benchmark numbers?* No: all builds share the same simulator logic, so the original and ours give the same, equally wrong, times.
+**43. Where the GPU scan spends its time (0:40).**
+- The converter branch can already scan on the GPU (`--read scan-gpu`). We added timing marks to a copy.
+- The kernels are fast: 93–203 ms against 0.5–1.1 s on 8 threads. But starting CUDA (0.41–0.44 s) and copies (0.2–0.5 s) eat the gain, so at 8 threads the GPU scan is slower than the CPU scan.
+- Surprise: the biggest copy isn't the text but a round trip of the line ends (the whole array goes to the GPU and comes back for the serial step 5).
+- And after the scan, the passes still run on the CPU: 42–49% of the conversion. Hence the next slide.
+
+**44. Every conversion pass on the GPU (0:40).**
+- We moved the statistics, dictionary and write passes to the GPU and kept the scan's columns there (CUB sort and unique for the distinct values; the GPU builds the dependency lists and packs the records).
+- Bars: `scan-cpu` 2.63 s, `scan-gpu` 2.77 s, everything on the GPU 1.15 s. Table: 1.25–2.3× faster than 8 CPU threads, 6–10× faster than one; CPU threads no longer matter.
+- Byte-identical files in all 193 checks, over every encoding, memory limit, custom fields and the disk scan.
+- Starting CUDA is now the largest part (31–47%). Limit: text and columns must fit in GPU memory, about 6·10^7 operations on 8 GB.
+- If asked: a windowed upload overlapping copy and kernel, as ParPaRaw does, gained nothing measurable.
+
+**45. Prepared: the student cluster's four GPUs (0:25).**
+- One job script per GPU type, tested end to end locally; not yet run on the cluster.
+- State the predictions so the results can confirm or refute them: the link decides, not the GPU (the 5060 Ti has only 8 PCIe lanes); with few CPU cores per job the GPU gains more; CUDA starts faster on bare Linux; on the GB10, which shares memory between CPU and GPU, reading directly beats copying.
+
+## Part 6: Bug reports (6:20) *(Alexander)*
+
+**46. Part 6 title (0:10).** Explicit fields exposed two htsim bugs; comparing with the original and then an audit found six in LogGOPSim.
+
+**47. Eight bugs, all inherited from upstream (0:30).**
+- Status: 1–3 fixed in our fork, 4 measured, 5–8 written down but not applied.
+- None comes from our changes: upstream, our master and the converter branch give the same numbers, so every benchmark compares like with like.
+- The audit is a script (`audit/run_all.sh`, branch `audit/simulator-converter`): 17 hand-written traces, plus a differential test of the converter branch (about 2,900 conversions, no difference). It records today's outputs, so a fix shows up as a reviewed diff.
+
+**48. Bugs 1–2: htsim (0:25).**
+- Tag collision: sequence 12345 and chunk 10, glued together as digits, give the same tag, so htsim could match the wrong send. Now the five fields are compared separately.
+- Wrong GPU: upstream used the sender's GPU at both ends. The new `peer_gpu_id` field had no place in the old record.
+
+**49. Bug 3: the protocol is chosen by the wrong size (0:40).**
+- Eager below S: the send is done at once. Rendezvous above: the sender waits for the receive.
+- Rank 0 sends 8 B, eager, done. Rank 1 posts a 100,000 B receive after computing; the message is already waiting.
+- The original checks the *receive's* size there (`:370`, `elem` is the receive), takes the rendezvous branch, completes rank 0's send a second time and moves its clock to 100,000. Correct: 1,700. The counter decrement has no check, so it underflows silently.
+- It contradicts itself: the sender (`:328`) and the receive-first path (`:447`) decide by the message size. Fix: `matched_elem.size`; regression test in `tests/integration/test_simulation_equivalence.py`.
+- Real traces: Schedgen gives a recorded receive the posted buffer's size, and MPI allows it to be larger than the message.
+
+The next ten slides are the audit's five bugs, each with its fix. About 35 s per bug slide and 20 s per fix slide.
+
+**50. Bug 4: the order of ready operations is left to chance (0:35).**
+- Rank 0 has 15 sends and 15 receives, all ready at time 0. Each batch of ready operations is sorted with `gnp_op_comp_func`, which compares only the type.
+- `std::sort` is not stable. libstdc++ uses insertion sort up to 16 elements, which keeps the order by accident; above, introsort: the sends go to ranks 2, 1, 15, 14, …, 3. Rank 0: 103,350 instead of 99,654. A control trace with 16 ready operations gives the same result with both sorts; libc++ (macOS) gives yet another.
+- The deadlock: in Schedgen's `allreduce_ring` and `allreduce_recdoub` every receive is ready at the start, with the same source and tag. Posted out of order, an early message matches a late receive, and the ring stops. We first thought the workloads were broken.
+
+**51. Fix 4: `std::stable_sort` (0:20).**
+- At `:227` (roots at startup) and `:525` (each released batch). Same-type operations keep the order they became ready in.
+- Measured: a build with only this change completes every Schedgen size we tried (table). Results change only where more than 16 operations become ready together, and those were arbitrary before.
+
+**52. Bug 5: a dependent on another CPU starts too early (0:35).**
+- A calc is marked done when it starts (`:286–287`), an eager send when issued (`:333`). Its dependents are scheduled at their own CPU's clock (`:541–549`).
+- On the same CPU that clock is already past the prerequisite's end, which hides the bug. On another CPU it can be 0: `b` runs 0–100 while `a` runs until 5,000. Reported 5,000, correct 5,100.
+- Schedgen patterns use only CPU 0 and NIC 0. ATLAHS traces use many `cpu` values per rank, so their absolute times are affected.
+
+**53. Fix 5 (0:20).**
+- `check_hosts` carries the end time of the finished operation; released operations start at the later of their CPU's clock and that time. Expected: 5,100.
+- Not applied: it changes results for every multi-CPU trace, so the team, and ideally Timo, should agree first. If asked about `irequires`: those dependents are released at the start, so they keep the start time.
+
+**54. Bug 6: rendezvous frees the sender on the wrong CPU (0:35).**
+- 100,000 B is a rendezvous message. It reaches rank 1 at 4,000 and waits as unexpected; at 50,000 rank 1 posts the receive.
+- The code then frees the sender and raises its clocks (`:389–390`), but at `elem.proc`, the receiver's CPU (0). Rank 0's `l2` runs on CPU 1, still at 1,500, so it runs 1,500–1,510. Rank 0 is reported at 50,000 only because CPU 0 was raised. Correct: 50,010.
+- Upstream's own comment at `:379–388` calls this part "ugly".
+
+**55. Fix 6 (0:20).**
+- `ruqelem_t` gets `proc` and `nic`, stored when the message is queued; the match raises the right clocks. Expected: 50,010.
+- Still open, a model change to decide with fix 5: an arriving message is charged to the receiver at once (`:427`, `:431`), before the receive is posted.
+
+**56. Bug 7: operations in a cycle never run, silently (0:35).**
+- `a` and `b` wait for each other, so their counters never reach 0. `c` runs, and the run ends when the event queue is empty.
+- The final check (`:579–600`) only looks at the message queues. Output: `Host 0: 5000`, no warning.
+- It happens: two of the 13 published ATLAHS traces (vLLM, MMaDA) contain such cycles, so no simulator can finish them; LogGOPSim stops with exit status 0.
+
+**57. Fix 7 (0:20).** Count in `MarkNodeAsDone` and compare with `GetNumNodes()` at the end. Exact, because each operation is marked done exactly once (calc `:287`, eager send `:333`, rendezvous send `:376`/`:453`, receive `:398`/`:474`). A converter could also reject cycles: a topological check is linear.
+
+**58. Bug 8: times wrap around (0:35).**
+- Sizes and times are `uint64_t`. For 0 bytes, `size − 1` wraps to 2^64 − 1; times G = 6 that is −6. The message arrives at 4,000 and costs 4,000 + 1,500 − 6 = 5,494, earlier than a 1-byte message (5,500).
+- Schedgen writes 0-byte messages unless given `--datasize`: small per message, but systematic.
+- Second trace: 18,446,744,073,709,551,000 is 616 below 2^64; adding 1,000 wraps to 384.
+
+**59. Fix 8 (0:20).** `rest = max(size, 1) − 1` at the four places that charge bytes (`:309–310`, `:431–432`). Reject a calc whose end doesn't fit: a trace that large is a mistake, so an error is better than a result.
+
+## Wrap-up (1:05)
+
+**60. Conclusion (0:35).** One sentence per goal, then the highlight.
+
+**61. Outlook (0:20).** Cluster runs are scripted and waiting. `auto` encoding should compare padded record sizes: on the 5·10^7 stencil it chose dictionaries that saved 2 bits but not a byte, adding 4.1 MB of header. Upstream the simulator fixes once agreed.
+
+**62. Who did what (0:10).** Point at it.
+
+**63. Questions.** Likely questions:
+- *Why is the new format slower than upstream with the interpreter on AI traces?* Unpacking bits costs instructions; the legacy record is a plain copy. The JIT recovers it (1.08× overall).
+- *Which decoder should be the default?* Short runs `plan` or a cached `jit`; long runs `jit`. The earlier study measured the JIT's break-even at 8 million nodes with an empty cache (backup slide 70).
+- *Do the bugs change your benchmark numbers?* No: every build runs the same event loop, so the comparisons hold. The absolute simulated times of multi-CPU AI traces are affected (bugs 5 and 6).
 - *Why not just fix bugs 5–8?* 7 and 8 are small and local; 5 and 6 change the model's predictions, which the team and ideally the original authors should agree on. Only fix 4 has been run.
-- *Why WSL and not bare metal?* It was the machine available; the harness records the environment, and the cluster runs repeat everything on bare Linux.
-- *Are the synthetic workloads representative?* They follow real communication patterns but are generated; the 13 recorded ATLAHS traces confirm the results.
-- *Why isn't the GPU conversion the default?* It needs a CUDA GPU and the trace must fit into GPU memory (about 6·10^7 nodes in 8 GB). Below about 1.5M nodes, starting CUDA alone takes longer than converting on 8 CPU threads.
+- *Why WSL and not bare metal?* It was the machine we had; the cluster jobs repeat everything on bare Linux.
+- *Why isn't the GPU conversion the default?* It needs a CUDA GPU, the trace must fit into its memory, and below about 1.5 million operations starting CUDA alone takes longer than converting on 8 CPU threads.
+- *Why isn't lazy decoding the default?* It could be; it's opt-in so the default doesn't change.
 
-## Backup (slides 46–55)
+## Backup (slides 64–70)
 
-46 title · 47 parsing once into a temporary file · 48 scan steps 4–6 · 49 converter memory · 50 workloads and scale · 51 reading the trace on the GPU · 52 lazy decoding code · 53 fix for bug 5 · 54 fix for bug 6 · 55 fixes for bugs 7 and 8.
+64 title · 65 why these traces · 66 worst-case converter memory · 67 reading the trace on the GPU · 68 lazy decoding code · 69 earlier study: lazy decoding memory · 70 earlier study: JIT break-even.
+
+## Sources
+
+- Benchmarks (part 4): `bench/results/dsc/README.md` and `tables.md` on branch `cuda-experiments` (campaign `20261213-132514`).
+- GPU (part 5): `bench/gpu/README.md` and `bench/results/gpu/` on `cuda-experiments`.
+- Bugs 4–8: `audit/report.pdf` on `audit/simulator-converter`.
+- Conversion and bug slides 14–28, 50–59: unchanged from `report/presentation.tex` on `slides/simulator-bugs`.
 
 ## Building the PDF
 
@@ -290,4 +343,4 @@ pdflatex -interaction=nonstopmode -output-directory=build final-presentation.tex
 cp build/final-presentation.pdf final-presentation.pdf
 ```
 
-The slides use the same diagrams (`diagrams/*.tex`) and style as `presentation.tex`.
+The slides use the diagrams in `diagrams/` and the two campaign plots in `figures/benchmarks/`.
