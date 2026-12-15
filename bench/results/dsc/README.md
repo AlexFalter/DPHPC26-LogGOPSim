@@ -29,7 +29,7 @@ reads main's files, and main and dsc decode identical values (equal checksums).
 
 **Bottom line.** The branch converts 6× faster and writes 22% smaller files, at the cost of more
 converter memory on large balanced traces. That memory is capped: above a quarter of RAM it scans
-to disk, at 12% extra time. Simulation is unaffected.
+to disk, at 14% extra time. Simulation is unaffected.
 
 ## Setup
 
@@ -67,7 +67,7 @@ to disk, at 12% extra time. Simulation is unaffected.
   * Only the tiny dlrm trace (17k operations) gains less (1.9×).
 * **Not only the scan:** parsing once instead of in every pass is already 3.1× faster than main
   (geometric mean).
-* **Scanning to disk costs 12%** (0.88×, range 0.77–0.98×) compared with scanning in memory.
+* **Scanning to disk takes 14% longer** than scanning in memory (geometric mean; 2–30%).
 * **Legacy output is equally fast** in both builds (1.06×).
 
 ## (b) Worst-case memory: scaling one dimension at a time
@@ -196,7 +196,7 @@ operation mix. What each property turned out to show:
 See the section above. In short:
 * main's worst case is **few large ranks**: memory ∝ threads × largest rank.
 * The branch's worst case is **total trace size up to the memory limit**: ∝ operations +
-  dependencies. Its scan to disk then bounds it to ~0.1–0.4 GB at 12% extra time, except for one
+  dependencies. Its scan to disk then bounds it to ~0.1–0.4 GB at 14% extra time, except for one
   huge rank, whose labels stay in memory.
 * The simulator's worst case is **file size**, so the compact format matters for simulation
   memory too: 4–5× less than legacy.

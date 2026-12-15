@@ -4,7 +4,8 @@
 # https://github.com/spcl/atlahs) into $BENCH_ATLAHS (default $BENCH_WORK/atlahs, i.e.
 # ~/lgs-bench/atlahs), where campaign configs refer to them as workload "atlahs:<name>".
 #
-# usage: bench/atlahs/fetch.sh [--large] [--huge]
+# usage: bench/atlahs/fetch.sh [--large] [--huge] [--only NAME,NAME,...]
+#   --only fetches just these traces (names from the lists below, e.g. llama7b_16,moe8x8b_64)
 #   --large adds the multi-GB traces (~6 GB more); --huge the recordings the branch's report could
 #   not convert (Grok 256 and Llama 7B 128 GPUs, 64-bit tags) and Grok 512 (~31 GB more, plus as
 #   much again for the renumbered copies; for the GB10 node's 850 GiB /tmp, not for a laptop)
@@ -47,16 +48,19 @@ grok_256     ai/grok/Grok314B_N64_GPU256_TP4_PP1_CP1_VP1_EP8_ETP4_GBS512/grok.go
 llama7b_128  ai/llama/Llama7B_N32_GPU128_PP1_DP128_7B_BS128/llama.goal                    7.3GB
 grok_512     ai/grok/Grok314B_N128_GPU512_TP4_PP1_CP1_VP1_EP8_ETP4_GBS1024/grok.goal        16GB
 '
-for arg in "$@"; do
-  case "$arg" in
-    --large) LIST="$LIST$LARGE" ;;
-    --huge) LIST="$LIST$HUGE" ;;
-    *) echo "unknown argument $arg" >&2; exit 2 ;;
+ONLY=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --large) LIST="$LIST$LARGE"; shift ;;
+    --huge) LIST="$LIST$HUGE"; shift ;;
+    --only) ONLY="${2:?--only needs a comma-separated list}"; LIST="$LIST$LARGE$HUGE"; shift 2 ;;
+    *) echo "unknown argument $1" >&2; exit 2 ;;
   esac
 done
 
 while read -r name path _; do
   [ -n "$name" ] || continue
+  if [ -n "$ONLY" ]; then case ",$ONLY," in *",$name,"*) ;; *) continue ;; esac; fi
   if [ -s "$name.goal" ]; then echo "have $name"; continue; fi
   echo "fetching $name"
   curl --fail --retry 3 -s -o "$name.goal.part" "$BASE_URL/$path"

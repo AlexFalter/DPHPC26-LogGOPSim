@@ -2,14 +2,14 @@
 # Submits the GPU follow-ups (bench/cluster/gb10_followup.sbatch) to a GB10 node of the ETH D-INFK
 # student cluster.
 #
-# usage: bench/cluster/submit_gb10_followup.sh ACCOUNT [PHASES] [extra sbatch arguments]
+# usage: bash bench/cluster/submit_gb10_followup.sh ACCOUNT [PHASES] [extra sbatch arguments]
 #   ACCOUNT  your course tag (log in and run `courses` to see it)
 #   PHASES   all (default) or a comma-separated subset of
 #            env,build,fetch,traces,profile,large,gpu,campaign
 #   HUGE=0 in the environment skips the 31 GB of huge ATLAHS traces.
 # Examples:
-#   bench/cluster/submit_gb10_followup.sh <tag>                                   # everything, ~24 h
-#   bench/cluster/submit_gb10_followup.sh <tag> env,build,traces,profile,gpu --time 3:00:00   # GPU parts only
+#   bash bench/cluster/submit_gb10_followup.sh <tag>                                   # everything, ~24 h
+#   bash bench/cluster/submit_gb10_followup.sh <tag> env,build,traces,profile,gpu --time 3:00:00   # GPU parts only
 # Run from the repository root on a login node. The checkout must contain this branch's working
 # tree (bench/gpu/, src/LogGOPSim/binary_reading/decoding/gpu/) and origin/master and
 # origin/feature/disk-scan-conversion fetched (bench/build.sh builds them from git worktrees).

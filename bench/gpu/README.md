@@ -327,7 +327,40 @@ sum), so they cannot overlap without restructuring the scan. Windows would matte
 instead: text and columns must fit in GPU memory, about 6e7 operations on 8 GB. A scan in windows
 that carries labels across windows, as the disk scan does, was not built.
 
-## GB10 run on the student cluster (prepared, not yet run)
+## Comparing the student cluster's GPUs (prepared, not yet run)
+
+`bench/cluster/gpu_compare.sbatch` runs the same experiments on each GPU type of the ETH D-INFK student
+cluster: byte identity, whole conversions (main, the branch's CPU and GPU scan, all passes on the
+GPU), where the time goes, and decoding/packing of the binary file. Three traces: stencil 1e7,
+ATLAHS Llama 7B on 16 GPUs and MoE 8x8B on 64. `bench/gpu/compare_gpus.py` makes one table of all GPUs.
+
+```sh
+bash bench/cluster/submit_gpu_compare.sh <course-tag> 5060ti     # or 2080ti, 1080ti, gb10
+python3 bench/gpu/compare_gpus.py --out bench/results/gpu-compare/tables.md
+```
+
+| GPU | node (cluster pages, Dec 2026) | CPUs per job | memory per job | why it is interesting |
+|---|---|---|---|---|
+| GTX 1080 Ti (sm_61) | 2 × Xeon E5-2630 v4 | 2 | 24 GiB | oldest GPU, slowest CPU; CUDA 12.9 is the last version for it |
+| RTX 2080 Ti (sm_75) | 2 × Xeon Gold 6240 | 4 | 36 GiB | same generation as the local RTX 2080, on bare Linux |
+| RTX 5060 Ti (sm_120) | 2 × Xeon E5-2680 v4 | 3 | 24 GiB | newest GPU, but only 8 PCIe lanes, and these CPUs only have PCIe 3.0 |
+| GB10 (sm_121) | 10 Cortex-X925 + 10 A725, aarch64 | 20 | 112 GiB | CPU and GPU share one memory: no PCIe copy |
+
+Expected, written down before the runs (to be confirmed or refuted):
+1. **The link decides, not the GPU.** On PCIe 3.0, the 5060 Ti's 8 lanes carry about half of what the
+   others' 16 lanes do (~6 instead of ~12 GB/s), so it should decode a file *slower* than the 1080 Ti.
+2. **The GPU conversion gains more than on the local machine**, because the jobs get only 2–4 slow
+   CPU cores: nearer to the 1-thread factor (6–10×) than to the 8-thread one (1.3–2.3×).
+3. **Starting CUDA takes less than WSL's 0.42 s** on bare Linux.
+4. **GB10:** `direct` (no copy) beats `copy`, and with 20 cores the CPU scan is the strongest of all nodes.
+
+The job sets one CUDA version (12.9) for every GPU and compiles for exactly the detected one. All
+kernels compile for sm_61, 75, 120 and 121 (checked locally). It uses the node's g++ if it is 13 or newer, and
+installs what is missing from conda-forge (`TOOLCHAIN=tools|conda` forces either). Builds and traces stay in
+`/scratch/users/$USER/lgs-gpu` (~4 GB), so only the first job is slow. `gpu_compare.sha256` checks
+that each machine produces the same traces and files as the local one.
+
+## Long GB10 run on the student cluster (prepared, not yet run)
 
 The GB10's CPU and GPU share one coherent LPDDR5x memory, so it tests what the RTX 2080 could not:
 whether the GPU paths pay once a copy costs no PCIe transfer. `bench/cluster/gb10_followup.sbatch`
@@ -344,9 +377,8 @@ runs everything in one job of up to 24 h, in phases:
 | campaign | harness campaign `dsc-gb10` (both converters at 1/4/10/20 threads, scan-gpu, parse-once, disk scan; 5e7/1e8 records) in the time left | `campaign.log`, tables in `bench/results/tables/gb10-<job>/` |
 
 Before submitting (once):
-1. Get this working tree onto the cluster. Nothing is committed yet, so either commit and push
-   the branch, or copy it, e.g.
-   `rsync -a --exclude bench/.work --exclude build ./ <user>@student-cluster.inf.ethz.ch:DPHPC26-LogGOPSim/`.
+1. Clone the repository on the cluster and switch to `cuda-experiments`. Clone first and switch
+   afterwards: `bench/build.sh` also needs the local branch `master`, which the clone creates.
 2. On the login node, run `git fetch origin master feature/disk-scan-conversion` in the checkout,
    because `bench/build.sh` builds both from git worktrees.
 3. The job creates the toolchain in `~/.lgs-bench-env/aarch64` itself if it is missing (about
@@ -356,9 +388,9 @@ Before submitting (once):
 Submit from the repository root on the login node:
 
 ```sh
-bench/cluster/submit_gb10_followup.sh <course-tag>                         # all phases, ~24 h
-bench/cluster/submit_gb10_followup.sh <course-tag> env,build,traces,profile,gpu --time 4:00:00
-HUGE=0 bench/cluster/submit_gb10_followup.sh <course-tag>                  # without the 31 GB traces
+bash bench/cluster/submit_gb10_followup.sh <course-tag>                         # all phases, ~24 h
+bash bench/cluster/submit_gb10_followup.sh <course-tag> env,build,traces,profile,gpu --time 4:00:00
+HUGE=0 bash bench/cluster/submit_gb10_followup.sh <course-tag>                  # without the 31 GB traces
 ```
 
 The campaign's budget comes from the job's remaining time (`squeue %L`) minus 30 minutes. Only
@@ -384,8 +416,12 @@ not these.
 
 ## Next steps
 
-* Cluster: submit the GB10 job (above); the 2080 Ti nodes (4 cores, PCIe) would only re-check the
-  few-threads case.
+* Cluster: run `gpu_compare` on all four GPU types, then the long GB10 job (both above).
+* New experiment, latency sweeps: evaluate the dependency graph's critical path for many network
+  settings at once. `bench/gpu/graph_width.py` measures the graph's parallelism: recorded traces
+  have a mean width of only 12 (cloverleaf), 48 (openmx) and 80 (lammps) operations, so one
+  setting cannot fill a GPU; several hundred settings in one batch can. It is a bound, not a
+  simulation: CPU and NIC occupancy are ignored unless their order is fixed from one simulation.
 * Harness integration (a `gpu_micro` experiment kind in `run.py`, a table in `analyze.py`) with
   the usual repetition/CI rules; cold page cache (disk → GPU).
 * Optional: chunked, pipelined copy + decode (overlapping the PCIe transfer with the kernel);

@@ -52,7 +52,9 @@ if [ ! -d "${BENCH_ENV:-$HOME/.lgs-bench-env}/$(uname -m)" ]; then
   bash bench/env/setup_env.sh
 fi
 source bench/env/activate.sh
-module load cuda 2>/dev/null || module load cuda/12 2>/dev/null || true
+for m in ${CUDA_MODULE:-cuda/12.9 cuda/12.9.0 cuda}; do module add "$m" 2>/dev/null && command -v nvcc >/dev/null && break; done || true
+# The GPU can only allocate memory that Linux is not using: empty the page cache first.
+[ -x /usr/bin/drop-caches ] && { /usr/bin/drop-caches || true; }
 for d in "${CUDA_HOME:-}" /usr/local/cuda; do
   if [ -n "$d" ] && [ -x "$d/bin/nvcc" ]; then export CUDA_HOME="$d" PATH="$d/bin:$PATH"; break; fi
 done

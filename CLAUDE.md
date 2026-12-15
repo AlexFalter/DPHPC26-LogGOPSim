@@ -3,6 +3,29 @@
 Working notes for Claude Code sessions in this repository. Read `README.md` (toolchain, source
 layout) and `bench/README.md` (benchmark harness, system under test) first.
 
+## Cluster GPU comparison + slides (user asked 2026-12-15)
+
+Request: commands to benchmark on the student cluster's GPUs, benchmark results on the branch
+`slides/simulator-bugs`, ideas for other benchmarks / CUDA experiments. `cuda-experiments` was committed and
+pushed by the user (0ba7c30); the files below are newer and uncommitted.
+
+- [x] `bench/cluster/gpu_compare.sbatch` + `submit_gpu_compare.sh ACCOUNT 1080ti|2080ti|5060ti|gb10`: same
+      experiments on every GPU (identity, convert, profile, decode), builds/traces cached in
+      `/scratch/users/$USER/lgs-gpu`, results `bench/results/gpu-compare/<gpu>-<job>/`, table
+      `bench/gpu/compare_gpus.py`, trace checksums `bench/cluster/gpu_compare.sha256`. Account per Mischa's
+      job: `dphpc`. CUDA 12.9 everywhere (last with sm_61, knows sm_120/121); no --cpus/--mem flags (the
+      cluster gives each GPU type its CPUs). Predictions are in `bench/gpu/README.md`. NOT submitted.
+      Tested completely on the RTX 2080 (`bench/results/gpu-compare/2080-local`, 14 min; build 6 min on 2 cores;
+      system, tools and conda toolchains all give byte-identical output).
+      Never edit the .sbatch while a local run of it is going: bash reads it as it runs.
+- [x] `fetch.sh --only`, `setup_env.sh --tools-only`; gb10_followup: cuda/12.9, /usr/bin/drop-caches.
+- [x] Slides: commit 45bf5de on local `slides/simulator-bugs` (5 new slides 61-65, summary, outlook, notes
+      renumbered), NOT pushed. Build: latexmk in WSL (outdir elsewhere), then copy the PDF to report/.
+- [x] dsc README: disk scan takes 14% longer (0.88x speed), not 12%.
+- [x] `bench/gpu/graph_width.py`: recorded traces have 12-80 operations per dependency level, so a GPU
+      critical-path pass only pays for many network settings at once (proposed next CUDA experiment).
+- [ ] After the cluster runs: copy `bench/results/gpu-compare/` back, run compare_gpus.py, add a slide.
+
 ## Current work (2026-12-13): main vs `feature/disk-scan-conversion` + supervisor notes
 
 Request: benchmark main (`origin/master` = 18ee959, "before") against Mischa's
