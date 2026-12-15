@@ -123,7 +123,7 @@
 \textbf{Goal} & \textbf{What we built} & \textbf{Part} \\
 \midrule
 1.\ Self-describing, extensible format & A header that describes every field; custom fields; encodings & 1 \\
-2.\ Load-time validation & Simulator adapters check their fields against the header & 1 \\
+2.\ Load-time validation & Simulator adapters check their fields against the header & 2 \\
 3.\ Runtime specialization (JIT) & Decode plan, C JIT with cache, LLVM ORC & 1 \\
 4.\ Benchmarking & One harness: upstream LogGOPSim against our builds, 29 traces & 3 \\
 \midrule
@@ -499,23 +499,35 @@ int decode(const u8* r, u8* const* t) {
 \end{frame}
 % ================================================================ part 2: simulator
 
-\partframe{2}{Simulator changes}{Less work and less memory per node}
+\partframe{2}{Simulator changes}{One reader for every simulator; less work per node}
 
-\begin{frame}{LogGOPSim, restructured as the first adapter}
-\small
-\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{L{0.26\linewidth}L{0.33\linewidth}L{0.33\linewidth}}
-\toprule
-& \textbf{Original} & \textbf{Ours} \\
-\midrule
-Format knowledge & byte offsets in the simulator & none: bindings in the adapter, both formats through one reader \\
-Decoding a node & a full decode when it is ready, starts and finishes & one decode; start and finish read only the list they need \\
-Dependency lists & copied into a \texttt{std::vector} each time & views into the mapped file \\
-Ready-node buffers & a new vector for every batch & reused \\
-\bottomrule
-\end{tabular}
+\begin{frame}{One reader for every simulator}
+\vfill\centering\resizebox{!}{0.75\textheight}{\input{diagrams/schema-agreement.tex}}
 \vfill
-\thento{On the same legacy file, our simulator is 1.19$\times$ faster than upstream (up to 1.33$\times$), with identical results. The gain comes from the simulator, not the format.}
+\end{frame}
+\begin{frame}{Validation before the first node (goal 2)}
+\vfill
+{\centering\resizebox{0.95\linewidth}{!}{\begin{tikzpicture}[
+  sim/.style={box,fill=orange!20,text width=34mm,align=center},
+  adp/.style={box,fill=green!12,text width=40mm,align=center}]
+\node[box,fill=blue!8,text width=28mm,minimum height=22mm,align=center] (trace) at (0,0)
+  {\textbf{One trace}\\[2pt]{\footnotesize header}\\{\footnotesize + records}};
+\node[adp] (la) at (6,1.3) {\textbf{LogGOPSimAdapter}\\\footnotesize checks its bindings\\against the header \textcolor{green!45!black}{\checkmark}};
+\node[adp,fill=red!12,draw=red!60!black] (aa) at (6,-1.3) {\textbf{AtlahsAdapter}\\\footnotesize no \texttt{gpu\_id} in the header\\\textcolor{red!70!black}{$\times$ throws an error}};
+\node[sim] (lgs) at (11.4,1.3) {\textbf{LogGOPSim}\\\footnotesize reads its 6 fields};
+\node[sim,fill=black!5,draw=black!35,text=black!45] (atl) at (11.4,-1.3) {\textbf{ATLAHS htsim}\\\footnotesize does not start};
+\draw[arrow] (trace.east) -- (la.west);
+\draw[arrow] (trace.east) -- (aa.west);
+\draw[arrow] (la) -- (lgs);
+\draw[arrow,dashed,red!60!black] (aa) -- (atl);
+\end{tikzpicture}}\par}
+\vfill
+\begin{itemize}
+\item Missing fields, wrong types and values that don't fit are errors when the adapter is created.
+\item The check uses the decoded range: a field holding 1000--1003 can't go into a \texttt{uint8\_t}, although its 2 stored bits would. Copying would silently give 234.
+\item One trace can be read by several simulators, even at the same time; each reads only its fields.
+\end{itemize}
+\vfill
 \end{frame}
 \begin{frame}{Lazy decoding: never write the trace}
 \centering\diagram{lazy-flow}
