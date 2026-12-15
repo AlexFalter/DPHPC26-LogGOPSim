@@ -32,7 +32,7 @@
   \draw[decorate,decoration={brace,amplitude=4pt},gold!85!black,thick] ([yshift=1.5mm]b.north west) -- ([yshift=1.5mm]mo.north east)
     node[midway,above=4pt,font=\small\bfseries,text=gold!75!black] {offset encoding};
   \draw[gold!85!black,line width=1.6pt,rounded corners=1pt] (en.south west) rectangle (en.north east);
-  \node[anchor=south,font=\small\bfseries,text=gold!75!black] at ([yshift=1.5mm]en.north) {encoding};
+  \node[anchor=south,font=\small\bfseries,text=gold!75!black] at ([yshift=1.5mm]en.north) {next slides};
   \draw[decorate,decoration={brace,amplitude=4pt},gold!85!black,thick] ([yshift=1.5mm]dict.north west) -- ([yshift=1.5mm]dict.north east)
     node[midway,above=4pt,font=\small\bfseries,text=gold!75!black] {dictionary encoding};}
 \newcommand{\secnum}[1]{}
@@ -123,7 +123,7 @@
 \textbf{Goal} & \textbf{What we built} & \textbf{Part} \\
 \midrule
 1.\ Self-describing, extensible format & A header that describes every field; custom fields; encodings & 1 \\
-2.\ Load-time validation & Simulator adapters check their fields against the header & 2 \\
+2.\ Load-time validation & Simulator adapters check their fields against the header & 1 \\
 3.\ Runtime specialization (JIT) & Decode plan, C JIT with cache, LLVM ORC & 1 \\
 4.\ Benchmarking & One harness: upstream LogGOPSim against our builds, 29 traces & 3 \\
 \midrule
@@ -138,25 +138,44 @@
 
 \partframe{1}{Format \& decoding}{The file says what is in it, and reading and writing it stay fast}
 
+% ---------------------------------------------------------------- Mykhaylo's format, encoding and decoding slides (from presentation.tex at 8173cac, unchanged)
+
+\begin{frame}{The file describes itself}
+\begin{columns}[c]
+\begin{column}{0.4\textwidth}
+\centering\resizebox{\linewidth}{!}{\input{diagrams/file-strip.tex}}
+\end{column}
+\begin{column}{0.57\textwidth}
+\begin{itemize}
+\item The \textbf{schema header} describes every field.
+\thento{A reader needs no built-in knowledge of the layout.}
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{The header describes every field}
 \centering\vfill
 \resizebox{\linewidth}{!}{\input{diagrams/header-details.tex}}
 \vfill
 \par\raggedright
 \begin{itemize}
-\item Each field: name, type, bit position, width, encoding. A reader needs no built-in layout.
-\item Records still have a fixed size within a file, so node $i$ is found directly.
-\item A new magic number tells the formats apart: legacy files stay readable.
+\item A new magic number tells the formats apart.
+\thento{Legacy files stay readable through the same reader.}
+\item Each field names its own encoding, so one file can mix them.
 \end{itemize}
 \vfill
 \end{frame}
-\begin{frame}{Each field gets only the bits it needs}
+
+\begin{frame}{Two encodings}
+Each field already gets only as many bits as it needs; an \textbf{encoding} stores even less.
+\vspace{3mm}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \textbf{Offset:} values close together
 \begin{itemize}\small
 \item The header stores the smallest value, the \textbf{base}.
-\item Each record stores value $-$ base. A constant field takes 0 bits.
+\item Each record stores value $-$ base.
 \end{itemize}
 \vspace{2mm}
 {\centering\resizebox{\linewidth}{!}{\encodingfig{}}\par}
@@ -164,20 +183,79 @@
 \begin{column}{0.5\textwidth}
 \textbf{Dictionary:} few values far apart
 \begin{itemize}\small
-\item The header stores the distinct values once.
+\item The header stores the distinct values, \textbf{offset-encoded} from the base.
 \item Each record stores an index.
 \end{itemize}
 \vspace{2mm}
 {\centering\resizebox{\linewidth}{!}{\dictfig}\par}
+\vspace{2mm}
+\small\textbf{Renumber:} the index without the dictionary; only set in the configuration file.
 \end{column}
 \end{columns}
 \vfill
-\begin{itemize}
-\item \texttt{auto} picks the cheaper one per field, estimating distinct values with HyperLogLog in 4\,KiB.
-\end{itemize}
-\thento{Records of 2--15 bytes instead of 39 on our traces.}
 \end{frame}
-\begin{frame}[fragile]{Custom fields, declared in one file}
+
+\begin{frame}{\texttt{auto} picks the cheaper encoding for each field}
+\vfill
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/auto-encoding.tex}}\par}
+\vfill
+\begin{itemize}
+\item \textbf{HyperLogLog} estimates a field's distinct values in 4\,KiB, without keeping them; thread sketches merge exactly.
+\item A dictionary pays if the bits it saves on the records exceed its header.
+\item Only fields where a dictionary may win cost a second pass and memory.
+\item \textbf{\texttt{auto-renumber}:} the same choice for renumbering, which wins whenever its index is narrower.
+\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}
+\vfill
+{\centering
+{\usebeamercolor[fg]{title}\large\bfseries Example\par}
+\vspace{1mm}
+{\usebeamercolor[fg]{title}\huge\bfseries ATLAHS\par}
+\vspace{3mm}
+{\color{black!60}A trace that needs fields of its own\par}}
+\vfill
+\end{frame}
+
+\begin{frame}{ATLAHS: hidden fields}
+\vspace{6mm}
+\diagram{legacy-gpu-record}
+\vspace{5mm}
+\begin{itemize}
+\item \textbf{Message identity is stuffed into the tag:} five numbers glued together as decimal digits.
+\item \textbf{Stream and GPU are stuffed into \texttt{cpu} and \texttt{nic}}, fields ATLAHS doesn't otherwise need.
+\end{itemize}
+\thento{Nothing in the file says so: htsim has to know, and a wrong guess gives wrong results without an error.}
+\end{frame}
+
+\begin{frame}{Explicit fields exposed two htsim bugs}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Different messages, same tag}\par\vspace{2mm}
+\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{\linewidth}{!}{\input{diagrams/tag-collision.tex}}}
+\vspace{2mm}
+\small
+\begin{itemize}
+\item htsim could match a receive with the wrong send, silently.
+\item \textbf{Fix:} compare the five fields separately.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Messages went to the wrong GPU}\par\vspace{2mm}
+\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{!}{0.36\textheight}{\input{diagrams/gpu-routing.tex}}}
+\vspace{2mm}
+\small
+\begin{itemize}
+\item Upstream used the sender's GPU at both ends: GPU 0 $\to$ GPU 2 arrived at GPU 0.
+\item \textbf{Fix:} send from \texttt{gpu\_id} to the new \texttt{peer\_gpu\_id}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Standard and custom fields (example: ATLAHS)}
 \begin{columns}[T]
 \begin{column}{0.44\textwidth}
 \begin{lstlisting}
@@ -195,9 +273,9 @@ encoding = "auto-renumber"
 \end{column}
 \begin{column}{0.54\textwidth}
 \begin{itemize}
-\item A name and a type is all a user writes. No change to the converter or the reader.
-\item From then on, custom fields are treated exactly like standard ones: range, bits and encoding are inferred.
-\item Fields that are only compared can be \textbf{renumbered} to 0, 1, 2, \dots
+\item \textbf{Custom fields} are declared in the configuration file, each with an optional encoding.
+\item From then on they're treated exactly like standard fields.
+\item The five message-identity fields are only compared, so they can be \textbf{renumbered}.
 \end{itemize}
 \end{column}
 \end{columns}
@@ -207,43 +285,76 @@ before: l2: send 1024b to 1 tag 3050012001 cpu 0 nic 2
 after:  l2: send 1024b to 1 tag 0 cpu 0 nic 0 stream_id 0 gpu_id 2 peer_gpu_id 2
             chunk_id 3 channel_id 5 sequence_id 12 message_kind 0 communicator_id 1
 \end{lstlisting}
-\vspace{1mm}
-{\small With all eight ATLAHS fields, the recorded Llama trace is still 63\% smaller than the legacy file.\par}
 \end{frame}
+
+\begin{frame}{Backward compatibility: one reader, both formats}
+\vfill\centering\resizebox{0.9\linewidth}{!}{\input{diagrams/backward-compat.tex}}
+\vfill\par\raggedright
+\begin{itemize}
+\item Existing legacy files run unchanged: the reader detects the format by its magic number.
+\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}{Reusable traces}
+\vfill
+{\centering\resizebox{0.95\linewidth}{!}{\begin{tikzpicture}[
+  sim/.style={box,fill=orange!20,text width=34mm,align=center},
+  adp/.style={box,fill=green!12,text width=40mm,align=center},
+  check/.style={font=\small,text=green!45!black}]
+\node[box,fill=blue!8,text width=28mm,minimum height=22mm,align=center] (trace) at (0,0)
+  {\textbf{One trace}\\[2pt]{\footnotesize header}\\{\footnotesize + records}};
+\node[adp] (la) at (6,1.3) {\textbf{LogGOPSimAdapter}\\\footnotesize checks its bindings\\against the header \textcolor{green!45!black}{\checkmark}};
+\node[adp,fill=red!12,draw=red!60!black] (aa) at (6,-1.3) {\textbf{AtlahsAdapter}\\\footnotesize no \texttt{gpu\_id} in the header\\\textcolor{red!70!black}{$\times$ throws an error}};
+\node[sim] (lgs) at (11.4,1.3) {\textbf{LogGOPSim}\\\footnotesize reads its 6 fields};
+\node[sim,fill=black!5,draw=black!35,text=black!45] (atl) at (11.4,-1.3) {\textbf{ATLAHS htsim}\\\footnotesize does not start};
+\draw[arrow] (trace.east) -- (la.west);
+\draw[arrow] (trace.east) -- (aa.west);
+\draw[arrow] (la) -- (lgs);
+\draw[arrow,dashed,red!60!black] (aa) -- (atl);
+\end{tikzpicture}}\par}
+\vfill
+\begin{itemize}
+\item One trace can be read by several simulators, even at the same time.
+\item Each simulator's adapter checks its bindings against the header when it is created. A missing or ill-fitting field is an error before the first node.
+\item Each simulator reads only the fields it needs.
+\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}{One reader for every simulator}
+\vfill\centering\resizebox{!}{0.75\textheight}{\input{diagrams/schema-agreement.tex}}
+\vfill
+\end{frame}
+
 \begin{frame}{Flexibility has a cost at read time}
-\begin{columns}[c]
-\begin{column}{0.36\textwidth}
 \centering
 \begin{tabular}{lr}
 \toprule
-\textbf{Trace} & \textbf{Decoding} \\
+\textbf{Trace} & \textbf{Time spent decoding} \\
 \midrule
 bcast\_64k & 40\% \\
 dissem\_16k & 47\% \\
 alltoall\_256 & 2\% \\
 \bottomrule
 \end{tabular}
-\par\vspace{1mm}{\scriptsize\color{black!55}Share of simulation time,\\first generic decoder\par}
-\end{column}
-\begin{column}{0.6\textwidth}
+\par\raggedright\vspace{6mm}
 \begin{itemize}
-\item Bit positions are only known when the file is opened.
-\item The first decoder, for every field of every node, read the field's metadata, passed the value through a \texttt{std::variant} and called an assignment function.
+\item This is the share of the simulation time spent decoding with the first, generic decoder.
+\item Bit positions are only known when the file is opened. For every field of every node, the generic decoder read the field's metadata, passed the value through a \texttt{std::variant} and called an assignment function.
 \item alltoall\_256 spends almost all its time matching messages.
 \end{itemize}
-\end{column}
-\end{columns}
-\vfill
-\highlight{Goal 3: specialize the decoder at run time, once the layout is known.}
 \end{frame}
+
 \begin{frame}{Build the decoder once, run it for every node}
 \vfill\centering\resizebox{\linewidth}{!}{\input{diagrams/decode-once.tex}}
 \vfill\par\raggedright
 \begin{itemize}
-\item \textbf{Once:} the header and the simulator's bindings become a \textbf{decode plan}: one step per field the simulator needs. A runner is picked.
+\item \textbf{Once:} the decoder combines the header and the simulator's bindings into a \textbf{decode plan} and picks a runner.
 \item \textbf{For every node:} the runner applies the plan to the record's bits and fills the node struct.
 \end{itemize}
 \end{frame}
+
 \begin{frame}[fragile]{Compiled runners hard-code the layout}
 \begin{columns}[T]
 \begin{column}{0.46\textwidth}
@@ -265,17 +376,18 @@ int decode(const u8* r, u8* const* t) {
 \begin{column}{0.5\textwidth}
 \small
 \begin{itemize}
-\item All positions and masks are constants: no loop, no lookup.
-\item \texttt{plan}: the interpreter, the default and the fallback.
-\item \texttt{jit}: compiled with \texttt{cc} and cached; about 240--340\,ms the first time.
-\item \texttt{orc}: built in memory with LLVM; every run starts about 9\,ms later, mostly to load LLVM.
+\item All positions and masks are constants, so there is no loop and no lookup.
+\item \texttt{jit} compiles it with \texttt{cc} and caches it. The first run takes about 340\,ms.
+\item \texttt{orc} builds it in memory with LLVM. Every run starts about 9\,ms later than \texttt{plan}, mostly to load LLVM.
+\item \texttt{plan} is the interpreter, the default and the fallback.
 \item Only numbers from the header go into the code, so a trace can't inject code.
 \end{itemize}
 \vspace{1mm}
-\highlight{Decoding alone: \texttt{jit} 47--56\,ns per record, \texttt{plan} 81--96\,ns, within 6\% of code compiled ahead of time.}
+\highlight{When only decoding, \texttt{jit} takes 12--18\,ns per node, about 2$\times$ faster than the interpreter and within 6\% of code compiled ahead of time.}
 \end{column}
 \end{columns}
 \end{frame}
+
 % ---------------------------------------------------------------- conversion (from slides/simulator-bugs, unchanged)
 
 \begin{frame}{Why conversion reads the input several times}
@@ -473,36 +585,8 @@ int decode(const u8* r, u8* const* t) {
 \end{frame}
 % ================================================================ part 2: simulator
 
-\partframe{2}{Simulator changes}{One reader for every simulator; less work per node}
+\partframe{2}{Simulator changes}{Less work and less memory per node}
 
-\begin{frame}{One reader for every simulator}
-\vfill\centering\resizebox{!}{0.75\textheight}{\input{diagrams/schema-agreement.tex}}
-\vfill
-\end{frame}
-\begin{frame}{Validation before the first node (goal 2)}
-\vfill
-{\centering\resizebox{0.95\linewidth}{!}{\begin{tikzpicture}[
-  sim/.style={box,fill=orange!20,text width=34mm,align=center},
-  adp/.style={box,fill=green!12,text width=40mm,align=center}]
-\node[box,fill=blue!8,text width=28mm,minimum height=22mm,align=center] (trace) at (0,0)
-  {\textbf{One trace}\\[2pt]{\footnotesize header}\\{\footnotesize + records}};
-\node[adp] (la) at (6,1.3) {\textbf{LogGOPSimAdapter}\\\footnotesize checks its bindings\\against the header \textcolor{green!45!black}{\checkmark}};
-\node[adp,fill=red!12,draw=red!60!black] (aa) at (6,-1.3) {\textbf{AtlahsAdapter}\\\footnotesize no \texttt{gpu\_id} in the header\\\textcolor{red!70!black}{$\times$ throws an error}};
-\node[sim] (lgs) at (11.4,1.3) {\textbf{LogGOPSim}\\\footnotesize reads its 6 fields};
-\node[sim,fill=black!5,draw=black!35,text=black!45] (atl) at (11.4,-1.3) {\textbf{ATLAHS htsim}\\\footnotesize does not start};
-\draw[arrow] (trace.east) -- (la.west);
-\draw[arrow] (trace.east) -- (aa.west);
-\draw[arrow] (la) -- (lgs);
-\draw[arrow,dashed,red!60!black] (aa) -- (atl);
-\end{tikzpicture}}\par}
-\vfill
-\begin{itemize}
-\item Missing fields, wrong types and values that don't fit are errors when the adapter is created.
-\item The check uses the decoded range: a field holding 1000--1003 can't go into a \texttt{uint8\_t}, although its 2 stored bits would. Copying would silently give 234.
-\item One trace can be read by several simulators, even at the same time; each reads only its fields.
-\end{itemize}
-\vfill
-\end{frame}
 \begin{frame}{LogGOPSim, restructured as the first adapter}
 \small
 \renewcommand{\arraystretch}{1.25}
@@ -838,7 +922,7 @@ GB10 & 20 (Arm) & shared memory & no copy at all \\
 \toprule
 & \textbf{What goes wrong} & \textbf{Effect} & \textbf{Status} \\
 \midrule
-\multicolumn{4}{l}{\textit{htsim (ATLAHS), exposed by explicit fields}} \\
+\multicolumn{4}{l}{\textit{htsim (ATLAHS), exposed by explicit fields (shown in part 1)}} \\
 1 & five IDs glued into one tag collide & receive matched to the wrong send & \textcolor{green!40!black}{fixed} \\
 2 & sender's GPU used at both ends & message reaches the wrong GPU & \textcolor{green!40!black}{fixed} \\
 \midrule
@@ -857,30 +941,6 @@ GB10 & 20 (Arm) & shared memory & no copy at all \\
 \item None comes from our changes: upstream, our master and the converter branch give the same numbers.
 \item Bugs 3--8 each have a small GOAL trace in a rerunnable audit (\texttt{audit/run\_all.sh}).
 \end{itemize}
-\end{frame}
-\begin{frame}{Bugs 1--2: explicit fields exposed two htsim bugs}
-\begin{columns}[T]
-\begin{column}{0.48\textwidth}
-\textbf{Different messages, same tag}\par\vspace{2mm}
-\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{\linewidth}{!}{\input{diagrams/tag-collision.tex}}}
-\vspace{2mm}
-\small
-\begin{itemize}
-\item htsim could match a receive with the wrong send, silently.
-\item \textbf{Fix:} compare the five fields separately.
-\end{itemize}
-\end{column}
-\begin{column}{0.48\textwidth}
-\textbf{Messages went to the wrong GPU}\par\vspace{2mm}
-\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{!}{0.36\textheight}{\input{diagrams/gpu-routing.tex}}}
-\vspace{2mm}
-\small
-\begin{itemize}
-\item Upstream used the sender's GPU at both ends: GPU 0 $\to$ GPU 2 arrived at GPU 0.
-\item \textbf{Fix:} send from \texttt{gpu\_id} to the new \texttt{peer\_gpu\_id}.
-\end{itemize}
-\end{column}
-\end{columns}
 \end{frame}
 \begin{frame}[fragile]{Bug 3: the protocol is chosen by the wrong size}
 \begin{columns}[T]
