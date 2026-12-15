@@ -1,0 +1,1346 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+% Final presentation of the whole project (about 30 minutes).
+% Presenter notes: final-presentation-notes.md. Build: see the notes' last section.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{array,booktabs}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+% ---------------------------------------------------------------- shared with presentation.tex
+% Same TikZ styles as project_report.tex, so the report's diagrams render unchanged.
+\tikzset{box/.style={draw=black!65,rounded corners=3pt,minimum height=9mm,
+ align=center,font=\small,inner sep=5pt},
+ inputbox/.style={box,fill=blue!10},processbox/.style={box,fill=green!12},
+ outputbox/.style={box,fill=orange!20},arrow/.style={-{Stealth[length=2mm]},thick},
+ message/.style={arrow,dashed,draw=orange!85!black}}
+\tikzset{card/.style={draw=black!25,fill=#1,rounded corners=4pt,minimum width=44mm,minimum height=30mm,align=center,inner sep=5pt}}
+\newcommand{\compatpick}[2]{#2} % diagrams/backward-compat.tex: compact figure
+\newif\ifranktable % diagrams/header-details.tex: no rank table on the slides
+\newif\ifencodingcells\encodingcellstrue % diagrams/header-details.tex: version 3 with the encoding byte
+% diagrams/header-details.tex: point at the magic number in the fixed prefix.
+\newcommand{\magicmark}[1]{{\bfseries\color{gold!75!black}#1}}
+\newcommand{\headerextra}{%
+  \draw[gold!85!black,line width=1.6pt,rounded corners=1pt] (prefix.south west) rectangle (prefix.north east);
+  \node[anchor=east,align=right,font=\small\bfseries,text=gold!75!black] (magicnote) at ([xshift=-9mm]prefix.west) {Magic number};
+  \draw[arrow,gold!85!black] (magicnote.east) -- (prefix.west);
+  \draw[decorate,decoration={brace,amplitude=4pt},gold!85!black,thick] ([yshift=1.5mm]b.north west) -- ([yshift=1.5mm]mo.north east)
+    node[midway,above=4pt,font=\small\bfseries,text=gold!75!black] {offset encoding};
+  \draw[gold!85!black,line width=1.6pt,rounded corners=1pt] (en.south west) rectangle (en.north east);
+  \node[anchor=south,font=\small\bfseries,text=gold!75!black] at ([yshift=1.5mm]en.north) {encoding};
+  \draw[decorate,decoration={brace,amplitude=4pt},gold!85!black,thick] ([yshift=1.5mm]dict.north west) -- ([yshift=1.5mm]dict.north east)
+    node[midway,above=4pt,font=\small\bfseries,text=gold!75!black] {dictionary encoding};}
+\newcommand{\secnum}[1]{}
+\newcommand{\diagram}[1]{\resizebox{\linewidth}{!}{\input{diagrams/#1.tex}}}
+\newcommand{\encodingfig}[1]{\begingroup\def\encodingextra{#1}\input{diagrams/offset-encoding.tex}\endgroup}
+\newcommand{\dictfig}{\input{diagrams/dictionary-encoding.tex}}
+
+\definecolor{navy}{HTML}{1B2340}
+\definecolor{gold}{HTML}{D4A537}
+\definecolor{cream}{HTML}{F6EDCF}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{item}{fg=gold!85!black}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{black!50}
+ DPHPC 2026 · Self-describing GOAL traces\quad\insertframenumber\hspace*{4mm}\vspace*{2mm}}
+\setbeamertemplate{itemize items}[circle]
+
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,keepspaces=true,
+ breaklines=true,showstringspaces=false,frame=single,rulecolor=\color{black!18},
+ backgroundcolor=\color{black!3},xleftmargin=3pt,xrightmargin=3pt}
+% Code on the fix slides: @-...-@ marks what goes, @+...+@ what comes.
+\lstdefinestyle{fix}{language=C++,
+ moredelim=[is][\bfseries\color{red!65!black}]{@-}{-@},
+ moredelim=[is][\bfseries\color{green!40!black}]{@+}{+@}}
+\newcommand{\fixhead}[1]{{\small\textbf{#1}}\par\vspace{1mm}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% A consequence of the line above, on its own line after a gold arrow.
+\newcommand{\thento}[1]{\par\vspace{1mm}\noindent\makebox[1.4em][l]{\color{gold!85!black}$\Rightarrow$}\parbox[t]{\dimexpr\linewidth-1.4em}{\raggedright #1}\par}
+\newcommand{\highlight}[1]{\colorbox{cream}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #1}}}
+\newcommand{\source}[1]{{\scriptsize\color{black!55}\par\vspace{2mm}#1\par}}
+% A speedup inside the +-5% band that code layout alone can cause: shown in grey.
+\newcommand{\nz}[1]{\textcolor{black!40}{#1}}
+\newcommand{\studysource}{Intel i9-9900K, WSL2; method: \emph{How we measured}.}
+\pgfplotsset{swatch legend/.style={legend image code/.code={\fill[##1,draw=none] (0,-0.7mm) rectangle (2.6mm,0.9mm);}}}
+
+% ---------------------------------------------------------------- new for this talk
+% The five parts of the talk as a row of boxes; \activepart (0 = none) highlights one.
+\providecommand{\activepart}{0}
+\tikzset{partstate/.code={\ifnum\activepart=0\relax\else
+    \ifnum#1=\activepart\relax\tikzset{draw=gold!85!black,line width=1.6pt}\else\tikzset{opacity=0.3}\fi\fi},
+  partbadge/.style={circle,fill=gold,text=white,font=\small\bfseries,inner sep=0pt,minimum size=6mm}}
+\newcommand{\roadmap}{%
+\begin{tikzpicture}[part/.style={box,text width=25mm,minimum height=13mm}]
+\foreach \i/\name/\fillc in {1/Motivation/blue!10,2/Format \&\\decoding/orange!20,3/Simulator\\changes/green!12,4/Benchmarks/gold!25,5/Bug reports/red!10} {
+  \node[part,fill=\fillc,partstate=\i] (p\i) at (\i*3.6,0) {\name};
+  \node[partbadge,partstate=\i,line width=0pt] at (p\i.north west) {\i};
+}
+\foreach \a/\b in {1/2,2/3,3/4,4/5} \draw[arrow,black!45] (p\a) -- (p\b);
+\end{tikzpicture}}
+% Title slide of a part: the roadmap with this part highlighted, and what the part answers.
+\newcommand{\partframe}[3]{%
+\begin{frame}
+\vfill
+{\centering
+{\usebeamercolor[fg]{title}\large\bfseries Part #1\par}
+\vspace{1mm}
+{\usebeamercolor[fg]{title}\huge\bfseries #2\par}
+\vspace{3mm}
+{\color{black!60}#3\par}
+\vspace{9mm}
+\def\activepart{#1}%
+\resizebox{0.85\linewidth}{!}{\roadmap}\par}
+\vfill
+\end{frame}}
+
+\title{Self-describing GOAL traces for LogGOPSim}
+\subtitle{DPHPC 2026 final presentation}
+\author{Joshua Durrant, Alexander Falter, Samuel Garcin, Mykhaylo Gershman}
+\date{Supervised by Timo Schneider \\ December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ================================================================ part 1: motivation
+
+\partframe{1}{Motivation}{What is wrong with LogGOPSim's trace format?}
+
+\begin{frame}{LogGOPSim in one slide}
+\small
+LogGOPSim predicts how long an MPI program runs. Input: a GOAL schedule, per rank a dependency graph of sends, receives and computations. Output: the finishing time of every rank.
+\vspace{5mm}
+
+{\centering\diagram{original-overview}\par}
+\vspace{5mm}
+\begin{itemize}
+\item \texttt{txt2bin} converts the text once; every simulation then reads the binary file.
+\item The reader is built into the simulator and knows the record layout by heart.
+\item The same files feed other simulators: ATLAHS replays AI training traffic in htsim.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The problem: a fixed 39-byte record}
+\diagram{legacy-record}
+\vspace{4mm}
+\begin{itemize}
+\item \textbf{Wasteful:} every field at full width, whatever values occur. Most traces need 2--4 bytes per node.
+\item \textbf{Closed:} no room for extra information, such as the GPU a message belongs to.
+\item \textbf{Hard-wired:} each simulator needs its own copy of the byte offsets.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{In practice: information hidden in other fields}
+\vspace{6mm}
+\diagram{legacy-gpu-record}
+\vspace{5mm}
+\begin{itemize}
+\item \textbf{ATLAHS stuffs the message identity into the tag:} five numbers glued together as decimal digits.
+\item \textbf{Stream and GPU are stuffed into \texttt{cpu} and \texttt{nic}}, fields ATLAHS doesn't otherwise need.
+\end{itemize}
+\thento{Nothing in the file says so: the simulator has to know, and a wrong guess gives wrong results without an error.}
+\end{frame}
+
+\begin{frame}{Project goals, and where they are in this talk}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{L{0.33\linewidth}L{0.47\linewidth}L{0.12\linewidth}}
+\toprule
+\textbf{Goal} & \textbf{What we built} & \textbf{Part} \\
+\midrule
+1.\ Self-describing, extensible format & A header that describes every field; custom fields; encodings & Format \\
+2.\ Load-time validation & Simulator adapters check their fields against the header & Simulator \\
+3.\ Runtime specialization (JIT) & Decode plan, C JIT with cache, LLVM ORC & Format \\
+4.\ Benchmarking & One harness: the original against every branch & Benchmarks \\
+\midrule
+\textcolor{black!60}{Beyond the brief} & Parallel and GPU conversion, lazy decoding, an audit that found eight bugs & all \\
+\bottomrule
+\end{tabular}
+\vfill
+\highlight{The thread through the talk: the new format must not cost anything. Converting, reading and simulating should get faster, not slower.}
+\end{frame}
+
+% ================================================================ part 2: format & decoding
+
+\partframe{2}{Format \& decoding}{The file says what is in it, and reading it stays fast}
+
+\begin{frame}{The header describes every field}
+\centering\vfill
+\resizebox{\linewidth}{!}{\input{diagrams/header-details.tex}}
+\vfill
+\par\raggedright
+\begin{itemize}
+\item Each field: name, type, bit position, width, encoding. A reader needs no built-in layout.
+\item Records still have a fixed size within a file, so node $i$ is found directly.
+\item A new magic number tells the formats apart: legacy files stay readable.
+\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}{Each field gets only the bits it needs}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Offset:} values close together
+\begin{itemize}\small
+\item The header stores the smallest value, the \textbf{base}.
+\item Each record stores value $-$ base. A constant field takes 0 bits.
+\end{itemize}
+\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\encodingfig{}}\par}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Dictionary:} few values far apart
+\begin{itemize}\small
+\item The header stores the distinct values once.
+\item Each record stores an index.
+\end{itemize}
+\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\dictfig}\par}
+\end{column}
+\end{columns}
+\vfill
+\begin{itemize}
+\item \texttt{auto} picks the cheaper one per field, estimating distinct values with HyperLogLog in 4\,KiB.
+\end{itemize}
+\thento{Records of 2--15 bytes instead of 39 on our traces.}
+\end{frame}
+
+\begin{frame}[fragile]{Custom fields, declared in one file}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\begin{lstlisting}
+# txt2bin.toml
+[[custom]]
+name = "gpu_id"
+type = "unsigned"
+
+[[custom]]
+name = "sequence_id"
+type = "unsigned"
+encoding = "auto-renumber"
+# ... six more
+\end{lstlisting}
+\end{column}
+\begin{column}{0.54\textwidth}
+\begin{itemize}
+\item A name and a type is all a user writes. No change to the converter or the reader.
+\item From then on, custom fields are treated exactly like standard ones: range, bits and encoding are inferred.
+\item Fields that are only compared can be \textbf{renumbered} to 0, 1, 2, \dots
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{5mm}
+\begin{lstlisting}
+before: l2: send 1024b to 1 tag 3050012001 cpu 0 nic 2
+after:  l2: send 1024b to 1 tag 0 cpu 0 nic 0 stream_id 0 gpu_id 2 peer_gpu_id 2
+            chunk_id 3 channel_id 5 sequence_id 12 message_kind 0 communicator_id 1
+\end{lstlisting}
+\vspace{1mm}
+{\small With all eight ATLAHS fields, the recorded Llama trace is still 63\% smaller than the legacy file.\par}
+\end{frame}
+
+\begin{frame}{Flexibility has a cost at read time}
+\begin{columns}[c]
+\begin{column}{0.36\textwidth}
+\centering
+\begin{tabular}{lr}
+\toprule
+\textbf{Trace} & \textbf{Decoding} \\
+\midrule
+bcast\_64k & 40\% \\
+dissem\_16k & 47\% \\
+alltoall\_256 & 2\% \\
+\bottomrule
+\end{tabular}
+\par\vspace{1mm}{\scriptsize\color{black!55}Share of simulation time,\\first generic decoder\par}
+\end{column}
+\begin{column}{0.6\textwidth}
+\begin{itemize}
+\item Bit positions are only known when the file is opened.
+\item The first decoder, for every field of every node, read the field's metadata, passed the value through a \texttt{std::variant} and called an assignment function.
+\item alltoall\_256 spends almost all its time matching messages.
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+\highlight{Goal 3: specialize the decoder at run time, once the layout is known.}
+\end{frame}
+
+\begin{frame}{Build the decoder once, run it for every node}
+\vfill\centering\resizebox{\linewidth}{!}{\input{diagrams/decode-once.tex}}
+\vfill\par\raggedright
+\begin{itemize}
+\item \textbf{Once:} the header and the simulator's bindings become a \textbf{decode plan}: one step per field the simulator needs. A runner is picked.
+\item \textbf{For every node:} the runner applies the plan to the record's bits and fills the node struct.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Compiled runners hard-code the layout}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{lstlisting}
+int decode(const u8* r, u8* const* t) {
+  u64 w, c;
+  // peer: 16 bits at bit 3
+  memcpy(&w, r + 0x0, 8);
+  c = (w >> 0x3) & 0xffff;
+  store32(t[0] + 0x3c, c);
+  // size: 0 bits, constant 1024
+  store64(t[0] + 0x40, 0x400);
+  // ... further fields
+  return 1;
+}
+\end{lstlisting}
+{\scriptsize\color{black!55}Generated C for bcast\_64k, simplified.\par}
+\end{column}
+\begin{column}{0.5\textwidth}
+\small
+\begin{itemize}
+\item All positions and masks are constants: no loop, no lookup.
+\item \texttt{plan}: the interpreter, the default and the fallback.
+\item \texttt{jit}: compiled with \texttt{cc} and cached; about 240--340\,ms the first time.
+\item \texttt{orc}: built in memory with LLVM; every run starts about 9\,ms later, mostly to load LLVM.
+\item Only numbers from the header go into the code, so a trace can't inject code.
+\end{itemize}
+\vspace{1mm}
+\highlight{Decoding alone: \texttt{jit} is about 2$\times$ faster than the interpreter and within 6\% of code compiled ahead of time.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Converting: the layout must be known before writing}
+\vspace{4mm}
+{\def\passeswithoutinput{}\diagram{conversion-passes}}
+\vspace{8mm}
+\begin{itemize}
+\item If tags 0--7 fit in 3 bits but a later rank uses tag 1000, records already written can't be widened.
+\item So conversion reads every rank several times: statistics, dictionaries, then writing.
+\end{itemize}
+\thento{Our first converter was 2.5$\times$ slower than the original. Each pass must use all cores.}
+\end{frame}
+
+\begin{frame}{One rank per thread leaves cores idle}
+\vspace{2mm}
+{\centering\resizebox{0.95\linewidth}{!}{\def\coresparseonly{}\input{diagrams/parse-vs-scan-cores.tex}}\par}
+\vfill
+\begin{itemize}
+\item In GOAL, ranks are independent blocks, so the first parallel version gave each thread a rank.
+\end{itemize}
+\thento{Recorded AI traces have few, huge ranks: Llama has 4, so 4 of 12 cores work.}
+\end{frame}
+
+\begin{frame}{Why we can't simply cut inside a rank}
+\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/cut-rank-example.tex}}\par}
+\vspace{3mm}
+\thento{The text must first become \textbf{a structure we can index}: node counts up front, every node findable, dependencies as node indices.}
+\end{frame}
+
+\begin{frame}{Scanning the text into columns, in parallel}
+\vspace{1mm}
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/scan-pipeline.tex}}\par}
+\vspace{2mm}
+\begin{itemize}
+\item The scan splits the work by line, not by rank: every green step runs one thread per item, on CPU threads or the GPU.
+\item The result is one column per field, which every pass can cut into tasks of similar size.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Steps 1--3: find where each line ends}
+\vspace{1mm}
+{\centering\resizebox{0.78\linewidth}{!}{\input{diagrams/scan-line-ends.tex}}\par}
+\vspace{3mm}
+\begin{itemize}
+\item The text is cut into \textbf{chunks}, one per thread.
+\item \textbf{Step 1:} each chunk counts its line ends.
+\item \textbf{Step 2:} a prefix sum over the counts gives each chunk its first line number.
+\item \textbf{Step 3:} each chunk writes the offset of every line end into one array, from its first line on.
+\end{itemize}
+\thento{No two threads write the same entry; from now on, every line can be handled on its own.}
+\end{frame}
+
+\begin{frame}{Steps 7--8: labels become node indices}
+\vspace{1mm}
+\begin{columns}[c]
+\begin{column}{0.42\textwidth}
+\centering\resizebox{!}{0.36\textheight}{\def\withouttablenote{}\input{diagrams/scan-example-table.tex}}
+\end{column}
+\begin{column}{0.56\textwidth}
+\centering\resizebox{!}{0.42\textheight}{\def\collisiononly{}\input{diagrams/scan-atomics.tex}}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}
+\item Labels repeat across ranks, so a hash table maps \emph{(rank, label)} to its operation. Threads claim slots with compare-and-swap; on a collision they take the next slot.
+\item Then one thread per dependency looks up both labels:\\
+{\centering\small node index = operation index $-$ index of the rank's first operation\par}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{When the columns don't fit: scan to disk}
+\vspace{3mm}
+{\centering\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=5mm and 16mm,
+  b/.style={box,text width=30mm,minimum height=12mm,align=center},
+  head/.style={font=\small\bfseries,anchor=east}]
+\node[head] at (-0.4,0) {In memory};
+\node[b,inputbox] (t1) at (1.6,0) {GOAL text\\{\footnotesize on disk}};
+\node[b,processbox,right=of t1] (s1) {Scan\\{\footnotesize the whole text}};
+\node[b,outputbox,right=of s1] (c1) {Columns\\{\footnotesize in memory}};
+\node[b,processbox,right=of c1] (p1) {Passes 1--3};
+\draw[arrow] (t1) -- (s1); \draw[arrow] (s1) -- (c1); \draw[arrow] (c1) -- (p1);
+\node[head] at (-0.4,-2.2) {To disk};
+\node[b,inputbox] (t2) at (1.6,-2.2) {GOAL text\\{\footnotesize on disk}};
+\node[b,processbox,right=of t2] (s2) {Scan\\{\footnotesize one window at a time}};
+\node[b,outputbox,dashed,right=of s2] (c2) {Columns\\{\footnotesize in temporary files}};
+\node[b,processbox,right=of c2] (p2) {Passes 1--3};
+\draw[arrow] (t2) -- node[above,font=\footnotesize,align=center] {windows of\\16\,MiB} (s2);
+\draw[arrow] (s2) -- node[above,font=\footnotesize] {append} (c2);
+\draw[arrow] (c2) -- node[above,font=\footnotesize] {read back} (p2);
+\end{tikzpicture}}\par}
+\vspace{5mm}
+\begin{itemize}
+\item In memory, the columns take about the size of the text. Above \texttt{-{}-memory-limit} the scan writes them to temporary files, window by window.
+\item \texttt{-{}-read auto} falls back only when it must: scan in memory $\to$ to disk $\to$ parse once $\to$ parse in every pass. All write the same bytes.
+\end{itemize}
+\end{frame}
+
+% ================================================================ part 3: simulator
+
+\partframe{3}{Simulator changes}{One reader for every simulator; less work per node}
+
+\begin{frame}{One reader for every simulator}
+\vfill\centering\resizebox{!}{0.75\textheight}{\input{diagrams/schema-agreement.tex}}
+\vfill
+\end{frame}
+
+\begin{frame}{Validation before the first node (goal 2)}
+\vfill
+{\centering\resizebox{0.95\linewidth}{!}{\begin{tikzpicture}[
+  sim/.style={box,fill=orange!20,text width=34mm,align=center},
+  adp/.style={box,fill=green!12,text width=40mm,align=center}]
+\node[box,fill=blue!8,text width=28mm,minimum height=22mm,align=center] (trace) at (0,0)
+  {\textbf{One trace}\\[2pt]{\footnotesize header}\\{\footnotesize + records}};
+\node[adp] (la) at (6,1.3) {\textbf{LogGOPSimAdapter}\\\footnotesize checks its bindings\\against the header \textcolor{green!45!black}{\checkmark}};
+\node[adp,fill=red!12,draw=red!60!black] (aa) at (6,-1.3) {\textbf{AtlahsAdapter}\\\footnotesize no \texttt{gpu\_id} in the header\\\textcolor{red!70!black}{$\times$ throws an error}};
+\node[sim] (lgs) at (11.4,1.3) {\textbf{LogGOPSim}\\\footnotesize reads its 6 fields};
+\node[sim,fill=black!5,draw=black!35,text=black!45] (atl) at (11.4,-1.3) {\textbf{ATLAHS htsim}\\\footnotesize does not start};
+\draw[arrow] (trace.east) -- (la.west);
+\draw[arrow] (trace.east) -- (aa.west);
+\draw[arrow] (la) -- (lgs);
+\draw[arrow,dashed,red!60!black] (aa) -- (atl);
+\end{tikzpicture}}\par}
+\vfill
+\begin{itemize}
+\item Missing fields, wrong types and values that don't fit are errors when the adapter is created.
+\item The check uses the decoded range: a field holding 1000--1003 can't go into a \texttt{uint8\_t}, although its 2 stored bits would. Copying would silently give 234.
+\item One trace can be read by several simulators, even at the same time; each reads only its fields.
+\end{itemize}
+\vfill
+\end{frame}
+
+\begin{frame}{LogGOPSim, restructured as the first adapter}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{L{0.26\linewidth}L{0.33\linewidth}L{0.33\linewidth}}
+\toprule
+& \textbf{Original} & \textbf{Ours} \\
+\midrule
+Format knowledge & byte offsets in the simulator & none: bindings in the adapter, both formats through one reader \\
+Decoding a node & a full decode when it is ready, starts and finishes & one decode; start and finish read only the list they need \\
+Dependency lists & copied into a \texttt{std::vector} each time & views into the mapped file \\
+Ready-node buffers & a new vector for every batch & reused \\
+\bottomrule
+\end{tabular}
+\vfill
+\thento{The same legacy file runs 1.22$\times$ faster at $10^8$ nodes (53.0 $\to$ 43.5\,s), with identical results. The gain comes from the simulator, not the format.}
+\end{frame}
+
+\begin{frame}{Lazy decoding: never write the trace}
+\centering\diagram{lazy-flow}
+\par\raggedright\vspace{4mm}
+\small
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Before:} counters are decremented inside the private mapping, so every page written is copied: a long run copies most of the file.
+\item \textbf{Lazy:} counters move to a 4\,B-per-node array, ready nodes are indices, and each node is decoded once, when it runs.
+\item A counter stores ``remaining $+1$'', so 0 means ``not read yet'': no extra pass over the file at startup.
+\item Opt-in \texttt{-{}-lazy-decoding}, both formats, every decoder; the event log is identical.
+\end{itemize}
+\end{frame}
+
+% ================================================================ part 4: benchmarks
+
+\partframe{4}{Benchmarks}{Does the new format cost anything?}
+
+\begin{frame}{How we measured}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{What}
+\small
+\begin{itemize}
+\item Builds straight from their branches, same compiler and flags. The original is never modified.
+\item 7 generated workloads: 3D stencil, ring and recursive-doubling allreduce, alltoall, data-parallel, 1F1B pipeline, MoE all-to-all.
+\item 13 traces recorded by ATLAHS (Llama, MoE, vLLM, MILC, \dots).
+\item $10^4$--$10^8$ nodes, 2--32,768 ranks.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{How} {\small (Hoefler \& Belli, SC'15)}
+\small
+\begin{itemize}
+\item Repeat until the 95\% CI of the median is within $\pm$5\% (10--50 runs).
+\item Configurations interleaved in random order, pinned to one core.
+\item Bootstrap CIs for speedups; memory sampled from \texttt{/proc}.
+\item Every result checked against the original first: identical, including the per-operation timeline.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{4mm}
+\highlight{\raggedright One command, \texttt{bench/run\_all.sh}, builds all branches, generates the traces, runs, checks and plots.}
+\source{Intel i9-9900K, 16\,GB, WSL2, g++ 13.3; GPU runs on an RTX 2080.}
+\end{frame}
+
+\begin{frame}[t]{Simulation: up to 1.36$\times$ faster than the original}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Simulator} & \textbf{Reads} & \textbf{Time} & \textbf{vs.\ original} & \textbf{95\% CI} \\
+\midrule
+Original & legacy file & 53.0\,s & & \\
+\midrule
+Ours, \texttt{plan} & new format & 51.1\,s & \nz{1.04$\times$} & \nz{1.03--1.04} \\
+Ours, \texttt{jit} (cached) & new format & 48.1\,s & 1.10$\times$ & 1.09--1.11 \\
+Ours, \texttt{jit} (empty cache) & new format & 47.9\,s & 1.11$\times$ & 1.09--1.11 \\
+Ours & legacy file & 43.5\,s & 1.22$\times$ & 1.20--1.23 \\
+\midrule
+Lazy, \texttt{plan} & new format & 49.2\,s & 1.08$\times$ & 1.07--1.08 \\
+Lazy, \texttt{jit} (cached) & new format & 46.1\,s & 1.15$\times$ & 1.14--1.16 \\
+Lazy & legacy file & \textbf{39.0\,s} & \textbf{1.36$\times$} & 1.35--1.37 \\
+\bottomrule
+\end{tabular}
+\par\raggedright\vspace{3mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item The new format is never slower here; the restructured simulator and lazy decoding give the most.
+\item Grey: within 5\%. The same code with and without our timing hooks differs by 5\% (code layout), so smaller gaps are not ours.
+\end{itemize}
+\source{3D stencil, $10^8$ nodes, 64 ranks, warm page cache. \studysource}
+\end{frame}
+
+\begin{frame}{Lazy decoding: 10$\times$ less memory the kernel can't reclaim}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\centering\textbf{One run, $10^8$ nodes}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=\linewidth,height=34mm,bar width=4.5mm,xmin=0,xmax=4.6,
+  symbolic y coords={Lazy,New format,Original},ytick=data,enlarge y limits=0.3,
+  xlabel={non-reclaimable memory (GB)},axis lines*=left,xmajorgrids,grid style={black!10},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},
+  nodes near coords,nodes near coords style={font=\scriptsize,anchor=west,xshift=1pt},
+  point meta=explicit symbolic]
+\addplot[fill=navy!75,draw=none] coordinates {(3.72,Original)[3.72] (1.05,New format)[1.05] (0.38,Lazy)[0.38]};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering\textbf{8 runs of one trace at once, $10^7$ nodes}\par\vspace{2mm}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+& \shortstack[r]{\textbf{Non-reclaimable}\\\textbf{memory, all 8}} & \shortstack[r]{\textbf{Simulations}\\\textbf{per second}} \\
+\midrule
+Original & 2.98\,GB & 1.12 \\
+New format & 0.77\,GB & 1.17 \\
+Lazy & \textbf{0.31\,GB} & \textbf{1.22} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{4mm}
+\small
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Original: decrementing counters in the private mapping copies almost every page of the 4.6\,GB file.
+\item Lazy: the file is never written, so its pages are shared between runs and can be dropped. Only the counters remain.
+\end{itemize}
+\source{Peak anonymous RSS. \studysource}
+\end{frame}
+
+\begin{frame}[t]{When does compiling the decoder pay off?}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\centering\textbf{Complete runs, \texttt{jit} vs.\ \texttt{plan}}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=\linewidth,height=44mm,xmin=5e3,xmax=2e8,ymin=0,ymax=1.25,
+  xlabel={trace size (nodes)},ylabel={\texttt{jit} (empty cache) speedup},axis lines=left,
+  grid=major,grid style={black!10},tick label style={font=\scriptsize},label style={font=\scriptsize}]
+\fill[gold!30] (axis cs:6.36e6,0) rectangle (axis cs:7.85e6,1.25);
+\draw[black!50,dashed] (axis cs:5e3,1) -- (axis cs:2e8,1);
+\addplot[navy,thick,mark=*,mark size=1.4pt] coordinates
+  {(1e4,0.054) (1e5,0.198) (1e6,0.715) (2e6,0.848) (5e6,0.965) (1e7,1.017) (2e7,1.046) (5e7,1.061) (1e8,1.068)};
+\draw[gold!80!black,thick] (axis cs:7.98e6,0) -- (axis cs:7.98e6,1.25);
+\node[anchor=west,font=\scriptsize,align=left,text=gold!70!black] at (axis cs:1.2e7,0.45) {break-even\\8.0M nodes};
+\end{semilogxaxis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.44\textwidth}
+\centering\textbf{Decoding alone, ns per node}\par\vspace{2mm}
+\footnotesize
+\begin{tabular}{lr}
+\toprule
+\textbf{Reader} & \textbf{ns/node} \\
+\midrule
+Original, legacy file & 41.6 \\
+Ours, legacy file & 41.5 \\
+\texttt{jit} & 56.5 \\
+\texttt{templated\_node} & 78.8 \\
+\texttt{plan} & 94.4 \\
+\midrule
+\texttt{jit} compile (empty cache) & 241\,ms \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Model: 241\,ms / (94.4 $-$ 56.5)\,ns = 6.4--7.8M nodes (gold band). Measured: 8.0M.
+\item Rule of thumb: small traces \texttt{plan} or a cached \texttt{jit}; large traces \texttt{jit}.
+\end{itemize}
+\source{Decoding alone: a 1.6\,GB trace, with dependency lists. \studysource}
+\end{frame}
+
+\begin{frame}[t]{Conversion: the scan is 6$\times$ faster than parsing per rank}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\centering\textbf{\texttt{txt2bin} to the new format, 8 threads}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.83\linewidth,height=44mm,bar width=2mm,xmin=0,xmax=28,
+  ytick={1,2,3,4,5},yticklabels={{3D stencil, 64 ranks},{MILC, 32 ranks},{MoE 8x8B, 16 ranks},{Llama 7B, 4 ranks},{vLLM, 2 ranks}},
+  ymin=0.5,ymax=5.5,xlabel={seconds},axis lines*=left,xmajorgrids,grid style={black!10},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},
+  nodes near coords,nodes near coords style={font=\scriptsize,anchor=west,xshift=1pt},point meta=explicit symbolic,
+  legend style={at={(0.4,1.02)},anchor=south,draw=none,font=\scriptsize,legend columns=2,/tikz/every even column/.append style={column sep=2mm}},
+  swatch legend,reverse legend]
+\addplot[fill=navy,draw=none,bar shift=-1.4mm] coordinates
+  {(2.49,1)[2.5] (2.34,2)[2.3] (2.56,3)[2.6] (1.29,4)[1.3] (0.56,5)[0.6]};
+\addplot[fill=black!25,draw=none,bar shift=1.4mm] coordinates
+  {(17.8,1)[17.8] (17.1,2)[17.1] (23.9,3)[23.9] (12.7,4)[12.7] (6.7,5)[6.7]};
+\legend{new: scan the text,before: parse per rank}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.42\textwidth}
+\centering\textbf{All 20 traces, new vs.\ before}\par\vspace{2mm}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lr}
+\toprule
+Conversion, 1 thread & 2.5$\times$ faster \\
+Conversion, 8 threads & \textbf{6.1$\times$ faster} \\
+\quad smallest / largest gain & 1.9 / 11.9$\times$ \\
+\midrule
+File size (dictionaries) & 0.78$\times$ \\
+Simulation time & unchanged \\
+\midrule
+Memory, scan to disk & $\le$ 0.43\,GB \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Before, few ranks meant few busy threads. The scan splits the text instead, so traces with few large ranks gain most.
+\item Dictionaries make the files 22\% smaller; simulating them takes the same time.
+\end{itemize}
+\source{13 recorded ATLAHS and 7 generated traces; geometric means. Before: one rank per thread. i9-9900K, WSL2.}
+\end{frame}
+
+\begin{frame}[t]{Every conversion pass on the GPU}
+\begin{columns}[T]
+\begin{column}{0.60\textwidth}
+\centering\textbf{3D stencil, $10^7$ nodes, 8 CPU threads}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{axis}[xbar stacked,width=0.86\linewidth,height=38mm,bar width=5mm,xmin=0,xmax=3.4,
+  ytick={1,2,3},yticklabels={{all on the GPU},{\texttt{scan-gpu}},{\texttt{scan-cpu}}},ymin=0.4,ymax=3.6,
+  xlabel={seconds},axis lines*=left,xmajorgrids,grid style={black!10},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},
+  legend style={at={(0.42,1.03)},anchor=south,draw=none,font=\scriptsize,legend columns=5,/tikz/every even column/.append style={column sep=2mm}},
+  swatch legend]
+\addplot[fill=black!35,draw=white] coordinates {(0.419,1) (0.435,2) (0,3)};
+\addplot[fill=gold,draw=white] coordinates {(0.218,1) (0.466,2) (0,3)};
+\addplot[fill=navy!40,draw=white] coordinates {(0.310,1) (0.387,2) (1.121,3)};
+\addplot[fill=navy,draw=white] coordinates {(0.143,1) (1.427,2) (1.499,3)};
+\legend{start CUDA,copies,scan,passes 1--3}
+\node[font=\scriptsize,anchor=west] at (axis cs:1.15,1) {\textbf{1.15\,s}};
+\node[font=\scriptsize,anchor=west] at (axis cs:2.77,2) {2.77\,s};
+\node[font=\scriptsize,anchor=west] at (axis cs:2.63,3) {2.63\,s};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.37\textwidth}
+\centering\textbf{Whole conversion, seconds}\par\vspace{2mm}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+& \multicolumn{2}{c}{\texttt{scan-cpu}} & \\
+\textbf{Threads} & 1 & 8 & \textbf{GPU} \\
+\midrule
+Llama 7B & 5.4 & 1.2 & \textbf{0.9} \\
+MoE 8x8B & 11.4 & 2.7 & \textbf{1.4} \\
+3D stencil & 11.0 & 2.6 & \textbf{1.1} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item All passes on the GPU: 1.25--2.3$\times$ faster than 8 threads, 6--10$\times$ faster than one.
+\item Byte-identical files in all 193 checks. Starting CUDA now takes 31--47\% of the time.
+\end{itemize}
+\source{Prototype on a copy of the converter, not merged. RTX 2080 (PCIe 3.0), i9-9900K, WSL2; medians of 5 runs.}
+\end{frame}
+
+\begin{frame}[t]{File size: the same recording in other formats}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\centering\textbf{Llama 7B training on 16 GPUs}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.80\linewidth,height=44mm,bar width=3.6mm,xmin=0,xmax=2900,xtick={0,1000,2000},
+  ytick={1,2,3,4,5},yticklabels={{New format, dictionaries},{New format, offsets},{Original binary},{GOAL text},{Chakra}},
+  ymin=0.4,ymax=5.6,xlabel={size (MB)},axis lines*=left,xmajorgrids,grid style={black!10},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},
+  nodes near coords,nodes near coords style={font=\scriptsize,anchor=west,xshift=1pt},point meta=explicit symbolic]
+\addplot[fill=navy!75,draw=none] coordinates {(92,1)[92] (108,2)[108] (242,3)[242] (379,4)[379] (2200,5)[$\approx$ 2200]};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.40\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{1mm}
+\item 2.6$\times$ smaller than the original binary, with eight more fields per node.
+\item Most Schedgen collectives: 73--93\% smaller.
+\item \textbf{Chakra} (MLCommons) stores each collective as one node plus PyTorch metadata; 91\% of its bytes are of no use to a network simulator.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\small
+\begin{itemize}
+\item Even the same GOAL schedule written as Chakra is 1.7--4.4$\times$ larger than our format, and node $i$ can't be read without parsing the nodes before it.
+\end{itemize}
+\source{Both traces published by ATLAHS (SC'25). Chakra: one GPU's file measured, times 16.}
+\end{frame}
+
+\begin{frame}{What the benchmarks show}
+\centering\vfill
+\begin{tikzpicture}[choice/.style={text width=29mm,minimum width=0pt,minimum height=36mm}]
+\node[card=green!12,choice] at (0,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries Identical}\\[2mm]\small results to the original on every trace and configuration};
+\node[card=orange!15,choice] at (36mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 1.36$\times$}\\[2mm]\small faster complete runs at best ($10^8$ nodes)};
+\node[card=blue!8,choice] at (72mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 10$\times$}\\[2mm]\small less non-reclaimable memory with lazy decoding};
+\node[card=gold!25,choice] at (108mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 6$\times$}\\[2mm]\small faster conversion with the scan, up to 2.3$\times$ more on a GPU};
+\end{tikzpicture}
+\vfill
+\par\raggedright
+\highlight{Where message matching dominates (alltoall, MoE), every version is within 5\% of the original: there is little reading left to save.}
+\end{frame}
+
+% ================================================================ part 5: bug reports
+
+\partframe{5}{Bug reports}{What explicit fields and a simulator audit uncovered}
+
+\begin{frame}{Eight bugs, all inherited from upstream}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rL{0.38\linewidth}L{0.36\linewidth}L{0.14\linewidth}}
+\toprule
+& \textbf{What goes wrong} & \textbf{Effect} & \textbf{Status} \\
+\midrule
+\multicolumn{4}{l}{\textit{htsim (ATLAHS), exposed by explicit fields}} \\
+1 & five IDs glued into one tag collide & receive matched to the wrong send & \textcolor{green!40!black}{fixed} \\
+2 & sender's GPU used at both ends & message reaches the wrong GPU & \textcolor{green!40!black}{fixed} \\
+\midrule
+\multicolumn{4}{l}{\textit{LogGOPSim, found by differential tests and an audit}} \\
+3 & protocol chosen by the receive's size & a send completes twice & \textcolor{green!40!black}{fixed} \\
+4 & unstable sort of ready operations & arbitrary order, deadlocks & fix measured \\
+5 & dependent on another CPU starts early & finishing time too early & fix proposed \\
+6 & rendezvous frees the wrong CPU & wrong clock advanced & fix proposed \\
+7 & operations in a cycle never run & incomplete run looks complete & fix proposed \\
+8 & unsigned times and sizes wrap around & 0\,B costs less than 1\,B & fix proposed \\
+\bottomrule
+\end{tabular}
+\vfill
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item None comes from our changes: upstream, our master and the converter branch give the same numbers.
+\item Bugs 3--8 each have a small GOAL trace in a rerunnable audit (\texttt{audit/run\_all.sh}).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Bugs 1--2: explicit fields exposed two htsim bugs}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Different messages, same tag}\par\vspace{2mm}
+\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{\linewidth}{!}{\input{diagrams/tag-collision.tex}}}
+\vspace{2mm}
+\small
+\begin{itemize}
+\item htsim could match a receive with the wrong send, silently.
+\item \textbf{Fix:} compare the five fields separately.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Messages went to the wrong GPU}\par\vspace{2mm}
+\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{!}{0.36\textheight}{\input{diagrams/gpu-routing.tex}}}
+\vspace{2mm}
+\small
+\begin{itemize}
+\item Upstream used the sender's GPU at both ends: GPU 0 $\to$ GPU 2 arrived at GPU 0.
+\item \textbf{Fix:} send from \texttt{gpu\_id} to the new \texttt{peer\_gpu\_id}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Bug 3: the protocol is chosen by the wrong size}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{lstlisting}
+num_ranks 2
+rank 0 {
+l1: send 8b to 1 tag 5
+l2: calc 100
+l3: calc 100
+l3 requires l1
+l3 requires l2
+}
+rank 1 {
+l1: calc 100000
+l2: recv 100000b from 0 tag 5
+l2 requires l1
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.6\textwidth}
+\small
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item Rank 0 sends 8\,B: eager, so the send completes at once.
+\item The message reaches rank 1 while it still computes, and waits as unexpected.
+\item Rank 1 posts a 100,000\,B receive. The original picks the protocol by the \textbf{receive's} size, ``rendezvous'', and completes rank 0's send a second time.
+\end{enumerate}
+\thento{Rank 0 is reported at \textbf{100,000} instead of 1,700. The counter underflows without an error.}
+\vspace{1mm}
+\begin{lstlisting}
+if (elem.size > S)          // original: the receive
+if (matched_elem.size > S)  // fixed: the message
+\end{lstlisting}
+\end{column}
+\end{columns}
+\vfill
+\highlight{Real traces can contain this: Schedgen gives a recorded receive the size of the posted buffer, and MPI allows a buffer larger than the message.}
+\end{frame}
+
+\begin{frame}[fragile]{Bug 4: the order of ready operations is left to chance}
+\begin{columns}[T]
+\begin{column}{0.34\textwidth}
+\begin{lstlisting}
+num_ranks 16
+rank 0 {
+s1:  send 100b to 1 tag 1
+...
+s15: send 1500b to 15 tag 15
+r1:  recv 8b from 1 tag 1
+...
+r15: recv 8b from 15 tag 15
+}
+rank k {   # k = 1..15
+r: recv 100*k b from 0 tag k
+s: send 8b to 0 tag k
+s requires r
+}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.63\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Ready operations are sorted by type only, with \texttt{std::sort}, which is not stable.
+\item Above 16 elements libstdc++ switches to introsort: sends leave to ranks 2, 1, 15, 14, \dots, 3. Rank 0: 103,350 instead of 99,654.
+\end{itemize}
+\vspace{2mm}
+\textbf{Fix:} \texttt{std::stable\_sort}, measured on Schedgen patterns:\par\vspace{1mm}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lll}
+\toprule
+\textbf{Pattern} & \texttt{sort} & \texttt{stable\_sort} \\
+\midrule
+\texttt{allreduce\_ring}, 16 & deadlock & 164,820\,ns \\
+\texttt{allreduce\_ring}, 2,048 & deadlock & 22,492,436\,ns \\
+\texttt{allreduce\_recdoub}, 1,024 & deadlock & 109,880\,ns \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vfill
+\highlight{Receives posted out of order match the wrong round, and the ring stops. We first took these workloads for broken.}
+\end{frame}
+
+\begin{frame}[fragile]{Bugs 5--6: several CPUs per rank}
+\lstset{basicstyle=\ttfamily\tiny}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\textbf{5: a dependent on another CPU starts early}\par\vspace{1mm}
+\begin{lstlisting}
+a: calc 5000 cpu 0
+b: calc 100 cpu 1
+b requires a
+\end{lstlisting}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \texttt{b} starts at CPU 1's clock, still 0: it runs 0--100 while \texttt{a} runs until 5,000.
+\end{itemize}
+\thento{Reported 5,000; correct 5,100.}
+\vspace{1mm}
+\textbf{Fix:} start at the later of the own clock and the end of the prerequisite.
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{6: rendezvous frees the sender's wrong CPU}\par\vspace{1mm}
+\begin{lstlisting}
+rank 0 {                       rank 1 {
+l1: send 100000b to 1 cpu 1    l0: calc 50000 cpu 0
+l2: calc 10 cpu 1              l1: recv 100000b from 0 cpu 0
+l2 requires l1                 l1 requires l0
+}                              }
+\end{lstlisting}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item The match raises the sender's clock at the \textbf{receiver's} CPU index, 0 instead of 1.
+\end{itemize}
+\thento{\texttt{l2} runs at 1,500 instead of 50,000.}
+\vspace{1mm}
+\textbf{Fix:} queue the sender's CPU and NIC with the message.
+\end{column}
+\end{columns}
+\vfill
+\highlight{Schedgen patterns use only CPU 0 and NIC 0. Both fixes change what the model predicts, so we propose them instead of applying them.}
+\end{frame}
+
+\begin{frame}[fragile]{Bugs 7--8: silent cycles and wraparound}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{7: operations in a cycle never run}
+\begin{lstlisting}
+a: calc 100
+b: calc 100
+c: calc 5000
+a requires b
+b requires a
+\end{lstlisting}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item The final check only looks at the message queues.
+\end{itemize}
+\thento{\texttt{Host 0: 5000}, no warning. Two published ATLAHS traces contain such cycles.}
+\vspace{1mm}
+\textbf{Fix:} count finished operations, compare with the node count.
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{8: times and sizes wrap around}
+\begin{lstlisting}
+l1: send 0b to 1     # rank 0
+l1: recv 0b from 0   # rank 1
+\end{lstlisting}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Unsigned: for 0 bytes, $(\textit{size}-1)\cdot G$ wraps around to $-G$.
+\end{itemize}
+\thento{A 0-byte message arrives before a 1-byte one (5,494 vs 5,500). Schedgen writes 0-byte messages by default.}
+\vspace{1mm}
+\textbf{Fix:} charge $\max(\textit{size},1)-1$ bytes; reject clocks that overflow.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ wrap-up
+
+\begin{frame}{Conclusion}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{L{0.3\linewidth}L{0.63\linewidth}}
+\toprule
+\textbf{Goal} & \textbf{Result} \\
+\midrule
+1.\ Self-describing format & Every field described in the header; custom fields from a TOML file; legacy files still read. Records of 2--15 instead of 39 bytes. \\
+2.\ Load-time validation & Adapters reject missing or ill-fitting fields before the first node. \\
+3.\ Runtime specialization & \texttt{plan}, \texttt{jit}, \texttt{orc}: compiled decoding about 2$\times$ faster; pays off above about 8M nodes. \\
+4.\ Benchmarking & Identical results; up to 1.36$\times$ faster runs; 10$\times$ less non-reclaimable memory; conversion 6$\times$ faster than our first converter. \\
+\bottomrule
+\end{tabular}
+\vfill
+\highlight{The format became flexible, and nothing got slower. Along the way: eight bugs, three fixed, five with proposed fixes.}
+\end{frame}
+
+\begin{frame}{Outlook}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\textbf{Next}
+\begin{itemize}
+\item Repeat the study on the ETH student cluster: bare Linux, cold caches, enforced memory limits.
+\item Choose the decoder automatically from trace size and startup cost.
+\item A trace larger than main memory, for conversion and simulation.
+\item Agree on and upstream the simulator fixes (bugs 4--8).
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\textbf{GPU}
+\begin{itemize}
+\item Compare four GPU generations, including GB10 with memory shared with the CPU: the copy should decide, not the GPU's speed.
+\item Traces larger than the GPU's memory: scan window by window, as the scan to disk does.
+\item Merge the GPU passes into the converter.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Who did what}
+\footnotesize
+\setlength{\leftmargini}{1.2em}
+\newenvironment{work}{\begin{itemize}\setlength{\itemsep}{0.3mm}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}}{\end{itemize}\vspace{1mm}}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Joshua Durrant}
+\begin{work}
+\item Benchmark harness, workload generator, both studies
+\item CUDA: decoding on the GPU, conversion passes on the GPU
+\end{work}
+\textbf{Alexander Falter}
+\begin{work}
+\item OpenMP-parallel first and second pass: parallel GOAL reader, mergeable statistics, in-order writing, \texttt{-{}-threads}
+\item Lazy decoding (\texttt{-{}-lazy-decoding})
+\item Differential tests, benchmarks and a simulator audit (five upstream bugs)
+\end{work}
+\textbf{Samuel Garcin}
+\begin{work}
+\item Decode replay benchmark and decode plan (optimized interpreter)
+\item C JIT with cache, in-process JIT (LLVM ORC)
+\item Differential test against the generic decoder
+\end{work}
+\end{column}
+\begin{column}{0.50\textwidth}
+\textbf{Mykhaylo Gershman}
+\begin{work}
+\item Self-describing format and converter: bit packing (including 0-bit constant fields), custom fields
+\item Dictionary encoding and renumbering, chosen automatically (HyperLogLog)
+\item Faster conversion: parsing once into a temporary file, scanning the text on CPU threads or the GPU (Metal, CUDA), scanning to disk under \texttt{-{}-memory-limit}, large ranks split across threads
+\item Validating reader, simulator adapters, LogGOPSim restructuring, ATLAHS integration
+\item Runner architecture and registry, templated runners
+\item Test suite (GoogleTest, pytest), benchmark suite and profiler, cluster benchmarks, report
+\end{work}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\centering\vfill
+{\usebeamercolor[fg]{title}\Huge\bfseries Questions?\par}
+\vfill
+\end{frame}
+
+% ================================================================ backup
+
+\appendix
+
+\begin{frame}
+\centering\vfill
+{\usebeamercolor[fg]{title}\huge\bfseries Backup\par}
+\vspace{3mm}
+{\color{black!60}Details for questions\par}
+\vfill
+\end{frame}
+
+\begin{frame}{Backup: parsing once into a temporary file}
+\vspace{2mm}
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/temporary-file.tex}}\par}
+\vspace{3mm}
+\begin{itemize}
+\item Each thread parses whole ranks and encodes them into its own buffer; full buffers are appended to the temporary file, and a table notes where each rank landed.
+\item Later passes read the ranks from the file in place and split them into tasks.
+\item The fallback when the scan can't read the input: the parser reads all of GOAL and reports errors exactly.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: scan steps 4--6}
+\begin{columns}[c]
+\begin{column}{0.45\textwidth}
+\centering\resizebox{\linewidth}{!}{\def\withoutchunks{}\input{diagrams/scan-example-lines.tex}}
+\end{column}
+\begin{column}{0.52\textwidth}
+\small
+\begin{itemize}
+\item \textbf{Step 4:} one thread per line reads its first words and records its \textbf{kind}.
+\item \textbf{Step 5:} one thread walks the kinds in order, since a line's rank depends on the \texttt{rank} lines before it. It reads one byte per line: 13 million lines of Llama in 28\,ms.
+\item \textbf{Step 6:} one thread per operation parses its line into one column per field.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{3mm}
+{\centering\resizebox{0.85\linewidth}{!}{\input{diagrams/scan-example-index.tex}}\par}
+\end{frame}
+
+\begin{frame}[t]{Backup: worst-case memory of the converter}
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{l@{\hspace{5mm}}rr@{\hspace{7mm}}rr@{\hspace{7mm}}rr}
+\toprule
+& \multicolumn{2}{c@{\hspace{7mm}}}{\textbf{Before}} & \multicolumn{2}{c@{\hspace{7mm}}}{\textbf{New, default}} & \multicolumn{2}{c}{\textbf{New, limit 256\,MB}} \\
+\textbf{Trace} & time & memory & time & memory & time & memory \\
+\midrule
+3D stencil, $10^7$ nodes & 17.5\,s & 0.30\,GB & 2.5\,s & 1.02\,GB & 3.0\,s & 0.09\,GB \\
+3D stencil, $5\cdot 10^7$ nodes & 92.7\,s & 1.53\,GB & 16.9\,s & \textbf{0.41\,GB}\rlap{$^{*}$} & 14.8\,s & 0.19\,GB \\
+Llama 7B, 4 ranks & 12.5\,s & 0.97\,GB & 1.2\,s & 0.50\,GB & 1.6\,s & 0.19\,GB \\
+MoE 8x8B, 16 ranks & 23.7\,s & 1.41\,GB & 2.7\,s & 1.08\,GB & 3.4\,s & 0.17\,GB \\
+\bottomrule
+\end{tabular}
+\par\raggedright\vspace{4mm}
+\small
+\begin{itemize}\setlength{\itemsep}{1.5mm}
+\item \textbf{Before:} memory follows the \textbf{largest rank}, about 200\,B per node of every rank being parsed.
+\item \textbf{New, in memory:} follows the \textbf{whole trace}: 49\,B per node $+$ 27\,B per dependency.
+\item \textbf{New, above the memory limit:} scans to disk. At most 0.43\,GB on every trace we ran, for 14\% more time on average.
+\end{itemize}
+\source{$^{*}$ Above the default limit of a quarter of the RAM, so it scans to disk by itself. Peak anonymous memory, 8 threads. i9-9900K, 15.5\,GiB RAM, WSL2.}
+\end{frame}
+
+\begin{frame}[t]{Backup: workloads and scale}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\centering\textbf{Speedup vs.\ original, $10^6$ nodes}\par\vspace{1mm}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Workload} & \texttt{plan} & \shortstack[r]{\texttt{jit}\\(cached)} & \shortstack[r]{legacy\\file} & \shortstack[r]{lazy,\\\texttt{plan}} \\
+\midrule
+allreduce, rec.\ doubling & \nz{1.05} & 1.22 & 1.32 & 1.07 \\
+allreduce, ring & 1.07 & 1.20 & 1.29 & 1.06 \\
+1F1B pipeline & \nz{0.98} & 1.10 & 1.25 & \nz{0.98} \\
+3D stencil & \nz{1.04} & 1.11 & 1.23 & 1.06 \\
+data-parallel (NCCL) & \nz{0.99} & \nz{1.04} & 1.10 & \nz{0.98} \\
+MoE all-to-all & \nz{0.99} & \nz{1.03} & \nz{1.05} & \nz{1.02} \\
+alltoall & \nz{0.96} & \nz{0.98} & \nz{1.00} & \nz{0.97} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.41\textwidth}
+\centering\textbf{3D stencil, $10^7$ nodes}\par\vspace{1mm}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrr}
+\toprule
+\textbf{Ranks} & \texttt{plan} & \shortstack[r]{\texttt{jit}\\(cached)} \\
+\midrule
+8 & 0.89 & \nz{0.98} \\
+64 & \nz{1.03} & 1.10 \\
+512 & 1.07 & 1.13 \\
+4,096 & 1.12 & 1.17 \\
+32,768 & 1.11 & 1.15 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Where message matching dominates (alltoall, MoE, data-parallel), the new format is within 5\% of the original.
+\item With few ranks the new format is slower (0.89$\times$ at 8 ranks); from 512 ranks on it is 7--17\% faster.
+\end{itemize}
+\source{Grey: within 5\%. \studysource}
+\end{frame}
+
+\begin{frame}[t]{Backup: reading the trace on the GPU}
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{l@{\hspace{6mm}}rr@{\hspace{8mm}}rr@{\hspace{8mm}}rr}
+\toprule
+& \multicolumn{2}{c@{\hspace{8mm}}}{\textbf{File size}} & \multicolumn{2}{c@{\hspace{8mm}}}{\textbf{CPU, 1 thread}} & \multicolumn{2}{c}{\textbf{GPU, copy + decode}} \\
+\textbf{$10^7$ nodes} & original & new & original & new & original & new \\
+\midrule
+3D stencil, 32,768 ranks & 454\,MB & 109\,MB & \textbf{31\,ns} & 76\,ns & 51\,ms & \textbf{15\,ms} \\
+Data-parallel (NCCL) & 439\,MB & 137\,MB & \textbf{28\,ns} & 77\,ns & 51\,ms & \textbf{17\,ms} \\
+3D stencil, wide values & 464\,MB & 222\,MB & \textbf{29\,ns} & 75\,ns & 51\,ms & \textbf{25\,ms} \\
+\bottomrule
+\end{tabular}
+\par\raggedright\vspace{6mm}
+\small
+\begin{itemize}\setlength{\itemsep}{2mm}
+\item On the CPU the original records win: they need no bit unpacking (ns per node, \texttt{plan}).
+\item On the GPU, decoding takes about 0.1\,ns per node. Copying the file takes about 85\% of the time, so the smaller file is 2--3.5$\times$ faster.
+\end{itemize}
+\source{A separate benchmark, not LogGOPSim, whose event loop stays on the CPU. RTX 2080, PCIe 3.0, WSL2.}
+\end{frame}
+
+\begin{frame}[fragile]{Backup: lazy decoding, the implementation}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\begin{lstlisting}[language=C++]
+// A node finished: release its dependents.
+for (auto i : dependents) {
+  auto& c = counters_[i];  // remaining + 1
+  if (c == 0)              // first use
+    c = reader.read_dependency_count(rank, i) + 1;
+  if (--c == 1)            // none left
+    ready_.push_back(i);   // 4-byte index
+}
+
+// The simulator takes the ready nodes: decode now.
+for (auto i : ready_)
+  out.push_back(reader.read_node(rank, i));
+\end{lstlisting}
+{\scriptsize\color{black!55}From \texttt{SimulationSchedule.hpp}, simplified.\par}
+\end{column}
+\begin{column}{0.37\textwidth}
+\small
+\begin{tabular}{cl}
+\toprule
+\textbf{Stored} & \textbf{Meaning} \\
+\midrule
+0 & not read yet \\
+$k+1$ & $k$ still open \\
+1 & ready \\
+\bottomrule
+\end{tabular}
+\vspace{3mm}
+\begin{itemize}
+\item The array starts zero-filled, without touching the file.
+\item Each count is read once, when its node is first released.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Backup: fix for bug 5}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\fixhead{Original}
+\begin{lstlisting}[style=fix]
+std::vector<@-int-@> check_hosts;
+
+case OP_LOCOP:  // a calc ran
+  nexto[h][p] = elem.time+elem.size+noise;
+  check_hosts.push_back(@-h-@);
+
+// release the ready operations of each host
+for(@-int host-@ : check_hosts) ...
+  freeop->time = @-nexto[host][freeop->proc]-@;
+\end{lstlisting}
+\end{column}
+\begin{column}{0.49\textwidth}\fixhead{Suggested fix}
+\begin{lstlisting}[style=fix]
+@+struct Done { int host; btime_t end; };+@
+std::vector<@+Done+@> check_hosts;
+case OP_LOCOP:  // a calc ran
+  nexto[h][p] = elem.time+elem.size+noise;
+  check_hosts.push_back(@+{h, nexto[h][p]}+@);
+
+// release the ready operations of each host
+for(@+auto [host, end]+@ : check_hosts) ...
+  freeop->time = @+std::max(end,+@
+      @+nexto[host][freeop->proc])+@;
+\end{lstlisting}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}
+\item Each case passes on when the operation it finished ends. On one CPU nothing changes.
+\end{itemize}
+\source{\texttt{LogGOPSim.cpp:269}, \texttt{:281--288}, \texttt{:540--549}; code simplified.}
+\end{frame}
+
+\begin{frame}[fragile]{Backup: fix for bug 6}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\fixhead{Original}
+\begin{lstlisting}[style=fix]
+typedef struct {
+  btime_t starttime;
+  uint32_t size, src, tag, node_index;
+} ruqelem_t;
+
+// a receive matches a queued rendezvous msg
+auto& t = nexto[matched_elem.src]
+               [@-elem.proc-@];
+t = std::max(t, elem.time);
+\end{lstlisting}
+\end{column}
+\begin{column}{0.49\textwidth}\fixhead{Suggested fix}
+\begin{lstlisting}[style=fix]
+typedef struct {
+  btime_t starttime;
+  uint32_t size, src, tag, node_index;
+  @+uint8_t proc, nic;  // the sender's+@
+} ruqelem_t;
+// a receive matches a queued rendezvous msg
+auto& t = nexto[matched_elem.src]
+               [@+matched_elem.proc+@];
+t = std::max(t, elem.time);
+\end{lstlisting}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}
+\item The same for \texttt{nextgs} with \texttt{nic}.
+\item Still open, to decide with bug 5: an arriving message is charged to the receiver at once, before its receive is posted.
+\end{itemize}
+\source{\texttt{LogGOPSim.cpp:54--58}, \texttt{:389--390}; code simplified.}
+\end{frame}
+
+\begin{frame}[fragile]{Backup: fixes for bugs 7 and 8}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\fixhead{Bug 7: check that every operation ran}
+\begin{lstlisting}[style=fix]
+void MarkNodeAsDone(uint32_t i) {
+  @+++done_;+@
+  release_dependents(...);
+}
+// end of the run, for every host i
+@+auto& s = schedule.schedules[i];+@
+@+if(s.GetNumDone() < s.GetNumNodes()) {+@
+  @+printf("host %u: ops never ran\n", i);+@
+  @+ok=false;+@
+@+}+@
+\end{lstlisting}
+\end{column}
+\begin{column}{0.49\textwidth}\fixhead{Bug 8: no bytes for an empty message}
+\begin{lstlisting}[style=fix]
+@+auto rest = elem.size ? elem.size-1 : 0;+@
+nexto[h][p]  = elem.time+o+@+rest+@*O+noise;
+nextgs[h][n] = elem.time+g+@+rest+@*G;
+
+case OP_LOCOP:
+  @+if(elem.size > UINT64_MAX - elem.time)+@
+    @+throw std::overflow_error("clock");+@
+  nexto[h][p] = elem.time+elem.size+noise;
+\end{lstlisting}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}
+\item Each operation is marked done exactly once, so the count is exact.
+\item A calc of $2^{64}-616$ followed by 1,000 currently ends at 384.
+\end{itemize}
+\source{\texttt{SimulationSchedule.hpp:49--51}, \texttt{LogGOPSim.cpp:281}, \texttt{:309--310}, \texttt{:431--432}, \texttt{:579--600}; code simplified.}
+\end{frame}
+
+\end{document}
