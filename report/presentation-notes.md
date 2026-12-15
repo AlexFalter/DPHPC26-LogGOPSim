@@ -340,8 +340,10 @@ Two studies: slides 55–60 compare the original with the new format and lazy de
 - Walk the bars: `scan-gpu` (Mykhaylo's, in the converter) makes the scan fast, but it has to start CUDA, copy the columns back, and passes 1–3 still run on the CPU.
 - Bottom bar: the columns stay on the GPU. It computes the statistics, builds the dictionaries and dependency lists, and packs the records. CPU threads no longer matter: 1 and 8 threads give the same time.
 - Still on the CPU: finding each line's rank (step 5, serial), writing the header and the file. The bars leave out the last 50 ms (exit).
-- Biggest part now: 0.42 s to start CUDA. We expect less on bare Linux; the cluster runs will show it.
-- Limit: text and columns must fit into GPU memory, about 6·10^7 nodes in 8 GB.
+- Biggest part now: 0.42 s to start CUDA, 31–47% of the conversion. We expect less on bare Linux; the cluster runs will show it.
+- In one piece, text and columns must fit into GPU memory: about 6·10^7 nodes in 8 GB. Larger traces go through in batches of whole ranks, which works because a label only names nodes of its own rank. Columns wait in temporary files until the statistics of all batches are known.
+- Numbers for that (3D stencil, 8 GB GPU, 16 GB of RAM, 8 threads, medians of 3 runs): 8.1 GB of text in 12 s against 38 s for the scan to disk, or 24 against 42 s when the text isn't in the page cache; 16.2 GB in 58 against 95 s. The single largest rank must still fit into the GPU's memory.
+- Checks: 193 for the conversion in one piece, 300 including the batches; file and report are identical in all of them.
 
 **65. Reading the trace on the GPU: the smaller file wins.**
 - A separate benchmark: it copies a whole trace to the GPU and decodes every node. LogGOPSim doesn't use it, because its event loop needs one node at a time.
@@ -353,10 +355,12 @@ Two studies: slides 55–60 compare the original with the new format and lazy de
 ## Outlook
 
 **67. Outlook.**
-- Next: automatic decoder choice, the benchmark study on the ETH student cluster, and a trace larger than main memory (conversion scans to disk, and lazy decoding keeps the trace pages droppable, but neither is tested beyond RAM).
-- GPU: the prototype works on one machine. Open: other GPU generations, traces larger than the GPU's memory, and merging it into the converter.
+- Next: automatic decoder choice, the benchmark study on the ETH student cluster, and simulating a trace larger than main memory. Conversion is tested beyond RAM: 16.2 GB of text on a PC with 16 GB, with the scan to disk and on the GPU. For the simulation, lazy decoding keeps the trace pages droppable, but we haven't run it beyond RAM.
+- Memory limit: the converter takes a quarter of the machine's RAM by default. A cluster job often gets less than that, so the job could be killed; it should read the job's limit instead.
+- GPU: the prototype works on one machine. Open: other GPU generations, the 0.4 s to start CUDA, and merging it into the converter.
 
 **68. Who did what.** Read it briefly.
+- Joshua, in one sentence: built the benchmarking suite that all measurements come from, ran both studies, profiled the simulator, the converter and the GPU scan, and wrote the CUDA programs.
 
 **69. Questions.** Prepare for:
 - Why isn't lazy decoding the default? (It could be. It's opt-in so that default behaviour doesn't change.)
@@ -366,5 +370,6 @@ Two studies: slides 55–60 compare the original with the new format and lazy de
 - Why WSL and not bare metal for the study? (It was the machine available before today. The harness records the environment and flags runs with background load; the cluster runs repeat everything on bare Linux.)
 - Are the synthetic workloads representative? (They follow the communication patterns of real HPC and ML jobs, but they are generated. The second study adds 13 recorded ATLAHS traces, and they confirm the results.)
 - Does bug 4 (cycles) happen in practice? (Yes: two of the 13 published ATLAHS traces, MMaDA and vLLM, contain dependency cycles inside a rank, so they can't finish in any simulator. We only use them for conversion.)
-- Why isn't the GPU conversion the default? (It needs a CUDA GPU and the trace must fit into its memory. Below about 1.5M nodes, starting CUDA alone takes longer than the whole conversion on 8 CPU threads.)
+- Why isn't the GPU conversion the default? (It needs a CUDA GPU, and it is a prototype on a copy of the converter. Below about 1.5M nodes, starting CUDA alone takes longer than the whole conversion on 8 CPU threads.)
+- What is the latency sweep on the "Who did what" slide? (One simulation is recorded and replayed on the GPU for 1,024 network latencies, in 6–760 ms for 12 of 14 traces. It is exact at the recorded setting, but up to 35% off on recorded traces at 40 times that latency, because messages would then arrive in another order. Three ordinary simulations with straight lines between them are more accurate on almost every recording, so we recommend those.)
 - Why does the new format lose at 8 ranks? (Not profiled yet. The legacy file through our reader is faster at every rank count, so the cost is in decoding the packed records, not in the restructured simulator.)

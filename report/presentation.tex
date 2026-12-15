@@ -1472,9 +1472,9 @@ MoE 8x8B & 11.4 & 2.7 & \textbf{1.4} \\
 \begin{itemize}\setlength{\itemsep}{0pt}
 \item \texttt{scan-gpu} alone doesn't beat 8 threads: passes 1--3 still run on the CPU.
 \item All passes on the GPU: 1.25--2.3$\times$ faster than 8 threads, 6--10$\times$ faster than one.
-\item Byte-identical files in all 193 checks. Starting CUDA now takes 31--47\% of the time.
+\item Beyond the GPU's memory, in batches: 16\,GB of text in 58\,s (scan to disk: 95\,s).
 \end{itemize}
-\source{Prototype on a copy of the converter, not merged. RTX 2080 (PCIe 3.0), i9-9900K, WSL2; medians of 5 runs.}
+\source{Prototype, not merged; same bytes in every check. RTX 2080 (8\,GB), i9-9900K, WSL2; medians of 3--5 runs.}
 \end{frame}
 
 \begin{frame}[t]{Reading the trace on the GPU: the smaller file wins}
@@ -1524,14 +1524,15 @@ Data-parallel (NCCL) & 439\,MB & 137\,MB & \textbf{28\,ns} & 77\,ns & 51\,ms & \
 \begin{itemize}
 \item Choose the decoder automatically from trace size and startup cost.
 \item Repeat the benchmark study on the ETH student cluster.
-\item Benchmark a trace larger than main memory, for conversion and simulation.
+\item Simulate a trace larger than main memory (converting one works).
+\item Let the converter respect a cluster job's memory limit, not only the machine's RAM.
 \end{itemize}
 \end{column}
 \begin{column}{0.49\textwidth}
 \textbf{Conversion on the GPU (CUDA)}
 \begin{itemize}
 \item Compare GTX 1080 Ti, RTX 2080 Ti, RTX 5060 Ti and GB10 on the cluster: the copy should decide, not the GPU's speed.
-\item Traces larger than the GPU's memory: scan window by window, as the scan to disk does on the CPU.
+\item Hide the start of CUDA, now the largest part, behind the other work.
 \item Merge the GPU passes into the converter.
 \end{itemize}
 \end{column}
@@ -1541,7 +1542,7 @@ Data-parallel (NCCL) & 439\,MB & 137\,MB & \textbf{28\,ns} & 77\,ns & 51\,ms & \
 % ================================================================ team
 
 \begin{frame}{Who did what}
-\footnotesize
+\fontsize{7.8pt}{9.3pt}\selectfont
 \setlength{\leftmargini}{1.2em}
 % Tight lists, so that four people fit on one slide.
 \newenvironment{work}{\begin{itemize}\setlength{\itemsep}{0.3mm}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}}{\end{itemize}\vspace{1mm}}
@@ -1549,20 +1550,17 @@ Data-parallel (NCCL) & 439\,MB & 137\,MB & \textbf{28\,ns} & 77\,ns & 51\,ms & \
 \begin{column}{0.48\textwidth}
 \textbf{Joshua Durrant}
 \begin{work}
-\item Benchmark harness, workload generator, both studies
-\item CUDA: decoding on the GPU, conversion passes on the GPU
+\item Benchmarking suite: builds every branch, generates the traces (7 workloads), checks the results, measures, plots; cluster jobs
+\item Both studies: run time, memory and decoders of every branch; both converters on ATLAHS recordings, worst-case memory, comparison with Chakra
+\item Profiling: simulator, conversion, scan on the GPU
+\item CUDA: decoder compiled for each file, every conversion pass, traces larger than the GPU's memory, latency sweep
+\item Test programs for LogGOPSim's timing bugs
 \end{work}
 \textbf{Alexander Falter}
 \begin{work}
 \item OpenMP-parallel first and second pass: parallel GOAL reader, mergeable statistics, in-order writing, \texttt{-{}-threads}
 \item Lazy decoding (\texttt{-{}-lazy-decoding})
 \item Differential tests, benchmarks and a simulator audit (five upstream bugs)
-\end{work}
-\textbf{Samuel Garcin}
-\begin{work}
-\item Decode replay benchmark and decode plan (optimized interpreter)
-\item C JIT with cache, in-process JIT (LLVM ORC)
-\item Differential test against the generic decoder
 \end{work}
 \end{column}
 \begin{column}{0.50\textwidth}
@@ -1574,6 +1572,12 @@ Data-parallel (NCCL) & 439\,MB & 137\,MB & \textbf{28\,ns} & 77\,ns & 51\,ms & \
 \item Validating reader, simulator adapters, LogGOPSim restructuring, ATLAHS integration
 \item Runner architecture and registry, templated runners
 \item Test suite (GoogleTest, pytest), benchmark suite and profiler, cluster benchmarks, report
+\end{work}
+\textbf{Samuel Garcin}
+\begin{work}
+\item Decode replay benchmark and decode plan (optimized interpreter)
+\item C JIT with cache, in-process JIT (LLVM ORC)
+\item Differential test against the generic decoder
 \end{work}
 \end{column}
 \end{columns}
