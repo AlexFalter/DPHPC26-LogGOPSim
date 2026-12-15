@@ -208,124 +208,6 @@ Each field already gets only as many bits as it needs; an \textbf{encoding} stor
 \vfill
 \end{frame}
 
-\begin{frame}
-\vfill
-{\centering
-{\usebeamercolor[fg]{title}\large\bfseries Example\par}
-\vspace{1mm}
-{\usebeamercolor[fg]{title}\huge\bfseries ATLAHS\par}
-\vspace{3mm}
-{\color{black!60}A trace that needs fields of its own\par}}
-\vfill
-\end{frame}
-
-\begin{frame}{ATLAHS: hidden fields}
-\vspace{6mm}
-\diagram{legacy-gpu-record}
-\vspace{5mm}
-\begin{itemize}
-\item \textbf{Message identity is stuffed into the tag:} five numbers glued together as decimal digits.
-\item \textbf{Stream and GPU are stuffed into \texttt{cpu} and \texttt{nic}}, fields ATLAHS doesn't otherwise need.
-\end{itemize}
-\thento{Nothing in the file says so: htsim has to know, and a wrong guess gives wrong results without an error.}
-\end{frame}
-
-\begin{frame}{Explicit fields exposed two htsim bugs}
-\begin{columns}[T]
-\begin{column}{0.48\textwidth}
-\textbf{Different messages, same tag}\par\vspace{2mm}
-\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{\linewidth}{!}{\input{diagrams/tag-collision.tex}}}
-\vspace{2mm}
-\small
-\begin{itemize}
-\item htsim could match a receive with the wrong send, silently.
-\item \textbf{Fix:} compare the five fields separately.
-\end{itemize}
-\end{column}
-\begin{column}{0.48\textwidth}
-\textbf{Messages went to the wrong GPU}\par\vspace{2mm}
-\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{!}{0.36\textheight}{\input{diagrams/gpu-routing.tex}}}
-\vspace{2mm}
-\small
-\begin{itemize}
-\item Upstream used the sender's GPU at both ends: GPU 0 $\to$ GPU 2 arrived at GPU 0.
-\item \textbf{Fix:} send from \texttt{gpu\_id} to the new \texttt{peer\_gpu\_id}.
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Standard and custom fields (example: ATLAHS)}
-\begin{columns}[T]
-\begin{column}{0.44\textwidth}
-\begin{lstlisting}
-# txt2bin.toml
-[[custom]]
-name = "gpu_id"
-type = "unsigned"
-
-[[custom]]
-name = "sequence_id"
-type = "unsigned"
-encoding = "auto-renumber"
-# ... six more
-\end{lstlisting}
-\end{column}
-\begin{column}{0.54\textwidth}
-\begin{itemize}
-\item \textbf{Custom fields} are declared in the configuration file, each with an optional encoding.
-\item From then on they're treated exactly like standard fields.
-\item The five message-identity fields are only compared, so they can be \textbf{renumbered}.
-\end{itemize}
-\end{column}
-\end{columns}
-\vspace{5mm}
-\begin{lstlisting}
-before: l2: send 1024b to 1 tag 3050012001 cpu 0 nic 2
-after:  l2: send 1024b to 1 tag 0 cpu 0 nic 0 stream_id 0 gpu_id 2 peer_gpu_id 2
-            chunk_id 3 channel_id 5 sequence_id 12 message_kind 0 communicator_id 1
-\end{lstlisting}
-\end{frame}
-
-\begin{frame}{Backward compatibility: one reader, both formats}
-\vfill\centering\resizebox{0.9\linewidth}{!}{\input{diagrams/backward-compat.tex}}
-\vfill\par\raggedright
-\begin{itemize}
-\item Existing legacy files run unchanged: the reader detects the format by its magic number.
-\end{itemize}
-\vfill
-\end{frame}
-
-\begin{frame}{Reusable traces}
-\vfill
-{\centering\resizebox{0.95\linewidth}{!}{\begin{tikzpicture}[
-  sim/.style={box,fill=orange!20,text width=34mm,align=center},
-  adp/.style={box,fill=green!12,text width=40mm,align=center},
-  check/.style={font=\small,text=green!45!black}]
-\node[box,fill=blue!8,text width=28mm,minimum height=22mm,align=center] (trace) at (0,0)
-  {\textbf{One trace}\\[2pt]{\footnotesize header}\\{\footnotesize + records}};
-\node[adp] (la) at (6,1.3) {\textbf{LogGOPSimAdapter}\\\footnotesize checks its bindings\\against the header \textcolor{green!45!black}{\checkmark}};
-\node[adp,fill=red!12,draw=red!60!black] (aa) at (6,-1.3) {\textbf{AtlahsAdapter}\\\footnotesize no \texttt{gpu\_id} in the header\\\textcolor{red!70!black}{$\times$ throws an error}};
-\node[sim] (lgs) at (11.4,1.3) {\textbf{LogGOPSim}\\\footnotesize reads its 6 fields};
-\node[sim,fill=black!5,draw=black!35,text=black!45] (atl) at (11.4,-1.3) {\textbf{ATLAHS htsim}\\\footnotesize does not start};
-\draw[arrow] (trace.east) -- (la.west);
-\draw[arrow] (trace.east) -- (aa.west);
-\draw[arrow] (la) -- (lgs);
-\draw[arrow,dashed,red!60!black] (aa) -- (atl);
-\end{tikzpicture}}\par}
-\vfill
-\begin{itemize}
-\item One trace can be read by several simulators, even at the same time.
-\item Each simulator's adapter checks its bindings against the header when it is created. A missing or ill-fitting field is an error before the first node.
-\item Each simulator reads only the fields it needs.
-\end{itemize}
-\vfill
-\end{frame}
-
-\begin{frame}{One reader for every simulator}
-\vfill\centering\resizebox{!}{0.75\textheight}{\input{diagrams/schema-agreement.tex}}
-\vfill
-\end{frame}
 
 \begin{frame}{Flexibility has a cost at read time}
 \centering
@@ -922,7 +804,7 @@ GB10 & 20 (Arm) & shared memory & no copy at all \\
 \toprule
 & \textbf{What goes wrong} & \textbf{Effect} & \textbf{Status} \\
 \midrule
-\multicolumn{4}{l}{\textit{htsim (ATLAHS), exposed by explicit fields (shown in part 1)}} \\
+\multicolumn{4}{l}{\textit{htsim (ATLAHS), exposed by explicit fields}} \\
 1 & five IDs glued into one tag collide & receive matched to the wrong send & \textcolor{green!40!black}{fixed} \\
 2 & sender's GPU used at both ends & message reaches the wrong GPU & \textcolor{green!40!black}{fixed} \\
 \midrule
