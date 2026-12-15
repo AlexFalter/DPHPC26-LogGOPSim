@@ -1,6 +1,6 @@
 # Presenter notes: `final-presentation.tex`
 
-The whole project in **30 minutes**: slides 1–59. Slides 60–66 are backup for questions. Slide numbers match `final-presentation.pdf`.
+The whole project in **30 minutes**: slides 1–58. Slide numbers match `final-presentation.pdf`.
 
 **The common thread:** LogGOPSim's trace format was closed and wasteful. We made it describe itself, then made sure nothing got slower: converting, reading and simulating. Along the way, explicit fields, our tests and an audit turned up eight bugs.
 
@@ -15,9 +15,9 @@ The whole project in **30 minutes**: slides 1–59. Slides 60–66 are backup fo
 | Benchmarks | 30–36 | 3:40 | 17:25 | Joshua |
 | GPU experiments | 37–41 | 2:35 | 20:00 | Joshua |
 | Bug reports | 42–55 | 6:20 | 26:20 | Alexander |
-| Conclusion, outlook, team | 56–59 | 1:05 | 27:25 | anyone |
+| Conclusion, outlook | 56–58 | 0:55 | 27:15 | anyone |
 
-About 2:35 of buffer. The pace is brisk: about 30 s per slide. The speaker column follows "Who did what" (slide 58); change it as you like.
+About 2:45 of buffer. The pace is brisk: about 30 s per slide. The speaker column follows who worked on what; change it as you like.
 
 **If you run long**, skip in this order:
 1. Slides 18 and 20 (steps 4 and 6): say "one thread per line classifies it; one thread per operation reads it into the columns" on slide 19. Saves 20 s.
@@ -158,17 +158,17 @@ Numbers are in ns of simulated time unless said otherwise. Default LogGOPS param
 **29. Lazy decoding: never write the trace (0:35).** *(Alexander)*
 - Before: counters are decremented inside the private mapping, so every page written gets copied.
 - Lazy: counters in a 4 B-per-node array, ready nodes as indices, each node decoded once when it runs. "Remaining + 1" makes 0 mean "not read yet", so no startup pass.
-- Opt-in, both formats, identical event log. The new campaign didn't measure it; the earlier study (November, backup slide 65) found 10× less non-reclaimable memory at 10^8 nodes.
+- Opt-in, both formats, identical event log. The new campaign didn't measure it; the earlier study (November) found 10× less non-reclaimable memory at 10^8 nodes.
 
 ## Part 3: Benchmarks (3:40) *(Joshua)*
 
-All numbers in this part come from the campaign of 13 Dec 2026 (branch `cuda-experiments`, `bench/results/dsc/`). It replaces the November study, which is only in the backup.
+All numbers in this part come from the campaign of 13 Dec 2026 (branch `cuda-experiments`, `bench/results/dsc/`). It replaces the November study.
 
 **30. Part 3 title (0:10).**
 
 **31. How we measured (0:35).**
 - Three builds from git with identical flags: upstream (76451de), main (our master: new format, all decoders, restructured simulator) and the converter branch (`feature/disk-scan-conversion`: scan, dictionaries).
-- 29 traces: 16 generated, each varying one property (Timo's note: why each trace, backup slide 61), and 13 recorded by ATLAHS. Five ATLAHS AI traces carry 64-bit tags, which upstream truncates silently and our converters reject; we renumber them, keeping the order, which leaves matching unchanged.
+- 29 traces: 16 generated, each varying one property (Timo asked why each: size, rank count, rank skew between ranks, field entropy, dependency structure), and 13 recorded by ATLAHS. Five ATLAHS AI traces carry 64-bit tags, which upstream truncates silently and our converters reject; we renumber them, keeping the order, which leaves matching unchanged.
 - Method after Hoefler & Belli: 5–20 runs until the CI of the median is within ±5% (large traces are capped at 3–8 runs, so their CIs are wider), pinned processes, runs under load dropped.
 - Correctness first: 156 of 156 (trace, configuration) pairs simulate exactly like upstream, including the per-operation timeline on traces up to 10^6 operations. Every reading mode writes byte-identical files.
 
@@ -182,7 +182,7 @@ All numbers in this part come from the campaign of 13 Dec 2026 (branch `cuda-exp
 
 **33. Memory: the converter and the simulator (0:40).**
 - Left plot, converter: parsing per rank (blue, yellow) grows with threads × largest rank. The scan (red) grows with the whole trace, 49 B per operation + 27 B per dependency, up to a quarter of the RAM; at 5·10^7 operations it switches to the disk scan by itself and drops to 0.41 GB. On every trace, the disk scan stayed at or below 0.43 GB, at 14% more time.
-- Worst cases (Timo's question): parsing per rank, few huge ranks (vLLM: 542 MB for 2.3M operations; a single rank of 10^8 operations would need about 25 GB). The scan in memory, a trace just below the limit. The disk scan, one huge rank, whose labels stay in memory. Table: backup slide 62.
+- Worst cases (Timo's question): parsing per rank, few huge ranks (vLLM: 542 MB for 2.3M operations; a single rank of 10^8 operations would need about 25 GB). The scan in memory, a trace just below the limit. The disk scan, one huge rank, whose labels stay in memory. If asked: Llama needs 0.97 GB when parsing per rank, 0.50 GB with the scan in memory and 0.19 GB with a 256 MB limit.
 - Right plot, simulator: memory follows the file. 39 B per operation upstream, 10 for main, 7 for the branch: 2.9× and 3.9× less (geometric mean over 16 traces). Extrapolated to 10^9 operations: 39 GB upstream, 7–8 GB for the branch.
 
 **34. Conversion: the scan is 6× faster (0:40).**
@@ -208,7 +208,7 @@ Prototypes on branch `cuda-experiments`, all on one RTX 2080 (PCIe 3.0) under WS
 **38. Decoding a whole trace on the GPU (0:40).**
 - `gpu_decode_bench` decodes every record, one GPU thread each. Like our `jit`, it generates its kernel from the header, here with NVRTC: 22 ms to compile, 2 ms from the cache.
 - Table: the kernel takes 7.7 ms for 10^8 records; copying the 1.6 GB file in takes 171 ms. One CPU core needs 5.6–9 s.
-- The point: on the GPU, bytes are the bottleneck. The compact file is scanned 2–3.5× faster than the legacy file, although on the CPU the legacy record decodes 2.6× faster (backup slide 63). The format's small records pay off once decoding isn't instruction-bound.
+- The point: on the GPU, bytes are the bottleneck. The compact file is scanned 2–3.5× faster than the legacy file, although on the CPU the legacy record decodes 2.6× faster. The format's small records pay off once decoding isn't instruction-bound.
 - Starting CUDA costs 0.44 s, so a full scan only pays from about 6 million records. LogGOPSim's event loop needs one node at a time, so the simulator stays on the CPU; the GPU fits whole-trace passes like validation and statistics.
 
 **39. Where the GPU scan spends its time (0:40).**
@@ -291,26 +291,20 @@ The next ten slides are the audit's five bugs, each with its fix. About 35 s per
 
 **55. Fix 8 (0:20).** `rest = max(size, 1) − 1` at the four places that charge bytes (`:309–310`, `:431–432`). Reject a calc whose end doesn't fit: a trace that large is a mistake, so an error is better than a result.
 
-## Wrap-up (1:05)
+## Wrap-up (0:55)
 
 **56. Conclusion (0:35).** One sentence per goal, then the highlight.
 
 **57. Outlook (0:20).** Cluster runs are scripted and waiting. `auto` encoding should compare padded record sizes: on the 5·10^7 stencil it chose dictionaries that saved 2 bits but not a byte, adding 4.1 MB of header. Upstream the simulator fixes once agreed.
 
-**58. Who did what (0:10).** Point at it.
-
-**59. Questions.** Likely questions:
+**58. Questions.** Likely questions:
 - *Why is the new format slower than upstream with the interpreter on AI traces?* Unpacking bits costs instructions; the legacy record is a plain copy. The JIT recovers it (1.08× overall).
-- *Which decoder should be the default?* Short runs `plan` or a cached `jit`; long runs `jit`. The earlier study measured the JIT's break-even at 8 million nodes with an empty cache (backup slide 66).
+- *Which decoder should be the default?* Short runs `plan` or a cached `jit`; long runs `jit`. The earlier study measured the JIT's break-even at 8 million nodes with an empty cache.
 - *Do the bugs change your benchmark numbers?* No: every build runs the same event loop, so the comparisons hold. The absolute simulated times of multi-CPU AI traces are affected (bugs 5 and 6).
 - *Why not just fix bugs 5–8?* 7 and 8 are small and local; 5 and 6 change the model's predictions, which the team and ideally the original authors should agree on. Only fix 4 has been run.
 - *Why WSL and not bare metal?* It was the machine we had; the cluster jobs repeat everything on bare Linux.
 - *Why isn't the GPU conversion the default?* It needs a CUDA GPU, the trace must fit into its memory, and below about 1.5 million operations starting CUDA alone takes longer than converting on 8 CPU threads.
 - *Why isn't lazy decoding the default?* It could be; it's opt-in so the default doesn't change.
-
-## Backup (slides 60–66)
-
-60 title · 61 why these traces · 62 worst-case converter memory · 63 reading the trace on the GPU · 64 lazy decoding code · 65 earlier study: lazy decoding memory · 66 earlier study: JIT break-even.
 
 ## Sources
 
