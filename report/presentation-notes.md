@@ -1,6 +1,6 @@
 # Presenter notes: `presentation.tex`
 
-One block per slide; slide numbers match the PDF. Aim for about 23 minutes: about 1 minute per content slide, 10 seconds per step title slide. If time runs short, skip slide 11 (htsim bugs) first; slide 10 already mentions them.
+One block per slide; slide numbers match the PDF. Aim for about 1 minute per content slide, 10 seconds per step title slide. If time runs short, skip slide 11 (htsim bugs) first; slide 10 already mentions them.
 
 The thread through the talk: **Step 1 fixes the format; steps 2–4 make sure it costs nothing.** On each step title slide, point at the highlighted box in the pipeline before going into detail.
 
@@ -273,60 +273,98 @@ Times are in ns with the default parameters: L = 2,500, o = 1,500, g = 1,000, G 
 
 ## Benchmarking study (Joshua)
 
-Slide numbers in this section and below match the PDF (slide 30 is the "Benchmarking study" title). About 6–7 minutes in total. If time is short, skip 35 (workloads) and 36 (conversion) and only mention the summary cards on 37.
+Slide numbers in this section and below match the PDF (slide 54 is the "Benchmarking study" title). About 10–11 minutes in total. If time is short, skip 59 (workloads), 60 (first conversion result) and 65 (reading on the GPU), and go from 64 to the summary cards on 66.
 
-**30. Title slide.** Every branch measured on one harness, against the unmodified original.
+Two studies: slides 55–60 compare the original with the new format and lazy decoding; slides 61–65 compare the new converter (step 3) with the one before it, and look at the GPU.
 
-**31. How we measured.**
+**54. Title slide.** Every branch measured on one harness, against the unmodified original.
+
+**55. How we measured.**
 - Five builds straight from their branches: the original (last upstream commit), master with the new format and all decoders, the lazy-decoding branch and the parallel-conversion branch. Same compiler and flags; the harness checks that the flags are identical.
 - Seven generated workloads that look like real HPC and ML traffic. Sizes go up to 10^8 nodes (a 4.6 GB legacy file).
 - Method follows Hoefler & Belli (SC'15): report medians with confidence intervals, repeat until the 95% CI is within ±5%, interleave configurations randomly so drift hits all of them equally.
 - Every configuration is first checked against the original: same simulated times and the same per-operation timeline (`-V`). No speedup is counted for a wrong result.
 
-**32. 10^8 nodes: up to 1.36× faster.**
+**56. 10^8 nodes: up to 1.36× faster.**
 - Read the table top to bottom: new format with the interpreter barely differs from the original; the compiled decoders give about 10%.
 - The big jumps come from the restructured reader on the legacy file (1.22×) and lazy decoding (1.36×), not from the format.
 - Grey numbers are within 5%. Why 5%: the same source built with and without our timing hooks differs by 5% with non-overlapping CIs. That is code layout (Mytkowicz et al., ASPLOS'09), so we don't claim gaps that small. Switching the timing on and off in the same binary changes only 0.2–0.7%.
 - The jit with an empty cache is as fast as the cached one here: the 241 ms compile is 0.5% of a 48 s run.
 
-**33. Lazy decoding: memory.**
+**57. Lazy decoding: memory.**
 - "Non-reclaimable" means anonymous memory: the kernel can't drop it, only swap it. Clean file pages can simply be dropped and re-read.
 - The original decrements counters inside the private mapping, so every touched page of the 4.6 GB file becomes a private copy: 3.7 GB. The new format copies less because the file is 3× smaller. Lazy never writes the file; what remains is the counter array (4 B per node = 0.4 GB).
 - Right table: 8 simulations of the same trace at once. The file pages are shared, so lazy needs 0.31 GB in total against 3 GB for the original, and it has the highest throughput.
 - If asked why lazy's total RSS (1.9 GB) is higher than the new format's (1.5 GB): RSS also counts the clean, shared file pages, and lazy keeps the counters separately instead of inside the file pages.
 - `--save-mem` gets the original to zero anonymous memory, but it writes into the trace (the file can't be reused) and takes 950k major page faults.
 
-**34. When does compiling the decoder pay off?**
-- Right table: decoding alone. The jit is 1.7× faster than the interpreter, but still slower than reading legacy records (57 vs 41 ns). These numbers include both dependency lists and a trace far larger than the cache, so they are higher than the 12–18 ns on the JIT slide (22).
+**58. When does compiling the decoder pay off?**
+- Right table: decoding alone. The jit is 1.7× faster than the interpreter, but still slower than reading legacy records (57 vs 41 ns). These numbers include both dependency lists and a trace far larger than the cache, so they are higher than the 12–18 ns on the JIT slide (21).
 - The compile with an empty cache costs 241 ms. Divide by the per-node saving over the interpreter: the jit pays off after 6.4M nodes (7.8M in dependency order).
 - The left plot measures it end to end: the jit with an empty cache overtakes the interpreter at 8.0M nodes. Model and measurement agree.
 - Practical rule: small traces use `plan` (or a cached jit); large ones the jit.
 
-**35. Workloads and scale.**
+**59. Workloads and scale.**
 - Left: the gains depend on how much time goes into decoding. Allreduce and pipeline gain 10–22% with the jit; where message matching dominates (alltoall, MoE, data-parallel), everything is within noise.
 - Right: with 8 ranks the new format is 11% slower with the interpreter; from 512 ranks on it is 7–17% faster. We haven't profiled the cause of the 8-rank case yet.
 
-**36. Conversion is now the slowest step.**
+**60. First result: conversion had become the slowest step.**
 - Complete `txt2bin` runs (both passes) on a 1.35 GB GOAL file.
 - One thread: the new format takes 2.5× as long as the original (two passes plus packing).
-- 16 threads: legacy output is 3.3× faster than the original, but the new format only gains 1.65× because pass 2 is still sequential (Amdahl). Hence the outlook item: parallelise pass 2.
+- 16 threads: legacy output is 3.3× faster than the original, but the new format only gains 1.65× because pass 2 is still sequential (Amdahl). This was the state before step 3; the next slides measure what step 3 changed.
 - The parallel branch maps the whole input: 0.8–1.3 GB peak memory instead of 45 MB.
 
-**37. What the study shows.** Read the four cards. Next: the same harness on the ETH student cluster (bare Linux, aarch64 GB10 and x86), where we can evict the page cache and enforce memory limits. Under WSL the memory-limit runs completed even with a limit below the original's footprint, so the limit evidently wasn't enforced; we don't report them.
+**61. The new converter is 6× faster.**
+- Before = master, which parses one rank per thread in both passes. New = the scan from step 3, the converter's default now.
+- Read the chart from the top: vLLM has 2 ranks, so before, only 2 of 8 threads had work. The scan doesn't care about ranks: 11.9× faster. With 64 ranks (stencil) it is still 7.2×.
+- The table covers 20 traces, 13 of them recorded by ATLAHS (Llama, Grok, MoE, vLLM, MILC, LULESH, ICON, …). Smallest gain: 1.9× on a trace of 17,000 nodes that takes 20 ms anyway.
+- Not only the scan helps: parsing once into a temporary file is already 3.1× faster than before.
+- Checked: all ways of reading write the same bytes, and simulations match the original on 27 traces, up to 1M nodes including the per-operation timeline.
+
+**62. Worst-case memory of the converter.**
+- This was Timo's question: which dimension makes memory grow? We varied one at a time: nodes, ranks, dependencies, value ranges, custom fields, rank sizes.
+- Before: only the largest ranks matter. With 32,768 small ranks it needs 1 MB, with 2 large ones 0.5 GB for 2.3M nodes.
+- New, in memory: only the total size matters, plus 8 B per node for every custom field.
+- The default limit is a quarter of the RAM. The 5·10^7 trace crosses it here, so the default already scans to disk and needs less memory than before.
+- If asked why the 256 MB limit is faster there (14.8 vs 16.9 s): with less memory the converter drops two dictionaries of 781,000 values each. They saved nothing, because the record is padded to whole bytes anyway.
+- What stays unbounded when scanning to disk: the labels of the rank being read, so one huge rank still costs memory.
+
+**63. The same recording in other trace formats.**
+- Same Llama 7B run, published by ATLAHS as both Chakra and GOAL. We measured one GPU's Chakra file (290,224 nodes) and multiplied by 16.
+- Say it fairly: the two store different things. Chakra keeps "allreduce" as one node with all PyTorch metadata; GOAL holds the sends and receives NCCL used. Each is right for its simulator.
+- The fair size comparison is the last bullet: our converter writes the same GOAL schedule as Chakra, with only what GOAL holds. It also can't express GOAL's start-to-start dependencies (`irequires`).
+- After xz all formats are similar (0.2–4.3 B per node). Our advantage is that node i can be read directly, without unpacking the file first.
+
+**64. Every conversion pass on the GPU.**
+- Timo asked whether the file can be created on the GPU. Yes, completely, and with the same bytes.
+- Walk the bars: `scan-gpu` (Mykhaylo's, in the converter) makes the scan fast, but it has to start CUDA, copy the columns back, and passes 1–3 still run on the CPU.
+- Bottom bar: the columns stay on the GPU. It computes the statistics, builds the dictionaries and dependency lists, and packs the records. CPU threads no longer matter: 1 and 8 threads give the same time.
+- Still on the CPU: finding each line's rank (step 5, serial), writing the header and the file. The bars leave out the last 50 ms (exit).
+- Biggest part now: 0.42 s to start CUDA. We expect less on bare Linux; the cluster runs will show it.
+- Limit: text and columns must fit into GPU memory, about 6·10^7 nodes in 8 GB.
+
+**65. Reading the trace on the GPU: the smaller file wins.**
+- A separate benchmark: it copies a whole trace to the GPU and decodes every node. LogGOPSim doesn't use it, because its event loop needs one node at a time.
+- The point is the swap between the columns: the CPU is limited by instructions, so the fixed 39-byte record wins; the GPU is limited by the copy over PCIe, so the packed record wins.
+- Shows that a second reader can use the header: the GPU code generates its decoder from it, without knowing LogGOPSim.
+
+**66. What the study shows.** Read the four cards. Next: the same measurements on the ETH student cluster (bare Linux, x86 and aarch64 GB10), where we can evict the page cache and enforce memory limits. Prediction to state: the copy decides, so the RTX 5060 Ti (8 PCIe lanes) could lose to older cards with 16 lanes, and the GB10, which shares memory with its CPU, should gain most. Under WSL the memory-limit runs completed even with a limit below the original's footprint, so the limit evidently wasn't enforced; we don't report them.
 
 ## Outlook
 
-**38. Outlook.**
-- Next: parallelise pass 2, dictionary encoding, automatic decoder choice, the benchmark study on the ETH student cluster, and a trace larger than main memory (conversion maps the input, and lazy decoding keeps the trace pages droppable, but neither is tested beyond RAM).
-- GPU: conversion is embarrassingly parallel (independent ranks and nodes, min/max reductions, per-node packing). A CUDA kernel could use thousands of threads and the GPU's memory bandwidth. Exploratory, no numbers yet.
+**67. Outlook.**
+- Next: automatic decoder choice, the benchmark study on the ETH student cluster, and a trace larger than main memory (conversion scans to disk, and lazy decoding keeps the trace pages droppable, but neither is tested beyond RAM).
+- GPU: the prototype works on one machine. Open: other GPU generations, traces larger than the GPU's memory, and merging it into the converter.
 
-**39. Who did what.** Read it briefly.
+**68. Who did what.** Read it briefly.
 
-**40. Questions.** Prepare for:
+**69. Questions.** Prepare for:
 - Why isn't lazy decoding the default? (It could be. It's opt-in so that default behaviour doesn't change.)
 - Which decoder should be the default? (Short runs: interpreter or templated; long runs: `jit` or `orc`.)
 - What if the counter array doesn't fit? (4 B/node. A trace that large is already tens of GB on disk. It fails at startup, not mid-run: `bad_alloc`, or the OOM killer on Linux.)
 - Why not keep all ranks in memory instead of parsing twice? (Large schedules don't fit. A temporary binary file is a prototyped alternative.)
 - Why WSL and not bare metal for the study? (It was the machine available before today. The harness records the environment and flags runs with background load; the cluster runs repeat everything on bare Linux.)
-- Are the synthetic workloads representative? (They follow the communication patterns of real HPC and ML jobs, but they are generated. Recorded traces, such as the ATLAHS Llama run, are next.)
+- Are the synthetic workloads representative? (They follow the communication patterns of real HPC and ML jobs, but they are generated. The second study adds 13 recorded ATLAHS traces, and they confirm the results.)
+- Does bug 4 (cycles) happen in practice? (Yes: two of the 13 published ATLAHS traces, MMaDA and vLLM, contain dependency cycles inside a rank, so they can't finish in any simulator. We only use them for conversion.)
+- Why isn't the GPU conversion the default? (It needs a CUDA GPU and the trace must fit into its memory. Below about 1.5M nodes, starting CUDA alone takes longer than the whole conversion on 8 CPU threads.)
 - Why does the new format lose at 8 ranks? (Not profiled yet. The legacy file through our reader is faster at every rank count, so the cost is in decoding the packed records, not in the restructured simulator.)

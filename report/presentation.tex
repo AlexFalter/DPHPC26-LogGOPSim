@@ -1299,7 +1299,7 @@ alltoall & \nz{0.96} & \nz{0.98} & \nz{1.00} & \nz{0.97} \\
 \source{Grey: within 5\%. \studysource}
 \end{frame}
 
-\begin{frame}[t]{Conversion is now the slowest step}
+\begin{frame}[t]{First result: conversion had become the slowest step}
 \centering\textbf{\texttt{txt2bin}, $10^7$ nodes (1.35\,GB of GOAL text), seconds}\par\vspace{2mm}
 \footnotesize
 \begin{tabular}{lrrrrr}
@@ -1318,8 +1318,186 @@ Parallel branch, new format & 30.4 & 23.5 & 19.7 & 18.6 & 18.4 \\
 \item With 16 threads the legacy file is written 3.3$\times$ faster than by the original, but the new format only gains 1.65$\times$: pass 2 is still sequential.
 \item The parallel branch maps the whole text: 0.8--1.3\,GB peak memory instead of 45\,MB.
 \end{itemize}
-\highlight{Parallelising pass 2 is the next target: it now bounds the new format's conversion time.}
+\highlight{This is what step 3 set out to fix. The next slides measure the new converter against this one.}
 \source{Median of 10--15 runs. \studysource}
+\end{frame}
+
+% ---------------------------------------------------------------- the new converter (step 3) against main
+% Legend entries as small squares instead of pgfplots' bar symbols.
+\pgfplotsset{swatch legend/.style={legend image code/.code={\fill[##1,draw=none] (0,-0.7mm) rectangle (2.6mm,0.9mm);}}}
+
+\begin{frame}[t]{The new converter is 6$\times$ faster}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\centering\textbf{\texttt{txt2bin} to the new format, 8 threads}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.83\linewidth,height=44mm,bar width=2mm,xmin=0,xmax=28,
+  ytick={1,2,3,4,5},yticklabels={{3D stencil, 64 ranks},{MILC, 32 ranks},{MoE 8x8B, 16 ranks},{Llama 7B, 4 ranks},{vLLM, 2 ranks}},
+  ymin=0.5,ymax=5.5,xlabel={seconds},axis lines*=left,xmajorgrids,grid style={black!10},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},
+  nodes near coords,nodes near coords style={font=\scriptsize,anchor=west,xshift=1pt},point meta=explicit symbolic,
+  legend style={at={(0.4,1.02)},anchor=south,draw=none,font=\scriptsize,legend columns=2,/tikz/every even column/.append style={column sep=2mm}},
+  swatch legend,reverse legend]
+\addplot[fill=navy,draw=none,bar shift=-1.4mm] coordinates
+  {(2.49,1)[2.5] (2.34,2)[2.3] (2.56,3)[2.6] (1.29,4)[1.3] (0.56,5)[0.6]};
+\addplot[fill=black!25,draw=none,bar shift=1.4mm] coordinates
+  {(17.8,1)[17.8] (17.1,2)[17.1] (23.9,3)[23.9] (12.7,4)[12.7] (6.7,5)[6.7]};
+\legend{new: scan the text,before: parse per rank}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.42\textwidth}
+\centering\textbf{All 20 traces, new vs.\ before}\par\vspace{2mm}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lr}
+\toprule
+Conversion, 1 thread & 2.5$\times$ faster \\
+Conversion, 8 threads & \textbf{6.1$\times$ faster} \\
+\quad smallest / largest gain & 1.9 / 11.9$\times$ \\
+\midrule
+Scaling, 1 to 8 threads & 1.5 $\to$ 3.5$\times$ \\
+\midrule
+File size & 0.78$\times$ \\
+Simulation time & unchanged \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Before, few ranks meant few busy threads. The scan splits the text instead, so traces with few large ranks gain most.
+\item Dictionaries make the files 22\% smaller; simulating them takes the same time.
+\end{itemize}
+\source{13 recorded ATLAHS traces, 7 generated; geometric means (size: 29 traces, simulation: 19). i9-9900K, WSL2.}
+\end{frame}
+
+\begin{frame}[t]{Worst-case memory of the converter}
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{l@{\hspace{5mm}}rr@{\hspace{7mm}}rr@{\hspace{7mm}}rr}
+\toprule
+& \multicolumn{2}{c@{\hspace{7mm}}}{\textbf{Before}} & \multicolumn{2}{c@{\hspace{7mm}}}{\textbf{New, default}} & \multicolumn{2}{c}{\textbf{New, limit 256\,MB}} \\
+\textbf{Trace} & time & memory & time & memory & time & memory \\
+\midrule
+3D stencil, $10^7$ nodes & 17.5\,s & 0.30\,GB & 2.5\,s & 1.02\,GB & 3.0\,s & 0.09\,GB \\
+3D stencil, $5\cdot 10^7$ nodes & 92.7\,s & 1.53\,GB & 16.9\,s & \textbf{0.41\,GB}\rlap{$^{*}$} & 14.8\,s & 0.19\,GB \\
+Llama 7B, 4 ranks & 12.5\,s & 0.97\,GB & 1.2\,s & 0.50\,GB & 1.6\,s & 0.19\,GB \\
+MoE 8x8B, 16 ranks & 23.7\,s & 1.41\,GB & 2.7\,s & 1.08\,GB & 3.4\,s & 0.17\,GB \\
+\bottomrule
+\end{tabular}
+\par\raggedright\vspace{4mm}
+\small
+\begin{itemize}\setlength{\itemsep}{1.5mm}
+\item \textbf{Before:} memory follows the \textbf{largest rank}, about 200\,B per node of every rank being parsed. Worst case: few huge ranks. A single rank of $10^8$ nodes would need about 25\,GB (extrapolated).
+\item \textbf{New, in memory:} follows the \textbf{whole trace}: 49\,B per node $+$ 27\,B per dependency, whatever the ranks look like.
+\item \textbf{New, above the memory limit:} scans to disk. At most 0.43\,GB on every trace we ran, for 14\% more time on average.
+\end{itemize}
+\source{$^{*}$ Above the default limit of a quarter of the RAM, so it scans to disk by itself. Peak anonymous memory, 8 threads. Intel i9-9900K, 15.5\,GiB RAM, WSL2.}
+\end{frame}
+
+\begin{frame}[t]{The same recording in other trace formats}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\centering\textbf{Llama 7B training on 16 GPUs}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.80\linewidth,height=44mm,bar width=3.6mm,xmin=0,xmax=2900,xtick={0,1000,2000},
+  ytick={1,2,3,4,5},yticklabels={{New format, dictionaries},{New format, offsets},{Original binary},{GOAL text},{Chakra}},
+  ymin=0.4,ymax=5.6,xlabel={size (MB)},axis lines*=left,xmajorgrids,grid style={black!10},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},
+  nodes near coords,nodes near coords style={font=\scriptsize,anchor=west,xshift=1pt},point meta=explicit symbolic]
+\addplot[fill=navy!75,draw=none] coordinates {(92,1)[92] (108,2)[108] (242,3)[242] (379,4)[379] (2200,5)[$\approx$ 2200]};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.40\textwidth}
+\small
+\textbf{Chakra} (MLCommons) stores something else:
+\begin{itemize}\setlength{\itemsep}{1mm}
+\item Each collective is one node; the simulator picks its algorithm. GOAL holds the messages NCCL really sent.
+\item 91\% of its bytes are tensor shapes and operator attributes, which a network simulator doesn't use.
+\end{itemize}
+\textbf{ns-3} has no trace format of its own; ATLAHS feeds it GOAL.
+\end{column}
+\end{columns}
+\vspace{1mm}
+\small
+\begin{itemize}
+\item Even the same GOAL schedule written as Chakra is 1.7--4.4$\times$ larger than our format with offsets, and node $i$ can't be read without parsing the nodes before it.
+\end{itemize}
+\source{Both traces published by ATLAHS (SC'25). Chakra: one GPU's file measured, times 16.}
+\end{frame}
+
+\begin{frame}[t]{Every conversion pass on the GPU}
+\begin{columns}[T]
+\begin{column}{0.60\textwidth}
+\centering\textbf{3D stencil, $10^7$ nodes, 8 CPU threads}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{axis}[xbar stacked,width=0.86\linewidth,height=38mm,bar width=5mm,xmin=0,xmax=3.4,
+  ytick={1,2,3},yticklabels={{all on the GPU},{\texttt{scan-gpu}},{\texttt{scan-cpu}}},ymin=0.4,ymax=3.6,
+  xlabel={seconds},axis lines*=left,xmajorgrids,grid style={black!10},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},
+  legend style={at={(0.42,1.03)},anchor=south,draw=none,font=\scriptsize,legend columns=5,/tikz/every even column/.append style={column sep=2mm}},
+  swatch legend]
+\addplot[fill=black!35,draw=white] coordinates {(0.419,1) (0.435,2) (0,3)};
+\addplot[fill=gold,draw=white] coordinates {(0.218,1) (0.466,2) (0,3)};
+\addplot[fill=navy!40,draw=white] coordinates {(0.310,1) (0.387,2) (1.121,3)};
+\addplot[fill=navy,draw=white] coordinates {(0.143,1) (1.427,2) (1.499,3)};
+\legend{start CUDA,copies,scan,passes 1--3}
+\node[font=\scriptsize,anchor=west] at (axis cs:1.15,1) {\textbf{1.15\,s}};
+\node[font=\scriptsize,anchor=west] at (axis cs:2.77,2) {2.77\,s};
+\node[font=\scriptsize,anchor=west] at (axis cs:2.63,3) {2.63\,s};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.37\textwidth}
+\centering\textbf{Whole conversion, seconds}\par\vspace{2mm}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+& \multicolumn{2}{c}{\texttt{scan-cpu}} & \\
+\textbf{Threads} & 1 & 8 & \textbf{GPU} \\
+\midrule
+Llama 7B & 5.4 & 1.2 & \textbf{0.9} \\
+MoE 8x8B & 11.4 & 2.7 & \textbf{1.4} \\
+3D stencil & 11.0 & 2.6 & \textbf{1.1} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \texttt{scan-gpu} alone doesn't beat 8 threads: passes 1--3 still run on the CPU.
+\item All passes on the GPU: 1.25--2.3$\times$ faster than 8 threads, 6--10$\times$ faster than one.
+\item Byte-identical files in all 193 checks. Starting CUDA now takes 31--47\% of the time.
+\end{itemize}
+\source{Prototype on a copy of the converter, not merged. RTX 2080 (PCIe 3.0), i9-9900K, WSL2; medians of 5 runs.}
+\end{frame}
+
+\begin{frame}[t]{Reading the trace on the GPU: the smaller file wins}
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{l@{\hspace{6mm}}rr@{\hspace{8mm}}rr@{\hspace{8mm}}rr}
+\toprule
+& \multicolumn{2}{c@{\hspace{8mm}}}{\textbf{File size}} & \multicolumn{2}{c@{\hspace{8mm}}}{\textbf{CPU, 1 thread}} & \multicolumn{2}{c}{\textbf{GPU, copy + decode}} \\
+\textbf{$10^7$ nodes} & original & new & original & new & original & new \\
+\midrule
+3D stencil, 32,768 ranks & 454\,MB & 109\,MB & \textbf{31\,ns} & 76\,ns & 51\,ms & \textbf{15\,ms} \\
+Data-parallel (NCCL) & 439\,MB & 137\,MB & \textbf{28\,ns} & 77\,ns & 51\,ms & \textbf{17\,ms} \\
+3D stencil, wide values & 464\,MB & 222\,MB & \textbf{29\,ns} & 75\,ns & 51\,ms & \textbf{25\,ms} \\
+\bottomrule
+\end{tabular}
+\par\raggedright\vspace{6mm}
+\small
+\begin{itemize}\setlength{\itemsep}{2mm}
+\item On the CPU the original records win: they need no bit unpacking (ns per node, \texttt{plan}).
+\item On the GPU, decoding takes about 0.1\,ns per node, with one GPU thread per node. Copying the file takes about 85\% of the time, so the smaller file is 2--3.5$\times$ faster.
+\item The header describes the layout, so the GPU compiles a decoder for each file, like our \texttt{jit}: 22\,ms, kernel up to 1.6$\times$ faster, but little overall because the copy dominates.
+\end{itemize}
+\source{A separate benchmark, not LogGOPSim, whose event loop stays on the CPU. Same decoded values as on the CPU in 132 of 132 checks. RTX 2080, PCIe 3.0, WSL2.}
 \end{frame}
 
 \begin{frame}{What the study shows}
@@ -1328,11 +1506,11 @@ Parallel branch, new format & 30.4 & 23.5 & 19.7 & 18.6 & 18.4 \\
 \node[card=green!12,choice] at (0,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries Identical}\\[2mm]\small results to the original on every trace and configuration};
 \node[card=blue!8,choice] at (36mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 10$\times$}\\[2mm]\small less non-reclaimable memory with lazy decoding};
 \node[card=orange!15,choice] at (72mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 1.36$\times$}\\[2mm]\small faster complete runs at best ($10^8$ nodes)};
-\node[card=red!10,choice] at (108mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 2.5$\times$}\\[2mm]\small slower conversion to the new format};
+\node[card=gold!25,choice] at (108mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 6$\times$}\\[2mm]\small faster conversion with the scan, up to 2.3$\times$ more on a GPU};
 \end{tikzpicture}
 \vfill
 \par\raggedright
-\highlight{Next: the same harness on the ETH student cluster (bare Linux, aarch64 and x86), with cold page caches and enforced memory limits, which WSL can't provide.}
+\highlight{Next: the same measurements on the ETH student cluster: bare Linux instead of WSL, and four GPU generations, including one that shares its memory with the CPU (GB10).}
 \end{frame}
 
 % ================================================================ outlook
@@ -1344,8 +1522,6 @@ Parallel branch, new format & 30.4 & 23.5 & 19.7 & 18.6 & 18.4 \\
 \begin{column}{0.47\textwidth}
 \textbf{Next optimisations}
 \begin{itemize}
-\item Parallelise pass 2 and the legacy writer.
-\item Dictionary encoding for few, far-apart values.
 \item Choose the decoder automatically from trace size and startup cost.
 \item Repeat the benchmark study on the ETH student cluster.
 \item Benchmark a trace larger than main memory, for conversion and simulation.
@@ -1354,9 +1530,9 @@ Parallel branch, new format & 30.4 & 23.5 & 19.7 & 18.6 & 18.4 \\
 \begin{column}{0.49\textwidth}
 \textbf{Conversion on the GPU (CUDA)}
 \begin{itemize}
-\item Ranks and nodes are independent: one GPU thread per node instead of one CPU thread per rank.
-\item Field statistics are min/max reductions; packing records is independent per node.
-\item GPU memory bandwidth for streaming very large traces.
+\item Compare GTX 1080 Ti, RTX 2080 Ti, RTX 5060 Ti and GB10 on the cluster: the copy should decide, not the GPU's speed.
+\item Traces larger than the GPU's memory: scan window by window, as the scan to disk does on the CPU.
+\item Merge the GPU passes into the converter.
 \end{itemize}
 \end{column}
 \end{columns}
@@ -1373,8 +1549,8 @@ Parallel branch, new format & 30.4 & 23.5 & 19.7 & 18.6 & 18.4 \\
 \begin{column}{0.48\textwidth}
 \textbf{Joshua Durrant}
 \begin{work}
-\item Benchmark harness, workload generator and first study; full study upcoming
-\item GPU decoding experiments
+\item Benchmark harness, workload generator, both studies
+\item CUDA: decoding on the GPU, conversion passes on the GPU
 \end{work}
 \textbf{Alexander Falter}
 \begin{work}
