@@ -73,20 +73,20 @@
 \newcommand{\campaignsource}{Campaign of 13 Dec 2026; i9-9900K, WSL2.}
 \pgfplotsset{swatch legend/.style={legend image code/.code={\fill[##1,draw=none] (0,-0.7mm) rectangle (2.6mm,0.9mm);}}}
 
-% ---------------------------------------------------------------- new for this talk
-% The six parts of the talk as a row of boxes; \activepart (0 = none) highlights one.
+% ---------------------------------------------------------------- roadmap and part title slides
+% The five parts as a row of boxes; \activepart (0 = none) highlights one.
 \providecommand{\activepart}{0}
 \graphicspath{{figures/benchmarks/}}
 \tikzset{partstate/.code={\ifnum\activepart=0\relax\else
     \ifnum#1=\activepart\relax\tikzset{draw=gold!85!black,line width=1.6pt}\else\tikzset{opacity=0.3}\fi\fi},
   partbadge/.style={circle,fill=gold,text=white,font=\small\bfseries,inner sep=0pt,minimum size=6mm}}
 \newcommand{\roadmap}{%
-\begin{tikzpicture}[part/.style={box,text width=22mm,minimum height=13mm}]
-\foreach \i/\name/\fillc in {1/Motivation/blue!10,2/Format \&\\decoding/orange!20,3/Simulator\\changes/green!12,4/Benchmarks/gold!25,5/GPU\\experiments/navy!12,6/Bug reports/red!10} {
-  \node[part,fill=\fillc,partstate=\i] (p\i) at (\i*3.15,0) {\name};
+\begin{tikzpicture}[part/.style={box,text width=25mm,minimum height=13mm}]
+\foreach \i/\name/\fillc in {1/Format \&\\decoding/orange!20,2/Simulator\\changes/green!12,3/Benchmarks/gold!25,4/GPU\\experiments/navy!12,5/Bug reports/red!10} {
+  \node[part,fill=\fillc,partstate=\i] (p\i) at (\i*3.6,0) {\name};
   \node[partbadge,partstate=\i,line width=0pt] at (p\i.north west) {\i};
 }
-\foreach \a/\b in {1/2,2/3,3/4,4/5,5/6} \draw[arrow,black!45] (p\a) -- (p\b);
+\foreach \a/\b in {1/2,2/3,3/4,4/5} \draw[arrow,black!45] (p\a) -- (p\b);
 \end{tikzpicture}}
 % Title slide of a part: the roadmap with this part highlighted, and what the part answers.
 \newcommand{\partframe}[3]{%
@@ -115,64 +115,28 @@
 \titlepage
 \end{frame}
 
-% ================================================================ part 1: motivation
-
-\partframe{1}{Motivation}{What is wrong with LogGOPSim's trace format?}
-
-\begin{frame}{LogGOPSim in one slide}
-\small
-LogGOPSim predicts how long an MPI program runs. Input: a GOAL schedule, per rank a dependency graph of sends, receives and computations. Output: the finishing time of every rank.
-\vspace{5mm}
-
-{\centering\diagram{original-overview}\par}
-\vspace{5mm}
-\begin{itemize}
-\item \texttt{txt2bin} converts the text once; every simulation then reads the binary file.
-\item The reader is built into the simulator and knows the record layout by heart.
-\item The same files feed other simulators: ATLAHS replays AI training traffic in htsim.
-\end{itemize}
-\end{frame}
-\begin{frame}{The problem: a fixed 39-byte record}
-\diagram{legacy-record}
-\vspace{4mm}
-\begin{itemize}
-\item \textbf{Wasteful:} every field at full width, whatever values occur. Most traces need 2--4 bytes per node.
-\item \textbf{Closed:} no room for extra information, such as the GPU a message belongs to.
-\item \textbf{Hard-wired:} each simulator needs its own copy of the byte offsets.
-\end{itemize}
-\end{frame}
-\begin{frame}{In practice: information hidden in other fields}
-\vspace{6mm}
-\diagram{legacy-gpu-record}
-\vspace{5mm}
-\begin{itemize}
-\item \textbf{ATLAHS stuffs the message identity into the tag:} five numbers glued together as decimal digits.
-\item \textbf{Stream and GPU are stuffed into \texttt{cpu} and \texttt{nic}}, fields ATLAHS doesn't otherwise need.
-\end{itemize}
-\thento{Nothing in the file says so: the simulator has to know, and a wrong guess gives wrong results without an error.}
-\end{frame}
-\begin{frame}{Project goals, and where they are in this talk}
+\begin{frame}{Project goals}
 \small
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{L{0.33\linewidth}L{0.47\linewidth}L{0.12\linewidth}}
 \toprule
 \textbf{Goal} & \textbf{What we built} & \textbf{Part} \\
 \midrule
-1.\ Self-describing, extensible format & A header that describes every field; custom fields; encodings & 2 \\
-2.\ Load-time validation & Simulator adapters check their fields against the header & 3 \\
-3.\ Runtime specialization (JIT) & Decode plan, C JIT with cache, LLVM ORC & 2 \\
-4.\ Benchmarking & One harness: upstream LogGOPSim against our builds, 29 traces & 4 \\
+1.\ Self-describing, extensible format & A header that describes every field; custom fields; encodings & 1 \\
+2.\ Load-time validation & Simulator adapters check their fields against the header & 2 \\
+3.\ Runtime specialization (JIT) & Decode plan, C JIT with cache, LLVM ORC & 1 \\
+4.\ Benchmarking & One harness: upstream LogGOPSim against our builds, 29 traces & 3 \\
 \midrule
-\textcolor{black!60}{Beyond the brief} & Parallel conversion, lazy decoding, CUDA experiments, an audit that found eight bugs & 2, 3, 5, 6 \\
+\textcolor{black!60}{Beyond the brief} & Parallel conversion, lazy decoding, CUDA experiments, an audit that found eight bugs & 1, 2, 4, 5 \\
 \bottomrule
 \end{tabular}
 \vfill
-\highlight{The thread through the talk: the new format must not cost anything. Converting, reading and simulating should get faster, not slower.}
+\highlight{The new format must not cost anything: converting, reading and simulating should get faster, not slower.}
 \end{frame}
 
-% ================================================================ part 2: format & decoding
+% ================================================================ part 1: format & decoding
 
-\partframe{2}{Format \& decoding}{The file says what is in it, and reading and writing it stay fast}
+\partframe{1}{Format \& decoding}{The file says what is in it, and reading and writing it stay fast}
 
 \begin{frame}{The header describes every field}
 \centering\vfill
@@ -507,9 +471,9 @@ int decode(const u8* r, u8* const* t) {
 \vspace{2mm}
 \thento{Trade-off: much less memory, but a bit slower, mostly from writing the columns to the files and reading them back.}
 \end{frame}
-% ================================================================ part 3: simulator
+% ================================================================ part 2: simulator
 
-\partframe{3}{Simulator changes}{One reader for every simulator; less work per node}
+\partframe{2}{Simulator changes}{One reader for every simulator; less work per node}
 
 \begin{frame}{One reader for every simulator}
 \vfill\centering\resizebox{!}{0.75\textheight}{\input{diagrams/schema-agreement.tex}}
@@ -566,9 +530,9 @@ Ready-node buffers & a new vector for every batch & reused \\
 \item Opt-in \texttt{-{}-lazy-decoding}, both formats, every decoder; the event log is identical.
 \end{itemize}
 \end{frame}
-% ================================================================ part 4: benchmarks (campaign of 13 Dec 2026)
+% ================================================================ part 3: benchmarks (campaign of 13 Dec 2026)
 
-\partframe{4}{Benchmarks}{Does the new format cost anything?}
+\partframe{3}{Benchmarks}{Does the new format cost anything?}
 
 \begin{frame}{How we measured}
 \begin{columns}[T]
@@ -715,9 +679,9 @@ Llama 7B (ATLAHS) & 2.47\,s & 1.13 & 0.93 & \nz{1.00} \\
 \highlight{With the interpreter, the new format is on par with upstream (0.99$\times$); large AI traces lose up to 9\%. Where message matching dominates, every version is within 5\%.}
 \end{frame}
 
-% ================================================================ part 5: GPU experiments (branch cuda-experiments)
+% ================================================================ part 4: GPU experiments (branch cuda-experiments)
 
-\partframe{5}{GPU experiments}{Where does a GPU help with a trace format?}
+\partframe{4}{GPU experiments}{Where does a GPU help with a trace format?}
 
 \begin{frame}[t]{Decoding a whole trace on the GPU}
 \begin{columns}[T]
@@ -862,9 +826,9 @@ GB10 & 20 (Arm) & shared memory & no copy at all \\
 \source{One job script per GPU type (\texttt{bench/cluster/gpu\_compare.sbatch}), tested end to end on the RTX 2080; not yet run on the cluster.}
 \end{frame}
 
-% ================================================================ part 6: bug reports
+% ================================================================ part 5: bug reports
 
-\partframe{6}{Bug reports}{What explicit fields, our tests and a simulator audit uncovered}
+\partframe{5}{Bug reports}{What explicit fields, our tests and a simulator audit uncovered}
 
 \begin{frame}{Eight bugs, all inherited from upstream}
 \footnotesize
