@@ -209,6 +209,38 @@ Each field already gets only as many bits as it needs; an \textbf{encoding} stor
 \end{frame}
 
 
+\begin{frame}[fragile]{Standard and custom fields (example: ATLAHS)}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\begin{lstlisting}
+# txt2bin.toml
+[[custom]]
+name = "gpu_id"
+type = "unsigned"
+
+[[custom]]
+name = "sequence_id"
+type = "unsigned"
+encoding = "auto-renumber"
+# ... six more
+\end{lstlisting}
+\end{column}
+\begin{column}{0.54\textwidth}
+\begin{itemize}
+\item \textbf{Custom fields} are declared in the configuration file, each with an optional encoding.
+\item From then on they're treated exactly like standard fields.
+\item The five message-identity fields are only compared, so they can be \textbf{renumbered}.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{5mm}
+\begin{lstlisting}
+before: l2: send 1024b to 1 tag 3050012001 cpu 0 nic 2
+after:  l2: send 1024b to 1 tag 0 cpu 0 nic 0 stream_id 0 gpu_id 2 peer_gpu_id 2
+            chunk_id 3 channel_id 5 sequence_id 12 message_kind 0 communicator_id 1
+\end{lstlisting}
+\end{frame}
+
 \begin{frame}{Flexibility has a cost at read time}
 \centering
 \begin{tabular}{lr}
