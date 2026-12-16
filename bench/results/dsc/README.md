@@ -139,6 +139,43 @@ a 256 MB limit, stencil 5e7 drops its two 781k-value dictionaries. See the findi
 Parsing once under 256 MB has to cut its thread count, so it is slow: 78 s on stencil 5e7.
 The scan to disk is the better way to stay within a small limit.
 
+## Which trace is the worst?
+
+No trace is the worst at everything, but ATLAHS's **MoE 8x8B on 64 GPUs** (`moe8x8b_64`, 16 ranks, 11.5M operations)
+comes closest. Values are for 8 threads; "per operation" compares the traces with at least 9e5 operations.
+
+| measure | worst trace | value | median of the traces |
+|---|---|---|---|
+| **simulation time** | **MoE 8x8B** | **505 s (dsc), 461 s (upstream): 40–44 µs per operation** | 0.5 µs per operation |
+| loss of the self-describing format against legacy, interpreter | **MoE 8x8B** | +10% simulation time | +3% |
+| file size, dsc | **MoE 8x8B** | 18.1 B per operation | 11.2 B |
+| converter memory, main | **MoE 8x8B** | 1,415 MB | 97 MB |
+| converter memory, dsc in memory | **MoE 8x8B** | 1,085 MB | 217 MB |
+| converter memory, dsc scan to disk | Llama 7B (4 ranks) | 223 MB | 84 MB |
+| conversion time per operation, main | vLLM (2 ranks) | 2.88 µs | 1.62 µs |
+| conversion time per operation, dsc | stencil with 4 custom fields | 0.40 µs | 0.24 µs |
+| memory per operation, main | mmada, vLLM (2 ranks) | 234–246 B | 40 B |
+| memory per operation, dsc in memory | stencil with 4 custom fields | 129 B | 91 B |
+| smallest gain from the dictionaries | stencil 5e7, then MoE 8x8B | 0.87×, 0.86× of main's size | 0.80× |
+
+The absolute values grow with the trace, and the 5e7 stencil is not in the table they come from: main needs 1,525 MB
+and 92.7 s for it, the branch 414 MB and 16.9 s.
+
+**Why MoE 8x8B simulates so slowly.** The event loop is the cause, not the format. LogGOPSim puts an operation back into its event
+queue whenever its CPU or network card is busy, and tries again later. Counted with
+[`count_retries.patch`](../../lgs_bugs/count_retries.patch):
+
+| trace | operations | events | put back |
+|---|---|---|---|
+| MoE 8x8B | 11.5M | 3,569M | 99.6% |
+| alltoall, 64 ranks | 1M | 32.2M | 95%, all sends |
+| DLRM | 16,676 | 2.85M | 99% |
+
+* One MoE operation waits for 22,656 others, so thousands of operations compete for the same CPU. The queue grows to 148,423 events.
+* **Message matching is not the cause.** A lookup table instead of the linear list search gives identical results on 21 traces, but no
+  speedup on the five that were timed (two alltoall traces, DLRM, Llama, MoE). The lists are short.
+* Not tried: keeping waiting operations in a list per CPU and network card. The order of events must stay the same.
+
 ## File size
 
 ![file size](plots/file_size.png)
@@ -262,10 +299,11 @@ The CPU keeps only the header and the rank table. Details are in `bench/gpu/READ
     text takes 58 s on the 8 GB GPU, against 95 s for the branch's disk scan on 8 CPU threads, and
     an 8.1 GB text 12 s against 38 s (warm cache; cold: 24 s against 42 s). Output is identical in
     300/300 checks.
-  * **On the student cluster** (run 2026-12-15, `bench/gpu/README.md`, "Comparing the student cluster's
-    GPUs"): all passes on the GPU are 2.5–7.0× faster than the CPU scan on the three PCIe GPUs, whose
-    jobs get 2–4 CPUs. On the GB10 they are 3–4× slower than its 20 CPU threads, because copying the
-    text in is slow there; the likely cause (page faults) is still to be tested.
+  * **On the student cluster** (run 2026-12-16, `bench/gpu/README.md`, "Comparing the student cluster's
+    GPUs"): all passes on the GPU are 2.5–6.2× faster than the CPU scan on the three PCIe GPUs, whose
+    jobs get 2–4 CPUs. On the GB10 they are 3–4× slower than its 20 CPU threads, because the GPU's copy
+    of the text runs into a page fault for every 4 KB. If the CPU maps the pages first, the copy takes
+    25–49 ms instead of 1.2–2.8 s, and the GPU is about as fast as the 20 threads (0.7–1.2×).
 
 ### (e) Comparison with other trace formats
 
@@ -451,6 +489,11 @@ parsing of CSV and JSON. This is a short search, not a systematic review.
 
 ## Caveats
 
+* **Absolute times are 1–5% too long.** WSL's monotonic clock, which the harness uses, ran fast: by 1.2–3.4% during the
+  conversions, 2.7–4.6% end to end and 4.0–4.8% for moe8x8b (505 s are really about 483 s, 461 s about 442 s). This follows from the
+  wall-clock timestamps of the runs and is a lower bound, as it ignores the time between runs. The versions ran in alternation, so ratios between them change by 0.1% (median of 432, at most
+  0.8%). Nothing in this file is corrected. The November campaigns are 5–10% too long (ratios: at most 0.4%).
+  `CLOCK_MONOTONIC_RAW` was exact in a test against Windows' clock, so use it for new measurements.
 * **One machine, WSL2:** no frequency control, a shared host. Results are medians with bootstrap
   CIs, not cross-machine claims. The branch's own numbers (M3 Pro, cluster) are an independent
   check: they convert their own Llama recording (5.7M operations, 8 custom fields) in 0.76 s at 12

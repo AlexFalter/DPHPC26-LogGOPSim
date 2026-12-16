@@ -1,0 +1,44 @@
+gpu NVIDIA GB10 (sm_121), 20 CPUs, host studgpu-spark02.inf.ethz.ch, job 16045
+commit 1d3d29f, branch 8173cac
+CUDA /usr/local/cuda-13.5: /usr/local/cuda-13.5/lib64/libnvrtc-builtins.so.13.5.79
+Cuda compilation tools, release 13.5, V13.5.79
+Build cuda_13.5.r13.5/compiler.39514324_0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+cmake version 3.28.3
+Architecture:                            aarch64
+CPU(s):                                  20
+Model name:                              Cortex-X925
+CPU(s) scaling MHz:                      100%
+CPU max MHz:                             3900.0000
+CPU min MHz:                             1378.0000
+Model name:                              Cortex-A725
+CPU(s) scaling MHz:                      100%
+CPU max MHz:                             2808.0000
+CPU min MHz:                             338.0000
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-19
+               total        used        free      shared  buff/cache   available
+Mem:             121           3         118           0           0         118
+Filesystem                                       Size  Used Avail Use% Mounted on
+/dev/mapper/system-root                           69G   38G   29G  58% /tmp
+studgpu-stornfs.inf.ethz.ch:/data/scratch/users  110T  4.4T  106T   4% /scratch/users
+Wed Dec 16 09:18:25 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.196.11             Driver Version: 580.196.11     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GB10                    On  |   0000000F:01:00.0  On |                  N/A |
+| N/A   32C    P8              5W /  N/A  | Not Supported          |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+

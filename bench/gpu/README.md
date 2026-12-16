@@ -371,7 +371,7 @@ disk scan. In one of two runs the scan also stopped at a line it could not read 
 fell back to parsing; the output was still correct. That may be the local GPU's fault, not the
 branch's (see Caveats), so reproduce it on another GPU before reporting it.
 
-## Comparing the student cluster's GPUs (run 2026-12-15)
+## Comparing the student cluster's GPUs (run 2026-12-16)
 
 `bench/cluster/gpu_compare.sbatch` runs the same experiments on each GPU type of the ETH D-INFK student
 cluster: byte identity, whole conversions (main, the branch's CPU and GPU scan, all passes on the
@@ -386,30 +386,48 @@ python3 bench/gpu/compare_gpus.py --out bench/results/gpu-compare/tables.md
 
 ### Results ([all tables](../results/gpu-compare/tables.md))
 
-Jobs 15789–15791 and 15822, commit 7625f0f (so without the replay and the batched mode). On every GPU, all
-12 checks gave byte-identical files. Whole conversions, medians of 5 runs, warm page cache:
+Jobs 15965 (2080 Ti), 15966 (5060 Ti), 16045 (GB10) and 16046 (1080 Ti), commits ad231fa and 1d3d29f, which
+differ only in how the replay reads the GPU's clock rate. On every cluster GPU, all 18 checks gave byte-identical
+files. Whole conversions, medians of 5 runs, warm page cache:
 
 | GPU | CPU threads | stencil 1e7: CPU scan | all passes on the GPU | CPU scan / all on GPU, three traces | start CUDA |
 |---|---|---|---|---|---|
-| GTX 1080 Ti | 2 | 10.53 s | 1.51 s | **4.6–7.0×** | 0.19–0.23 s |
-| RTX 5060 Ti | 3 | 6.65 s | 1.20 s | **3.5–5.6×** | 0.23–0.26 s |
-| RTX 2080 Ti | 4 | 4.65 s | 1.15 s | **2.5–4.1×** | 0.14–0.17 s |
+| GTX 1080 Ti | 2 | 9.90 s | 1.59 s | **4.6–6.2×** | 0.26–0.27 s |
+| RTX 5060 Ti | 3 | 6.32 s | 1.22 s | **3.4–5.2×** | 0.22–0.23 s |
+| RTX 2080 Ti | 4 | 4.55 s | 1.17 s | **2.5–3.9×** | 0.15–0.16 s |
 | RTX 2080 (local, WSL2) | 8 | 2.55 s | 1.14 s | 1.4–2.2× | 0.39–0.40 s |
-| GB10 | 20 | 1.05 s | 3.56 s | 0.26–0.30× | 0.25 s |
+| GB10 | 20 | 1.04 s | 3.47 s | 0.25–0.30× | 0.25 s |
+| GB10, pages mapped first | 20 | 1.10 s | **0.96 s** | 0.68–1.15× | 0.25 s |
 
-The GPU conversion takes about the same time on every PCIe GPU. What differs is the CPU scan, which has
-2 to 8 threads.
+(The last row is from the profile runs, the others from the runs without timing marks.) The GPU conversion
+takes about the same time on every PCIe GPU. What differs is the CPU scan, which has 2 to 8 threads. A first
+round on 2026-12-15 (jobs 15789–15791 and 15822, in the same folder) gave the same conversion times within 7%,
+except the branch's GPU scan of the stencil on the 1080 Ti (24%) and of Llama on the 2080 Ti (10%).
 
-**The GB10's GPU loses to its CPU**, because copying the text in takes 1.17–2.83 s of 1.9–3.8 s: 0.3 GB/s,
-although `gpu_decode_bench` copies the binary file at 60 GB/s. The difference between the two: the bench
-reads every page on the CPU before it starts timing, and the converter does not. The copy's time fits a
-fixed cost of 13–14 µs per 4 KB page, such as a page fault. This is a hypothesis until it is measured:
-`TXT2BIN_GPU_TOUCH=1` maps the pages on the CPU first, and the job now profiles both ways
-(`scan-gpu+gr` and `scan-gpu+gr+t`). Without the copy, the GPU would take 0.7–1.0 s, against 0.5–1.1 s on
-the 20 CPU threads.
+**The GB10's GPU loses to its CPU only because of page faults.** Copying the text in took 1.2–2.8 s of
+1.9–3.9 s, 0.3 GB/s, although `gpu_decode_bench` copies the binary file at 60 GB/s. The GPU's copy is the first
+to touch the mapped file, at 13–14 µs per 4 KB page. With `TXT2BIN_GPU_TOUCH=1` the CPU maps the pages first
+(`scan-gpu+gr+t`), and mapping and copying together take 25–49 ms, about 50× less:
 
-**Missing:** decoding on the 2080 Ti and 5060 Ti. The run-time compiler did not find
-`libnvrtc-builtins.so.12.9`. The job now sets the library path; it has not run there since.
+| GB10 | CPU scan, 20 threads | all on the GPU | all on the GPU, pages mapped first | CPU scan, 1 thread |
+|---|---|---|---|---|
+| Llama 7B | 517 ms | 1,913 ms | 760 ms | 3,200 ms |
+| MoE 8x8B | 1,013 ms | 3,885 ms | 1,070 ms | 6,994 ms |
+| stencil 1e7 | 1,095 ms | 3,531 ms | 955 ms | 6,220 ms |
+
+So the GPU then matches about 20 CPU threads, and is 4.2–6.5× faster than one. On the PCIe GPUs, mapping first
+does not help (up to 9% slower with all of a job's threads). The branch's own `--read scan-gpu` copies the text the same way, so on the
+GB10 it should gain as much from this change (not measured).
+
+**Reading the binary file:** on the 2080 Ti the plain copy reaches only 4.9 GB/s, but locked (`pinned`) memory
+makes the whole pass 2.4× faster. With their newer driver (620) the 2080 Ti and 5060 Ti can also read the file
+in place (`direct`): faster than the copy on the 2080 Ti (16 against 30 ms on the stencil), 2.6–3.9× slower on
+the 5060 Ti.
+
+**One simulation, 1,024 latencies:** the replay equals LogGOPSim at the recorded setting in 4 of 4 cases on every
+GPU. The GPU beats the job's CPU threads 13–22× on the stencil and 1.5–3.4× on Llama with 2–4 threads, but with the
+GB10's 20 threads only 1.8× on the stencil, and it loses on Llama (0.3×). Its limits are in
+[`latency_sweep/`](latency_sweep/README.md).
 
 ### The nodes
 
@@ -424,14 +442,14 @@ the 20 CPU threads.
 
 1. **The link decides, not the GPU.** On PCIe 3.0, the 5060 Ti's 8 lanes carry about half of what the
    others' 16 lanes do (~6 instead of ~12 GB/s), so it should decode a file *slower* than the 1080 Ti.
-   → **Open**, as decoding did not run there. The text copy takes 12–26% longer than on the 1080 Ti (6.5 against
-   7.3–8.1 GB/s), not twice as long: on the 1080 Ti, the copy from pageable memory stays below the link's speed.
+   → **Confirmed with `pinned` memory**, where the link is the limit: 1.4–1.5× slower. With the plain copy they are
+   within 10%, as the 1080 Ti's copy from pageable memory stays below its link's speed (7.5 against 6.5 GB/s).
 2. **The GPU conversion gains more than on the local machine**, because the jobs get only 2–4 slow
    CPU cores: nearer to the 1-thread factor (6–10×) than to the 8-thread one (1.3–2.3×).
-   → **Partly:** 2.5–7.0×, and more with fewer CPUs, but only the 1080 Ti gets into that range.
-3. **Starting CUDA takes less than WSL's 0.42 s** on bare Linux. → **Confirmed:** 0.14–0.26 s.
+   → **Partly:** 2.5–6.2×, and more with fewer CPUs, but only the 1080 Ti gets into that range.
+3. **Starting CUDA takes less than WSL's 0.42 s** on bare Linux. → **Confirmed:** 0.15–0.27 s.
 4. **GB10:** `direct` (no copy) beats `copy`, and with 20 cores the CPU scan is the strongest of all nodes.
-   → **Confirmed:** 0.9–2.8 ms against 2.7–6.8 ms, and CPU scans of 0.50–1.05 s. Not foreseen: the slow text copy.
+   → **Confirmed:** 0.9–2.8 ms against 2.6–6.7 ms, and CPU scans of 0.49–1.04 s. Not foreseen: the slow text copy.
 
 ### How the job works
 
@@ -489,6 +507,9 @@ one job per user runs at a time.
   raised power limit (306 W, default 245 W). After a reset to the default settings the test passed 12 of
   12 one-minute runs, so the raised settings were probably the cause. No result here
   depends on an unchecked run: files are compared byte by byte and decoded values by checksum.
+* **Local absolute times can be up to about 10% too long:** WSL's monotonic clock runs fast, by an amount that grows after each
+  start of WSL (see the caveats in `bench/results/dsc/README.md`). Speedups measured side by side are barely affected, and the
+  cluster's times not at all.
 * Single machine, WSL2 (no frequency control, WSL pinned-memory cap), warm page cache, no CIs
   yet. Run the harness methodology (repetitions until CI ±5%) before reporting numbers.
 * The kernels decode LogGOPSim's eleven fields, not custom fields (`--fields all` of

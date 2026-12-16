@@ -23,7 +23,20 @@ from 7625f0f, i.e. without sweep and batched mode). 12/12 files identical everyw
       does not build now only skips its phase. Also checked: recorder + CPU replay on emulated aarch64 = x86 (3 traces),
       replay built with 13.5 = CPU on the RTX 2080 (3 traces); changed job tested locally (18/18 identical, replay exact 4/4, broken sweep is
       skipped). Not committed yet. The job's log was not seen yet. GB10 must be resubmitted from the fix.
-- [ ] Next cluster run (user submits, from a new commit): all four GPUs again; then compare_gpus.py and slide 45.
+- [x] Second cluster run (1d3d29f) in `bench/results/gpu-compare/{1080ti-16046,2080ti-15965,5060ti-15966,gb10-16045}`: 18/18 files identical and
+      replay exact on every GPU; GB10 page faults confirmed (pages mapped first: copy 25-49 ms instead of 1.2-2.8 s). tables.md, READMEs done.
+
+**Worst-case slide (user asked 2026-12-16)**
+- [x] Slide 39 + notes (talk is 29:30 of 30 min), commit 1e0e8b5 on `presentation/final-talk` (with 1534d24 = slide 45); pushed 2026-12-16.
+      README section "Which trace is the worst?" in `bench/results/dsc/README.md`. MoE 8x8B: 99.6% of 3.57e9 events are operations put back
+      because their CPU/NIC is busy. NOT message matching (lookup table: identical on 21 traces, no faster). Counts: `bench/lgs_bugs/count_retries.patch`.
+- [x] Samuel's slide 9 and its notes said "alltoall_256 spends almost all its time matching messages"; corrected at the user's request
+      (b8a001e, pushed). `presentation.tex`, `presentation-notes.md` and `project_report.tex` still say it (told the user).
+- **WSL's monotonic clock runs fast** (0.6% after a start of WSL, up to 8-10% hours later; two programs steer it: systemd-timesyncd and probably
+  WSL's own chrony). Local absolute times are too long: 13 Dec 1-5%, November 5-10%; ratios change < 1%. Only the MoE times on slide 39 are
+  corrected. CLOCK_MONOTONIC_RAW is exact. Open, offered to the user: switch the harness (`benchlib.py` `perf_counter_ns`, steady_clock
+  in the C++ tools) to it.
+- `bench/results/gpu-compare-old/` (untracked) is the user's backup, identical to the committed first run; not committed.
 
 **GPU fault (local RTX 2080):** unreliable with all cores busy. The replay crashed once and hung once (4.5 h: the host loop
 restarted the kernel forever; now it stops with "the GPU replay is stuck", tested on a broken copy); fixed replay 6/6 equal to the

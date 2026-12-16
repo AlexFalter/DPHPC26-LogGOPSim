@@ -1,0 +1,9 @@
+stencil3d-p64-n1e7.goal: OK
+stencil3d-p64-n1e7.sd.bin: OK
+stencil3d-p64-n1e7.dsc.bin: OK
+llama7b_16_rt.goal: OK
+llama7b_16_rt.sd.bin: OK
+llama7b_16_rt.dsc.bin: OK
+moe8x8b_64_rt.goal: OK
+moe8x8b_64_rt.sd.bin: OK
+moe8x8b_64_rt.dsc.bin: OK

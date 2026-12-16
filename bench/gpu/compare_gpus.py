@@ -3,8 +3,8 @@
 
     compare_gpus.py [RESULT_DIR ...] [--out FILE.md]
 
-RESULT_DIR: bench/results/gpu-compare/<gpu>-<job> (default: all of them; the newest per GPU counts
-if a GPU ran more than once, unless directories are named). Prints markdown tables: the machines,
+RESULT_DIR: bench/results/gpu-compare/<gpu>-<job> (default: of each GPU, the run with the
+highest job number that measured anything). Prints markdown tables: the machines,
 whole conversions, where an all-GPU conversion's time goes, the GPU decoder by transfer mode, and
 one simulation replayed for many latencies.
 Missing phases are left out; nothing is interpolated.
@@ -147,7 +147,11 @@ def main():
     directories = a.directories
     if not directories:
         newest = {}
-        for d in sorted((p for p in ROOT.glob("*") if (p / "gpu.json").exists()), key=lambda p: (p / "gpu.json").stat().st_mtime):
+        # By job number, not by file date: copying the results from the cluster gives all files the same date.
+        job = lambda d: int(d.name.rsplit("-", 1)[-1]) if d.name.rsplit("-", 1)[-1].isdigit() else -1
+        measured = [d for d in ROOT.glob("*") if (d / "gpu.json").exists() and any(
+            (d / f).exists() for f in ("convert.jsonl", "profile.jsonl", "decode.jsonl", "latency-sweep"))]
+        for d in sorted(measured, key=lambda d: (job(d), d.name)):
             newest[json.loads((d / "gpu.json").read_text())["gpu"]] = d
         directories = list(newest.values())
     runs = load(directories)
@@ -160,7 +164,7 @@ def main():
                       "## Where an all-GPU conversion's time goes", "", breakdown(runs),
                       "## Reading and packing the binary file on the GPU", "",
                       "Total of one pass over the file: transfer, specialised decode kernel, dependency check. direct needs a GPU that "
-                      "can read pageable host memory (GB10). pinned and mapped leave out locking the pages once.", "", decoder(runs),
+                      "can read pageable host memory: the GB10, and PCIe GPUs with a recent driver. pinned and mapped leave out locking the pages once.", "", decoder(runs),
                       "## One simulation replayed for many latencies (bench/gpu/latency_sweep)", "", sweep(runs)])
     if a.out:
         a.out.write_text(text, encoding="utf-8", newline="\n")
