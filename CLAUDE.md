@@ -18,12 +18,17 @@ from 7625f0f, i.e. without sweep and batched mode). 12/12 files identical everyw
 - decode failed on 2080 Ti/5060 Ti (libnvrtc-builtins.so.12.9 not found) -> `gpu_compare.sbatch` sets LD_LIBRARY_PATH.
 - GB10 copies the text at 0.3 GB/s (13-14 us per 4 KB page; hypothesis: page faults on the untouched mapping). Test:
   `TXT2BIN_GPU_TOUCH=1` (apply.py), `scan-gpu+gr+t` in profile_scan.py, in both cluster jobs. Needs a new cluster run.
+- [x] 2026-12-16: the GB10 job of ad231fa probably died in the build: CUDA 13.5 (GB10 only) has no `cudaDeviceProp::clockRate`,
+      used by `ReplayGpu.cu`. Reproduced with conda-forge's nvcc 13.5.79 (x86); fixed (cudaDeviceGetAttribute), and a sweep that
+      does not build now only skips its phase. Also checked: recorder + CPU replay on emulated aarch64 = x86 (3 traces),
+      replay built with 13.5 = CPU on the RTX 2080 (3 traces); changed job tested locally (18/18 identical, replay exact 4/4, broken sweep is
+      skipped). Not committed yet. The job's log was not seen yet. GB10 must be resubmitted from the fix.
 - [ ] Next cluster run (user submits, from a new commit): all four GPUs again; then compare_gpus.py and slide 45.
 
 **GPU fault (local RTX 2080):** unreliable with all cores busy. The replay crashed once and hung once (4.5 h: the host loop
 restarted the kernel forever; now it stops with "the GPU replay is stuck", tested on a broken copy); fixed replay 6/6 equal to the
 CPU. A test without repo code crashed in 2 of 6 full-load runs; each of the 46 cores alone passed. Power limit 306 W (default 245),
-GPU Tweak III installed; the user was told to try default settings. `evaluate.py` records failed replays and goes on.
+GPU Tweak III installed. **User reset it to defaults 2026-12-16 (245 W): smtest2 60 passed 12/12.** `evaluate.py` records failed replays and goes on.
 
 ## Three follow-ups + "Who did what" slide (user asked 2026-12-15, second request)
 

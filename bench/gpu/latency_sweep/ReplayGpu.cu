@@ -219,6 +219,13 @@ cudaDeviceProp get_properties() {
     return properties;
 }
 
+// In cycles per second. CUDA 13.5 no longer has cudaDeviceProp::clockRate; 12.9 and 13.5 have the attribute.
+double get_clock_rate() {
+    int kilohertz = 0;
+    check(cudaDeviceGetAttribute(&kilohertz, cudaDevAttrClockRate, 0), "report its clock rate");
+    return kilohertz * 1e3;
+}
+
 } // namespace
 
 std::string describe_gpu() {
@@ -303,7 +310,7 @@ Result replay_on_gpu(const Program& recorded, const Settings& settings, const Gp
         // A launch lasts at most about half a second, as a GPU that also drives a display may stop
         // a kernel after two: warps beyond the GPU's room run after the first ones.
         const double waves = std::max(1.0, double(blocks) / double(warps));
-        const double cycles = properties.clockRate * 1e3; // Per second.
+        const double cycles = get_clock_rate();
         const auto run_cycles = static_cast<std::uint32_t>(std::min(4e9, 0.5 * cycles / waves));
         const auto wait_cycles = static_cast<std::uint32_t>(std::min<double>(run_cycles, blocks <= warps ? 2e-3 * cycles : 50e-6 * cycles));
         const Arguments arguments{instructions.get(), first_instructions.get(), p, p + per_pass, p + 2 * per_pass,

@@ -105,7 +105,7 @@ MAIN_REF="$(git rev-parse --verify -q 'origin/master^{commit}')" && DSC_REF="$(g
 # Our sources as they are in the checkout, committed or not.
 OURS="$(cat bench/gpu/gpu_write/apply.py bench/gpu/gpu_write/GpuWritePass.* bench/gpu/gpu_write/BatchScan.* bench/gpu/scan_marks.py \
         bench/gpu/gpu_decode_bench.cpp src/LogGOPSim/binary_reading/decoding/gpu/* \
-        bench/gpu/latency_sweep/*.cpp bench/gpu/latency_sweep/*.hpp bench/gpu/latency_sweep/*.cu bench/gpu/latency_sweep/apply_recorder.py | sha256sum | cut -c1-10)"
+        bench/gpu/latency_sweep/*.cpp bench/gpu/latency_sweep/*.hpp bench/gpu/latency_sweep/*.cu bench/gpu/latency_sweep/{apply_recorder.py,build.sh} | sha256sum | cut -c1-10)"
 BIN="$CACHE/bin/$(uname -m)-sm$SM-${MAIN_REF:0:7}-${DSC_REF:0:7}-$OURS"
 
 source bench/cluster/toolchain.sh  # toolchain(); TOOLCHAIN=tools|conda forces a case
@@ -134,8 +134,10 @@ if has build && [ ! -f "$BIN/.complete" ]; then
   quietly build-decode cmake --build "$B/decode" --target gpu_decode_bench -j "$CPUS"
   for b in main dsc ours; do cp "$(find "$B/$b" -name txt2bin -type f -perm -u+x | head -1)" "$BIN/txt2bin-$b"; done
   cp "$(find "$B/decode" -name gpu_decode_bench -type f -perm -u+x | head -1)" "$BIN/"
-  CUDA_ARCH="sm_$SM" CUDA_HOME="$CUDA_ROOT" quietly build-sweep bash bench/gpu/latency_sweep/build.sh "$B/sweep" --recorder "$S/main"
-  cp "$B/sweep/latency_sweep" "$B/sweep/LogGOPSim-record" "$BIN/"
+  # Only the sweep phase needs these two, so a failure here must not cost the other measurements, as it
+  # did on the GB10: its CUDA 13.5 no longer had a property that ReplayGpu.cu used.
+  CUDA_ARCH="sm_$SM" CUDA_HOME="$CUDA_ROOT" quietly build-sweep bash bench/gpu/latency_sweep/build.sh "$B/sweep" --recorder "$S/main" &&
+    cp "$B/sweep/latency_sweep" "$B/sweep/LogGOPSim-record" "$BIN/" || echo "WARNING: the latency sweep did not build, its phase will be skipped" >&2
   rm -rf "$S" "$B"
   touch "$BIN/.complete"
   log "build done"
@@ -145,7 +147,8 @@ fi
 [ -f "$BIN/.complete" ] || { echo "nothing built yet (PHASES must include build the first time)"; exit 0; }
 # Binaries linked against the conda toolchain need its libraries at run time too.
 if ! "$BIN/txt2bin-dsc" --help >/dev/null 2>&1; then toolchain; fi
-mkdir -p "$LOCAL/bin"; cp "$BIN"/txt2bin-* "$BIN"/{gpu_decode_bench,latency_sweep,LogGOPSim-record} "$LOCAL/bin/"
+mkdir -p "$LOCAL/bin"; cp "$BIN"/txt2bin-* "$BIN/gpu_decode_bench" "$LOCAL/bin/"
+[ -x "$BIN/LogGOPSim-record" ] && cp "$BIN"/{latency_sweep,LogGOPSim-record} "$LOCAL/bin/"
 
 # ---------------------------------------------------------------- traces (cached, then copied to the local disk)
 NAMES=(stencil3d-p64-n1e7 llama7b_16_rt moe8x8b_64_rt)
@@ -229,7 +232,9 @@ if has decode; then
   done
 fi
 
-if has sweep; then
+if has sweep && [ ! -x "$LOCAL/bin/LogGOPSim-record" ]; then
+  echo "WARNING: no latency sweep, it did not build" >&2
+elif has sweep; then
   log "latency sweep with $CPUS CPU threads"
   sweep=()
   for n in stencil3d-p64-n1e7 llama7b_16_rt; do [ -s "$T/$n.sd.bin" ] && sweep+=("$T/$n.sd.bin"); done  # one MoE simulation takes minutes

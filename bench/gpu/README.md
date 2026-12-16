@@ -436,7 +436,10 @@ the 20 CPU threads.
 ### How the job works
 
 The job asks for CUDA 12.9 on every GPU and compiles for exactly the detected one. The GB10 job
-got 13.5 instead (its node seems to have no 12.9 module). All kernels compile for sm_61, 75, 120 and 121 (checked locally). It uses the node's g++ if it is 13 or newer, and
+got 13.5 instead (its node seems to have no 12.9 module). All kernels compile with 12.9 for sm_61, 75,
+120 and 121, and with 13.5 for sm_121 (checked locally). Before 2026-12-16 the latency sweep did not
+compile with 13.5, which no longer has `cudaDeviceProp::clockRate`, and the whole job stopped there. Now
+only the sweep is skipped if it does not build. The job uses the node's g++ if it is 13 or newer, and
 installs what is missing from conda-forge (`TOOLCHAIN=tools|conda` forces either). Builds and traces stay in
 `/scratch/users/$USER/lgs-gpu` (~4 GB), so only the first job is slow. Run all GPU types from the same
 commit: otherwise the programs are built again, and the results do not compare the same code. `gpu_compare.sha256` checks
@@ -479,11 +482,12 @@ one job per user runs at a time.
 
 ## Caveats
 
-* **The local RTX 2080 is not reliable when all its cores are busy.** On 2026-12-15 the latency replay
+* **The local RTX 2080 was not reliable with all its cores busy until 2026-12-16.** On 2026-12-15 the latency replay
   crashed once with an illegal memory access and hung once. A separate test that only compares known
   results, with no code from this repository, crashed the same way in 2 of 6 runs of up to a minute, after
-  the same inputs had passed up to 20 times. Each of the 46 cores alone passed. The card runs with a
-  raised power limit (306 W, default 245 W); whether that is the cause is not known. No result here
+  the same inputs had passed up to 20 times. Each of the 46 cores alone passed. The card ran with a
+  raised power limit (306 W, default 245 W). After a reset to the default settings the test passed 12 of
+  12 one-minute runs, so the raised settings were probably the cause. No result here
   depends on an unchecked run: files are compared byte by byte and decoded values by checksum.
 * Single machine, WSL2 (no frequency control, WSL pinned-memory cap), warm page cache, no CIs
   yet. Run the harness methodology (repetitions until CI ±5%) before reporting numbers.
