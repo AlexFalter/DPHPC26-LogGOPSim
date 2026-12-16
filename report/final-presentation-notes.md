@@ -1,6 +1,6 @@
 # Presenter notes: `final-presentation.tex`
 
-The whole project in **30 minutes**: slides 1–63. Slide numbers match `final-presentation.pdf`.
+The whole project in **30 minutes**: slides 1–66. Slide numbers match `final-presentation.pdf`.
 
 **The common thread:** LogGOPSim's trace format was closed and wasteful. We made it describe itself, then made sure nothing got slower: converting, reading and simulating. Along the way, explicit fields, our tests and an audit turned up seven bugs.
 
@@ -12,19 +12,19 @@ The whole project in **30 minutes**: slides 1–63. Slide numbers match `final-p
 | Format & decoding: the format, the decoders | 3–11 | 4:20 | 5:35 | Mykhaylo (3–8), Samuel (9–11) |
 | Format & decoding: parallel conversion | 12–26 | 6:40 | 12:15 | Mykhaylo (or Alexander for 12–14) |
 | Simulator changes | 27–30 | 1:45 | 14:00 | Mykhaylo (28–29), Alexander (30) |
-| Benchmarks | 31–40 | 5:20 | 19:20 | Joshua |
-| GPU experiments | 41–46 | 3:20 | 22:40 | Joshua |
-| Bug reports | 47–60 | 6:55 | 29:35 | Alexander |
-| Conclusion, who did what, questions | 61–63 | 0:50 | 30:25 | anyone |
+| Benchmarks | 31–43 | 6:55 | 20:55 | Joshua |
+| GPU experiments | 44–49 | 3:20 | 24:15 | Joshua |
+| Bug reports | 50–63 | 6:55 | 31:10 | Alexander |
+| Conclusion, who did what, questions | 64–66 | 0:50 | 32:00 | anyone |
 
-No buffer: the plan runs 0:25 over, so use the list below. The pace is brisk: about 30 s per slide. The speaker column follows who worked on what; change it as you like.
+No buffer: the plan runs 2:00 over, so use the list below (it saves 2:40 in total). The pace is brisk: about 30 s per slide. The speaker column follows who worked on what; change it as you like.
 
 **If you run long**, skip in this order:
 1. Slides 20 and 22 (steps 4 and 6): say "one thread per line classifies it; one thread per operation reads it into the columns" on slide 21. Saves 20 s.
 2. Slide 34 (why these traces): say "16 generated, 13 recorded" on slide 33 and move on. Saves 35 s.
-3. Slide 42 (GPU experiments in order): skip to slide 43. Saves 35 s.
-4. Slide 38 (file size): give the numbers on slide 7. Saves 30 s.
-5. The fix slides of bugs 6 and 7 (58, 60): one sentence each on the bug slide. Saves 40 s.
+3. Slide 45 (GPU experiments in order): skip to slide 46. Saves 35 s.
+4. Slide 41 (file size): give the numbers on slide 7. Saves 30 s.
+5. The fix slides of bugs 6 and 7 (61, 63): one sentence each on the bug slide. Saves 40 s.
 
 Numbers are in ns of simulated time unless said otherwise. Default LogGOPS parameters: L = 2,500, o = 1,500, g = 1,000, G = 6, O = 0, S = 65,535. Line numbers refer to `src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp`.
 
@@ -74,7 +74,7 @@ Numbers are in ns of simulated time unless said otherwise. Default LogGOPS param
 
 **9. Flexibility has a cost at read time (0:25).** *(Samuel)*
 - With the first, generic decoder, decoding was 40–47% of the simulation time on broadcast and dissemination: every field of every node went through metadata lookups, a `std::variant` and a function call.
-- alltoall shows 2% because LogGOPSim mostly retries there: if an operation's network card or CPU is busy, it goes back into the event queue. We counted 25 million events, 99% of them retries. Slide 39 comes back to this.
+- alltoall shows 2% because LogGOPSim mostly retries there: if an operation's network card or CPU is busy, it goes back into the event queue. We counted 25 million events, 99% of them retries. Slide 42 comes back to this.
 - Cutting the decoding cost is goal 3, the next two slides.
 
 **10. Build the decoder once, run it for every node (0:30).**
@@ -149,7 +149,7 @@ Numbers are in ns of simulated time unless said otherwise. Default LogGOPS param
 **26. When the columns don't fit: scan to disk (0:35).**
 - Problem: the columns, line ends and label table of the whole trace are in memory at once, about the size of the text (0.86 GB for Llama).
 - Solution: scan 16 MiB windows, append their columns to temporary files, and let the passes read them back. Only the current window and the labels of ranks still open stay in memory.
-- Trade-off: 0.19 instead of 0.86 GB for Llama; across all traces 14% slower (slide 36).
+- Trade-off: 0.19 instead of 0.86 GB for Llama; across all traces 14% slower (slide 38).
 
 ## Part 2: Simulator changes (1:45)
 
@@ -167,11 +167,11 @@ Numbers are in ns of simulated time unless said otherwise. Default LogGOPS param
 **30. Lazy decoding: never write the trace (0:35).** *(Alexander)*
 - Before: counters are decremented inside the private mapping, so every page written gets copied.
 - Lazy: counters in a 4 B-per-node array, ready nodes as indices, each node decoded once when it runs. "Remaining + 1" makes 0 mean "not read yet", so no startup pass.
-- Opt-in, both formats, identical event log. The new campaign didn't measure it; the earlier study (November) found 10× less non-reclaimable memory at 10^8 nodes.
+- Opt-in, both formats, identical event log. What it saves is on slides 37 and 39: 10× less non-reclaimable memory than upstream at 10^8 operations, and the fastest runs.
 
-## Part 3: Benchmarks (5:20) *(Joshua)*
+## Part 3: Benchmarks (6:55) *(Joshua)*
 
-All numbers in this part come from the campaign of 13 Dec 2026 (branch `cuda-experiments`, `bench/results/dsc/`). It replaces the November study.
+Two sets of measurements, on the same PC with the same harness. The campaign of 13 Dec 2026 (branch `cuda-experiments`, `bench/results/dsc/`) compares upstream, main and the converter branch. The study of 17 Nov (`bench/results/tables/`) has what that campaign left out: the JIT's break-even, 10^8 operations and lazy decoding (slides 36, 37 and 39). Its converter results aren't shown, because the converter has been replaced since.
 
 **31. Part 3 title (0:10).**
 
@@ -180,7 +180,7 @@ All numbers in this part come from the campaign of 13 Dec 2026 (branch `cuda-exp
 - *Right first:* the correctness check runs before any timing. If a configuration simulates differently from upstream, its speed doesn't count.
 - *Decoding alone:* an operation takes about 500 ns to simulate (10^7-operation stencil in 5.08 s), and decoding 40–95 ns of that. Differences between decoders would drown in a whole run, so they get their own benchmark.
 - *Worst-case memory:* Timo's question. Scale one property and fix the others, so that we know which one memory depends on. The answer differs: largest rank for parsing per rank, whole trace for the scan.
-- If asked for the 12 ways: main and the branch, each writing the legacy and the new format; parsing once, parsing in each pass, scanning on the CPU, on the GPU and to disk; offsets only; some with 1 and 8 threads.
+- If asked for the 12 variants: main and the branch, each writing the legacy and the new format; parsing once, parsing in each pass, scanning on the CPU, on the GPU and to disk; offsets only; some with 1 and 8 threads.
 
 **33. How we measured (0:35).**
 - Three builds from git with identical flags: upstream (76451de), main (our master: new format, all decoders, restructured simulator) and the converter branch (`feature/disk-scan-conversion`: scan, dictionaries).
@@ -206,24 +206,46 @@ All numbers in this part come from the campaign of 13 Dec 2026 (branch `cuda-exp
 - Dictionaries cost nothing measurable (branch vs main 0.99×; decoding 1.00×).
 - Be honest if asked: the new format isn't free with the interpreter; the gain from restructuring pays for it.
 
-**36. Memory: the converter and the simulator (0:30).**
+**36. When does compiling the decoder pay off? (0:35).**
+- Right table: decoding alone. `jit` is 1.7× faster than `plan`, but still slower than reading legacy records (57 against 41 ns).
+- Compiling with an empty cache costs 241 ms. Divided by the saving per operation, it pays off after 6.4 million operations (7.8 million when reading in dependency order).
+- The plot measures whole simulations: `jit` with an empty cache overtakes `plan` at 8.0 million. Model and measurement agree.
+- In practice: small traces use `plan` or a cached `jit`, large ones `jit`.
+- If asked why slide 11 says 12–18 ns: that is an earlier measurement. These numbers include both dependency lists and a trace far larger than the CPU's cache.
+
+**37. 10^8 operations: up to 1.36× faster (0:30).**
+- Read the table top to bottom: the new format with `plan` barely differs from upstream, the compiled decoders gain about 10%.
+- The big steps come from the restructured simulator (1.22×) and lazy decoding (1.36×), not from the format.
+- `jit` with an empty cache is as fast as with a filled one: 241 ms is 0.5% of the run.
+- Grey: within 5%. The same code built with and without our timing hooks differs by 5%, because the compiler places it differently, so we don't claim smaller gaps.
+
+**38. Memory: the converter and the simulator (0:30).**
 - Left plot, converter: parsing per rank (blue, yellow) grows with threads × largest rank. The scan (red) grows with the whole trace, 49 B per operation + 27 B per dependency, up to a quarter of the RAM; at 5·10^7 operations it switches to the disk scan by itself and drops to 0.41 GB. On every trace, the disk scan stayed at or below 0.43 GB, at 14% more time.
-- The worst cases are on slide 39. If asked: Llama needs 0.97 GB when parsing per rank, 0.50 GB with the scan in memory and 0.19 GB with a 256 MB limit.
+- The worst cases are on slide 42. If asked: Llama needs 0.97 GB when parsing per rank, 0.50 GB with the scan in memory and 0.19 GB with a 256 MB limit.
 - Right plot, simulator: memory follows the file. 39 B per operation upstream, 10 for main, 7 for the branch: 2.9× and 3.9× less (geometric mean over 16 traces). Extrapolated to 10^9 operations: 39 GB upstream, 7–8 GB for the branch.
 
-**37. Conversion: the scan is 6× faster (0:40).**
-- Plot: 20 traces ordered by size. Blue (main, parsing per rank) against red (the scan, now the default).
-- 6.1× on 8 threads, 2.5× on one. The few-rank AI traces gain most: vLLM (2 ranks) 6.7 → 0.56 s, Llama 12.7 → 1.29 s.
-- Scaling from 1 to 8 threads: 1.48× when parsing per rank, 3.54× with the scan, the same for 2 ranks as for 32,768.
-- Parsing once alone is already 3.1× faster than main. Green (scan on the GPU) is the next part.
+**39. Lazy decoding: memory (0:30).**
+- "Non-reclaimable" is anonymous memory: the kernel can't drop it, only swap it out. Clean file pages can simply be read again.
+- Upstream decrements counters inside the private mapping, so every page it touches becomes a private copy: 3.9 GB. Main copies less because its file is 3× smaller. Lazy never writes the file; what remains is the counter array, 4 B per operation.
+- Right table: 8 simulations of the same trace at once. They share the file's pages, so lazy needs 0.32 GB in total against 3.1 GB upstream, and it finishes the most simulations per second.
+- If asked why lazy's total memory (2.0 GB) is higher than main's (1.6 GB): the total also counts shared file pages, and lazy keeps its counters next to them.
+- Not measured yet: lazy decoding on recorded traces and on files with dictionaries.
 
-**38. File size (0:30).**
+**40. Conversion: the scan is 3.6× faster than upstream (0:40).**
+- Plot: 20 traces ordered by size. Grey: upstream, which has one thread. Blue: main, parsing per rank on 8 threads. Orange: the scan, hollow on 1 thread, filled on 8.
+- On 8 threads the scan is 3.6× faster than upstream, on the traces with 10 million operations or more 3.4–5.3×. On one thread they are equally fast on average (0.67–1.26×), although the scan also works out the layout and packs the bits.
+- Main was slower than upstream, even with 8 threads: it parses the text again in every pass, and a rank can't be split between threads. The scan is 6.1× faster than main; the few-rank AI traces gain most (vLLM 11×, Llama 10×).
+- Scaling from 1 to 8 threads: 3.6× with the scan, 1.5× when parsing per rank. Parsing once alone is already 3.1× faster than main.
+- *Memory:* upstream holds one rank at a time, at most 0.3 GB on these traces; the scan holds the whole trace, up to 1.1 GB. With a memory limit it scans to disk, at 14% more time (slide 38).
+- If asked whether it is fair: upstream's converter ends with `sync()`, which waits for the disk; without it the scan is still 3.4× faster. Upstream writes the legacy format, and on the trace with custom fields it reads a version without them. Its files are identical to our legacy files on all 20 traces.
+
+**41. File size (0:30).**
 - 8–18 bytes per operation in the new format, against 43–47 in the legacy file (both including dependency lists).
 - Dictionaries make files 22% smaller than offsets alone; up to 52% on the custom schema, where a 64-bit communicator hash with two values becomes a 1-bit index.
 - Chakra: the same Llama recording is 2.2 GB, because it stores PyTorch operators with their metadata; even the same GOAL schedule written as Chakra is 1.7–4.4× larger, and node *i* can't be read without parsing the nodes before it.
 - If asked about compression: xz brings every format to 0.2–4.3 B per operation, and dictionary indices compress slightly worse. The packed formats keep random access.
 
-**39. Worst cases: which trace is the hardest? (0:35).**
+**42. Worst cases: which trace is the hardest? (0:35).**
 - Timo's question. Say: "The answer depends on the step, but one recording comes up most: mixture-of-experts training, MoE 8x8B on 64 GPUs." Then the first row and one converter row.
 - *Simulation:* about 8 minutes for 11.5 million operations, while the other traces take at most 12 s. We counted why: LogGOPSim puts an operation back into the event queue whenever its CPU or network card is busy. MoE has an operation that waits for 22,656 others, so thousands compete for one CPU: 3.57 billion events for 11.5 million operations. Upstream does the same (7.4 minutes).
 - It isn't message matching: replacing the list search with a lookup table gave identical results on 21 traces, but no speedup on the five we timed, MoE included.
@@ -233,39 +255,39 @@ All numbers in this part come from the campaign of 13 Dec 2026 (branch `cuda-exp
 - If asked about the largest trace, the stencil with 5·10^7 operations: parsing per rank 92.7 s and 1.5 GB, the scan 16.9 s and 0.41 GB.
 - If asked for a fix: let waiting operations wait in a list per CPU and network card instead of the event queue. Not tried; the order of events must stay the same.
 
-**40. What the benchmarks show (0:15).** Read the four cards, then the highlight: the one place the format still costs is the interpreter on large AI traces.
+**43. What the benchmarks show (0:15).** Read the four cards, then the highlight: the one place the format still costs is the interpreter on large AI traces.
 
 ## Part 4: GPU experiments (3:20) *(Joshua)*
 
-Prototypes on branch `cuda-experiments`, not merged. Slides 42–45: one RTX 2080 (PCIe 3.0) under WSL2. Slide 46: the student cluster.
+Prototypes on branch `cuda-experiments`, not merged. Slides 45–48: one RTX 2080 (PCIe 3.0) under WSL2. Slide 49: the student cluster.
 
-**41. Part 4 title (0:10).** Timo asked: can the file be created on the GPU? And can the GPU read it?
+**44. Part 4 title (0:10).** Timo asked: can the file be created on the GPU? And can the GPU read it?
 
-**42. Each GPU experiment led to the next (0:35).**
+**45. Each GPU experiment led to the next (0:35).**
 - Tell it as a story; the number is the order. Reading works, but the copy dominates. Timo asked about creating the file: packing takes 0.45–0.53 ns per record, against 48–62 ns on one CPU core. The converter's own GPU scan still lost to 8 threads, so we timed every step, found the passes on the CPU, and moved them.
 - Row 5: batches of whole ranks work because a label only names operations of its own rank. 8.1 GB of text on an 8 GB GPU: 11.6 s against 37.9 s for the scan to disk, page cache warm; cold, 24.4 against 41.7 s. 16.2 GB: 58 against 95 s. 300 of 300 checks identical.
 - Row 6, be honest: one recorded run replayed for 1,024 latencies in 6–760 ms on most traces, exact at the recorded setting. But far from it the order of events changes, with errors up to 35% on recordings. Three ordinary simulations with straight lines between them are usually better and need no GPU.
 
-**43. Decoding a whole trace on the GPU (0:40).**
+**46. Decoding a whole trace on the GPU (0:40).**
 - `gpu_decode_bench` decodes every record, one GPU thread each. Like our `jit`, it generates its kernel from the header, here with NVRTC: 22 ms to compile, 2 ms from the cache.
 - Table: the kernel takes 7.7 ms for 10^8 records; copying the 1.6 GB file in takes 171 ms. One CPU core needs 5.6–9 s.
 - The point: on the GPU, bytes are the bottleneck. The compact file is scanned 2–3.5× faster than the legacy file, although on the CPU the legacy record decodes 2.6× faster. The format's small records pay off once decoding isn't instruction-bound.
 - Starting CUDA costs 0.44 s, so a full scan only pays from about 6 million records. LogGOPSim's event loop needs one node at a time, so the simulator stays on the CPU; the GPU fits whole-trace passes like validation and statistics.
 
-**44. Where the GPU scan spends its time (0:40).**
+**47. Where the GPU scan spends its time (0:40).**
 - The converter branch can already scan on the GPU (`--read scan-gpu`). We added timing marks to a copy.
 - The kernels are fast: 93–203 ms against 0.5–1.1 s on 8 threads. But starting CUDA (0.41–0.44 s) and copies (0.2–0.5 s) eat the gain, so at 8 threads the GPU scan is slower than the CPU scan.
 - Surprise: the biggest copy isn't the text but a round trip of the line ends (the whole array goes to the GPU and comes back for the serial step 5).
 - And after the scan, the passes still run on the CPU: 42–49% of the conversion. Hence the next slide.
 
-**45. Every conversion pass on the GPU (0:40).**
+**48. Every conversion pass on the GPU (0:40).**
 - We moved the statistics, dictionary and write passes to the GPU and kept the scan's columns there (CUB sort and unique for the distinct values; the GPU builds the dependency lists and packs the records).
 - Bars: `scan-cpu` 2.63 s, `scan-gpu` 2.77 s, everything on the GPU 1.15 s. Table: 1.25–2.3× faster than 8 CPU threads, 6–10× faster than one; CPU threads no longer matter.
 - Byte-identical files in all 193 checks, over every encoding, memory limit, custom fields and the disk scan.
 - Starting CUDA is now the largest part (31–47%). Limit: text and columns must fit in GPU memory, about 6·10^7 operations on 8 GB.
 - If asked: a windowed upload overlapping copy and kernel, as ParPaRaw does, gained nothing measurable.
 
-**46. The same conversions on the student cluster's GPUs (0:35).**
+**49. The same conversions on the student cluster's GPUs (0:35).**
 - The same job on four GPU types, with the predictions written down before the runs.
 - Table: the fewer CPU cores a job gets, the more the GPU gains, because the GPU conversion takes 1.2–1.5 s on every PCIe GPU while the CPU scan slows down. Speedups are ranges over the stencil, Llama and MoE.
 - Predictions: CUDA starts in 0.15–0.27 s on bare Linux (0.40 s on WSL). On the GB10, reading the binary file in place takes 0.9–2.8 ms against 2.6–6.7 ms with a copy. The gain is 2.5–6.2×; we expected nearer to 6–10×. The link decides where the copy runs at the link's speed, from locked memory: 15.2 ms on the 1080 Ti, 23.1 ms on the newer 5060 Ti with half the lanes (stencil). From ordinary memory they are within 10%.
@@ -274,19 +296,19 @@ Prototypes on branch `cuda-experiments`, not merged. Slides 42–45: one RTX 208
 
 ## Part 5: Bug reports (6:55) *(Alexander)*
 
-**47. Part 5 title (0:10).** Explicit fields exposed two htsim bugs; comparing with the original and then an audit found five in LogGOPSim.
+**50. Part 5 title (0:10).** Explicit fields exposed two htsim bugs; comparing with the original and then an audit found five in LogGOPSim.
 
-**48. Seven bugs, all inherited from upstream (0:30).**
+**51. Seven bugs, all inherited from upstream (0:30).**
 - Status: 1–3 fixed in our fork, 4 measured, 5–7 written down but not applied.
 - None comes from our changes: upstream, our master and the converter branch give the same numbers, so every benchmark compares like with like.
 - The audit is a script (`audit/run_all.sh`, branch `audit/simulator-converter`): 17 hand-written traces, plus a differential test of the converter branch (about 2,900 conversions, no difference). It records today's outputs, so a fix shows up as a reviewed diff.
-- If someone remembers an earlier version with eight: the rendezvous bug on the wrong CPU is part of bug 5 now (slide 56).
+- If someone remembers an earlier version with eight: the rendezvous bug on the wrong CPU is part of bug 5 now (slide 59).
 
-**49. Bugs 1–2: explicit fields exposed two htsim bugs (0:35).**
+**52. Bugs 1–2: explicit fields exposed two htsim bugs (0:35).**
 - Tag collision: ATLAHS glued five message IDs together as decimal digits, so chunk 1, channel 02, sequence 12345 and chunk 10, channel 21, sequence 2345 both give tag 10212345001 (the diagram). htsim could match a receive with the wrong send, silently. Fix: compare the five fields separately.
 - Wrong GPU: upstream used the sender's GPU at both ends, so a message from GPU 0 to GPU 2 arrived at GPU 0. Fix: send from `gpu_id` to the new `peer_gpu_id`, a field the old record had no place for.
 
-**50. Bug 3: the protocol is chosen by the wrong size (0:40).**
+**53. Bug 3: the protocol is chosen by the wrong size (0:40).**
 - Eager below S: the send is done at once. Rendezvous above: the sender waits for the receive.
 - Rank 0 sends 8 B, eager, done. Rank 1 posts a 100,000 B receive after computing; the message is already waiting.
 - The original checks the *receive's* size there (`:370`, `elem` is the receive), takes the rendezvous branch, completes rank 0's send a second time and moves its clock to 100,000. Correct: 1,700. The counter decrement has no check, so it underflows silently.
@@ -295,32 +317,32 @@ Prototypes on branch `cuda-experiments`, not merged. Slides 42–45: one RTX 208
 
 The next ten slides are the audit's four bugs, each with its fix; after fix 5 come one slide on when an operation ends and one on rendezvous. About 35 s per bug slide and 20 s per fix slide.
 
-**51. Bug 4: the order of ready operations is left to chance (0:35).**
+**54. Bug 4: the order of ready operations is left to chance (0:35).**
 - Rank 0 has 15 sends and 15 receives, all ready at time 0. Each batch of ready operations is sorted with `gnp_op_comp_func`, which compares only the type.
 - `std::sort` is not stable. libstdc++ uses insertion sort up to 16 elements, which keeps the order by accident; above, introsort: the sends go to ranks 2, 1, 15, 14, …, 3. Rank 0: 103,350 instead of 99,654. A control trace with 16 ready operations gives the same result with both sorts; libc++ (macOS) gives yet another.
 - The deadlock: in Schedgen's `allreduce_ring` and `allreduce_recdoub` every receive is ready at the start, with the same source and tag. Posted out of order, an early message matches a late receive, and the ring stops. We first thought the workloads were broken.
 
-**52. Fix 4: `std::stable_sort` (0:20).**
+**55. Fix 4: `std::stable_sort` (0:20).**
 - At `:227` (roots at startup) and `:525` (each released batch). Same-type operations keep the order they became ready in.
 - Measured: a build with only this change completes every Schedgen size we tried (table). Results change only where more than 16 operations become ready together, and those were arbitrary before.
 
-**53. Bug 5: a dependent on another CPU starts too early (0:35).**
+**56. Bug 5: a dependent on another CPU starts too early (0:35).**
 - A calc is marked done when it starts (`:286–287`), an eager send when issued (`:333`). Its dependents are scheduled at their own CPU's clock (`:541–549`).
 - On the same CPU that clock is already past the prerequisite's end, which hides the bug. On another CPU it can be 0: `b` runs 0–100 while `a` runs until 5,000. Reported 5,000, correct 5,100.
 - Schedgen patterns use only CPU 0 and NIC 0. ATLAHS traces use many `cpu` values per rank, so their absolute times are affected.
 
-**54. Fix 5 (0:20).**
+**57. Fix 5 (0:20).**
 - `check_hosts` carries the end time of the finished operation; released operations start at the later of their CPU's clock and that time. Expected: 5,100.
 - Not applied yet: it changes the results of multi-CPU traces. If asked about `irequires`: those dependents are released at the start, so they keep the start time.
 
-**55. Fix 5: an operation ends when its CPU is free (0:40).**
+**58. Fix 5: an operation ends when its CPU is free (0:40).**
 - Fix 5 needs an end time for every operation type. The rule: an operation ends when its own CPU is free again. That is exactly where a dependent on the *same* CPU starts today, so every single-CPU result, including all Schedgen workloads, stays the same.
 - Both traces: `l2: calc 100 cpu 1` depends on an operation on CPU 0. Today `l2` runs at 0–100 in both, before the operation it depends on has done its work.
 - Eager send, 1,001 B: the CPU only pays o, so it ends at 1,500. The bytes leave on the NIC, which has its own clock (`:309–310`); a dependent *send* waits for the NIC anyway (`:545`). The send doesn't wait for the receiver: in eager, nothing comes back.
 - Receive: the first byte arrives at 4,000 (o + L), then the receiver's CPU pays o + (s−1)G (`:431`), so all bytes are copied at 11,500.
 - Tables: host time is the latest clock over the host's CPUs. Today `l2` hides behind CPU 0; with the fix the host gets exactly 100 later (1,600 and 11,600). "Wanted" is measured: the same traces with `l2` on CPU 0. Times in ns, default parameters; upstream and our master agree.
 
-**56. How to handle rendezvous (0:40).**
+**59. How to handle rendezvous (0:40).**
 - What a rendezvous is: above S, the receiver shouldn't have to buffer a large message nobody waits for yet. So only a small request goes first; the data moves once the receive is posted (here at 50,000).
 - Today, at the match, the simulator raises the sender's clock to the match time (`:389–390`). Upstream's own comment there says why: dependents start at their CPU's clock, so this is their workaround for bug 5. It also raised the receiver's CPU index instead of the sender's, which made `l2` on CPU 1 start too early. With fix 5 the match time is passed on to the dependents, so the raise and its wrong index don't matter any more.
 - Simplified: the sender learns of the match instantly, as if the confirmation took no time. The table: with fix 5, `l2` starts at the match (50,000; host 0 at 50,100). Modelling the confirmation's latency moves it to 52,500 (52,600). The first two rows are measured; the +L row is computed.
@@ -328,45 +350,45 @@ The next ten slides are the audit's four bugs, each with its fix; after fix 5 co
 - If asked how to add L: not by raising the clock to match + L at the match, which would block the sender's CPU for L (upstream's TODO says it "can *not* be added here safely"). Instead, put a confirmation event for the sender into the queue at match + L, and mark the send done when it comes up. At that point it is the current time, so it is safe. The UQ path then needs the sender's `proc` and `nic` in `ruqelem_t`.
 - Also if asked: the receiver is charged for the data when the request arrives, not after the match (`:427`, `:431`). That is a model question of its own.
 
-**57. Bug 6: operations in a cycle never run, silently (0:35).**
+**60. Bug 6: operations in a cycle never run, silently (0:35).**
 - `a` and `b` wait for each other, so their counters never reach 0. `c` runs, and the run ends when the event queue is empty.
 - The final check (`:579–600`) only looks at the message queues. Output: `Host 0: 5000`, no warning.
 - It happens: two of the 13 published ATLAHS traces (vLLM, MMaDA) contain such cycles, so no simulator can finish them; LogGOPSim stops with exit status 0.
 
-**58. Fix 6 (0:20).** Count in `MarkNodeAsDone` and compare with `GetNumNodes()` at the end. Exact, because each operation is marked done exactly once (calc `:287`, eager send `:333`, rendezvous send `:376`/`:453`, receive `:398`/`:474`). A converter could also reject cycles: a topological check is linear.
+**61. Fix 6 (0:20).** Count in `MarkNodeAsDone` and compare with `GetNumNodes()` at the end. Exact, because each operation is marked done exactly once (calc `:287`, eager send `:333`, rendezvous send `:376`/`:453`, receive `:398`/`:474`). A converter could also reject cycles: a topological check is linear.
 
-**59. Bug 7: times wrap around (0:35).**
+**62. Bug 7: times wrap around (0:35).**
 - Sizes and times are `uint64_t`. For 0 bytes, `size − 1` wraps to 2^64 − 1; times G = 6 that is −6. The message arrives at 4,000 and costs 4,000 + 1,500 − 6 = 5,494, earlier than a 1-byte message (5,500).
 - Schedgen writes 0-byte messages unless given `--datasize`: small per message, but systematic.
 - Second trace: 18,446,744,073,709,551,000 is 616 below 2^64; adding 1,000 wraps to 384.
 
-**60. Fix 7 (0:20).** `rest = max(size, 1) − 1` at the four places that charge bytes (`:309–310`, `:431–432`). Reject a calc whose end doesn't fit: a trace that large is a mistake, so an error is better than a result.
+**63. Fix 7 (0:20).** `rest = max(size, 1) − 1` at the four places that charge bytes (`:309–310`, `:431–432`). Reject a calc whose end doesn't fit: a trace that large is a mistake, so an error is better than a result.
 
 ## Wrap-up (0:50)
 
-**61. Conclusion (0:35).** One sentence per goal, then the highlight.
+**64. Conclusion (0:35).** One sentence per goal, then the highlight.
 
-**62. Who did what (0:15).** Read the columns briefly. "Coordination" covers organizing the team and the presentation; the OpenMP passes were the first parallel converter, later replaced by the scan.
+**65. Who did what (0:15).** Read the columns briefly. "Coordination" covers organizing the team and the presentation; the OpenMP passes were the first parallel converter, later replaced by the scan.
 
-**63. Questions.** Likely questions:
+**66. Questions.** Likely questions:
 - *Why is the new format slower than upstream with the interpreter on AI traces?* Unpacking bits costs instructions; the legacy record is a plain copy. The JIT recovers it (1.08× overall).
-- *Which decoder should be the default?* Short runs `plan` or a cached `jit`; long runs `jit`. The earlier study measured the JIT's break-even at 8 million nodes with an empty cache.
+- *Which decoder should be the default?* Short runs `plan` or a cached `jit`; long runs `jit`. With an empty cache, `jit` pays off from 8 million operations (slide 36).
 - *Do the bugs change your benchmark numbers?* No: every build runs the same event loop, so the comparisons hold. The absolute simulated times of multi-CPU AI traces are affected (bug 5).
-- *Why not just fix bugs 5–7?* 6 and 7 are small and local. 5 changes the predictions of every multi-CPU trace, and rendezvous needs a modelling choice (slide 56). Only fix 4 has been run.
-- *What's next?* The GPU runs on the cluster are in (slide 46); the CPU campaign there, with cold caches, is scripted and waiting. `auto` encoding should compare padded record sizes: on the 5·10^7 stencil it chose dictionaries that saved 2 bits but not a byte, adding 4.1 MB of header.
-- *Why WSL and not bare metal?* It was the machine we had. The GPU conversions are repeated on bare Linux (slide 46); the CPU campaign isn't yet.
+- *Why not just fix bugs 5–7?* 6 and 7 are small and local. 5 changes the predictions of every multi-CPU trace, and rendezvous needs a modelling choice (slide 59). Only fix 4 has been run.
+- *What's next?* The GPU runs on the cluster are in (slide 49); the CPU campaign there, with cold caches, is scripted and waiting. `auto` encoding should compare padded record sizes: on the 5·10^7 stencil it chose dictionaries that saved 2 bits but not a byte, adding 4.1 MB of header.
+- *Why WSL and not bare metal?* It was the machine we had. The GPU conversions are repeated on bare Linux (slide 49); the CPU campaign isn't yet.
 - *Why isn't the GPU conversion the default?* It needs a CUDA GPU, the trace must fit into its memory, and below about 1.5 million operations starting CUDA alone takes longer than converting on 8 CPU threads.
 - *Why isn't lazy decoding the default?* It could be; it's opt-in so the default doesn't change.
 
 ## Sources
 
-- Benchmarks (part 3): `bench/results/dsc/README.md` and `tables.md` on branch `cuda-experiments` (campaign `20261213-132514`).
+- Benchmarks (part 3): `bench/results/dsc/README.md` and `tables.md` on branch `cuda-experiments` (campaign `20261213-132514`). Slides 36, 37 and 39: from `report/presentation.tex` on `presentation-restructure` (campaigns `20261117-005653` and `20261117-090628`, tables in `bench/results/tables/`).
 - GPU (part 4): `bench/gpu/README.md`, `bench/gpu/latency_sweep/README.md`, `bench/results/gpu/` and, for the cluster, `bench/results/gpu-compare/` on `cuda-experiments`.
 - Why each trace (slide 34): `bench/results/dsc/why-these-traces.md` and `traces.md` on `cuda-experiments`.
 - Bugs 4–7: `audit/report.pdf` on `audit/simulator-converter` (there numbered 1–5; its rendezvous bug is part of bug 5 here).
-- Bugs 1–2 slide: as in `af3dacc`. Slides 55–56: traces run on the audit's upstream and master builds, 16 Dec 2026.
+- Bugs 1–2 slide: as in `af3dacc`. Slides 58–59: traces run on the audit's upstream and master builds, 16 Dec 2026.
 - Format and decoding slides 4–11: unchanged from Mykhaylo's `report/presentation.tex` at `8173cac`.
-- Conversion and bug slides 12–26, 51–54 and 57–60: from `report/presentation.tex` on `slides/simulator-bugs`; bugs 7 and 8 there are bugs 6 and 7 here.
+- Conversion and bug slides 12–26, 54–57 and 60–63: from `report/presentation.tex` on `slides/simulator-bugs`; bugs 7 and 8 there are bugs 6 and 7 here.
 
 ## Building the PDF
 
@@ -379,4 +401,4 @@ pdflatex -interaction=nonstopmode -output-directory=build final-presentation.tex
 cp build/final-presentation.pdf final-presentation.pdf
 ```
 
-The slides use the diagrams in `diagrams/` and the two campaign plots in `figures/benchmarks/`.
+The slides use the diagrams in `diagrams/` and the campaign plots in `figures/benchmarks/`.

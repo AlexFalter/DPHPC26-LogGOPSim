@@ -69,7 +69,7 @@
 \newcommand{\source}[1]{{\scriptsize\color{black!55}\par\vspace{2mm}#1\par}}
 % A speedup inside the +-5% band that code layout alone can cause: shown in grey.
 \newcommand{\nz}[1]{\textcolor{black!40}{#1}}
-\newcommand{\studysource}{Earlier study (17 Nov 2026), Intel i9-9900K, WSL2.}
+\newcommand{\studysource}{Study of 17 Nov 2026; i9-9900K, WSL2 (clock 6--8\% fast).}
 \newcommand{\campaignsource}{Campaign of 13 Dec 2026; i9-9900K, WSL2.}
 \pgfplotsset{swatch legend/.style={legend image code/.code={\fill[##1,draw=none] (0,-0.7mm) rectangle (2.6mm,0.9mm);}}}
 
@@ -540,13 +540,13 @@ int decode(const u8* r, u8* const* t) {
 \item Opt-in \texttt{-{}-lazy-decoding}, both formats, every decoder; the event log is identical.
 \end{itemize}
 \end{frame}
-% ================================================================ part 3: benchmarks (campaign of 13 Dec 2026)
+% ================================================================ part 3: benchmarks (campaign of 13 Dec 2026, study of 17 Nov 2026)
 
 \partframe{3}{Benchmarks}{Does the new format cost anything?}
 
 \begin{frame}{Every benchmark answers a question}
 \footnotesize
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.08}
 \begin{tabular}{L{0.21\linewidth}L{0.35\linewidth}L{0.36\linewidth}}
 \toprule
 \textbf{Question} & \textbf{What we ran} & \textbf{Why} \\
@@ -554,8 +554,9 @@ int decode(const u8* r, u8* const* t) {
 Are the results still right? & 156 trace and configuration pairs, each against upstream & Fast but wrong is worthless, so this check runs before any timing \\
 Is simulating slower? & Whole simulations: legacy and new files, \texttt{plan} and \texttt{jit} & It is the time a user waits for \\
 What does decoding cost? & Only the decoder, on every record & Whole runs hide it: 40--95 of about 500\,ns per operation \\
-Is converting faster? & 12 ways to convert 20 traces, with 1 and 8 threads & Every trace is converted first; parsing per rank can't use 8 threads on 2 ranks \\
-How much memory at worst? & One property scaled at a time; limits of 1\,GB and 256\,MB & An average trace doesn't show what breaks first \\
+When does the JIT pay off? & \texttt{jit} with an empty cache, $10^4$--$10^8$ operations & Compiling takes 241\,ms, so small traces lose \\
+Is converting faster? & Upstream's converter and 12 variants of ours, on 20 traces & Every trace must be converted before its first simulation \\
+How much memory at worst? & One property scaled at a time; memory limits; lazy decoding & An average trace doesn't show what breaks first \\
 Is the file small? & One recording in five formats & Chakra is the common alternative \\
 \bottomrule
 \end{tabular}
@@ -585,7 +586,7 @@ Is the file small? & One recording in five formats & Chakra is the common altern
 \end{column}
 \end{columns}
 \vspace{4mm}
-\highlight{\raggedright 5,933 runs in one campaign (13 Dec 2026): build, generate, check, run, analyse.}
+\highlight{\raggedright 5,933 runs on 13 Dec 2026; a study of 17 Nov adds lazy decoding and $10^8$ operations.}
 \source{Intel i9-9900K (8 cores), 15.5\,GiB, WSL2 Ubuntu 24.04, warm page cache; RTX 2080 for the GPU runs.}
 \end{frame}
 
@@ -642,6 +643,80 @@ Llama 7B (ATLAHS) & 2.47\,s & 1.13 & 0.93 & \nz{1.00} \\
 \source{Grey: within 5\%. \texttt{jit} with a warm cache. \campaignsource}
 \end{frame}
 
+\begin{frame}[t]{When does compiling the decoder pay off?}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\centering\textbf{Whole simulations, \texttt{jit} vs.\ \texttt{plan}}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=\linewidth,height=44mm,xmin=5e3,xmax=2e8,ymin=0,ymax=1.25,
+  xlabel={trace size (operations)},ylabel={\texttt{jit} (empty cache) speedup},axis lines=left,
+  grid=major,grid style={black!10},tick label style={font=\scriptsize},label style={font=\scriptsize}]
+\fill[gold!30] (axis cs:6.36e6,0) rectangle (axis cs:7.85e6,1.25);
+\draw[black!50,dashed] (axis cs:5e3,1) -- (axis cs:2e8,1);
+\addplot[navy,thick,mark=*,mark size=1.4pt] coordinates
+  {(1e4,0.054) (1e5,0.198) (1e6,0.715) (2e6,0.848) (5e6,0.965) (1e7,1.017) (2e7,1.046) (5e7,1.061) (1e8,1.068)};
+\draw[gold!80!black,thick] (axis cs:7.98e6,0) -- (axis cs:7.98e6,1.25);
+\node[anchor=west,font=\scriptsize,align=left,text=gold!70!black] at (axis cs:1.2e7,0.45) {break-even\\8.0M};
+\end{semilogxaxis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.44\textwidth}
+\centering\textbf{Decoding alone, ns per operation}\par\vspace{2mm}
+\footnotesize
+\begin{tabular}{lr}
+\toprule
+\textbf{Reader} & \textbf{ns} \\
+\midrule
+Upstream, legacy file & 41.6 \\
+Ours, legacy file & 41.5 \\
+\texttt{jit} & 56.5 \\
+\texttt{templated\_node} & 78.8 \\
+\texttt{plan} & 94.4 \\
+\midrule
+\texttt{jit} compile (empty cache) & 241\,ms \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Model: 241\,ms / (94.4 $-$ 56.5)\,ns = 6.4--7.8M operations (gold band). Measured: 8.0M.
+\item With a filled cache, \texttt{jit} pays off at once. Against legacy files it never does: 57 vs.\ 41\,ns.
+\end{itemize}
+\source{Decoding alone: a 1.6\,GB trace, with dependency lists. \studysource}
+\end{frame}
+
+\begin{frame}[t]{{\boldmath$10^8$} operations: up to 1.36$\times$ faster than upstream}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Simulator} & \textbf{Reads} & \textbf{Time} & \textbf{vs.\ upstream} & \textbf{95\% CI} \\
+\midrule
+Upstream & legacy file & 53.0\,s & & \\
+\midrule
+Ours, \texttt{plan} & new format & 51.1\,s & \nz{1.04$\times$} & \nz{1.03--1.04} \\
+Ours, \texttt{templated\_node} & new format & 49.6\,s & 1.07$\times$ & 1.06--1.07 \\
+Ours, \texttt{jit} (cached) & new format & 48.1\,s & 1.10$\times$ & 1.09--1.11 \\
+Ours, \texttt{jit} (empty cache) & new format & 47.9\,s & 1.11$\times$ & 1.09--1.11 \\
+Ours & legacy file & 43.5\,s & 1.22$\times$ & 1.20--1.23 \\
+\midrule
+Lazy, \texttt{plan} & new format & 49.2\,s & 1.08$\times$ & 1.07--1.08 \\
+Lazy, \texttt{jit} (cached) & new format & 46.1\,s & 1.15$\times$ & 1.14--1.16 \\
+Lazy & legacy file & \textbf{39.0\,s} & \textbf{1.36$\times$} & 1.35--1.37 \\
+\bottomrule
+\end{tabular}
+\par\raggedright\vspace{1mm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Most of the gain comes from the restructured simulator and lazy decoding; the legacy file is still the fastest to read.
+\item The number of ranks matters, too: \texttt{plan} is at 0.89$\times$ with 8 ranks and at 1.07--1.12$\times$ from 512 ($10^7$ operations).
+\end{itemize}
+\source{3D stencil, 64 ranks. Grey: within 5\%. \studysource}
+\end{frame}
+
 \begin{frame}{Memory: the converter and the simulator}
 \centering\includegraphics[height=0.47\textheight]{memory_vs_ops}
 \par\raggedright\vspace{1mm}
@@ -666,25 +741,63 @@ Llama 7B (ATLAHS) & 2.47\,s & 1.13 & 0.93 & \nz{1.00} \\
 \source{3D stencil, 64 ranks; peak anonymous RSS. \campaignsource}
 \end{frame}
 
-\begin{frame}{Conversion: the scan is 6$\times$ faster than parsing per rank}
-\centering\includegraphics[height=0.5\textheight]{convert_time}
+\begin{frame}{Lazy decoding: 10$\times$ less memory the kernel can't reclaim}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\centering\textbf{One run, $10^8$ operations}\par\vspace{1mm}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=\linewidth,height=34mm,bar width=4.5mm,xmin=0,xmax=4.6,
+  symbolic y coords={Lazy,New format,Upstream},ytick=data,enlarge y limits=0.3,
+  xlabel={non-reclaimable memory (GB)},axis lines*=left,xmajorgrids,grid style={black!10},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},
+  nodes near coords,nodes near coords style={font=\scriptsize,anchor=west,xshift=1pt},
+  point meta=explicit symbolic]
+\addplot[fill=navy!75,draw=none] coordinates {(3.9,Upstream)[3.9] (1.1,New format)[1.1] (0.4,Lazy)[0.4]};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering\textbf{8 runs at once, $10^7$ operations}\par\vspace{2mm}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+& \shortstack[r]{\textbf{Non-reclaimable}\\\textbf{memory, all 8}} & \shortstack[r]{\textbf{Simulations}\\\textbf{per second}} \\
+\midrule
+Upstream & 3.12\,GB & 1.12 \\
+New format & 0.80\,GB & 1.17 \\
+Lazy & \textbf{0.32\,GB} & \textbf{1.22} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{3mm}
+\small
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Upstream: decrementing counters in the private mapping copies almost every page of the 4.6\,GB file.
+\item Lazy: the file is never written, so its pages are shared between runs and can be dropped. Only the 4\,B-per-operation counters remain.
+\end{itemize}
+\source{Peak anonymous RSS. Total peak RSS, which also counts clean file pages: 4.6 / 1.6 / 2.0\,GB. \studysource}
+\end{frame}
+
+\begin{frame}{Conversion: the scan is 3.6$\times$ faster than upstream}
+\centering\includegraphics[width=0.98\linewidth]{upstream_convert}
 \par\raggedright\vspace{1mm}
 \small
 \begin{columns}[T]
-\begin{column}{0.5\textwidth}
+\begin{column}{0.48\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-\item 8 threads: \textbf{6.1$\times$} (1.9--11.9$\times$); 1 thread: 2.5$\times$.
-\item Few ranks gain most: vLLM 11.9$\times$, Llama 9.8$\times$.
+\item 8 threads: \textbf{3.6$\times$}; MoE gains most, 5.3$\times$.
+\item 1 thread, like upstream: equally fast.
 \end{itemize}
 \end{column}
-\begin{column}{0.47\textwidth}
+\begin{column}{0.49\textwidth}
 \begin{itemize}\setlength{\itemsep}{0pt}
-\item 1 $\to$ 8 threads: per rank 1.48$\times$, scan 3.54$\times$.
-\item Parsing once alone: 3.1$\times$. Identical bytes.
+\item Main was 1.7$\times$ slower than upstream; the scan is 6.1$\times$ faster than main.
+\item The price is memory: up to 1.1\,GB, upstream 0.3\,GB.
 \end{itemize}
 \end{column}
 \end{columns}
-\source{20 traces, geometric means. \campaignsource}
+\source{20 traces, geometric means. Upstream writes the legacy format. 16 Dec 2026; i9-9900K, WSL2.}
 \end{frame}
 
 \begin{frame}[t]{File size: the same recording in other formats}
@@ -747,8 +860,8 @@ Memory & \textbf{MoE 8x8B} & 1.1 (0.2)\,GB & Whole trace; from disk: $\le$\,0.43
 \begin{tikzpicture}[choice/.style={text width=29mm,minimum width=0pt,minimum height=36mm}]
 \node[card=green!12,choice] at (0,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries Identical}\\[2mm]\small results to upstream: 156 of 156 trace and configuration pairs};
 \node[card=orange!15,choice] at (36mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 1.08$\times$}\\[2mm]\small faster simulation with the JIT; 1.19$\times$ on legacy files};
-\node[card=blue!8,choice] at (72mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 3--4$\times$}\\[2mm]\small less simulator memory than upstream};
-\node[card=gold!25,choice] at (108mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 6.1$\times$}\\[2mm]\small faster conversion with the scan, at bounded memory};
+\node[card=blue!8,choice] at (72mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 3--4$\times$}\\[2mm]\small less simulator memory than upstream; 10$\times$ with lazy decoding};
+\node[card=gold!25,choice] at (108mm,0) {{\usebeamercolor[fg]{title}\LARGE\bfseries 3.6$\times$}\\[2mm]\small faster conversion than upstream, with the scan on 8 threads};
 \end{tikzpicture}
 \vfill
 \par\raggedright
@@ -1385,7 +1498,7 @@ case OP_LOCOP:
 1.\ Self-describing format & Every field described in the header; custom fields from a TOML file; legacy files still read. 8--18 instead of 43--47 bytes per operation. \\
 2.\ Load-time validation & Adapters reject missing or ill-fitting fields before the first node. \\
 3.\ Runtime specialization & \texttt{plan}, \texttt{jit}, \texttt{orc}; on the GPU, NVRTC. With the JIT, simulation is 8\% faster than upstream. \\
-4.\ Benchmarking & Identical results on 29 traces; 3--4$\times$ less simulator memory; conversion 6$\times$ faster on the CPU, 1.3--2.3$\times$ more on a GPU. \\
+4.\ Benchmarking & Identical results on 29 traces; 3--4$\times$ less simulator memory, 10$\times$ with lazy decoding; conversion 3.6$\times$ faster than upstream on 8 CPU threads, 1.3--2.3$\times$ more on a GPU. \\
 \bottomrule
 \end{tabular}
 \vfill
