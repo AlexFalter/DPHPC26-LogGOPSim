@@ -23,7 +23,7 @@ cd "$REPO"
 git rev-parse --verify -q origin/master >/dev/null && git rev-parse --verify -q origin/feature/disk-scan-conversion >/dev/null || {
   echo "fetch first: git fetch origin master feature/disk-scan-conversion" >&2; exit 1; }
 mkdir -p bench/results/slurm
-sbatch -A "$ACCOUNT" --gpus gb10:1 --cpus-per-task 20 --mem 110G --time 23:55:00 --chdir "$REPO" \
+sbatch -A "$ACCOUNT" --gpus gb10:1 --time 23:55:00 --chdir "$REPO" \
        --output "bench/results/slurm/lgs-gb10-gpu-%j.out" \
        --export=ALL,PHASES="$PHASES",HUGE="${HUGE:-1}",REPO="$REPO" "$@" bench/cluster/gb10_followup.sbatch
 echo "monitor with: squeue -u \$USER; tail -f bench/results/slurm/lgs-gb10-gpu-<jobid>.out"

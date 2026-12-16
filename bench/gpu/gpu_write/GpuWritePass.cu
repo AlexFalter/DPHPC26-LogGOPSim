@@ -339,13 +339,30 @@ ResidentScan& resident_scan() {
 
 bool resident_requested() {
     const char* mode = std::getenv("TXT2BIN_GPU_WRITE");
-    return mode && std::string(mode) == "resident";
+    return mode && (std::string(mode) == "resident" || std::string(mode) == "batched");
+}
+
+void release_resident_scan() {
+    auto& r = resident_scan();
+    for (void* column : {r.types, r.cpus, r.nics, r.peers, r.tags, r.sizes, r.custom_values, r.dependents, r.prerequisites,
+                         r.start_dependencies, r.dependency_counts, r.finish_dependent_counts, r.start_dependent_counts,
+                         r.first_dependents, r.list_dependents})
+        if (column) cudaFree(column);
+    r = ResidentScan{};
+}
+
+std::uint64_t get_free_memory() {
+    std::size_t free = 0, total = 0;
+    check(cudaMemGetInfo(&free, &total), "read the free memory");
+    return free;
 }
 
 void build_resident_lists(const std::uint64_t* rank_first_operations, const std::uint64_t* rank_first_dependencies,
                           std::uint32_t num_ranks, std::uint32_t* root_counts) {
     auto& r = resident_scan();
     const std::uint64_t operations = r.operation_count, dependencies = r.dependency_count;
+    if (operations > 0x7fffffffu || dependencies > 0x7fffffffu)
+        throw std::runtime_error("GPU passes: more than 2^31 - 1 operations or dependencies");
     Buffers buffers;
     const auto* first_operations = buffers.upload(rank_first_operations, num_ranks + std::size_t{1});
     const auto* first_dependencies = buffers.upload(rank_first_dependencies, num_ranks + std::size_t{1});
@@ -562,6 +579,26 @@ void Session::distinct_values(std::uint32_t source, std::vector<std::uint64_t>& 
         copy_back(values.data(), s.selected, values.size() * sizeof(std::uint64_t));
     }
     times.distinct_ms += since(start);
+}
+
+void Session::download(Column column, void* host, std::size_t bytes) const {
+    const auto& c = state_->c;
+    const void* device = nullptr;
+    switch (column) {
+    case Column::Types: device = c.types; break;
+    case Column::Cpus: device = c.cpus; break;
+    case Column::Nics: device = c.nics; break;
+    case Column::Peers: device = c.peers; break;
+    case Column::Tags: device = c.tags; break;
+    case Column::Sizes: device = c.sizes; break;
+    case Column::CustomValues: device = c.custom_values; break;
+    case Column::DependencyCounts: device = c.dependency_counts; break;
+    case Column::FinishDependentCounts: device = c.finish_dependent_counts; break;
+    case Column::StartDependentCounts: device = c.start_dependent_counts; break;
+    case Column::FirstDependents: device = c.first_dependents; break;
+    case Column::Dependents: device = c.dependents; break;
+    }
+    if (bytes) copy_back(host, device, bytes);
 }
 
 void Session::pack(const Field* fields, std::size_t field_count, std::uint64_t record_bytes,

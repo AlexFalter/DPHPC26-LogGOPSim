@@ -15,8 +15,15 @@ memory or to disk):
                          hands its column buffers over instead of copying them back, builds the
                          dependency lists on the GPU (ScanDevice::keep_columns), and copies only the
                          last line end in instead of every line's slot; other read modes as all
+  TXT2BIN_GPU_WRITE=batched
+                         for traces larger than the GPU's memory: as resident, but with --read
+                         scan-gpu the text is cut between ranks into batches that fit (BatchScan.hpp);
+                         TXT2BIN_GPU_BATCH=MiB sets their size. If it fails, the branch's scan to
+                         disk on CPU threads takes over, with a warning
 TXT2BIN_GPU_WINDOW=MiB (with --read scan-gpu, any TXT2BIN_GPU_WRITE): the CUDA scan copies the
 text in windows of that size and counts the line ends of window k while window k+1 is copied.
+TXT2BIN_GPU_TOUCH=1 (likewise): the CPU maps the text's pages before the copy. For GPUs that read
+pageable memory through the CPU's page tables (GB10), where a copy of untouched pages may fault on each.
 The file must be byte-identical to the CPU passes'. Without the variable, txt2bin is the branch's.
 Experiment only; idempotent; fails if an anchor is missing.
 """
@@ -35,7 +42,10 @@ GLUE = r'''
 //        (found once, on the GPU) instead of every node's values. The statistics depend only on
 //        the set of values (ranges, wildcards, HyperLogLog sketches, collected values), so they
 //        are the same.
-// Both need a scanned input (--read scan-gpu, scan-cpu or auto, in memory or on disk); otherwise
+//   batched
+//        as all, for traces larger than the GPU's memory: the input is scanned on the GPU batch by
+//        batch (BatchScan.hpp), which finds each batch's distinct values, and packed batch by batch
+// All need a scanned input (--read scan-gpu, scan-cpu or auto, in memory or on disk); otherwise
 // the passes run on CPU threads as without the variable, with a warning.
 class GpuConversion {
 public:
@@ -45,12 +55,27 @@ public:
         const char* requested = std::getenv("TXT2BIN_GPU_WRITE");
         if (!self_describing || !requested || !*requested) return nullptr;
         std::unique_ptr<GpuConversion> gpu(new GpuConversion(source, custom_fields));
+        if (traceschema::gpu_write::batches_requested()) {
+            auto& batches = traceschema::gpu_write::scanned_batches();
+            if (!source.scan_before_passes() || batches.first_ranks.empty()) {
+                std::fprintf(stderr, "Warning: TXT2BIN_GPU_WRITE=batched needs --read scan-gpu and an input it can scan; "
+                                     "the passes run on CPU threads.\n");
+                return nullptr;
+            }
+            gpu->first_ranks_ = batches.first_ranks;
+            gpu->distinct_ = std::move(batches.distinct);
+            gpu->session_ = std::move(batches.session);
+            gpu->analyses_ = true;
+            scan_marks::mark("gpu.uploaded");
+            return gpu;
+        }
         if (std::string_view(requested) == "all" || std::string_view(requested) == "resident") {
             if (const auto* trace = source.scan_before_passes()) {
-                auto& resident = traceschema::gpu_write::resident_scan();
-                gpu->session_ = resident.filled
-                    ? std::make_unique<traceschema::gpu_write::Session>(resident, get_rank_columns(*trace))
-                    : std::make_unique<traceschema::gpu_write::Session>(get_columns(*trace));
+                namespace gw = traceschema::gpu_write;
+                auto& resident = gw::resident_scan();
+                const auto all = gw::get_rank_range(*trace, 0, trace->num_ranks, !resident.filled);
+                gpu->session_ = resident.filled ? std::make_unique<gw::Session>(resident, all.columns)
+                                                : std::make_unique<gw::Session>(all.columns);
                 gpu->analyses_ = true;
                 scan_marks::mark("gpu.uploaded");
             } else {
@@ -67,26 +92,29 @@ public:
         const auto& trace = *source_.get_scanned_trace();
         namespace gw = traceschema::gpu_write;
         if (distinct_.empty()) {
-            distinct_.resize(gw::standard_field_count + custom_fields_.size());
-            for (std::uint32_t index = 0; index < distinct_.size(); ++index) {
+            auto& distinct = distinct_.emplace_back(gw::standard_field_count + custom_fields_.size());
+            for (std::uint32_t index = 0; index < distinct.size(); ++index) {
                 const auto source = index < gw::standard_field_count ? index + 1 : gw::custom_source + (index - gw::standard_field_count);
-                session_->distinct_values(source, distinct_[index].values, distinct_[index].wildcard);
+                session_->distinct_values(source, distinct[index].values, distinct[index].wildcard);
             }
             scan_marks::mark("gpu.distinct");
         }
         for (std::uint32_t rank = 0; rank < trace.num_ranks; ++rank)
             statistics.finish_rank(trace.get_node_count(rank), trace.rank_root_counts[rank],
                                    trace.rank_first_entries[rank + 1] - trace.rank_first_entries[rank]);
-        for (std::uint32_t index = 0; index < gw::standard_field_count; ++index) {
-            const auto id = static_cast<traceschema::FieldId>(index + 1);
-            if (distinct_[index].wildcard) statistics.observe_wildcard(id);
-            for (const auto value : distinct_[index].values) statistics.observe(id, value);
-        }
-        for (std::size_t custom = 0; custom < custom_fields_.size(); ++custom) {
-            const bool is_signed = trace.custom_types.at(custom) == traceschema::FieldType::SignedInteger;
-            for (const auto bits : distinct_[gw::standard_field_count + custom].values)
-                statistics.observe_custom_value(custom, is_signed ? traceschema::FieldValue(static_cast<std::int64_t>(bits))
-                                                                  : traceschema::FieldValue(bits));
+        // A value that several batches have is observed several times, which changes nothing.
+        for (const auto& distinct : distinct_) {
+            for (std::uint32_t index = 0; index < gw::standard_field_count; ++index) {
+                const auto id = static_cast<traceschema::FieldId>(index + 1);
+                if (distinct[index].wildcard) statistics.observe_wildcard(id);
+                for (const auto value : distinct[index].values) statistics.observe(id, value);
+            }
+            for (std::size_t custom = 0; custom < custom_fields_.size(); ++custom) {
+                const bool is_signed = trace.custom_types.at(custom) == traceschema::FieldType::SignedInteger;
+                for (const auto bits : distinct[gw::standard_field_count + custom].values)
+                    statistics.observe_custom_value(custom, is_signed ? traceschema::FieldValue(static_cast<std::int64_t>(bits))
+                                                                      : traceschema::FieldValue(bits));
+            }
         }
         return trace.num_ranks;
     }
@@ -125,49 +153,66 @@ public:
         }
         const auto record_bytes = schema.get_record_size_bytes();
         const auto index_bits = statistics.get_node_index_bits();
-        std::vector<gw::RankSlice> slices(num_ranks);
-        std::uint64_t offset = 0;
-        for (std::uint32_t rank = 0; rank < num_ranks; ++rank) {
-            const std::uint64_t nodes = trace->get_node_count(rank);
-            if (nodes > 0 && std::bit_width(nodes - 1) > index_bits)
-                throw std::invalid_argument("Node index width cannot represent this rank");
-            const auto entries = static_cast<std::uint32_t>(trace->rank_first_entries[rank + 1] - trace->rank_first_entries[rank]);
-            auto& slice = slices[rank];
-            slice.records = offset;
-            slice.appendix = offset + nodes * record_bytes;
-            slice.roots = slice.appendix + traceschema::bit_packing::calculate_index_array_size_bytes(entries, index_bits);
-            slice.end = slice.roots + traceschema::bit_packing::calculate_index_array_size_bytes(trace->rank_root_counts[rank], index_bits);
-            offset = slice.end;
-        }
-        if (!session_) session_ = std::make_unique<gw::Session>(get_columns(*trace), fields.data(), fields.size());
-        std::vector<std::byte> packed(offset);
-        session_->pack(fields.data(), fields.size(), record_bytes, index_bits, slices.data(), packed.data());
-        scan_marks::mark("gpu.write_packed");
-
         std::vector<char> buffer(std::size_t{1} << 20);
         std::ofstream output;
         output.rdbuf()->pubsetbuf(buffer.data(), static_cast<std::streamsize>(buffer.size()));
         output.open(path, std::ios::binary | std::ios::trunc);
         if (!output) throw std::invalid_argument("Cannot open binary output file");
         traceschema::TraceWriter writer(output, schema, num_ranks, index_bits, custom_fields_);
-        for (std::uint32_t rank = 0; rank < num_ranks; ++rank) {
-            const auto& slice = slices[rank];
-            traceschema::PackedRankData data{
-                std::vector<std::byte>(packed.begin() + static_cast<std::ptrdiff_t>(slice.records),
-                                       packed.begin() + static_cast<std::ptrdiff_t>(slice.end)),
-                static_cast<std::size_t>(slice.appendix - slice.records),
-                static_cast<std::uint32_t>(trace->rank_first_entries[rank + 1] - trace->rank_first_entries[rank]),
-                static_cast<std::size_t>(slice.roots - slice.records), trace->rank_root_counts[rank]};
-            writer.write_packed_rank(data, trace->get_node_count(rank));
+        if (first_ranks_.empty()) first_ranks_ = {0, num_ranks}; // One batch: the whole trace.
+        gw::Times times;
+        std::uint64_t packed_bytes = 0;
+        std::vector<std::byte> packed;
+        for (std::size_t batch = 0; batch + 1 < first_ranks_.size(); ++batch) {
+            const auto first_rank = first_ranks_[batch], last_rank = first_ranks_[batch + 1];
+            std::vector<gw::RankSlice> slices(last_rank - first_rank);
+            std::uint64_t offset = 0;
+            for (auto rank = first_rank; rank < last_rank; ++rank) {
+                const std::uint64_t nodes = trace->get_node_count(rank);
+                if (nodes > 0 && std::bit_width(nodes - 1) > index_bits)
+                    throw std::invalid_argument("Node index width cannot represent this rank");
+                const auto entries = static_cast<std::uint32_t>(trace->rank_first_entries[rank + 1] - trace->rank_first_entries[rank]);
+                auto& slice = slices[rank - first_rank];
+                slice.records = offset;
+                slice.appendix = offset + nodes * record_bytes;
+                slice.roots = slice.appendix + traceschema::bit_packing::calculate_index_array_size_bytes(entries, index_bits);
+                slice.end = slice.roots + traceschema::bit_packing::calculate_index_array_size_bytes(trace->rank_root_counts[rank], index_bits);
+                offset = slice.end;
+            }
+            // The columns are on the GPU already, except without TXT2BIN_GPU_WRITE=all or resident
+            // and with several batches.
+            if (!session_)
+                session_ = std::make_unique<gw::Session>(gw::get_rank_range(*trace, first_rank, last_rank, true).columns,
+                                                         fields.data(), fields.size());
+            if (packed.size() < offset) packed.resize(offset);
+            session_->pack(fields.data(), fields.size(), record_bytes, index_bits, slices.data(), packed.data());
+            times.upload_ms += session_->times.upload_ms;
+            times.distinct_ms += session_->times.distinct_ms;
+            times.kernels_ms += session_->times.kernels_ms;
+            times.download_ms += session_->times.download_ms;
+            packed_bytes += offset;
+            if (first_ranks_.size() > 2) session_.reset(); // Makes room for the next batch.
+            scan_marks::mark("gpu.write_packed");
+
+            for (auto rank = first_rank; rank < last_rank; ++rank) {
+                const auto& slice = slices[rank - first_rank];
+                traceschema::PackedRankData data{
+                    std::vector<std::byte>(packed.begin() + static_cast<std::ptrdiff_t>(slice.records),
+                                           packed.begin() + static_cast<std::ptrdiff_t>(slice.end)),
+                    static_cast<std::size_t>(slice.appendix - slice.records),
+                    static_cast<std::uint32_t>(trace->rank_first_entries[rank + 1] - trace->rank_first_entries[rank]),
+                    static_cast<std::size_t>(slice.roots - slice.records), trace->rank_root_counts[rank]};
+                writer.write_packed_rank(data, trace->get_node_count(rank));
+            }
+            if (first_ranks_.size() > 2) scan_marks::mark("batch.written");
         }
         writer.finish();
         output.close();
         if (!output) throw std::runtime_error("Failed to close binary output file");
-        if (std::getenv("TXT2BIN_SCAN_MARKS")) {
-            const auto& t = session_->times;
-            std::fprintf(stderr, "GPUWRITE upload_ms %.3f distinct_ms %.3f kernels_ms %.3f download_ms %.3f bytes %llu\n",
-                         t.upload_ms, t.distinct_ms, t.kernels_ms, t.download_ms, static_cast<unsigned long long>(offset));
-        }
+        if (std::getenv("TXT2BIN_SCAN_MARKS"))
+            std::fprintf(stderr, "GPUWRITE upload_ms %.3f distinct_ms %.3f kernels_ms %.3f download_ms %.3f bytes %llu batches %zu\n",
+                         times.upload_ms, times.distinct_ms, times.kernels_ms, times.download_ms,
+                         static_cast<unsigned long long>(packed_bytes), first_ranks_.size() - 1);
         return true;
     }
 
@@ -175,53 +220,19 @@ private:
     GpuConversion(RankSource& source, const std::vector<traceschema::FieldValueInfo>& custom_fields)
         : source_(source), custom_fields_(custom_fields) {}
 
-    // The rank arrays and scalars only: what a session of resident columns takes from the host.
-    static traceschema::gpu_write::Columns get_rank_columns(const traceschema::ScannedTrace& trace) {
-        traceschema::gpu_write::Columns columns;
-        columns.num_ranks = trace.num_ranks;
-        columns.operation_count = trace.rank_first_operations[trace.num_ranks];
-        columns.entry_count = trace.rank_first_entries[trace.num_ranks];
-        columns.rank_first_operations = trace.rank_first_operations.data();
-        columns.rank_first_entries = trace.rank_first_entries.data();
-        columns.rank_root_counts = trace.rank_root_counts.data();
-        columns.custom_count = static_cast<std::uint32_t>(trace.custom_types.size());
-        columns.any_value = SCAN_ANY;
-        columns.calculation_type = static_cast<std::uint8_t>(traceschema::OperationType::Calculation);
-        return columns;
-    }
-
-    static traceschema::gpu_write::Columns get_columns(const traceschema::ScannedTrace& trace) {
-        auto columns = get_rank_columns(trace);
-        columns.types = trace.types.data();
-        columns.cpus = trace.cpus.data();
-        columns.nics = trace.nics.data();
-        columns.peers = trace.peers.data();
-        columns.tags = trace.tags.data();
-        columns.sizes = trace.sizes.data();
-        columns.custom_values = trace.custom_values.data();
-        columns.custom_count = static_cast<std::uint32_t>(trace.custom_types.size());
-        columns.dependency_counts = trace.dependency_counts.data();
-        columns.finish_dependent_counts = trace.finish_dependent_counts.data();
-        columns.start_dependent_counts = trace.start_dependent_counts.data();
-        columns.first_dependents = trace.first_dependents.data();
-        columns.dependents = trace.dependents.data();
-        return columns;
-    }
-
-    struct Distinct {
-        std::vector<std::uint64_t> values;
-        bool wildcard = false;
-    };
     RankSource& source_;
     const std::vector<traceschema::FieldValueInfo>& custom_fields_;
     std::unique_ptr<traceschema::gpu_write::Session> session_;
-    bool analyses_ = false;          // TXT2BIN_GPU_WRITE=all or resident, with a scanned input
-    std::vector<Distinct> distinct_; // standard fields by FieldId - 1, then the custom fields
+    bool analyses_ = false; // TXT2BIN_GPU_WRITE=all, resident or batched, with a scanned input
+    // By batch (one without batches): the standard fields by FieldId - 1, then the custom fields.
+    std::vector<std::vector<traceschema::gpu_write::DistinctValues>> distinct_;
+    std::vector<std::uint32_t> first_ranks_; // By batch, plus one past the last.
 };
 
 '''
 
 INCLUDES = ('#include "conversion/goal_scan/cuda/GpuWritePass.hpp"\n'
+            '#include "conversion/goal_scan/BatchScan.hpp"\n'
             '#include "conversion/goal_scan/ScannedTrace.hpp"\n'
             '#include "binary_writing/RankPacking.hpp"\n'
             '#include "trace_format/BinaryIO.hpp"\n'
@@ -238,6 +249,21 @@ __global__ void count_line_ends_window(const scan_u8* text, scan_u32* counts, Sc
                                        scan_u32 first, scan_u32 end) {
     const unsigned long long chunk = first + static_cast<unsigned long long>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (chunk < end) scan_count_line_ends(static_cast<scan_u32>(chunk), text, counts, parameters);
+}
+
+// bench/gpu/gpu_write: TXT2BIN_GPU_TOUCH=1 maps the pages of the text (a mapped file) before the copy,
+// so that a GPU using the CPU's page tables (GB10) does not fault on each. Only speed depends on it.
+void touch_pages(HostArray text) {
+    const char* value = std::getenv("TXT2BIN_GPU_TOUCH");
+    if (!value || *value != '1' || text.bytes == 0) return;
+#ifdef MADV_POPULATE_READ
+    if (madvise(text.data, text.bytes, MADV_POPULATE_READ) != 0)
+#endif
+    {
+        const auto* const bytes = static_cast<const volatile char*>(text.data);
+        for (std::size_t offset = 0; offset < text.bytes; offset += 4096) static_cast<void>(bytes[offset]);
+    }
+    scan_marks::mark("gpu.text_touched");
 }
 
 std::size_t text_window_bytes() {
@@ -285,6 +311,9 @@ PATCHES = {
         ("  add_library(gpu_scan_device STATIC ${gpu_scan_source_dir}/cuda/CudaScanDevice.cu)\n",
          "  add_library(gpu_scan_device STATIC ${gpu_scan_source_dir}/cuda/CudaScanDevice.cu\n"
          "    ${gpu_scan_source_dir}/cuda/GpuWritePass.cu)  # bench/gpu/gpu_write\n"),
+        ("  LogGOPSim/conversion/goal_scan/ScanInput.cpp LogGOPSim/conversion/goal_scan/DiskScan.cpp\n",
+         "  LogGOPSim/conversion/goal_scan/ScanInput.cpp LogGOPSim/conversion/goal_scan/DiskScan.cpp\n"
+         "  LogGOPSim/conversion/goal_scan/BatchScan.cpp\n"),
     ],
     "LogGOPSim/conversion/RankSource.hpp": [
         ("    [[nodiscard]] std::string describe() const;\n",
@@ -302,6 +331,20 @@ PATCHES = {
          "        return get_scanned_trace();\n"
          "    }\n"),
     ],
+    "LogGOPSim/conversion/RankSource.cpp": [
+        ('#include "conversion/goal_scan/GoalScan.hpp"\n',
+         '#include "conversion/goal_scan/GoalScan.hpp"\n#include "conversion/goal_scan/BatchScan.hpp"  // bench/gpu/gpu_write\n'),
+        ("    if (rereadable_ && scan_->force_disk) {\n",
+         "    if (rereadable_ && gpu_write::batches_requested() && scan_->processor == ScanProcessor::Gpu && !scan_->force_disk) {\n"
+         "        // bench/gpu/gpu_write: TXT2BIN_GPU_WRITE=batched.\n"
+         "        scanned = gpu_write::scan_goal_in_batches(path_, custom_fields_, spool_directory_, memory_limit_);\n"
+         "        if (!scanned) {\n"
+         "            scan_failure_ = std::move(scanned.error().message);\n"
+         "            std::fprintf(stderr, \"Warning: %s; scanning to disk on CPU threads instead.\\n\", scan_failure_->c_str());\n"
+         "            scanned = scan_to_disk();\n"
+         "        }\n"
+         "    } else if (rereadable_ && scan_->force_disk) {\n"),
+    ],
     "LogGOPSim/conversion/goal_scan/ScanDevice.hpp": [
         ("    virtual std::uint32_t read_operations(const ScanParameters& parameters, const OperationStep& step) = 0;\n",
          "    virtual std::uint32_t read_operations(const ScanParameters& parameters, const OperationStep& step) = 0;\n"
@@ -316,10 +359,11 @@ PATCHES = {
     "LogGOPSim/conversion/goal_scan/cuda/CudaScanDevice.cu": [
         ('#include "conversion/goal_scan/ScanDevice.hpp"\n',
          '#include "conversion/goal_scan/ScanDevice.hpp"\n#include "conversion/goal_scan/cuda/GpuWritePass.hpp"  // bench/gpu/gpu_write\n'),
-        ("#include <stdexcept>\n", "#include <algorithm>\n#include <cstdlib>\n#include <stdexcept>\n"),
+        ("#include <stdexcept>\n", "#include <algorithm>\n#include <cstdlib>\n#include <stdexcept>\n\n#include <sys/mman.h>\n"),
         ("constexpr unsigned block_size = 256;\n", WINDOW_KERNEL + "constexpr unsigned block_size = 256;\n"),
         ("        text_ = DeviceArray(text);\n",
          "        text_size_ = text.bytes;\n"
+         "        touch_pages(text);\n"
          "        if (const auto window = text_window_bytes(); window && text.bytes > window) {\n"
          "            // bench/gpu/gpu_write: copy window by window, counting each window's line ends\n"
          "            // while the next is copied; count_line_ends then only copies the counts back.\n"
@@ -377,6 +421,9 @@ PATCHES = {
          "    bool keep_columns(const std::uint64_t* rank_first_operations, const std::uint64_t* rank_first_dependencies,\n"
          "                      std::uint32_t num_ranks, std::uint32_t* root_counts) override {  // bench/gpu/gpu_write\n"
          "        if (!gpu_write::resident_scan().filled) return false;\n"
+         "        // The scan is over: make room for the lists.\n"
+         "        text_ = DeviceArray();\n"
+         "        line_ends_ = DeviceArray();\n"
          "        gpu_write::build_resident_lists(rank_first_operations, rank_first_dependencies, num_ranks, root_counts);\n"
          "        return true;\n"
          "    }\n\n"
@@ -424,6 +471,8 @@ def main() -> int:
     cuda = src / "LogGOPSim" / "conversion" / "goal_scan" / "cuda"
     for name in ("GpuWritePass.hpp", "GpuWritePass.cu"):
         shutil.copyfile(HERE / name, cuda / name)
+    for name in ("BatchScan.hpp", "BatchScan.cpp"):
+        shutil.copyfile(HERE / name, cuda.parent / name)
     for name, edits in PATCHES.items():
         path = src / name
         text = path.read_text(encoding="utf-8")

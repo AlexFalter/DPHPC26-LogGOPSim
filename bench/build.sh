@@ -6,6 +6,8 @@
 #                       [--fetch] [--allow-flag-mismatch] [--list]
 #
 #   BENCH_WORK          worktrees, builds, traces (default: bench/.work; keep it on a Linux file system)
+#   BENCH_GIT           repository that the worktrees are registered in (default: this checkout); the cluster
+#                       jobs use a copy on the node, so that jobs on different nodes cannot prune each other's
 #   CC / CXX / FC       compilers (default gcc / g++ / gfortran; all builds use the same ones)
 #   BENCH_CFLAGS        extra C flags for every build (default: none)
 #   BENCH_CXXFLAGS      extra C++ flags for every build (default: none)
@@ -24,6 +26,7 @@ WORK="${BENCH_WORK:-$BENCH/.work}"
 mkdir -p "$WORK"
 WORK="$(cd "$WORK" && pwd)"
 BUILDS_JSON="$BENCH/configs/builds.json"
+GIT_REPO="${BENCH_GIT:-$REPO}"
 
 BUILDS=""
 JOBS="$(nproc 2>/dev/null || echo 4)"
@@ -91,7 +94,7 @@ if [ "$LLVM_MODE" != "off" ]; then
   fi
 fi
 
-[ "$FETCH" = 1 ] && git -C "$REPO" fetch --all --prune
+[ "$FETCH" = 1 ] && git -C "$GIT_REPO" fetch --all --prune
 
 build_field() { python3 -c "import json,sys;b=json.load(open('$BUILDS_JSON'))['builds']['$1'];v=b.get('$2','');print(' '.join(v) if isinstance(v,list) else v)"; }
 
@@ -108,7 +111,7 @@ for name in "${NAMES[@]}"; do
   kind="$(build_field "$name" kind)"
   instrument="$(build_field "$name" instrument)"
   targets="$(build_field "$name" targets)"
-  commit="$(git -C "$REPO" rev-parse --verify "$ref^{commit}")" || {
+  commit="$(git -C "$GIT_REPO" rev-parse --verify "$ref^{commit}")" || {
     echo "ERROR: cannot resolve '$ref' for build '$name' (try --fetch)" >&2; exit 1; }
   wt="$WORK/src/$name"
   bdir="$WORK/build/$name"
@@ -120,8 +123,8 @@ for name in "${NAMES[@]}"; do
     git -C "$wt" reset --quiet --hard "$commit"
     git -C "$wt" clean -fdxq
   else
-    git -C "$REPO" worktree prune
-    git -C "$REPO" worktree add --detach --force "$wt" "$commit" >/dev/null
+    git -C "$GIT_REPO" worktree prune
+    git -C "$GIT_REPO" worktree add --detach --force "$wt" "$commit" >/dev/null
   fi
   if [ "$kind" = "new" ] && [ "$instrument" = "True" ]; then
     python3 "$BENCH/instrumentation/apply_phase_timing.py" "$wt"

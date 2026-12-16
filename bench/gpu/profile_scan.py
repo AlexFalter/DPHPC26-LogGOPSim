@@ -40,6 +40,8 @@ LABELS = {
     ("scan.device", "scan.estimate"): ("host", "estimate line count (first 64 MiB)"),
     ("scan.estimate", "gpu.context"): ("setup", "CUDA context"),
     ("gpu.context", "gpu.text_copied"): ("copy", "copy text to GPU"),
+    ("gpu.context", "gpu.text_touched"): ("copy", "map the text's pages on the CPU"),
+    ("gpu.text_touched", "gpu.text_copied"): ("copy", "copy text to GPU"),
     ("gpu.text_copied", "scan.load"): ("copy", "copy custom field names to GPU"),
     ("scan.estimate", "scan.load"): ("host", "load (CPU: nothing to copy)"),
     ("scan.load", "gpu.count_done"): ("kernel", "steps 1-2: count line ends (kernel)"),
@@ -68,6 +70,22 @@ LABELS = {
     ("pass.dictionary", "gpu.write_packed"): ("pass", "write pass: pack on the GPU (copies, kernels)"),
     ("gpu.write_packed", "pass.write"): ("pass", "write pass: write the packed ranks to the file"),
     ("pass.write", "exit"): ("exit", "report, free, unmap, exit"),
+    # Batches of whole ranks ("+gb"): round 1 scans a batch at a time, round 2 packs and writes.
+    ("convert.source", "batch.start"): ("setup", "create scan device, map input, plan the batches"),
+    ("batch.start", "gpu.context"): ("setup", "CUDA context"),
+    ("batch.columns_kept", "gpu.context"): ("setup", "next batch"),
+    ("gpu.text_copied", "gpu.count_done"): ("kernel", "steps 1-2: count line ends (kernel)"),
+    ("gpu.count_done", "gpu.classify_kernels"): ("kernel", "steps 3-4: copy line starts in, kernels"),
+    ("gpu.classify_kernels", "gpu.operations_inputs"): ("host", "kinds back, step 5 (find ranks), copy line index in"),
+    ("gpu.operations_kernels", "batch.scanned"): ("kernel", "dependency lists (kernels, sort)"),
+    ("batch.scanned", "batch.distinct"): ("kernel", "distinct values of every field (kernels, sorts, values back)"),
+    ("batch.distinct", "batch.columns_kept"): ("copy", "copy columns back, to temporary files"),
+    ("batch.distinct", "gpu.uploaded"): ("host", "round 1 done (one batch: the columns stay on the GPU)"),
+    ("batch.columns_kept", "gpu.uploaded"): ("host", "round 1 done, free the scan's buffers"),
+    ("gpu.uploaded", "pass.statistics"): ("pass", "statistics pass: observe the distinct values"),
+    ("gpu.write_packed", "batch.written"): ("pass", "write pass: write the packed batch to the file"),
+    ("batch.written", "gpu.write_packed"): ("pass", "write pass: next batch: columns to the GPU, pack"),
+    ("batch.written", "pass.write"): ("pass", "write pass: finish the file"),
 }
 GROUPS = ["startup", "setup", "copy", "kernel", "compute", "host", "pass", "exit"]
 
@@ -75,18 +93,30 @@ GROUPS = ["startup", "setup", "copy", "kernel", "compute", "host", "pass", "exit
 def run_once(txt2bin, trace, read, threads, work):
     """read: a --read mode, with "+gw" appended to write on the GPU (TXT2BIN_GPU_WRITE=1), "+ga"
     for all passes on the GPU (TXT2BIN_GPU_WRITE=all), "+gr" for all passes on columns that stay on
-    the GPU (TXT2BIN_GPU_WRITE=resident)."""
+    the GPU (TXT2BIN_GPU_WRITE=resident), "+gb" for that in batches of whole ranks
+    (TXT2BIN_GPU_WRITE=batched; "+gb512" with 512 MiB of text per batch). A last "+t" maps the text's
+    pages on the CPU before the copy (TXT2BIN_GPU_TOUCH=1)."""
     out = work / f"profile-{os.getpid()}.bin"
-    mode, gpu_write, window = read, None, None
+    touch = read.endswith("+t")
+    mode, gpu_write, window, batch = read.removesuffix("+t"), None, None, None
     if "+w" in mode:
         mode, window = mode.rsplit("+w", 1)
     for suffix, value in (("+gw", "1"), ("+ga", "all"), ("+gr", "resident")):
         if mode.endswith(suffix):
             mode, gpu_write = mode[: -len(suffix)], value
+    if "+gb" in mode:
+        mode, batch = mode.rsplit("+gb", 1)
+        gpu_write = "batched"
     cmd = [txt2bin, "-i", str(trace), "-o", str(out), "--read", mode, "--threads", str(threads)]
     env = dict(os.environ, TXT2BIN_SCAN_MARKS="1")
     env.pop("TXT2BIN_GPU_WRITE", None)
     env.pop("TXT2BIN_GPU_WINDOW", None)
+    env.pop("TXT2BIN_GPU_BATCH", None)
+    env.pop("TXT2BIN_GPU_TOUCH", None)
+    if touch:
+        env["TXT2BIN_GPU_TOUCH"] = "1"
+    if batch:
+        env["TXT2BIN_GPU_BATCH"] = batch
     if gpu_write:
         env["TXT2BIN_GPU_WRITE"] = gpu_write
     if window:
@@ -145,7 +175,7 @@ def overview(runs):
         host = part(lambda i: i["group"] == "host")
         stats = part(lambda i: i["to"] == "pass.statistics")
         dictionary = part(lambda i: i["to"] == "pass.dictionary")
-        write = part(lambda i: i["to"] in ("pass.write", "gpu.write_packed"))
+        write = part(lambda i: i["to"] in ("pass.write", "gpu.write_packed", "batch.written"))
         other = wall - setup - copies - kernels - compute - host - stats - dictionary - write
         name = trace.replace("-inferred.goal", "").replace(".goal", "")
         lines.append(f"| {name} | {read} | {threads} | {wall:.0f} | {setup:.0f} | {copies:.0f} | {kernels:.0f} | "
@@ -156,6 +186,7 @@ def overview(runs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--summarise", type=pathlib.Path, help="print the overview table of an existing --out file and exit")
+    ap.add_argument("--details", action="store_true", help="with --summarise: every interval too")
     ap.add_argument("--txt2bin")
     ap.add_argument("--trace", action="append", type=pathlib.Path)
     ap.add_argument("--read", default="scan-gpu,scan-cpu")
@@ -165,7 +196,15 @@ def main():
     ap.add_argument("--out", type=pathlib.Path)
     args = ap.parse_args()
     if args.summarise:
-        print(overview([json.loads(line) for line in args.summarise.read_text().splitlines() if line.strip()]))
+        runs = [json.loads(line) for line in args.summarise.read_text().splitlines() if line.strip()]
+        cells = {}
+        for r in runs:
+            for i in r["intervals"]:  # files written before a label existed
+                i["group"], i["label"] = LABELS.get((i["from"], i["to"]), (i["group"], i["label"]))
+            cells.setdefault((r["trace"], r["read"], r["threads"]), []).append(r)
+        print(overview(runs))
+        for cell in cells.values() if args.details else ():
+            print(summarise(cell))
         return
     if not args.txt2bin or not args.trace:
         ap.error("--txt2bin and --trace are required")

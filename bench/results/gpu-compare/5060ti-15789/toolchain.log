@@ -1,0 +1,283 @@
+downloading micromamba for linux-64
+Fetch Shard Index for conda-forge/linux-64                                                      ⧖ Starting
+Fetch Shard Index for conda-forge/linux-64                                                ✔ Done (0.1 sec)
+Fetch Shard Index for conda-forge/noarch                                                        ⧖ Starting
+Fetch Shard Index for conda-forge/noarch                                                  ✔ Done (0.1 sec)
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                     ✔ Done (3.3 sec)
+
+Resolving Environment                                                                           ⧖ Starting
+Resolving Environment                                                                     ✔ Done (0.3 sec)
+
+Transaction
+
+  Prefix: /home/jdurrant/.lgs-bench-env/tools-x86_64
+
+  Updating specs:
+
+   - cmake>=3.24
+   - ninja
+   - gengetopt
+   - re2c
+   - graphviz
+
+
+  Package                           Version  Build             Channel          Size
+──────────────────────────────────────────────────────────────────────────────────────
+  Install:
+──────────────────────────────────────────────────────────────────────────────────────
+
+  + _openmp_mutex                       4.5  20_gnu            conda-forge      29kB
+  + adwaita-icon-theme                 51.0  unix_0            conda-forge     688kB
+  + at-spi2-atk                      2.38.0  h0630a04_3        conda-forge     340kB
+  + at-spi2-core                     2.40.3  h0630a04_0        conda-forge     658kB
+  + atk-1.0                          2.38.0  hc5c8e38_5        conda-forge     182kB
+  + bzip2                             1.0.8  hda65f42_10       conda-forge     258kB
+  + c-ares                           1.34.9  hebe6cf0_0        conda-forge     234kB
+  + ca-certificates              2026.11.20  hbd8a1cb_0        conda-forge     124kB
+  + cairo                            1.18.6  h9f5ca07_3        conda-forge       1MB
+  + cmake                             4.5.1  h35f8eb4_1        conda-forge      27MB
+  + dbus                             1.16.2  he8c428d_2        conda-forge     450kB
+  + epoxy                            1.5.10  h7cc23a3_3        conda-forge     418kB
+  + font-ttf-dejavu-sans-mono          2.37  hab24e00_0        conda-forge     397kB
+  + font-ttf-inconsolata              3.000  h77eed37_0        conda-forge      97kB
+  + font-ttf-source-code-pro          2.038  h77eed37_0        conda-forge     701kB
+  + font-ttf-ubuntu                    0.83  h77eed37_4        conda-forge       2MB
+  + fontconfig                       2.18.4  h4db4eae_0        conda-forge     298kB
+  + fonts-conda-ecosystem                 1  0                 conda-forge       4kB
+  + fonts-conda-forge                     1  hc364b38_1        conda-forge       4kB
+  + freetype                         2.15.0  ha770c72_0        conda-forge     175kB
+  + fribidi                          1.0.18  h7cc23a3_0        conda-forge      65kB
+  + gdk-pixbuf                       2.44.8  he37c42e_4        conda-forge     636kB
+  + gengetopt                          2.23  h9c3ff4c_0        conda-forge     301kB
+  + glib-tools                       2.90.2  hd6da7f6_0        conda-forge     239kB
+  + graphite2                        1.3.15  h54a6638_1        conda-forge     103kB
+  + graphviz                         14.1.2  h8b86629_0        conda-forge       2MB
+  + gtk3                            3.24.52  hf1e1c66_3        conda-forge       6MB
+  + gts                               0.7.6  hc66887a_5        conda-forge     314kB
+  + hicolor-icon-theme                 0.17  hfc2019e_4        conda-forge      15kB
+  + icu                                79.1  py314hb486520_0   conda-forge      15MB
+  + keyutils                          1.6.3  h7cc23a3_1        conda-forge     135kB
+  + krb5                             1.22.3  hcdfc7bb_1        conda-forge       1MB
+  + lerc                              4.3.0  he78707d_0        conda-forge     270kB
+  + libcups                          2.4.21  h78cb948_0        conda-forge       5MB
+  + libcurl                          8.24.0  h4c5f8ca_0        conda-forge     519kB
+  + libdeflate                         1.27  h3e2fecd_0        conda-forge      81kB
+  + libdrm                          2.4.134  h7cc23a3_0        conda-forge     316kB
+  + libedit                    3.1.20260512  pl5321h373387f_0  conda-forge     136kB
+  + libegl                            1.7.1  ha4b6fd6_0        conda-forge      47kB
+  + libegl-devel                      1.7.1  ha4b6fd6_0        conda-forge      32kB
+  + libev                              4.33  h280c20c_3        conda-forge      43kB
+  + libexpat                         2.11.0  hd2095e1_0        conda-forge      84kB
+  + libffi                            3.7.0  h81df57d_1        conda-forge      68kB
+  + libfreetype                      2.15.0  ha770c72_0        conda-forge       9kB
+  + libfreetype6                     2.15.0  h5e6c136_0        conda-forge     402kB
+  + libgcc                           16.2.0  ha9f2e26_8        conda-forge       1MB
+  + libgcc-ng                        16.2.0  h69a702a_8        conda-forge      30kB
+  + libgd                             2.3.3  h664153b_14       conda-forge     178kB
+  + libgl                             1.7.1  ha4b6fd6_0        conda-forge     134kB
+  + libgl-devel                       1.7.1  ha4b6fd6_0        conda-forge     117kB
+  + libglib                          2.90.2  hb382ddc_0        conda-forge       5MB
+  + libglvnd                          1.7.1  ha4b6fd6_0        conda-forge     139kB
+  + libglx                            1.7.1  ha4b6fd6_0        conda-forge      80kB
+  + libglx-devel                      1.7.1  ha4b6fd6_0        conda-forge      28kB
+  + libgomp                          16.2.0  he0feb66_8        conda-forge     642kB
+  + libharfbuzz                      15.2.0  h3ca84f1_1        conda-forge       2MB
+  + libharfbuzz-devel                15.2.0  h3ca84f1_1        conda-forge       3MB
+  + libiconv                           1.18  h0cb94f2_3        conda-forge     789kB
+  + libjpeg-turbo                     3.2.1  h7cc23a3_0        conda-forge     654kB
+  + liblzma                           5.8.5  h7cc23a3_0        conda-forge     116kB
+  + libnghttp2                       1.71.0  hc5e5977_1        conda-forge     823kB
+  + libpango                         1.58.3  hce4e988_1        conda-forge     345kB
+  + libpango-devel                   1.58.3  h0fe65e7_1        conda-forge     212kB
+  + libpciaccess                       0.19  hb03c661_1        conda-forge      30kB
+  + libpng                           1.6.59  h922cc85_0        conda-forge     317kB
+  + libpsl                           0.23.1  h7fe8442_4        conda-forge      73kB
+  + librsvg                          2.62.4  ha427ee3_0        conda-forge       5MB
+  + libssh2                          1.11.1  h1814cea_3        conda-forge     312kB
+  + libstdcxx                        16.2.0  h934c35e_8        conda-forge       7MB
+  + libstdcxx-ng                     16.2.0  hdf11a46_8        conda-forge      30kB
+  + libtiff                           4.7.2  h57b6509_4        conda-forge     460kB
+  + libuuid                          2.42.4  hcfc3c73_1        conda-forge      36kB
+  + libuv                            1.52.1  h280c20c_1        conda-forge     420kB
+  + libwebp-base                      1.6.0  hd42ef1d_1        conda-forge     428kB
+  + libxcb                           1.17.0  hb83e432_3        conda-forge     399kB
+  + libxkbcommon                     1.13.3  h59c2f34_0        conda-forge     950kB
+  + libxml2                          2.15.4  he62e462_2        conda-forge      47kB
+  + libxml2-16                       2.15.4  h8e18bcb_2        conda-forge     570kB
+  + libzlib                           1.3.2  hc0fcb76_4        conda-forge      64kB
+  + ncurses                             6.6  hdb14827_1        conda-forge     911kB
+  + ninja                            1.13.2  h171cf75_1        conda-forge     187kB
+  + openssl                           3.6.5  h781a0a9_0        conda-forge       3MB
+  + pango                            1.58.3  h486456e_1        conda-forge      15kB
+  + pcre2                             10.49  h8b3dc9c_0        conda-forge       1MB
+  + pixman                           0.46.4  h54a6638_3        conda-forge     377kB
+  + pthread-stubs                       0.4  h7cc23a3_1004     conda-forge      10kB
+  + re2c                                4.4  hecca717_2        conda-forge     549kB
+  + rhash                             1.4.6  hb03c661_2        conda-forge     195kB
+  + wayland                          1.26.0  hc1c935e_2        conda-forge     340kB
+  + xkeyboard-config                   2.48  hebe6cf0_1        conda-forge     442kB
+  + xorg-libice                       1.1.2  h280c20c_0        conda-forge      63kB
+  + xorg-libsm                        1.2.6  h0d788c3_1        conda-forge      31kB
+  + xorg-libx11                      1.8.14  hb83e432_0        conda-forge     847kB
+  + xorg-libxau                      1.0.12  h7cc23a3_2        conda-forge      19kB
+  + xorg-libxcomposite                0.4.7  h7cc23a3_1        conda-forge      16kB
+  + xorg-libxcursor                   1.2.3  h7cc23a3_1        conda-forge      35kB
+  + xorg-libxdamage                   1.1.6  h7cc23a3_1        conda-forge      15kB
+  + xorg-libxdmcp                     1.1.5  h7cc23a3_2        conda-forge      23kB
+  + xorg-libxext                      1.3.7  h7cc23a3_1        conda-forge      53kB
+  + xorg-libxfixes                    6.0.2  h7cc23a3_1        conda-forge      21kB
+  + xorg-libxi                        1.8.4  h7cc23a3_0        conda-forge      50kB
+  + xorg-libxinerama                  1.1.6  hd2095e1_1        conda-forge      16kB
+  + xorg-libxrandr                    1.5.5  h7cc23a3_1        conda-forge      31kB
+  + xorg-libxrender                  0.9.13  h7cc23a3_0        conda-forge      35kB
+  + xorg-libxtst                      1.2.6  h7cc23a3_0        conda-forge      35kB
+  + xorg-libxxf86vm                   1.1.7  h7cc23a3_1        conda-forge      20kB
+  + xorg-xorgproto                   2025.1  hebe6cf0_3        conda-forge     596kB
+  + zstd                              1.6.0  h5c3369b_0        conda-forge     507kB
+
+  Summary:
+
+  Install: 108 packages
+
+  Total download: 108MB
+
+──────────────────────────────────────────────────────────────────────────────────────
+
+
+warning  libmamba Security Warning: This transaction includes executing package scripts (pre/post-link/unlink) if present. These scripts can contain arbitrary code. Please ensure you trust the package sources.
+
+Transaction starting
+Linking font-ttf-dejavu-sans-mono-2.37-hab24e00_0
+Linking font-ttf-inconsolata-3.000-h77eed37_0
+Linking font-ttf-source-code-pro-2.038-h77eed37_0
+Linking font-ttf-ubuntu-0.83-h77eed37_4
+Linking ca-certificates-2026.11.20-hbd8a1cb_0
+Linking fonts-conda-forge-1-hc364b38_1
+Linking fonts-conda-ecosystem-1-0
+Linking libzlib-1.3.2-hc0fcb76_4
+Linking libgomp-16.2.0-he0feb66_8
+Linking hicolor-icon-theme-0.17-hfc2019e_4
+Linking libglvnd-1.7.1-ha4b6fd6_0
+Linking zstd-1.6.0-h5c3369b_0
+Linking _openmp_mutex-4.5-20_gnu
+Linking libegl-1.7.1-ha4b6fd6_0
+Linking libgcc-16.2.0-ha9f2e26_8
+Linking xorg-libxdmcp-1.1.5-h7cc23a3_2
+Linking xorg-libxau-1.0.12-h7cc23a3_2
+Linking xorg-libice-1.1.2-h280c20c_0
+Linking libpciaccess-0.19-hb03c661_1
+Linking libev-4.33-h280c20c_3
+Linking keyutils-1.6.3-h7cc23a3_1
+Linking xorg-xorgproto-2025.1-hebe6cf0_3
+Linking c-ares-1.34.9-hebe6cf0_0
+Linking libiconv-1.18-h0cb94f2_3
+Linking libffi-3.7.0-h81df57d_1
+Linking libuuid-2.42.4-hcfc3c73_1
+Linking openssl-3.6.5-h781a0a9_0
+Linking libdeflate-1.27-h3e2fecd_0
+Linking pthread-stubs-0.4-h7cc23a3_1004
+Linking libwebp-base-1.6.0-hd42ef1d_1
+Linking libjpeg-turbo-3.2.1-h7cc23a3_0
+Linking libpng-1.6.59-h922cc85_0
+Linking fribidi-1.0.18-h7cc23a3_0
+Linking bzip2-1.0.8-hda65f42_10
+Linking rhash-1.4.6-hb03c661_2
+Linking libuv-1.52.1-h280c20c_1
+Linking liblzma-5.8.5-h7cc23a3_0
+Linking ncurses-6.6-hdb14827_1
+Linking libstdcxx-16.2.0-h934c35e_8
+Linking libgcc-ng-16.2.0-h69a702a_8
+Linking libexpat-2.11.0-hd2095e1_0
+Linking libdrm-2.4.134-h7cc23a3_0
+Linking xorg-libsm-1.2.6-h0d788c3_1
+Linking libssh2-1.11.1-h1814cea_3
+Linking libxcb-1.17.0-hb83e432_3
+Linking libfreetype6-2.15.0-h5e6c136_0
+Linking pcre2-10.49-h8b3dc9c_0
+Linking libedit-3.1.20260512-pl5321h373387f_0
+Linking graphite2-1.3.15-h54a6638_1
+Linking icu-79.1-py314hb486520_0
+Linking libnghttp2-1.71.0-hc5e5977_1
+Linking lerc-4.3.0-he78707d_0
+Linking pixman-0.46.4-h54a6638_3
+Linking libstdcxx-ng-16.2.0-hdf11a46_8
+Linking re2c-4.4-hecca717_2
+Linking ninja-1.13.2-h171cf75_1
+Linking wayland-1.26.0-hc1c935e_2
+Linking xorg-libx11-1.8.14-hb83e432_0
+Linking libfreetype-2.15.0-ha770c72_0
+Linking libglib-2.90.2-hb382ddc_0
+Linking krb5-1.22.3-hcdfc7bb_1
+Linking libxml2-16-2.15.4-h8e18bcb_2
+Linking libpsl-0.23.1-h7fe8442_4
+Linking libtiff-4.7.2-h57b6509_4
+Linking gengetopt-2.23-h9c3ff4c_0
+Linking libglx-1.7.1-ha4b6fd6_0
+Linking xkeyboard-config-2.48-hebe6cf0_1
+Linking xorg-libxext-1.3.7-h7cc23a3_1
+Linking xorg-libxfixes-6.0.2-h7cc23a3_1
+Linking xorg-libxrender-0.9.13-h7cc23a3_0
+Linking freetype-2.15.0-ha770c72_0
+Linking fontconfig-2.18.4-h4db4eae_0
+Linking dbus-1.16.2-he8c428d_2
+Linking atk-1.0-2.38.0-hc5c8e38_5
+Linking gts-0.7.6-hc66887a_5
+Linking glib-tools-2.90.2-hd6da7f6_0
+Linking libcups-2.4.21-h78cb948_0
+Linking libxml2-2.15.4-he62e462_2
+Linking libcurl-8.24.0-h4c5f8ca_0
+Linking gdk-pixbuf-2.44.8-he37c42e_4
+warning  libmamba Executing post-link script for package 'gdk-pixbuf'.
+Error unknown MAMBA_EXE: "/home/jdurrant/.lgs-bench-env/bin/micromamba-x86_64", filename must be mamba or micromamba
+/tmp/mambafe1ypwr5rl4: line 3: micromamba-x86_64: command not found
+
+Linking libglx-devel-1.7.1-ha4b6fd6_0
+Linking libgl-1.7.1-ha4b6fd6_0
+Linking xorg-libxxf86vm-1.1.7-h7cc23a3_1
+Linking xorg-libxinerama-1.1.6-hd2095e1_1
+Linking xorg-libxcomposite-0.4.7-h7cc23a3_1
+Linking xorg-libxdamage-1.1.6-h7cc23a3_1
+Linking xorg-libxi-1.8.4-h7cc23a3_0
+Linking xorg-libxcursor-1.2.3-h7cc23a3_1
+Linking xorg-libxrandr-1.5.5-h7cc23a3_1
+Linking cairo-1.18.6-h9f5ca07_3
+Linking libgd-2.3.3-h664153b_14
+Linking libxkbcommon-1.13.3-h59c2f34_0
+Linking cmake-4.5.1-h35f8eb4_1
+Linking libgl-devel-1.7.1-ha4b6fd6_0
+Linking xorg-libxtst-1.2.6-h7cc23a3_0
+Linking libharfbuzz-15.2.0-h3ca84f1_1
+Linking libegl-devel-1.7.1-ha4b6fd6_0
+Linking at-spi2-core-2.40.3-h0630a04_0
+Linking libharfbuzz-devel-15.2.0-h3ca84f1_1
+Linking libpango-1.58.3-hce4e988_1
+Linking epoxy-1.5.10-h7cc23a3_3
+Linking at-spi2-atk-2.38.0-h0630a04_3
+Linking libpango-devel-1.58.3-h0fe65e7_1
+Linking pango-1.58.3-h486456e_1
+Linking librsvg-2.62.4-ha427ee3_0
+Linking gtk3-3.24.52-hf1e1c66_3
+warning  libmamba Executing post-link script for package 'gtk3'.
+Error unknown MAMBA_EXE: "/home/jdurrant/.lgs-bench-env/bin/micromamba-x86_64", filename must be mamba or micromamba
+/tmp/mambafdcyvuvr0r6: line 3: micromamba-x86_64: command not found
+
+Linking adwaita-icon-theme-51.0-unix_0
+Linking graphviz-14.1.2-h8b86629_0
+warning  libmamba Executing post-link script for package 'graphviz'.
+Error unknown MAMBA_EXE: "/home/jdurrant/.lgs-bench-env/bin/micromamba-x86_64", filename must be mamba or micromamba
+/tmp/mambaffx3bl65qxz: line 3: micromamba-x86_64: command not found
+
+
+Transaction finished
+
+
+To activate this environment, use:
+
+    micromamba-x86_64 activate /home/jdurrant/.lgs-bench-env/tools-x86_64
+
+Or to execute a single command in this environment, use:
+
+    micromamba-x86_64 run -p /home/jdurrant/.lgs-bench-env/tools-x86_64 mycommand
+
+tools ready in /home/jdurrant/.lgs-bench-env/tools-x86_64

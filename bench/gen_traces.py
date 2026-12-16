@@ -163,7 +163,7 @@ def main():
     ap.add_argument("--config", required=True)
     ap.add_argument("--experiments", help="comma-separated subset")
     ap.add_argument("--traces-dir", type=Path)
-    ap.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1))
+    ap.add_argument("--jobs", type=int, default=min(8, bl.usable_cpus()))
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--keep-goal", action="store_true")
     ap.add_argument("--dry-run", action="store_true")

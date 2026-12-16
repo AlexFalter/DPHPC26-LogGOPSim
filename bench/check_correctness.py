@@ -171,7 +171,7 @@ def main():
     ap.add_argument("--experiments")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--traces-dir", type=Path)
-    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
+    ap.add_argument("--jobs", type=int, default=max(1, bl.usable_cpus() // 2))
     a = ap.parse_args()
     report = check(bl.load_config(a.config), a.experiments.split(",") if a.experiments else None,
                    a.out or bl.new_campaign_dir(bl.results_dir() / "correctness", Path(a.config).stem),

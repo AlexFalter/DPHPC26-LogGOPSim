@@ -307,17 +307,19 @@ def file_size_rows(meta):
 
 def convert_rows(runs):
     rows = []
-    for k, rs in sorted(group(measured(runs, "convert"), ("host", "trace", "tool")).items()):
+    unlimited = [{**r, "cache": r.get("cache", "warm")} for r in measured(runs, "convert") if r.get("limit_gb") is None]
+    for k, rs in sorted(group(unlimited, ("host", "trace", "tool", "cache")).items()):
         wall = [r["wall_ns"] / 1e6 for r in rs]
         m, lo, hi, _ = ci(wall)
-        rows.append({"host": k[0], "trace": k[1], "tool": k[2], "build": rs[0]["build"], "format": rs[0]["format"],
+        rows.append({"host": k[0], "trace": k[1], "tool": k[2], "cache": k[3], "build": rs[0]["build"], "format": rs[0]["format"],
                      "threads": rs[0]["threads"], "n": len(wall), "median_ms": m, "ci_lo_ms": lo, "ci_hi_ms": hi,
                      "peak_rss_mb": bl.median([r["maxrss_kb"] / 1024 for r in rs]),
+                     "peak_anon_mb": bl.median([(r.get("peak_rss_anon_kb") or 0) / 1024 for r in rs]),
                      "input_mb_per_s": rs[0]["input_bytes"] / 1e6 / (m / 1e3) if m else None,
                      "output_bytes": rs[0].get("output_bytes")})
-    base = {(r["host"], r["trace"]): r["median_ms"] for r in rows if r["tool"] == "base-legacy"}
+    base = {(r["host"], r["trace"], r["cache"]): r["median_ms"] for r in rows if r["tool"] == "base-legacy"}
     for r in rows:
-        b = base.get((r["host"], r["trace"]))
+        b = base.get((r["host"], r["trace"], r["cache"]))
         r["speedup_vs_base_txt2bin"] = b / r["median_ms"] if b and r["median_ms"] else None
     return rows
 
@@ -339,14 +341,21 @@ def concurrency_rows(runs):
 
 
 def memcap_rows(runs):
+    """Simulations and conversions under a memory limit: who finished, who was killed."""
     rows = []
-    rs_all = [r for r in runs if r.get("experiment") and r.get("limit_gb") is not None and not r.get("warmup")]
-    for k, rs in sorted(group(rs_all, ("host", "trace", "config", "limit_gb")).items()):
+    rs_all = [{**r, "what": r.get("config") or r.get("tool"), "cache": r.get("cache", "warm")} for r in runs
+              if r.get("experiment") and r.get("limit_gb") is not None and not r.get("warmup")]
+    for k, rs in sorted(group(rs_all, ("host", "experiment", "trace", "what", "cache", "limit_gb")).items()):
         ok = [r for r in rs if r["status"] == "ok"]
-        rows.append({"host": k[0], "trace": k[1], "config": k[2], "limit_gb": k[3], "runs": len(rs),
-                     "completed": len(ok), "oom_killed": sum(1 for r in rs if r.get("oom_killed")),
+        limits = {(r.get("cgroup") or {}).get("limit_bytes") for r in rs} - {None}
+        rows.append({"host": k[0], "experiment": k[1], "trace": k[2], "config": k[3], "cache": k[4], "limit_gb": k[5],
+                     "runs": len(rs), "completed": len(ok),
+                     "oom_killed": sum(1 for r in rs if r.get("oom_killed") or r["status"] == "oom"),
                      "median_ms": bl.median([r["wall_ns"] / 1e6 for r in ok]) if ok else None,
-                     "majflt": bl.median([r.get("majflt") or 0 for r in ok]) if ok else None})
+                     "peak_anon_mb": bl.median([(r.get("peak_rss_anon_kb") or 0) / 1024 for r in ok]) if ok else None,
+                     "majflt": bl.median([r.get("majflt") or 0 for r in ok]) if ok else None,
+                     "method": rs[0].get("limit_method"),
+                     "cgroup_limit_gb": min(limits) / 2 ** 30 if limits else None})
     return rows
 
 
@@ -559,6 +568,7 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
         ax.grid(axis="x", visible=False)
         save(fig, "file_size")
 
+    conv = [r for r in conv if r["cache"] == "warm"]
     if conv:
         fig, ax = plt.subplots(figsize=(5.5, 3.6))
         for i, (fmt_, color) in enumerate((("legacy", SLOT[0]), ("self-describing", SLOT[1]))):
@@ -710,12 +720,13 @@ def main():
     mem = [r for r in summary if r["experiment"] in ("size_sweep", "save_mem", "xl")]
     write_table(tables, "memory", mem, ["host", "experiment", "records", "config", "peak_rss_mb", "peak_anon_mb", "majflt",
                                         "median_ms"], "Peak memory (ru_maxrss of the simulator; peak RssAnon sampled from /proc)")
-    write_table(tables, "memory_budget", memcap_rows(runs), ["host", "trace", "config", "limit_gb", "runs", "completed",
-                                                             "oom_killed", "median_ms", "majflt"],
-                "Runs under a cgroup memory limit (swap off)")
+    write_table(tables, "memory_budget", memcap_rows(runs),
+                ["host", "experiment", "trace", "config", "cache", "limit_gb", "runs", "completed", "oom_killed", "median_ms",
+                 "peak_anon_mb", "majflt", "method", "cgroup_limit_gb"], "Runs under an enforced memory limit",
+                "cgroup_limit_gb: the limit found in the cgroup of the measured process.")
     conv = convert_rows(runs)
-    write_table(tables, "convert", conv, ["host", "trace", "tool", "build", "format", "threads", "n", "median_ms", "ci_lo_ms",
-                                          "ci_hi_ms", "speedup_vs_base_txt2bin", "input_mb_per_s", "peak_rss_mb",
+    write_table(tables, "convert", conv, ["host", "trace", "tool", "cache", "build", "format", "threads", "n", "median_ms", "ci_lo_ms",
+                                          "ci_hi_ms", "speedup_vs_base_txt2bin", "input_mb_per_s", "peak_rss_mb", "peak_anon_mb",
                                           "output_bytes"], "txt2bin conversion")
     conc = concurrency_rows(runs)
     write_table(tables, "concurrency", conc, ["host", "trace", "config", "k", "n", "makespan_ms", "ci_lo_ms", "ci_hi_ms",

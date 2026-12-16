@@ -5,7 +5,8 @@
 
 RESULT_DIR: bench/results/gpu-compare/<gpu>-<job> (default: all of them; the newest per GPU counts
 if a GPU ran more than once, unless directories are named). Prints markdown tables: the machines,
-whole conversions, where an all-GPU conversion's time goes, and the GPU decoder by transfer mode.
+whole conversions, where an all-GPU conversion's time goes, the GPU decoder by transfer mode, and
+one simulation replayed for many latencies.
 Missing phases are left out; nothing is interpolated.
 """
 import argparse
@@ -50,6 +51,7 @@ def load(directories):
         info = json.loads((d / "gpu.json").read_text())
         runs[d] = {"info": info, "convert": rows(d / "convert.jsonl"), "profile": rows(d / "profile.jsonl"),
                    "decode": rows(d / "decode.jsonl"), "encode": rows(d / "encode.jsonl"), "check": rows(d / "cpu-check.jsonl"),
+                   "sweep": rows(d / "latency-sweep" / "runs.jsonl"),
                    "identity": (d / "identity.txt").read_text().splitlines() if (d / "identity.txt").exists() else []}
     return runs
 
@@ -88,9 +90,8 @@ def conversions(runs):
 def breakdown(runs):
     body = []
     for r in runs.values():
-        sel = [x for x in r["profile"] if x["read"] == "scan-gpu+gr"]
-        for t in sorted({x["trace"] for x in sel}):
-            here = [x for x in sel if x["trace"] == t]
+        for t, read in sorted({(x["trace"], x["read"]) for x in r["profile"] if x["read"] in ("scan-gpu+gr", "scan-gpu+gr+t")}):
+            here = [x for x in r["profile"] if x["trace"] == t and x["read"] == read]
             threads = max(x["threads"] for x in here)
             here = [x for x in here if x["threads"] == threads]
 
@@ -98,12 +99,12 @@ def breakdown(runs):
                 return med([sum(i["ms"] for i in x["intervals"] if i["to"] in ends or i["group"] == group) for x in here])
             wall = med([x["wall_ms"] for x in here])
             start = part(group="setup")
-            text = part("gpu.text_copied")
+            text = part("gpu.text_touched", "gpu.text_copied")
             passes = part("gpu.uploaded", "gpu.distinct", "pass.statistics", "pass.dictionary", "gpu.write_packed")
             write = part("pass.write")
             end = part("exit")
             parts = [start, text, passes, write, end]
-            body.append([r["info"]["name"], short(t), fmt(wall, 0)] + [fmt(p, 0) for p in parts[:2]] +
+            body.append([r["info"]["name"], short(t) + (", pages mapped first" if read.endswith("+t") else ""), fmt(wall, 0)] + [fmt(p, 0) for p in parts[:2]] +
                         [fmt(wall - sum(parts), 0)] + [fmt(p, 0) for p in parts[2:]] + [f"{100 * start / wall:.0f}%"])
     return table(["GPU", "trace", "wall ms", "start CUDA", "copy text in", "scan (kernels, other copies, host steps)",
                   "passes 1–3 on the GPU", "write the file", "exit", "CUDA share"], body)
@@ -121,6 +122,21 @@ def decoder(runs):
                         [fmt(cell("copy", k, "kernel_ns_per_record"), 3) for k in ("specialized", "generic")] + [fmt(encode, 2)])
     return table(["GPU", "trace", "copy ms", "pinned ms", "mapped ms", "direct ms", "kernel ns/record, specialised", "generic",
                   "pack on GPU ns/record"], body)
+
+
+def sweep(runs):
+    body = []
+    for r in runs.values():
+        for t in sorted({x["trace"] for x in r["sweep"]}):
+            def result(device, kind="speed"):
+                return next((x["result"] for x in r["sweep"] if x["trace"] == t and x["kind"] == kind and x.get("device") == device), {})
+            gpu, cpu = med(result("gpu").get("gpu_seconds", [])), med(result("cpu").get("cpu_seconds", []))
+            many = med(result("gpu", "speed-many").get("gpu_seconds", []))
+            one = med([s for x in r["sweep"] if x["trace"] == t and x["kind"] == "simulate" for s in x["wall_seconds"]])
+            body.append([r["info"]["name"], t, fmt(one), fmt(gpu and gpu * 1e3, 0), fmt(cpu and cpu * 1e3, 0),
+                         str(result("cpu").get("cpu_threads", "–")), fmt(cpu / gpu, 1) + "×" if cpu and gpu else "–", fmt(many)])
+    return table(["GPU", "trace", "LogGOPSim, one run s", "1,024 latencies, GPU ms", "CPU ms", "CPU threads", "CPU / GPU",
+                  "16,384 latencies, GPU s"], body)
 
 
 def main():
@@ -144,7 +160,8 @@ def main():
                       "## Where an all-GPU conversion's time goes", "", breakdown(runs),
                       "## Reading and packing the binary file on the GPU", "",
                       "Total of one pass over the file: transfer, specialised decode kernel, dependency check. direct needs a GPU that "
-                      "can read pageable host memory (GB10). pinned and mapped leave out locking the pages once.", "", decoder(runs)])
+                      "can read pageable host memory (GB10). pinned and mapped leave out locking the pages once.", "", decoder(runs),
+                      "## One simulation replayed for many latencies (bench/gpu/latency_sweep)", "", sweep(runs)])
     if a.out:
         a.out.write_text(text, encoding="utf-8", newline="\n")
     sys.stdout.reconfigure(encoding="utf-8")

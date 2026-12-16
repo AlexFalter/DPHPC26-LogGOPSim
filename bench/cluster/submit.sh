@@ -1,29 +1,47 @@
 #!/usr/bin/env bash
-# Submits a benchmark campaign to the ETH D-INFK student cluster (bench/README.md, "Cluster").
+# Submits a CPU benchmark campaign to the ETH D-INFK student cluster (bench/README.md, "Cluster").
+# Run from the repository root on a login node (the job itself builds and measures on the node).
 #
-# usage: bench/cluster/submit.sh ACCOUNT NODE [CONFIG] [extra sbatch arguments]
-#   ACCOUNT  your course/project tag (log in and run `courses` to see it)
-#   NODE     gb10    GB10 (aarch64, 20 cores, 112 GiB, 850 GiB /tmp, 24 h)   default config cluster-gb10
-#            2080ti  RTX 2080 Ti node (Xeon Gold 6240, 4 cores, 36 GiB, 40 GiB /tmp) config cluster-x86
-#            default whatever the scheduler picks (2 cores, 24 GiB, 40 GiB /tmp)  config cluster-x86
-#   CONFIG   quick | standard | full | cluster-gb10 | cluster-x86 | path (default per NODE above)
-# Only one job runs at a time per user (two may queue): submit gb10 and 2080ti, they run one after
-# the other. Run from the repository root on a login node (do not run benchmarks there).
+# usage: bash bench/cluster/submit.sh ACCOUNT NODE [CONFIG] [extra sbatch arguments]
+#   ACCOUNT  your course tag (shown at login and by `courses`)
+#   NODE     the kind of machine, by its GPU: 2080ti (4 CPUs, 36 GiB), 5060ti (3, 24), 1080ti (2, 24),
+#            gb10 (20 ARM CPUs, 112 GiB), or any (whatever is free: 2 CPUs, 24 GiB)
+#   CONFIG   cluster-limits  what WSL could not measure: cold page cache, enforced memory limits;
+#                            ~2-3 h (default)
+#            cluster-x86     the whole study again on an x86 node, up to 21 h
+#            cluster-gb10    the whole study on the GB10, up to 21 h, traces up to 1e9 operations
+#            quick           smoke test, minutes; or a path to a config
+# BUDGET_HOURS, TOOLCHAIN (tools|conda) and BENCH_ENV from the environment reach the job.
+#
+# The cluster gives every GPU type its own CPUs and memory, so they are not requested here. One job
+# per user runs at a time and two may wait.
 set -euo pipefail
-[ $# -ge 2 ] || { sed -n '2,15p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,18p' "$0"; exit 2; }
 ACCOUNT="$1"; NODE="$2"; shift 2
-CONFIG=""
+CONFIG=cluster-limits
 if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then CONFIG="$1"; shift; fi
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 case "$NODE" in
-  gb10)    ARGS=(--gpus gb10:1 --cpus-per-task 20 --mem 110G --time 23:55:00); CONFIG="${CONFIG:-cluster-gb10}"; BUDGET=21 ;;
-  2080ti)  ARGS=(--gpus 2080ti:1 --cpus-per-task 4 --mem 34G --time 24:00:00);  CONFIG="${CONFIG:-cluster-x86}"; BUDGET=21 ;;
-  default) ARGS=(--cpus-per-task 2 --mem 22G --time 24:00:00);                  CONFIG="${CONFIG:-cluster-x86}"; BUDGET=21 ;;
-  *) echo "NODE must be gb10, 2080ti or default" >&2; exit 2 ;;
+  1080ti|2080ti|5060ti|gb10) ARGS=(--gpus "$NODE:1") ;;
+  any|default) NODE=any; ARGS=() ;;
+  *) echo "NODE must be 2080ti, 5060ti, 1080ti, gb10 or any" >&2; exit 2 ;;
 esac
-[ "$CONFIG" = quick ] && BUDGET=1
+case "$CONFIG" in
+  quick) TIME=2:00:00; BUDGET=1 ;;
+  cluster-limits) TIME=6:00:00; BUDGET=4 ;;
+  *) TIME=23:59:00; BUDGET=21 ;;
+esac
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO"
+case "$CONFIG" in */*|*.json) [ -f "$CONFIG" ] ;; *) [ -f "bench/configs/$CONFIG.json" ] ;; esac || { echo "no config $CONFIG" >&2; exit 2; }
+python3 - <<'PY' || { echo "fetch first: git fetch origin" >&2; exit 1; }
+import json, subprocess, sys
+missing = [n for n, b in json.load(open("bench/configs/builds.json"))["builds"].items()
+           if subprocess.run(["git", "cat-file", "-e", b["ref"] + "^{commit}"], stderr=subprocess.DEVNULL).returncode]
+if missing:
+    sys.exit(f"the commits of these builds are not in this clone: {', '.join(missing)}")
+PY
 mkdir -p bench/results/slurm
-sbatch -A "$ACCOUNT" "${ARGS[@]}" --chdir "$REPO" --output "bench/results/slurm/lgs-bench-$NODE-%j.out" \
+sbatch -A "$ACCOUNT" ${ARGS[@]+"${ARGS[@]}"} -t "$TIME" --chdir "$REPO" --output "bench/results/slurm/lgs-bench-$NODE-%j.out" \
        --export=ALL,CONFIG="$CONFIG",BUDGET_HOURS="${BUDGET_HOURS:-$BUDGET}",REPO="$REPO" "$@" bench/cluster/job.sbatch
-echo "monitor with: squeue -u \$USER; tail -f bench/results/slurm/lgs-bench-$NODE-<jobid>.out"
+echo "watch:   squeue -u \$USER; tail -f bench/results/slurm/lgs-bench-$NODE-<jobid>.out"
+echo "results: bench/results/raw/<date>-<host>-$CONFIG/ and bench/results/tables/"

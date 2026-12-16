@@ -85,14 +85,23 @@ struct ResidentScan {
          *first_dependents = nullptr, *list_dependents = nullptr;
 };
 ResidentScan& resident_scan();
-// TXT2BIN_GPU_WRITE=resident.
+// Frees what a scan that failed left on the GPU.
+void release_resident_scan();
+// TXT2BIN_GPU_WRITE=resident, or batched, which scans batch after batch this way.
 bool resident_requested();
+// The GPU's free memory in bytes.
+std::uint64_t get_free_memory();
 // As collect_dependency_lists on the host, from the resident scan's dependencies: every
 // operation's counts and first entry and the list entries (finish dependents, then start
 // dependents, each in line order), on the GPU; root_counts[rank] (host) gets each rank's operations
 // without dependencies. Throws std::runtime_error if a node index lies outside its rank.
 void build_resident_lists(const std::uint64_t* rank_first_operations, const std::uint64_t* rank_first_dependencies,
                           std::uint32_t num_ranks, std::uint32_t* root_counts);
+
+enum class Column {
+    Types, Cpus, Nics, Peers, Tags, Sizes, CustomValues, DependencyCounts, FinishDependentCounts, StartDependentCounts,
+    FirstDependents, Dependents
+};
 
 class Session {
 public:
@@ -110,6 +119,9 @@ public:
     // them: calculations have no peer or tag, and a peer or tag equal to any_value is a wildcard,
     // not a value. Needs a session of every column.
     void distinct_values(std::uint32_t source, std::vector<std::uint64_t>& values, bool& wildcard);
+
+    // Copies one column back: all of its bytes.
+    void download(Column column, void* host, std::size_t bytes) const;
 
     // Packs all ranks into out (slices[num_ranks - 1].end bytes). Throws std::runtime_error if a
     // value does not fit its encoding, a dependent lies outside its rank or a rank's root count

@@ -1,0 +1,20 @@
+{
+ "gpu": "5060ti",
+ "name": "NVIDIA GeForce RTX 5060 Ti",
+ "sm": "120",
+ "cpus": 3,
+ "host": "studgpu-node01.inf.ethz.ch",
+ "machine": "x86_64",
+ "driver_version": "620.70.10",
+ "memory.total": "16311",
+ "pcie.link.gen.max": "3",
+ "pcie.link.width.max": "16",
+ "pcie.link.gen.gpumax": "5",
+ "pcie.link.gen.hostmax": "3",
+ "power.limit": "180.00",
+ "clocks.max.sm": "3090",
+ "clocks.max.memory": "14001",
+ "persistence_mode": "Enabled",
+ "nvcc": "Build cuda_12.9.r12.9/compiler.36037853_0",
+ "cpu": "Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz"
+}

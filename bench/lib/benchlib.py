@@ -256,6 +256,11 @@ def _cgroup_memory_max():
     return _read(f"/sys/fs/cgroup{rel}/memory.max")
 
 
+def usable_cpus() -> int:
+    """CPUs this process may use. os.cpu_count() counts the whole machine, also inside a Slurm job."""
+    return len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+
+
 def fs_type(path) -> str | None:
     out = _run(["stat", "-f", "-c", "%T", str(path)])
     return out or None

@@ -22,8 +22,9 @@ bash bench/cluster/submit.sh <course-tag> gb10   # and/or: ... 2080ti
 
 ## System under test
 
-As found in the code on 2026-11-12. Commits are those of the branch heads at that time; every
-campaign records the exact commits it built.
+As found in the code on 2026-11-12. Commits are those of the branch heads at that time;
+`configs/builds.json` names the commits, so a fresh clone builds the same code after the branches
+have moved on, and every campaign records what it built.
 
 ### Branches and builds
 
@@ -196,7 +197,7 @@ column on the right says where the idea comes from.
 | `cold_cache` (e2e) | First run on a trace not in the page cache: does a smaller file win back the decode cost? | wall, major faults, resident fraction (mincore) | TASK §6.4; eviction is verified per run, not assumed |
 | `instrumentation_overhead` (e2e) | Does phase timing perturb the result? | median ratio + CI overlap | TASK §4 |
 | `save_mem` (e2e) | MAP_SHARED with destructive counters vs MAP_PRIVATE copy-on-write vs lazy in-memory counters | wall, peak **anonymous** RSS | ★ Crotty, Leis, Pavlo, *Are You Sure You Want to Use MMAP in Your DBMS?*, CIDR 2022: page-cache vs anonymous memory is what decides whether a larger-than-RAM input survives |
-| `memory_budget` (memcap) | Which configs still finish under a cgroup memory limit smaller than their dirty-page demand? (local, needs `systemd-run --user`) | completed / OOM, time | ★ same; turns "RSS" into the operational question "how large a trace fits in M GB" |
+| `memory_budget` (memcap) | Which configs still finish under an enforced memory limit smaller than their dirty-page demand? (Slurm step or `systemd-run --user`, tested first; not under WSL) | completed / OOM, time | ★ same; turns "RSS" into the operational question "how large a trace fits in M GB" |
 | `concurrency` (concurrent) | k simultaneous simulations of one trace (a parameter sweep over L/o/g/G): throughput and total memory | simulations/s, Σ anon RSS | ★ MAP_PRIVATE duplicates the dirtied pages per process; lazy shares the clean page cache |
 | `decode_micro`, `decode_micro_cold` (micro) | Decoder cost in isolation: sequential, random, and **frontier (topological, ranks round-robin)** order; warm/cold cache | ns/record, Mrecords/s, GB/s of node records | TASK §5; ★ frontier order replays the simulator's access pattern instead of only the two extremes |
 | `decode_fields` (micro) | Does decoding only the simulator's fields (specialised plan) help when custom fields exist? all vs simulator fields vs scalars only | ns/record | TASK §5; table-driven vs generated parsers: Haberman, *Parsing Protobuf at 2+GB/s* (upb, 2021) |
@@ -293,28 +294,34 @@ interrupted campaign (cells with enough repetitions are skipped).
 
 ### Cluster (ETH D-INFK student cluster)
 
-Constraints from the cluster documentation: Slurm; account `-A <course-tag>` (shown by `courses`);
-one running and two queued jobs per user; default jobs get 2 cores, 24 GiB and a 40 GiB `/tmp`;
-GB10 jobs get 20 cores, 112 GiB and an 850 GiB `/tmp` for at most 24 h; 2080 Ti jobs get 4 cores
-and 36 GiB. There is no root (no governor, no `drop_caches`). Login nodes are only for building
-and enforce CPU limits.
+```sh
+git fetch origin                                             # the builds are fixed commits of every branch
+bash bench/cluster/submit.sh <tag> 2080ti quick              # smoke test, minutes
+bash bench/cluster/submit.sh <tag> 2080ti                    # cold cache and memory limits, ~2-3 h
+bash bench/cluster/submit.sh <tag> 2080ti cluster-x86        # the whole study on x86, up to 21 h
+bash bench/cluster/submit.sh <tag> gb10 cluster-gb10         # the whole study on the GB10, up to 21 h
+```
 
-1. Toolchain: check whether `gcc --version` (≥ 13), `cmake`, `gengetopt`, `re2c`, `gfortran` and
-   the Graphviz headers exist (`module avail`). If not, create the environment once per
-   architecture inside a job:
-   `srun -A <tag> -t 60 bash bench/env/setup_env.sh` (x86) and
-   `srun -A <tag> --gpus gb10:1 -t 60 bash bench/env/setup_env.sh` (aarch64). It installs into
-   `~/.lgs-bench-env/<arch>`, about 1.5 GB of the 20 GiB home quota; use `--prefix` for elsewhere.
-2. `bash bench/cluster/submit.sh <tag> gb10` (config `cluster-gb10`, 21 h budget) and/or
-   `bash bench/cluster/submit.sh <tag> 2080ti` (config `cluster-x86`). Try
-   `bash bench/cluster/submit.sh <tag> default quick` first.
-3. The job builds natively on the node, generates traces on the local SSD (`$TMPDIR`), runs and
-   analyses. Only `bench/results/` is written to the checkout. A requeued job resumes its
-   campaign. Output: `bench/results/slurm/lgs-bench-<node>-<jobid>.out`.
+`<tag>` is the course tag shown at login (`courses`). Run this from the repository root on a login
+node. The job finds or installs its compilers (`bench/cluster/toolchain.sh`, once per architecture
+in `~/.lgs-bench-env`), builds on the node, generates the traces on the node's disk, checks,
+measures and analyses. Results go to `bench/results/raw/` and `bench/results/tables/` in the
+checkout, the log to `bench/results/slurm/`. A requeued job resumes its campaign.
 
-Cluster nodes are shared with other jobs, so expect more `noisy` flags and wider CIs than locally.
-The CI rule keeps sampling until it converges or hits the cap; both outcomes are recorded in
-`status.json`.
+* **CPUs and memory come with the GPU type** (1080 Ti: 2 CPUs, 24 GiB; 5060 Ti: 3, 24; 2080 Ti: 4,
+  36; GB10: 20, 112), so the job asks only for the GPU and the time. One job runs at a time and
+  two may wait.
+* **Cold cache:** there is no root, so the trace is evicted with `posix_fadvise`, and `mincore`
+  confirms it before every run (`resident_before`).
+* **Memory limits:** `bench/lib/memlimit.py` starts each limited run as its own Slurm step with
+  `--mem`. Before the first one it checks that a program that needs more than its limit is really
+  killed, and skips these experiments otherwise (`memory-limits.json` in the campaign says why).
+  Under WSL that test fails: `systemd-run` accepts the limit and nothing enforces it.
+* **Not tried on the cluster yet.** Tested here: the whole job outside Slurm, and the limited runs
+  with a stand-in for `srun`. The first thing to look at in the log is the line `memory limits:`.
+
+Nodes are shared, so expect more `noisy` flags and wider CIs than locally. The CI rule keeps
+sampling until it converges or hits the cap; both outcomes are recorded in `status.json`.
 
 ### Configurations
 
@@ -323,6 +330,7 @@ The CI rule keeps sampling until it converges or hits the cap; both outcomes are
 | `configs/quick.json` | smoke test of the whole harness (minutes) | 1e5 |
 | `configs/standard.json` | reportable local campaign (~2-3 h) | 2e7 |
 | `configs/full.json` | full local campaign (TASK.md's `full`) incl. memory budget, ~8-9 h | 1e8 |
+| `configs/cluster-limits.json` | cluster: cold page cache and enforced memory limits, main and the scan branch included (~2-3 h) | 5e7 |
 | `configs/cluster-gb10.json` | GB10 node (aarch64, big.LITTLE) | 1e9 |
 | `configs/cluster-x86.json` | 2080 Ti / default x86 node | 1e8 |
 | `configs/builds.json` | build catalogue (refs, instrumentation) | |
@@ -342,9 +350,9 @@ bench/
   micro/            decode_bench.cpp (decode microbenchmark) + inject.cmake (adds it to NEW builds)
   instrumentation/  PhaseTiming.hpp + apply_phase_timing.py
   workloads/        goalgen.py + custom-field declarations
-  lib/              benchlib (stats, metadata, cache control, measured runs), grid, runner
+  lib/              benchlib (stats, metadata, cache control, measured runs), grid, runner, memlimit
   env/              no-root toolchain (setup_env.sh, activate.sh)
-  cluster/          submit.sh, job.sbatch
+  cluster/          submit.sh, job.sbatch, toolchain.sh; GPU jobs: submit_gpu_compare.sh, submit_gb10_followup.sh
   results/
     raw/<date>-<host>-<config>/   metadata.json, runs.jsonl, status.json, correctness/  (never overwritten)
     tables/<campaign>/            summary, phases, decode, breakeven, file_sizes, memory, memory_budget,

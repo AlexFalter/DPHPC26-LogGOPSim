@@ -36,6 +36,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import benchlib as bl  # noqa: E402
 import grid  # noqa: E402
+import memlimit  # noqa: E402
 import runner as rn  # noqa: E402
 
 RESULTS = bl.results_dir() / "raw"
@@ -72,6 +73,7 @@ class Campaign:
         self.lock = threading.Lock()
         self.reference = {}
         self.correct = {}
+        self.limit_method = None  # unknown until the first experiment with a memory limit
         self._load_resume()
 
     # ------------------------------------------------------------ bookkeeping
@@ -88,6 +90,8 @@ class Campaign:
                 self.micro_done.setdefault(r["key"], set()).add(r.get("process"))
             elif not r.get("warmup") and r.get("status") == "ok" and r.get("metric") is not None:
                 self.samples.setdefault(r["key"], []).append(r["metric"])
+            elif not r.get("warmup") and r.get("status") == "oom" and r.get("limit_gb"):
+                self.samples.setdefault(r["key"], []).append(0)  # killed by its memory limit: a result too
         print(f"resuming {self.dir}: {sum(map(len, self.samples.values()))} measured runs found")
 
     def record(self, rec):
@@ -132,7 +136,7 @@ class Campaign:
         if not path.exists():
             import check_correctness
             check_correctness.check(self.cfg, self.only, path.parent, self.a.traces_dir,
-                                    max(1, (os.cpu_count() or 2) // 2))
+                                    max(1, bl.usable_cpus() // 2))
         report = json.loads(path.read_text())
         for tid, r in report["traces"].items():
             for config, v in r.get("configs", {}).items():
@@ -236,7 +240,24 @@ class Campaign:
         bl.write_json(self.dir / "status.json", self.status)
 
     # ------------------------------------------------------------ e2e
-    def simulate_once(self, exp, cell, rep, warmup, rnd, cpus=None, prefix=None, record=True):
+    def limits_enforced(self, exp):
+        """Whether runs under a memory limit are possible here; tested once (lib/memlimit.py)."""
+        if self.limit_method is None:
+            self.limit_method, tests = memlimit.detect(self.scratch)
+            self.limit_method = self.limit_method or "none"
+            bl.write_json(self.dir / "memory-limits.json", {"method": self.limit_method, "tests": tests})
+            print(f"memory limits: {self.limit_method} ({'; '.join(f'{k}: {v}' for k, v in tests.items())})")
+        if self.limit_method == "none":
+            print(f"[{exp['name']}] skipped: no memory limit can be enforced here")
+            self.status[exp["name"]] = {"state": "skipped", "reason": "no enforceable memory limit (memory-limits.json)"}
+        return self.limit_method != "none"
+
+    def measure(self, cmd, limit_gb=None, **how):
+        if limit_gb is None:
+            return bl.run_measured(cmd, **how)
+        return memlimit.run(self.limit_method, int(limit_gb * 1024), cmd, scratch=self.scratch, **how)
+
+    def simulate_once(self, exp, cell, rep, warmup, rnd, cpus=None, record=True):
         ctx = self.ctx
         run = ctx.sim_run(cell["config"], cell["trace"])
         cpus = cpus if cpus is not None else self.cpus(1)
@@ -244,22 +265,23 @@ class Campaign:
         cache = self.cache_state([run["run_trace"]], cell.get("cache", "warm"))
         out = self.scratch / f"run-{os.getpid()}-{threading.get_ident()}.out"
         err = out.with_suffix(".err")
-        cmd = (prefix or []) + run["cmd"]
+        cmd = run["cmd"]
         try:
-            res = bl.run_measured(cmd, env=run["env"], cpus=cpus, membind=snap.get("membind"),
-                                  timeout=self.env_cfg.get("timeout_s"), stdout_path=out, stderr_path=err)
+            res = self.measure(cmd, cell.get("limit_gb"), env=run["env"], cpus=cpus, membind=snap.get("membind"),
+                               timeout=self.env_cfg.get("timeout_s"), stdout_path=out, stderr_path=err)
             parsed = bl.parse_loggopsim(out.read_text(errors="replace"), err.read_text(errors="replace"))
         finally:
             ctx.cleanup(run)
         expected = rn.expected_decoder(run)
         ok = res["exit_code"] == 0 and (expected is None or parsed.get("decoder_actual") == expected)
+        oom = bool(res.get("oom_killed"))
         ref = self.reference.get(cell["trace"])
         rec = {
             "key": cell["key"], "experiment": exp["name"], "kind": exp["kind"], "config": cell["config"],
             "trace": cell["trace"], "records": cell["records"], "ranks": cell["ranks"], "workload": cell["workload"],
             "schema": cell["schema"], "rep": rep, "warmup": warmup, "round": rnd,
-            "status": "ok" if ok else ("decoder_mismatch" if res["exit_code"] == 0 else "error"),
-            "metric": res["wall_ns"] if ok and not warmup else None,
+            "status": "ok" if ok else "oom" if oom else ("decoder_mismatch" if res["exit_code"] == 0 else "error"),
+            "metric": res["wall_ns"] if ok and not warmup else None, "limit_gb": cell.get("limit_gb"),
             **res, **snap, **cache, "cmd": cmd, "env": {k: v for k, v in run["env"].items() if k != "BENCH_ENV_PAD"},
             "env_pad": run["env_pad"], "build": run["build"], "commit": run["commit"], "decoder": run["decoder"],
             "jit_cache": run["jit_cache"], "phase_timing": run["phase_timing"], "trace_file": run["trace_file"],
@@ -276,7 +298,8 @@ class Campaign:
         if not warmup:
             phases = (parsed.get("phases") or {}).get("phases", {})
             print(f"    {cell['config']:20s} {cell['trace']:38s} {cell.get('cache', 'warm'):4s} "
-                  f"{res['wall_ns'] / 1e6:10.1f} ms  rss {res['maxrss_kb'] / 1024:8.1f} MB"
+                  f"{str(cell['limit_gb']) + 'G ' if cell.get('limit_gb') else ''}"
+                  f"{(res['wall_ns'] or 0) / 1e6:10.1f} ms  rss {(res['maxrss_kb'] or 0) / 1024:8.1f} MB"
                   f"{'  sim ' + format(phases['simulate'] / 1e6, '.1f') + ' ms' if 'simulate' in phases else ''}"
                   f"{'' if ok else '  [' + rec['status'] + ']'}{'  NOISY' if snap['noisy'] else ''}", flush=True)
         return rec
@@ -307,30 +330,18 @@ class Campaign:
 
     # ------------------------------------------------------------ memcap
     def run_memcap(self, exp):
-        probe = subprocess.run(["systemd-run", "--user", "--scope", "--quiet", "-p", "MemoryMax=1G", "true"],
-                               capture_output=True, text=True) if shutil.which("systemd-run") else None
-        if not probe or probe.returncode != 0:
-            print(f"[{exp['name']}] skipped: user cgroups (systemd-run --user --scope) unavailable")
-            self.status[exp["name"]] = {"state": "skipped", "reason": "no systemd-run --user --scope"}
+        """Simulations under a memory limit. The trace should be evicted first ("cache": ["cold"]): pages that
+        are already cached belong to whoever read them, so the limited process would get them for free."""
+        if not self.a.dry_run and not self.limits_enforced(exp):
             return
-        cells = []
-        for c in self.cells_e2e({**exp, "cache": ["warm"]}):
-            for g in exp["limits_gb"]:
-                cells.append({**c, "key": c["key"] + f"|{g}G", "limit_gb": g})
+        cells = [{**c, "key": c["key"] + f"|{g}G", "limit_gb": g} for c in self.cells_e2e(exp) for g in exp["limits_gb"]]
         print(f"[{exp['name']}] {len(cells)} cells")
         if self.a.dry_run:
             return
 
-        def once(c, rep, w, r):
-            prefix = ["systemd-run", "--user", "--scope", "--quiet", "-p", f"MemoryMax={c['limit_gb']}G",
-                      "-p", "MemorySwapMax=0", "--"]
-            rec = self.simulate_once(exp, c, rep, w, r, prefix=prefix, record=False)
-            rec["limit_gb"] = c["limit_gb"]
-            rec["oom_killed"] = rec["exit_code"] in (-9, 137)
-            if rec["oom_killed"]:
-                rec["status"] = "oom"
-            self.record(rec)
-            return rec["wall_ns"] if not w else None  # failures are results here, not errors
+        def once(c, rep, w, r):  # being killed is a result here, not a failure of the benchmark
+            rec = self.simulate_once(exp, c, rep, w, r)
+            return None if w else 0 if rec["status"] == "oom" else rec["metric"]
         self.adaptive(exp, cells, once, fixed_reps=exp.get("reps", 3))
 
     # ------------------------------------------------------------ concurrent
@@ -458,7 +469,10 @@ class Campaign:
 
     # ------------------------------------------------------------ convert
     def run_convert(self, exp):
+        """exp may add "cache": ["cold"] (input evicted before each run) and "limits_gb" (memory limits)."""
         tools = self.cfg["convert_tools"]
+        if exp.get("limits_gb") and not self.a.dry_run and not self.limits_enforced(exp):
+            return
         cells = []
         for t in grid.experiment_traces(self.cfg, exp):
             e = self.ctx.trace_entry(t["id"])
@@ -470,9 +484,13 @@ class Campaign:
                 if self.pin and self.cpus(threads) is None:
                     self.status[f"{exp['name']}|{tool}|{t['id']}"] = {"state": "skipped", "reason": f"needs {threads} cpus"}
                     continue
-                cells.append({"key": f"{exp['name']}|convert|{tool}|{t['id']}", "tool": tool, "trace": t["id"],
-                              "records": t["records"], "ranks": t["ranks"], "workload": t["workload"],
-                              "schema": t["schema"], "threads": threads})
+                for cache in exp.get("cache", ["warm"]):
+                    for limit in exp.get("limits_gb", [None]):
+                        key = f"{exp['name']}|convert|{tool}|{t['id']}"  # warm and unlimited: as in older campaigns
+                        key += (f"|{cache}" if cache != "warm" else "") + (f"|{limit}G" if limit else "")
+                        cells.append({"key": key, "tool": tool, "trace": t["id"], "cache": cache, "limit_gb": limit,
+                                      "records": t["records"], "ranks": t["ranks"], "workload": t["workload"],
+                                      "schema": t["schema"], "threads": threads})
         print(f"[{exp['name']}] {len(cells)} cells")
         if self.a.dry_run:
             return
@@ -507,14 +525,14 @@ class Campaign:
                 env.update(spec.get("env", {}))
             cpus = self.cpus(c["threads"])
             snap = self.env_snapshot(cpus)
-            cache = self.cache_state([str(src)], "warm")
-            res = bl.run_measured(cmd, env=env, cpus=cpus, membind=snap.get("membind"),
-                                  timeout=self.env_cfg.get("timeout_s"), stdout_path=self.scratch / "convert.out",
-                                  stderr_path=self.scratch / "convert.err")
+            cache = self.cache_state([str(src)], c["cache"])
+            res = self.measure(cmd, c["limit_gb"], env=env, cpus=cpus, membind=snap.get("membind"),
+                               timeout=self.env_cfg.get("timeout_s"), stdout_path=self.scratch / "convert.out",
+                               stderr_path=self.scratch / "convert.err")
             size = out.stat().st_size if out.exists() else None
             if out.exists():
                 out.unlink()
-            ok = res["exit_code"] == 0
+            ok, oom = res["exit_code"] == 0, bool(res.get("oom_killed"))
             read_how = None  # dsc --report-schema: how the input was read (scan in memory / to disk / parse)
             if spec.get("report_schema"):
                 text = (self.scratch / "convert.out").read_text(errors="replace")
@@ -523,13 +541,18 @@ class Campaign:
                          "build": spec["build"], "commit": build["commit"], "format": spec["format"],
                          "threads": c["threads"], "trace": c["trace"], "records": c["records"], "ranks": c["ranks"],
                          "workload": c["workload"], "schema": c["schema"], "rep": rep, "warmup": w, "round": r,
-                         "status": "ok" if ok else "error", "metric": res["wall_ns"] if ok and not w else None,
+                         "status": "ok" if ok else "oom" if oom else "error", "limit_gb": c["limit_gb"],
+                         "metric": res["wall_ns"] if ok and not w else None,
+                         "error": None if ok or oom else (self.scratch / "convert.err").read_text(errors="replace")[-500:],
                          "input_bytes": src.stat().st_size, "output_bytes": size, "read_how": read_how,
                          **res, **snap, **cache, "cmd": cmd})
             if not w:
-                print(f"    {c['tool']:16s} {c['trace']:38s} {res['wall_ns'] / 1e6:10.1f} ms", flush=True)
+                print(f"    {c['tool']:16s} {c['trace']:38s} {c['cache']:4s} {str(c['limit_gb']) + 'G ' if c['limit_gb'] else ''}"
+                      f"{(res['wall_ns'] or 0) / 1e6:10.1f} ms{'' if ok else '  [killed: out of memory]' if oom else '  [error]'}", flush=True)
+            if oom and c["limit_gb"] and not w:
+                return 0  # a result, not a failure of the benchmark
             return res["wall_ns"] if ok and not w else None
-        self.adaptive(exp, cells, once)
+        self.adaptive(exp, cells, once, fixed_reps=exp.get("reps", 3) if exp.get("limits_gb") else None)
 
 
 def main():

@@ -257,9 +257,15 @@ The CPU keeps only the header and the rank table. Details are in `bench/gpu/READ
     At 1 thread it is 5.9–9.6× faster than the CPU scan, since it needs no CPU threads.
     Starting CUDA (0.42 s on WSL) is now 31–47% of the conversion. Copying the text in windows,
     overlapped with the first kernel as ParPaRaw streams its input, gains nothing measurable.
-  * Limits: GPU memory caps the trace size (text + columns ≈ 120 B per operation; 8 GB holds
-    ~6e7 operations). Larger traces would need a scan in windows like the disk scan, which was
-    not built.
+  * **Larger than the GPU's memory** (built 2026-12-15): in one piece, 8 GB hold text and columns of
+    ~6e7 operations. `TXT2BIN_GPU_WRITE=batched` converts whole ranks in batches instead. A 16.2 GB
+    text takes 58 s on the 8 GB GPU, against 95 s for the branch's disk scan on 8 CPU threads, and
+    an 8.1 GB text 12 s against 38 s (warm cache; cold: 24 s against 42 s). Output is identical in
+    300/300 checks.
+  * **On the student cluster** (run 2026-12-15, `bench/gpu/README.md`, "Comparing the student cluster's
+    GPUs"): all passes on the GPU are 2.5–7.0× faster than the CPU scan on the three PCIe GPUs, whose
+    jobs get 2–4 CPUs. On the GB10 they are 3–4× slower than its 20 CPU threads, because copying the
+    text in is slow there; the likely cause (page faults) is still to be tested.
 
 ### (e) Comparison with other trace formats
 

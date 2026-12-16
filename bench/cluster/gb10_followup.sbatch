@@ -1,7 +1,7 @@
 #!/bin/bash
 # GPU follow-ups on the GB10 node of the ETH D-INFK student cluster (bench/gpu/README.md, "GB10").
 # Submit with bench/cluster/submit_gb10_followup.sh ACCOUNT [PHASES], or directly:
-#   sbatch -A <course-tag> --gpus gb10:1 --cpus-per-task 20 --mem 110G --time 23:55:00 \
+#   sbatch -A <course-tag> --gpus gb10:1 --time 23:55:00 \
 #          --export=ALL,PHASES=all bench/cluster/gb10_followup.sbatch
 #
 # The GB10's CPU and GPU share one coherent LPDDR5x memory, so this job answers what the local
@@ -133,7 +133,7 @@ if has profile; then
   done
   bash bench/gpu/gpu_write/check_identity.sh "$DSC_PROF" "$T" "$JOBS" > "$OUT/gpu-passes-identity.txt" 2>&1 || \
     echo "WARNING: the GPU passes wrote a different file (see gpu-passes-identity.txt)" >&2
-  python3 bench/gpu/profile_scan.py --txt2bin "$DSC_PROF" "${args[@]}" --read scan-cpu,scan-gpu,scan-gpu+gw,scan-gpu+ga,scan-gpu+gr,scan-gpu+gr+w64,scan-cpu+ga \
+  python3 bench/gpu/profile_scan.py --txt2bin "$DSC_PROF" "${args[@]}" --read scan-cpu,scan-gpu,scan-gpu+gw,scan-gpu+ga,scan-gpu+gr,scan-gpu+gr+w64,scan-gpu+gr+t,scan-cpu+ga \
     --threads 1,4,10,20 --reps 5 --work "$BENCH_SCRATCH" --out "$OUT/scan-profile.jsonl" > "$OUT/scan-profile.md" \
     2> "$OUT/scan-profile.err" || echo "WARNING: profile failed (see scan-profile.err)" >&2
 fi

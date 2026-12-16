@@ -19,7 +19,7 @@ cd "$REPO"
 git rev-parse --verify -q origin/master >/dev/null && git rev-parse --verify -q origin/feature/disk-scan-conversion >/dev/null || {
   echo "fetch first: git fetch origin master feature/disk-scan-conversion" >&2; exit 1; }
 mkdir -p bench/results/slurm
-sbatch -A "$ACCOUNT" --gpus "$GPU:1" -t 2:00:00 --chdir "$REPO" --output "bench/results/slurm/lgs-gpu-$GPU-%j.out" \
+sbatch -A "$ACCOUNT" --gpus "$GPU:1" -t 3:00:00 --chdir "$REPO" --output "bench/results/slurm/lgs-gpu-$GPU-%j.out" \
        --export=ALL,REPO="$REPO" "$@" bench/cluster/gpu_compare.sbatch
 echo "watch:   squeue -u \$USER; tail -f bench/results/slurm/lgs-gpu-$GPU-<jobid>.out"
 echo "results: bench/results/gpu-compare/; table: python3 bench/gpu/compare_gpus.py"

@@ -3,11 +3,62 @@
 Working notes for Claude Code sessions in this repository. Read `README.md` (toolchain, source
 layout) and `bench/README.md` (benchmark harness, system under test) first.
 
+## Final talk: benchmark slides (user asked 2026-12-16)
+
+"After finishing everything you are currently working on, please add some new slides on the branch presentation/final-talk
+that explains what benchmarks were run and why they ran." Commit locally on that branch; ask before pushing.
+
+- [x] Slides: commit 37d5e37 on local `presentation/final-talk` (pushed 2026-12-16 at the user's request). New: 32 questions behind
+      the benchmarks, 34 why these 29 traces, 41 GPU experiments in order; 45 cluster results replace the "Prepared" slide;
+      outlook, notes (renumbered, 29:05 of 30 min). Build: latexmk in WSL with -outdir elsewhere, copy the PDF to report/.
+
+**Cluster GPU results** arrived 2026-12-16 (`bench/results/gpu-compare/{1080ti-15791,2080ti-15790,5060ti-15789,gb10-15822}`,
+from 7625f0f, i.e. without sweep and batched mode). 12/12 files identical everywhere. All passes on the GPU vs CPU scan:
+1080 Ti 4.6-7.0x, 5060 Ti 3.5-5.6x, 2080 Ti 2.5-4.1x, GB10 0.26-0.30x. Written up in `bench/gpu/README.md`.
+- decode failed on 2080 Ti/5060 Ti (libnvrtc-builtins.so.12.9 not found) -> `gpu_compare.sbatch` sets LD_LIBRARY_PATH.
+- GB10 copies the text at 0.3 GB/s (13-14 us per 4 KB page; hypothesis: page faults on the untouched mapping). Test:
+  `TXT2BIN_GPU_TOUCH=1` (apply.py), `scan-gpu+gr+t` in profile_scan.py, in both cluster jobs. Needs a new cluster run.
+- [ ] Next cluster run (user submits, from a new commit): all four GPUs again; then compare_gpus.py and slide 45.
+
+**GPU fault (local RTX 2080):** unreliable with all cores busy. The replay crashed once and hung once (4.5 h: the host loop
+restarted the kernel forever; now it stops with "the GPU replay is stuck", tested on a broken copy); fixed replay 6/6 equal to the
+CPU. A test without repo code crashed in 2 of 6 full-load runs; each of the 46 cores alone passed. Power limit 306 W (default 245),
+GPU Tweak III installed; the user was told to try default settings. `evaluate.py` records failed replays and goes on.
+
+## Three follow-ups + "Who did what" slide (user asked 2026-12-15, second request)
+
+"Please implement the three items what else I could do and update the who did what slide (slides branch),
+as I also did some profiling and developed the benchmarking suite; extend it with everything I did."
+State before: slides 45bf5de pushed; cluster files committed by the user (7625f0f); user runs the GPU jobs.
+Rules: cuda-experiments is committed/pushed by the user (or when asked); slides: commit locally, ask before push.
+
+- [x] 1. GPU latency sweep: `bench/gpu/latency_sweep/` (README.md there; results
+      `bench/results/gpu/latency-sweep-rtx2080/`). Recorder patch + replay on GPU/CPU, GPU = CPU everywhere, exact at
+      the recorded setting. **Honest result: not the method to use.** 3 LogGOPSim runs + straight lines
+      (`adaptive_sweep.py`) beat the replay for latency curves on almost every trace (`compare_methods.py` → methods.md);
+      the replay is up to 35% off (alltoall 270%) at 40x the recorded L; dp_nccl is slower on the GPU than on the CPU.
+- [x] 2. Traces larger than GPU memory: `TXT2BIN_GPU_WRITE=batched` (`bench/gpu/gpu_write/BatchScan.*`, whole ranks per
+      batch, columns in temp files between two rounds; TXT2BIN_GPU_BATCH=MiB). 300/300 identical. 8 GB GPU, 16 GB RAM:
+      stencil 1e8 (8.1 GB) 11.6 s warm / 24.4 cold vs 37.9 / 41.7 for the branch's disk scan; 2e8 (16.2 GB) 57.9 / 56.3 vs
+      94.6 / 90.7. `bench/results/gpu/batched-rtx2080/`, section in `bench/gpu/README.md`, dsc README (d).
+      `profile_scan.py --summarise F --details` relabels old files. Finding for Mischa: the branch's scan-gpu with
+      --memory-limit 15G overfills the GPU (WDDM pages; 62-66 s; one run misread a line and fell back to parsing:
+      maybe this PC's GPU, reproduce elsewhere before telling Mischa).
+- [x] 3. CPU harness on the cluster: `submit.sh ACCOUNT NODE [CONFIG]` (no --cpus/--mem), `job.sbatch`, shared
+      `toolchain.sh` (also sourced by gpu_compare.sbatch), `bench/lib/memlimit.py` (srun step --mem or systemd-run, tests
+      that a limit really kills; WSL: not enforced), config `cluster-limits.json` (cold cache, memory limits, main+dsc),
+      builds.json pins commits (branches had moved), gate uses the job's CPUs. convert kind: `cache`, `limits_gb`.
+      The branch's default memory limit is 1/4 of the NODE's RAM (sysconf), it ignores a job's cgroup limit (tell Mischa).
+      Whole job tested locally with a stand-in srun (kills recorded, gate ok). NOT tried on the cluster.
+      gpu_compare.sbatch got phase `sweep` + batched identity checks; local test 2026-12-16: all phases ok (18/18 identical, decode = CPU, replay exact).
+- [x] 4. Slides: commit 0f31a8f on local `slides/simulator-bugs` (Joshua's entry, slide 64, outlook, notes), PDF built and
+      looked at; worktree removed. pushed 2026-12-16 at the user's request.
+
 ## Cluster GPU comparison + slides (user asked 2026-12-15)
 
 Request: commands to benchmark on the student cluster's GPUs, benchmark results on the branch
 `slides/simulator-bugs`, ideas for other benchmarks / CUDA experiments. `cuda-experiments` was committed and
-pushed by the user (0ba7c30); the files below are newer and uncommitted.
+pushed by the user (0ba7c30); the files below followed in 7625f0f.
 
 - [x] `bench/cluster/gpu_compare.sbatch` + `submit_gpu_compare.sh ACCOUNT 1080ti|2080ti|5060ti|gb10`: same
       experiments on every GPU (identity, convert, profile, decode), builds/traces cached in
@@ -20,7 +71,7 @@ pushed by the user (0ba7c30); the files below are newer and uncommitted.
       Never edit the .sbatch while a local run of it is going: bash reads it as it runs.
 - [x] `fetch.sh --only`, `setup_env.sh --tools-only`; gb10_followup: cuda/12.9, /usr/bin/drop-caches.
 - [x] Slides: commit 45bf5de on local `slides/simulator-bugs` (5 new slides 61-65, summary, outlook, notes
-      renumbered), NOT pushed. Build: latexmk in WSL (outdir elsewhere), then copy the PDF to report/.
+      renumbered), pushed. Build: latexmk in WSL (outdir elsewhere), then copy the PDF to report/.
 - [x] dsc README: disk scan takes 14% longer (0.88x speed), not 12%.
 - [x] `bench/gpu/graph_width.py`: recorded traces have 12-80 operations per dependency level, so a GPU
       critical-path pass only pays for many network settings at once (proposed next CUDA experiment).

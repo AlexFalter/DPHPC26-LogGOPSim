@@ -15,8 +15,9 @@ same trace; main's self-describing file is compared with main's first. Each tool
 Tools: main-sd (main, --format self-describing), dsc-auto (default: scan on CPU threads, or to disk
 beyond the memory limit), dsc-scan-gpu, dsc-parse-once, dsc-scan-disk (forced), dsc-auto-m4G
 (--memory-limit 4G); with --dsc-gpu (a txt2bin from bench/gpu/gpu_write/apply.py) also
-dsc-gpu-write (scan-gpu, write pass on the GPU), dsc-gpu-all (scan-gpu, all passes on the GPU) and
-dsc-gpu-resident (as dsc-gpu-all, with the scan's columns kept on the GPU), whose files must equal
+dsc-gpu-write (scan-gpu, write pass on the GPU), dsc-gpu-all (scan-gpu, all passes on the GPU),
+dsc-gpu-resident (as dsc-gpu-all, with the scan's columns kept on the GPU) and dsc-gpu-batched (the
+same in batches of whole ranks, for traces larger than the GPU's memory), whose files must equal
 the branch's.
 """
 import argparse
@@ -41,6 +42,7 @@ TOOLS = {
     "dsc-gpu-write": ("dsc-gpu", ["--read", "scan-gpu", "--report-schema"], {"TXT2BIN_GPU_WRITE": "1"}),
     "dsc-gpu-all": ("dsc-gpu", ["--read", "scan-gpu", "--report-schema"], {"TXT2BIN_GPU_WRITE": "all"}),
     "dsc-gpu-resident": ("dsc-gpu", ["--read", "scan-gpu", "--report-schema"], {"TXT2BIN_GPU_WRITE": "resident"}),
+    "dsc-gpu-batched": ("dsc-gpu", ["--read", "scan-gpu", "--report-schema"], {"TXT2BIN_GPU_WRITE": "batched"}),
 }
 
 

@@ -323,21 +323,95 @@ The overlap hides the count kernel (17–33 ms, about 20% of copy and count) but
 gets no measurably faster**: the saving is below the run-to-run spread of ±3%
 ([`window-tables.md`](../results/gpu/gpu-passes-rtx2080/window-tables.md)). The kernel that could
 overlap is too short. The later steps need every window's line counts first (a global prefix
-sum), so they cannot overlap without restructuring the scan. Windows would matter for capacity
-instead: text and columns must fit in GPU memory, about 6e7 operations on 8 GB. A scan in windows
-that carries labels across windows, as the disk scan does, was not built.
+sum), so they cannot overlap without restructuring the scan. Windows do not help with capacity
+either, as the whole text and its columns still have to fit in the GPU's memory. The next section
+solves that.
 
-## Comparing the student cluster's GPUs (prepared, not yet run)
+### Traces larger than the GPU's memory (2026-12-15)
+
+The modes above need the text and its columns in GPU memory: about 6e7 operations on 8 GB.
+`TXT2BIN_GPU_WRITE=batched` (`gpu_write/BatchScan.{hpp,cpp}`) removes that limit. A label only names
+operations of its own rank, so the text can be cut between ranks, and no label has to be carried
+across a cut. The batches share only the statistics and the record layout that follows from them,
+so the trace takes two rounds:
+
+1. For each batch: text in, scan, dependency lists, distinct values of every field; the columns go
+   to temporary files.
+2. Once the layout is known, for each batch: columns in, pack, write.
+
+Batches are as large as the GPU's free memory and `--memory-limit` allow, or `TXT2BIN_GPU_BATCH=N` MiB of text.
+A trace that fits in one batch never leaves the GPU and takes the same time as `resident`. What
+remains is that the largest single rank must fit in the GPU's memory.
+
+**Correctness:** 300/300 checks of file and report are identical, with one batch and with batches
+of 8 MiB ([`identity.txt`](../results/gpu/batched-rtx2080/identity.txt)).
+
+**Results** (RTX 2080 with 8 GB, PC with 16 GB of RAM, 8 threads, medians of 3 runs, every output
+identical; [`summary.md`](../results/gpu/batched-rtx2080/summary.md)). The branch's default does not
+have enough memory for the columns either, and scans into temporary files on the CPU:
+
+| trace | page cache | branch, disk scan on the CPU | batched on the GPU | speedup |
+|---|---|---|---|---|
+| stencil 1e8 (8.1 GB of text) | warm | 37.9 s | **11.6 s** | 3.3× |
+| stencil 1e8 | cold | 41.7 s | **24.4 s** | 1.7× |
+| stencil 2e8 (16.2 GB, more than the PC's RAM) | warm | 94.6 s | **57.9 s** | 1.6× |
+| stencil 2e8 | cold | 90.7 s | **56.3 s** | 1.6× |
+
+* **The disk decides once the text is not in memory.** That is always the case for the second
+  trace, so "warm" and "cold" are the same there.
+* **It needs more host memory:** 1.5 and 1.8 GB against 0.9 and 1.2 GB (peak anonymous memory).
+* **Cutting a trace that would fit costs time:** at 1e7 operations, 1.1 s in one batch, 1.5 s in two
+  and 1.6 s in six (stencil), mostly for the columns' way to the files and back
+  ([`profile.md`](../results/gpu/batched-rtx2080/profile.md)).
+
+**Side finding for the branch:** `--read scan-gpu` does not check the GPU's memory. With
+`--memory-limit 15G`, so that the 1e8 trace is scanned in one piece, it needs more than the 8 GB.
+Windows then moves GPU memory to main memory, and the conversion takes 62–66 s, longer than the
+disk scan. In one of two runs the scan also stopped at a line it could not read and the converter
+fell back to parsing; the output was still correct. That may be the local GPU's fault, not the
+branch's (see Caveats), so reproduce it on another GPU before reporting it.
+
+## Comparing the student cluster's GPUs (run 2026-12-15)
 
 `bench/cluster/gpu_compare.sbatch` runs the same experiments on each GPU type of the ETH D-INFK student
 cluster: byte identity, whole conversions (main, the branch's CPU and GPU scan, all passes on the
-GPU), where the time goes, and decoding/packing of the binary file. Three traces: stencil 1e7,
+GPU), where the time goes, decoding/packing of the binary file, and the replay of one simulation for
+1,024 latencies ([`latency_sweep/`](latency_sweep/README.md)). Three traces: stencil 1e7,
 ATLAHS Llama 7B on 16 GPUs and MoE 8x8B on 64. `bench/gpu/compare_gpus.py` makes one table of all GPUs.
 
 ```sh
 bash bench/cluster/submit_gpu_compare.sh <course-tag> 5060ti     # or 2080ti, 1080ti, gb10
 python3 bench/gpu/compare_gpus.py --out bench/results/gpu-compare/tables.md
 ```
+
+### Results ([all tables](../results/gpu-compare/tables.md))
+
+Jobs 15789–15791 and 15822, commit 7625f0f (so without the replay and the batched mode). On every GPU, all
+12 checks gave byte-identical files. Whole conversions, medians of 5 runs, warm page cache:
+
+| GPU | CPU threads | stencil 1e7: CPU scan | all passes on the GPU | CPU scan / all on GPU, three traces | start CUDA |
+|---|---|---|---|---|---|
+| GTX 1080 Ti | 2 | 10.53 s | 1.51 s | **4.6–7.0×** | 0.19–0.23 s |
+| RTX 5060 Ti | 3 | 6.65 s | 1.20 s | **3.5–5.6×** | 0.23–0.26 s |
+| RTX 2080 Ti | 4 | 4.65 s | 1.15 s | **2.5–4.1×** | 0.14–0.17 s |
+| RTX 2080 (local, WSL2) | 8 | 2.55 s | 1.14 s | 1.4–2.2× | 0.39–0.40 s |
+| GB10 | 20 | 1.05 s | 3.56 s | 0.26–0.30× | 0.25 s |
+
+The GPU conversion takes about the same time on every PCIe GPU. What differs is the CPU scan, which has
+2 to 8 threads.
+
+**The GB10's GPU loses to its CPU**, because copying the text in takes 1.17–2.83 s of 1.9–3.8 s: 0.3 GB/s,
+although `gpu_decode_bench` copies the binary file at 60 GB/s. The difference between the two: the bench
+reads every page on the CPU before it starts timing, and the converter does not. The copy's time fits a
+fixed cost of 13–14 µs per 4 KB page, such as a page fault. This is a hypothesis until it is measured:
+`TXT2BIN_GPU_TOUCH=1` maps the pages on the CPU first, and the job now profiles both ways
+(`scan-gpu+gr` and `scan-gpu+gr+t`). Without the copy, the GPU would take 0.7–1.0 s, against 0.5–1.1 s on
+the 20 CPU threads.
+
+**Missing:** decoding on the 2080 Ti and 5060 Ti. The run-time compiler did not find
+`libnvrtc-builtins.so.12.9`. The job now sets the library path; it has not run there since.
+
+### The nodes
 
 | GPU | node (cluster pages, Dec 2026) | CPUs per job | memory per job | why it is interesting |
 |---|---|---|---|---|
@@ -346,18 +420,26 @@ python3 bench/gpu/compare_gpus.py --out bench/results/gpu-compare/tables.md
 | RTX 5060 Ti (sm_120) | 2 × Xeon E5-2680 v4 | 3 | 24 GiB | newest GPU, but only 8 PCIe lanes, and these CPUs only have PCIe 3.0 |
 | GB10 (sm_121) | 10 Cortex-X925 + 10 A725, aarch64 | 20 | 112 GiB | CPU and GPU share one memory: no PCIe copy |
 
-Expected, written down before the runs (to be confirmed or refuted):
+### Predictions, written down before the runs
+
 1. **The link decides, not the GPU.** On PCIe 3.0, the 5060 Ti's 8 lanes carry about half of what the
    others' 16 lanes do (~6 instead of ~12 GB/s), so it should decode a file *slower* than the 1080 Ti.
+   → **Open**, as decoding did not run there. The text copy takes 12–26% longer than on the 1080 Ti (6.5 against
+   7.3–8.1 GB/s), not twice as long: on the 1080 Ti, the copy from pageable memory stays below the link's speed.
 2. **The GPU conversion gains more than on the local machine**, because the jobs get only 2–4 slow
    CPU cores: nearer to the 1-thread factor (6–10×) than to the 8-thread one (1.3–2.3×).
-3. **Starting CUDA takes less than WSL's 0.42 s** on bare Linux.
+   → **Partly:** 2.5–7.0×, and more with fewer CPUs, but only the 1080 Ti gets into that range.
+3. **Starting CUDA takes less than WSL's 0.42 s** on bare Linux. → **Confirmed:** 0.14–0.26 s.
 4. **GB10:** `direct` (no copy) beats `copy`, and with 20 cores the CPU scan is the strongest of all nodes.
+   → **Confirmed:** 0.9–2.8 ms against 2.7–6.8 ms, and CPU scans of 0.50–1.05 s. Not foreseen: the slow text copy.
 
-The job sets one CUDA version (12.9) for every GPU and compiles for exactly the detected one. All
-kernels compile for sm_61, 75, 120 and 121 (checked locally). It uses the node's g++ if it is 13 or newer, and
+### How the job works
+
+The job asks for CUDA 12.9 on every GPU and compiles for exactly the detected one. The GB10 job
+got 13.5 instead (its node seems to have no 12.9 module). All kernels compile for sm_61, 75, 120 and 121 (checked locally). It uses the node's g++ if it is 13 or newer, and
 installs what is missing from conda-forge (`TOOLCHAIN=tools|conda` forces either). Builds and traces stay in
-`/scratch/users/$USER/lgs-gpu` (~4 GB), so only the first job is slow. `gpu_compare.sha256` checks
+`/scratch/users/$USER/lgs-gpu` (~4 GB), so only the first job is slow. Run all GPU types from the same
+commit: otherwise the programs are built again, and the results do not compare the same code. `gpu_compare.sha256` checks
 that each machine produces the same traces and files as the local one.
 
 ## Long GB10 run on the student cluster (prepared, not yet run)
@@ -377,10 +459,9 @@ runs everything in one job of up to 24 h, in phases:
 | campaign | harness campaign `dsc-gb10` (both converters at 1/4/10/20 threads, scan-gpu, parse-once, disk scan; 5e7/1e8 records) in the time left | `campaign.log`, tables in `bench/results/tables/gb10-<job>/` |
 
 Before submitting (once):
-1. Clone the repository on the cluster and switch to `cuda-experiments`. Clone first and switch
-   afterwards: `bench/build.sh` also needs the local branch `master`, which the clone creates.
-2. On the login node, run `git fetch origin master feature/disk-scan-conversion` in the checkout,
-   because `bench/build.sh` builds both from git worktrees.
+1. Clone the repository on the cluster and switch to `cuda-experiments`.
+2. On the login node, run `git fetch origin` in the checkout, because `bench/build.sh` builds fixed
+   commits of several branches (`bench/configs/builds.json`).
 3. The job creates the toolchain in `~/.lgs-bench-env/aarch64` itself if it is missing (about
    10 min, ~1.5 GB of the 20 GiB home quota). CUDA comes from `module load cuda` or
    `/usr/local/cuda`; the job stops with a message if there is no `nvcc`.
@@ -398,6 +479,12 @@ one job per user runs at a time.
 
 ## Caveats
 
+* **The local RTX 2080 is not reliable when all its cores are busy.** On 2026-12-15 the latency replay
+  crashed once with an illegal memory access and hung once. A separate test that only compares known
+  results, with no code from this repository, crashed the same way in 2 of 6 runs of up to a minute, after
+  the same inputs had passed up to 20 times. Each of the 46 cores alone passed. The card runs with a
+  raised power limit (306 W, default 245 W); whether that is the cause is not known. No result here
+  depends on an unchecked run: files are compared byte by byte and decoded values by checksum.
 * Single machine, WSL2 (no frequency control, WSL pinned-memory cap), warm page cache, no CIs
   yet. Run the harness methodology (repetitions until CI ±5%) before reporting numbers.
 * The kernels decode LogGOPSim's eleven fields, not custom fields (`--fields all` of
@@ -416,16 +503,16 @@ not these.
 
 ## Next steps
 
-* Cluster: run `gpu_compare` on all four GPU types, then the long GB10 job (both above).
-* New experiment, latency sweeps: evaluate the dependency graph's critical path for many network
-  settings at once. `bench/gpu/graph_width.py` measures the graph's parallelism: recorded traces
-  have a mean width of only 12 (cloverleaf), 48 (openmx) and 80 (lammps) operations, so one
-  setting cannot fill a GPU; several hundred settings in one batch can. It is a bound, not a
-  simulation: CPU and NIC occupancy are ignored unless their order is fixed from one simulation.
+* Cluster: run `gpu_compare` again from a newer commit (decoding on the 2080 Ti and 5060 Ti, the GB10's page
+  faults, the replay and the batched mode), then the long GB10 job.
+* Done, with a negative result: latency sweeps ([`latency_sweep/`](latency_sweep/README.md)). The GPU
+  replays one simulation for 1,024 latencies in 6–760 ms on most traces, but three ordinary
+  simulations with straight lines between them give a more accurate curve. A replay could still pay
+  for hundreds of parameters, such as a latency for every pair of hosts or random noise.
 * Harness integration (a `gpu_micro` experiment kind in `run.py`, a table in `analyze.py`) with
   the usual repetition/CI rules; cold page cache (disk → GPU).
 * Optional: chunked, pipelined copy + decode (overlapping the PCIe transfer with the kernel);
   decoding custom fields. The windowed upload in the converter (above) suggests the gain is small
   on PCIe when the kernel is much shorter than the copy.
 * Converter: hide the CUDA start (now the largest part) by starting the context on a thread at
-  process start; a windowed scan for traces larger than GPU memory.
+  process start. In batches: prepare the next batch on the CPU while the GPU works on this one.
