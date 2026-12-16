@@ -1,8 +1,8 @@
 # Presenter notes: `final-presentation.tex`
 
-The whole project in **30 minutes**: slides 1–62. Slide numbers match `final-presentation.pdf`.
+The whole project in **30 minutes**: slides 1–63. Slide numbers match `final-presentation.pdf`.
 
-**The common thread:** LogGOPSim's trace format was closed and wasteful. We made it describe itself, then made sure nothing got slower: converting, reading and simulating. Along the way, explicit fields, our tests and an audit turned up eight bugs.
+**The common thread:** LogGOPSim's trace format was closed and wasteful. We made it describe itself, then made sure nothing got slower: converting, reading and simulating. Along the way, explicit fields, our tests and an audit turned up seven bugs.
 
 ## Timing
 
@@ -14,17 +14,17 @@ The whole project in **30 minutes**: slides 1–62. Slide numbers match `final-p
 | Simulator changes | 27–30 | 1:45 | 14:00 | Mykhaylo (28–29), Alexander (30) |
 | Benchmarks | 31–40 | 5:20 | 19:20 | Joshua |
 | GPU experiments | 41–46 | 3:20 | 22:40 | Joshua |
-| Bug reports | 47–59 | 5:55 | 28:35 | Alexander |
-| Conclusion, outlook | 60–62 | 0:55 | 29:30 | anyone |
+| Bug reports | 47–60 | 6:55 | 29:35 | Alexander |
+| Conclusion, who did what, questions | 61–63 | 0:50 | 30:25 | anyone |
 
-About 0:30 of buffer. The pace is brisk: about 30 s per slide. The speaker column follows who worked on what; change it as you like.
+No buffer: the plan runs 0:25 over, so use the list below. The pace is brisk: about 30 s per slide. The speaker column follows who worked on what; change it as you like.
 
 **If you run long**, skip in this order:
 1. Slides 20 and 22 (steps 4 and 6): say "one thread per line classifies it; one thread per operation reads it into the columns" on slide 21. Saves 20 s.
 2. Slide 34 (why these traces): say "16 generated, 13 recorded" on slide 33 and move on. Saves 35 s.
 3. Slide 42 (GPU experiments in order): skip to slide 43. Saves 35 s.
 4. Slide 38 (file size): give the numbers on slide 7. Saves 30 s.
-5. The fix slides of bugs 7 and 8 (57, 59): one sentence each on the bug slide. Saves 40 s.
+5. The fix slides of bugs 6 and 7 (58, 60): one sentence each on the bug slide. Saves 40 s.
 
 Numbers are in ns of simulated time unless said otherwise. Default LogGOPS parameters: L = 2,500, o = 1,500, g = 1,000, G = 6, O = 0, S = 65,535. Line numbers refer to `src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp`.
 
@@ -36,8 +36,8 @@ Numbers are in ns of simulated time unless said otherwise. Default LogGOPS param
 
 **2. Project goals (1:00).** The only intro slide, so give the context while walking through the goals:
 - LogGOPSim predicts how long an MPI program runs from a GOAL schedule: per rank, a dependency graph of sends, receives and computations. `txt2bin` turns the text into a binary that every simulation maps.
-- The binary was a fixed 39-byte record per node: wasteful (most traces need 2–4 bytes), closed (no place for extra information such as the GPU a message belongs to) and hard-wired (every simulator copies the byte offsets). ATLAHS, which replays recorded AI training in htsim from the same files, hides five message IDs in the tag and stream and GPU in `cpu` and `nic`; nothing in the file says so. That went wrong: bugs 1 and 2 in part 5.
-- Then the table: the four goals of the project description, and the part that answers each. "Beyond the brief" follows from the wish that the format should "ideally improve rather than degrade performance".
+- The binary was a fixed 39-byte record per node: wasteful (most traces need 2–4 bytes), closed (no place for extra information such as the GPU a message belongs to) and hard-wired (every simulator copies the byte offsets). ATLAHS, which replays recorded AI training in htsim from the same files, hides five message IDs in the tag and stream and GPU in `cpu` and `nic`; nothing in the file says so. That went wrong: bugs 1 and 2, at the end of the talk.
+- Then the table: the four goals of the project description and what we built for each. "Beyond the brief" follows from the wish that the format should "ideally improve rather than degrade performance".
 - The highlight is what to remember throughout.
 
 ## Part 1: Format & decoding (11:00)
@@ -272,76 +272,88 @@ Prototypes on branch `cuda-experiments`, not merged. Slides 42–45: one RTX 208
 - The GB10 surprise: copying the text took 1.2–2.8 of 1.9–3.9 s, only 0.3 GB/s, although the binary file copies at 60 GB/s. We suspected page faults: the binary file's pages had been read by the CPU before, the text's had not, and the time fits 13–14 µs per 4 KB page.
 - The second run confirms it: the CPU maps the pages first, and mapping plus copying takes 25–49 ms. The whole conversion is then 955 ms on the stencil (20 CPU threads: 1,095), 1,070 on MoE (1,013) and 760 on Llama (517), and 4.2–6.5× faster than one CPU thread. On the PCIe GPUs this step doesn't help.
 
-## Part 5: Bug reports (6:20) *(Alexander)*
+## Part 5: Bug reports (6:55) *(Alexander)*
 
-**47. Part 5 title (0:10).** Explicit fields exposed two htsim bugs; comparing with the original and then an audit found six in LogGOPSim.
+**47. Part 5 title (0:10).** Explicit fields exposed two htsim bugs; comparing with the original and then an audit found five in LogGOPSim.
 
-**48. Eight bugs, all inherited from upstream (0:30).**
-- Status: 1–3 fixed in our fork, 4 measured, 5–8 written down but not applied.
+**48. Seven bugs, all inherited from upstream (0:30).**
+- Status: 1–3 fixed in our fork, 4 measured, 5–7 written down but not applied.
 - None comes from our changes: upstream, our master and the converter branch give the same numbers, so every benchmark compares like with like.
 - The audit is a script (`audit/run_all.sh`, branch `audit/simulator-converter`): 17 hand-written traces, plus a differential test of the converter branch (about 2,900 conversions, no difference). It records today's outputs, so a fix shows up as a reviewed diff.
+- If someone remembers an earlier version with eight: the rendezvous bug on the wrong CPU is part of bug 5 now (slide 56).
 
-**49. Bug 3: the protocol is chosen by the wrong size (0:40).**
+**49. Bugs 1–2: explicit fields exposed two htsim bugs (0:35).**
+- Tag collision: ATLAHS glued five message IDs together as decimal digits, so chunk 1, channel 02, sequence 12345 and chunk 10, channel 21, sequence 2345 both give tag 10212345001 (the diagram). htsim could match a receive with the wrong send, silently. Fix: compare the five fields separately.
+- Wrong GPU: upstream used the sender's GPU at both ends, so a message from GPU 0 to GPU 2 arrived at GPU 0. Fix: send from `gpu_id` to the new `peer_gpu_id`, a field the old record had no place for.
+
+**50. Bug 3: the protocol is chosen by the wrong size (0:40).**
 - Eager below S: the send is done at once. Rendezvous above: the sender waits for the receive.
 - Rank 0 sends 8 B, eager, done. Rank 1 posts a 100,000 B receive after computing; the message is already waiting.
 - The original checks the *receive's* size there (`:370`, `elem` is the receive), takes the rendezvous branch, completes rank 0's send a second time and moves its clock to 100,000. Correct: 1,700. The counter decrement has no check, so it underflows silently.
 - It contradicts itself: the sender (`:328`) and the receive-first path (`:447`) decide by the message size. Fix: `matched_elem.size`; regression test in `tests/integration/test_simulation_equivalence.py`.
 - Real traces: Schedgen gives a recorded receive the posted buffer's size, and MPI allows it to be larger than the message.
 
-The next ten slides are the audit's five bugs, each with its fix. About 35 s per bug slide and 20 s per fix slide.
+The next ten slides are the audit's four bugs, each with its fix; after fix 5 come one slide on when an operation ends and one on rendezvous. About 35 s per bug slide and 20 s per fix slide.
 
-**50. Bug 4: the order of ready operations is left to chance (0:35).**
+**51. Bug 4: the order of ready operations is left to chance (0:35).**
 - Rank 0 has 15 sends and 15 receives, all ready at time 0. Each batch of ready operations is sorted with `gnp_op_comp_func`, which compares only the type.
 - `std::sort` is not stable. libstdc++ uses insertion sort up to 16 elements, which keeps the order by accident; above, introsort: the sends go to ranks 2, 1, 15, 14, …, 3. Rank 0: 103,350 instead of 99,654. A control trace with 16 ready operations gives the same result with both sorts; libc++ (macOS) gives yet another.
 - The deadlock: in Schedgen's `allreduce_ring` and `allreduce_recdoub` every receive is ready at the start, with the same source and tag. Posted out of order, an early message matches a late receive, and the ring stops. We first thought the workloads were broken.
 
-**51. Fix 4: `std::stable_sort` (0:20).**
+**52. Fix 4: `std::stable_sort` (0:20).**
 - At `:227` (roots at startup) and `:525` (each released batch). Same-type operations keep the order they became ready in.
 - Measured: a build with only this change completes every Schedgen size we tried (table). Results change only where more than 16 operations become ready together, and those were arbitrary before.
 
-**52. Bug 5: a dependent on another CPU starts too early (0:35).**
+**53. Bug 5: a dependent on another CPU starts too early (0:35).**
 - A calc is marked done when it starts (`:286–287`), an eager send when issued (`:333`). Its dependents are scheduled at their own CPU's clock (`:541–549`).
 - On the same CPU that clock is already past the prerequisite's end, which hides the bug. On another CPU it can be 0: `b` runs 0–100 while `a` runs until 5,000. Reported 5,000, correct 5,100.
 - Schedgen patterns use only CPU 0 and NIC 0. ATLAHS traces use many `cpu` values per rank, so their absolute times are affected.
 
-**53. Fix 5 (0:20).**
+**54. Fix 5 (0:20).**
 - `check_hosts` carries the end time of the finished operation; released operations start at the later of their CPU's clock and that time. Expected: 5,100.
-- Not applied: it changes results for every multi-CPU trace, so the team, and ideally Timo, should agree first. If asked about `irequires`: those dependents are released at the start, so they keep the start time.
+- Not applied yet: it changes the results of multi-CPU traces. If asked about `irequires`: those dependents are released at the start, so they keep the start time.
 
-**54. Bug 6: rendezvous frees the sender on the wrong CPU (0:35).**
-- 100,000 B is a rendezvous message. It reaches rank 1 at 4,000 and waits as unexpected; at 50,000 rank 1 posts the receive.
-- The code then frees the sender and raises its clocks (`:389–390`), but at `elem.proc`, the receiver's CPU (0). Rank 0's `l2` runs on CPU 1, still at 1,500, so it runs 1,500–1,510. Rank 0 is reported at 50,000 only because CPU 0 was raised. Correct: 50,010.
-- Upstream's own comment at `:379–388` calls this part "ugly".
+**55. Fix 5: an operation ends when its CPU is free (0:40).**
+- Fix 5 needs an end time for every operation type. The rule: an operation ends when its own CPU is free again. That is exactly where a dependent on the *same* CPU starts today, so every single-CPU result, including all Schedgen workloads, stays the same.
+- Both traces: `l2: calc 100 cpu 1` depends on an operation on CPU 0. Today `l2` runs at 0–100 in both, before the operation it depends on has done its work.
+- Eager send, 1,001 B: the CPU only pays o, so it ends at 1,500. The bytes leave on the NIC, which has its own clock (`:309–310`); a dependent *send* waits for the NIC anyway (`:545`). The send doesn't wait for the receiver: in eager, nothing comes back.
+- Receive: the first byte arrives at 4,000 (o + L), then the receiver's CPU pays o + (s−1)G (`:431`), so all bytes are copied at 11,500.
+- Tables: host time is the latest clock over the host's CPUs. Today `l2` hides behind CPU 0; with the fix the host gets exactly 100 later (1,600 and 11,600). "Wanted" is measured: the same traces with `l2` on CPU 0. Times in ns, default parameters; upstream and our master agree.
 
-**55. Fix 6 (0:20).**
-- `ruqelem_t` gets `proc` and `nic`, stored when the message is queued; the match raises the right clocks. Expected: 50,010.
-- Still open, a model change to decide with fix 5: an arriving message is charged to the receiver at once (`:427`, `:431`), before the receive is posted.
+**56. How to handle rendezvous (0:40).**
+- What a rendezvous is: above S, the receiver shouldn't have to buffer a large message nobody waits for yet. So only a small request goes first; the data moves once the receive is posted (here at 50,000).
+- Today, at the match, the simulator raises the sender's clock to the match time (`:389–390`). Upstream's own comment there says why: dependents start at their CPU's clock, so this is their workaround for bug 5. It also raised the receiver's CPU index instead of the sender's, which made `l2` on CPU 1 start too early. With fix 5 the match time is passed on to the dependents, so the raise and its wrong index don't matter any more.
+- Simplified: the sender learns of the match instantly, as if the confirmation took no time. The table: with fix 5, `l2` starts at the match (50,000; host 0 at 50,100). Modelling the confirmation's latency moves it to 52,500 (52,600). The first two rows are measured; the +L row is computed.
+- This treats the send as done at the match: the data is assumed to be buffered or copied on the side, still in flight but blocking nothing. If asked about the alternative: the send ends only once the data is injected, at the match + o + (s−1)G = 651,494.
+- If asked how to add L: not by raising the clock to match + L at the match, which would block the sender's CPU for L (upstream's TODO says it "can *not* be added here safely"). Instead, put a confirmation event for the sender into the queue at match + L, and mark the send done when it comes up. At that point it is the current time, so it is safe. The UQ path then needs the sender's `proc` and `nic` in `ruqelem_t`.
+- Also if asked: the receiver is charged for the data when the request arrives, not after the match (`:427`, `:431`). That is a model question of its own.
 
-**56. Bug 7: operations in a cycle never run, silently (0:35).**
+**57. Bug 6: operations in a cycle never run, silently (0:35).**
 - `a` and `b` wait for each other, so their counters never reach 0. `c` runs, and the run ends when the event queue is empty.
 - The final check (`:579–600`) only looks at the message queues. Output: `Host 0: 5000`, no warning.
 - It happens: two of the 13 published ATLAHS traces (vLLM, MMaDA) contain such cycles, so no simulator can finish them; LogGOPSim stops with exit status 0.
 
-**57. Fix 7 (0:20).** Count in `MarkNodeAsDone` and compare with `GetNumNodes()` at the end. Exact, because each operation is marked done exactly once (calc `:287`, eager send `:333`, rendezvous send `:376`/`:453`, receive `:398`/`:474`). A converter could also reject cycles: a topological check is linear.
+**58. Fix 6 (0:20).** Count in `MarkNodeAsDone` and compare with `GetNumNodes()` at the end. Exact, because each operation is marked done exactly once (calc `:287`, eager send `:333`, rendezvous send `:376`/`:453`, receive `:398`/`:474`). A converter could also reject cycles: a topological check is linear.
 
-**58. Bug 8: times wrap around (0:35).**
+**59. Bug 7: times wrap around (0:35).**
 - Sizes and times are `uint64_t`. For 0 bytes, `size − 1` wraps to 2^64 − 1; times G = 6 that is −6. The message arrives at 4,000 and costs 4,000 + 1,500 − 6 = 5,494, earlier than a 1-byte message (5,500).
 - Schedgen writes 0-byte messages unless given `--datasize`: small per message, but systematic.
 - Second trace: 18,446,744,073,709,551,000 is 616 below 2^64; adding 1,000 wraps to 384.
 
-**59. Fix 8 (0:20).** `rest = max(size, 1) − 1` at the four places that charge bytes (`:309–310`, `:431–432`). Reject a calc whose end doesn't fit: a trace that large is a mistake, so an error is better than a result.
+**60. Fix 7 (0:20).** `rest = max(size, 1) − 1` at the four places that charge bytes (`:309–310`, `:431–432`). Reject a calc whose end doesn't fit: a trace that large is a mistake, so an error is better than a result.
 
-## Wrap-up (0:55)
+## Wrap-up (0:50)
 
-**60. Conclusion (0:35).** One sentence per goal, then the highlight.
+**61. Conclusion (0:35).** One sentence per goal, then the highlight.
 
-**61. Outlook (0:20).** The GPU runs on the cluster are in (slide 46); the CPU campaign there, with cold caches, is scripted and waiting. `auto` encoding should compare padded record sizes: on the 5·10^7 stencil it chose dictionaries that saved 2 bits but not a byte, adding 4.1 MB of header. Upstream the simulator fixes once agreed.
+**62. Who did what (0:15).** Read the columns briefly. "Coordination" covers organizing the team and the presentation; the OpenMP passes were the first parallel converter, later replaced by the scan.
 
-**62. Questions.** Likely questions:
+**63. Questions.** Likely questions:
 - *Why is the new format slower than upstream with the interpreter on AI traces?* Unpacking bits costs instructions; the legacy record is a plain copy. The JIT recovers it (1.08× overall).
 - *Which decoder should be the default?* Short runs `plan` or a cached `jit`; long runs `jit`. The earlier study measured the JIT's break-even at 8 million nodes with an empty cache.
-- *Do the bugs change your benchmark numbers?* No: every build runs the same event loop, so the comparisons hold. The absolute simulated times of multi-CPU AI traces are affected (bugs 5 and 6).
-- *Why not just fix bugs 5–8?* 7 and 8 are small and local; 5 and 6 change the model's predictions, which the team and ideally the original authors should agree on. Only fix 4 has been run.
+- *Do the bugs change your benchmark numbers?* No: every build runs the same event loop, so the comparisons hold. The absolute simulated times of multi-CPU AI traces are affected (bug 5).
+- *Why not just fix bugs 5–7?* 6 and 7 are small and local. 5 changes the predictions of every multi-CPU trace, and rendezvous needs a modelling choice (slide 56). Only fix 4 has been run.
+- *What's next?* The GPU runs on the cluster are in (slide 46); the CPU campaign there, with cold caches, is scripted and waiting. `auto` encoding should compare padded record sizes: on the 5·10^7 stencil it chose dictionaries that saved 2 bits but not a byte, adding 4.1 MB of header.
 - *Why WSL and not bare metal?* It was the machine we had. The GPU conversions are repeated on bare Linux (slide 46); the CPU campaign isn't yet.
 - *Why isn't the GPU conversion the default?* It needs a CUDA GPU, the trace must fit into its memory, and below about 1.5 million operations starting CUDA alone takes longer than converting on 8 CPU threads.
 - *Why isn't lazy decoding the default?* It could be; it's opt-in so the default doesn't change.
@@ -351,9 +363,10 @@ The next ten slides are the audit's five bugs, each with its fix. About 35 s per
 - Benchmarks (part 3): `bench/results/dsc/README.md` and `tables.md` on branch `cuda-experiments` (campaign `20261213-132514`).
 - GPU (part 4): `bench/gpu/README.md`, `bench/gpu/latency_sweep/README.md`, `bench/results/gpu/` and, for the cluster, `bench/results/gpu-compare/` on `cuda-experiments`.
 - Why each trace (slide 34): `bench/results/dsc/why-these-traces.md` and `traces.md` on `cuda-experiments`.
-- Bugs 4–8: `audit/report.pdf` on `audit/simulator-converter`.
+- Bugs 4–7: `audit/report.pdf` on `audit/simulator-converter` (there numbered 1–5; its rendezvous bug is part of bug 5 here).
+- Bugs 1–2 slide: as in `af3dacc`. Slides 55–56: traces run on the audit's upstream and master builds, 16 Dec 2026.
 - Format and decoding slides 4–11: unchanged from Mykhaylo's `report/presentation.tex` at `8173cac`.
-- Conversion and bug slides 12–26, 50–59: unchanged from `report/presentation.tex` on `slides/simulator-bugs`.
+- Conversion and bug slides 12–26, 51–54 and 57–60: from `report/presentation.tex` on `slides/simulator-bugs`; bugs 7 and 8 there are bugs 6 and 7 here.
 
 ## Building the PDF
 

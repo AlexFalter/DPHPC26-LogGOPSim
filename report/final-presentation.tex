@@ -118,16 +118,16 @@
 \begin{frame}{Project goals}
 \small
 \renewcommand{\arraystretch}{1.25}
-\begin{tabular}{L{0.33\linewidth}L{0.47\linewidth}L{0.12\linewidth}}
+\begin{tabular}{L{0.36\linewidth}L{0.58\linewidth}}
 \toprule
-\textbf{Goal} & \textbf{What we built} & \textbf{Part} \\
+\textbf{Goal} & \textbf{What we built} \\
 \midrule
-1.\ Self-describing, extensible format & A header that describes every field; custom fields; encodings & 1 \\
-2.\ Load-time validation & Simulator adapters check their fields against the header & 2 \\
-3.\ Runtime specialization (JIT) & Decode plan, C JIT with cache, LLVM ORC & 1 \\
-4.\ Benchmarking & One harness: upstream LogGOPSim against our builds, 29 traces & 3 \\
+1.\ Self-describing, extensible format & A header that describes every field; custom fields; encodings \\
+2.\ Load-time validation & Simulator adapters check their fields against the header \\
+3.\ Runtime specialization (JIT) & Decode plan, C JIT with cache, LLVM ORC \\
+4.\ Benchmarking & One harness: upstream LogGOPSim against our builds, 29 traces \\
 \midrule
-\textcolor{black!60}{Beyond the brief} & Parallel conversion, lazy decoding, CUDA experiments, an audit that found eight bugs & 1, 2, 4, 5 \\
+\textcolor{black!60}{Beyond the brief} & Parallel conversion, lazy decoding, CUDA experiments, an audit \\
 \bottomrule
 \end{tabular}
 \vfill
@@ -938,7 +938,7 @@ GB10, mapped & 20 & 1.1\,s & \textbf{1.0\,s} & \textbf{0.7--1.2$\times$} \\
 
 \partframe{5}{Bug reports}{What explicit fields, our tests and a simulator audit uncovered}
 
-\begin{frame}{Eight bugs, all inherited from upstream}
+\begin{frame}{Seven bugs, all inherited from upstream}
 \footnotesize
 \renewcommand{\arraystretch}{1.12}
 \setlength{\tabcolsep}{4pt}
@@ -954,17 +954,40 @@ GB10, mapped & 20 & 1.1\,s & \textbf{1.0\,s} & \textbf{0.7--1.2$\times$} \\
 3 & protocol chosen by the receive's size & a send completes twice & \textcolor{green!40!black}{fixed} \\
 4 & unstable sort of ready operations & arbitrary order, deadlocks & fix measured \\
 5 & dependent on another CPU starts early & finishing time too early & fix proposed \\
-6 & rendezvous frees the wrong CPU & wrong clock advanced & fix proposed \\
-7 & operations in a cycle never run & incomplete run looks complete & fix proposed \\
-8 & unsigned times and sizes wrap around & 0\,B costs less than 1\,B & fix proposed \\
+6 & operations in a cycle never run & incomplete run looks complete & fix proposed \\
+7 & unsigned times and sizes wrap around & 0\,B costs less than 1\,B & fix proposed \\
 \bottomrule
 \end{tabular}
 \vfill
 \small
 \begin{itemize}\setlength{\itemsep}{0pt}
 \item None comes from our changes: upstream, our master and the converter branch give the same numbers.
-\item Bugs 3--8 each have a small GOAL trace in a rerunnable audit (\texttt{audit/run\_all.sh}).
+\item Bugs 3--7 each have a small GOAL trace in a rerunnable audit (\texttt{audit/run\_all.sh}).
 \end{itemize}
+\end{frame}
+\begin{frame}{Bugs 1--2: explicit fields exposed two htsim bugs}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Different messages, same tag}\par\vspace{2mm}
+\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{\linewidth}{!}{\input{diagrams/tag-collision.tex}}}
+\vspace{2mm}
+\small
+\begin{itemize}
+\item htsim could match a receive with the wrong send, silently.
+\item \textbf{Fix:} compare the five fields separately.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Messages went to the wrong GPU}\par\vspace{2mm}
+\parbox[c][0.38\textheight][c]{\linewidth}{\centering\resizebox{!}{0.36\textheight}{\input{diagrams/gpu-routing.tex}}}
+\vspace{2mm}
+\small
+\begin{itemize}
+\item Upstream used the sender's GPU at both ends: GPU 0 $\to$ GPU 2 arrived at GPU 0.
+\item \textbf{Fix:} send from \texttt{gpu\_id} to the new \texttt{peer\_gpu\_id}.
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 \begin{frame}[fragile]{Bug 3: the protocol is chosen by the wrong size}
 \begin{columns}[T]
@@ -1003,7 +1026,7 @@ if (matched_elem.size > S)  // fixed: the message
 \vfill
 \highlight{Real traces can contain this: Schedgen gives a recorded receive the size of the posted buffer, and MPI allows a buffer larger than the message.}
 \end{frame}
-% ---------------------------------------------------------------- the audit's five bugs (from slides/simulator-bugs, renumbered 4-8)
+% ---------------------------------------------------------------- the audit's five bugs (from slides/simulator-bugs, renumbered 4-7; its rendezvous bug is part of bug 5)
 
 \begin{frame}[fragile]{Bug 4: the order of ready operations is left to chance}
 \begin{columns}[T]
@@ -1131,16 +1154,64 @@ for(@+auto [host, end]+@ : check_hosts) ...
 \item Each case passes on when the operation it finished ends.
 \item On one CPU nothing changes: its clock is already past that time.
 \end{itemize}
-\source{\texttt{LogGOPSim.cpp:269}, \texttt{:281--288}, \texttt{:540--549}; code simplified. Not applied: it changes results with several CPUs, so the team should agree first.}
+\source{\texttt{LogGOPSim.cpp:269}, \texttt{:281--288}, \texttt{:540--549}; code simplified.}
 \end{frame}
-\begin{frame}[fragile]{Bug 6: rendezvous frees the sender on the wrong CPU}
+\begin{frame}[fragile]{Fix 5: an operation ends when its CPU is free}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+{\small\textbf{Eager send, 1,001\,B}}\par\vspace{1mm}
+\begin{minipage}[t][33mm][t]{\linewidth}
+\begin{lstlisting}[aboveskip=0pt,belowskip=0pt]
+rank 0 {
+l1: send 1001b to 1 cpu 0
+l2: calc 100 cpu 1
+l2 requires l1
+}
+rank 1 {
+l1: recv 1001b from 0 cpu 0
+}
+\end{lstlisting}
+\end{minipage}
+{\small Ends at \textbf{\textcolor{green!40!black}{1,500}}\par}\vspace{0.5mm}
+\begin{minipage}[t][8.5mm][t]{\linewidth}\scriptsize\raggedright The CPU is free after $o$; the NIC has its own clock.\end{minipage}
+\vspace{1mm}{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lrr@{}}\toprule
+& today & wanted \\\midrule
+Host 0 & \textcolor{red!70!black}{1,500} & \textbf{\textcolor{green!40!black}{1,600}} \\
+Host 1 & 11,500 & 11,500 \\
+\bottomrule\end{tabular}\par}
+\end{column}
+\begin{column}{0.44\textwidth}
+{\small\textbf{Receive, 1,001\,B}}\par\vspace{1mm}
+\begin{minipage}[t][33mm][t]{\linewidth}
+\begin{lstlisting}[aboveskip=0pt,belowskip=0pt]
+rank 0 {
+l1: send 1001b to 1 cpu 0
+}
+rank 1 {
+l1: recv 1001b from 0 cpu 0
+l2: calc 100 cpu 1
+l2 requires l1
+}
+\end{lstlisting}
+\end{minipage}
+{\small Ends at \textbf{\textcolor{green!40!black}{11,500}}\par}\vspace{0.5mm}
+\begin{minipage}[t][8.5mm][t]{\linewidth}\scriptsize\raggedright Arrives at 4,000, then the CPU pays $o + (s{-}1)G$: all bytes copied.\end{minipage}
+\vspace{1mm}{\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lrr@{}}\toprule
+& today & wanted \\\midrule
+Host 0 & 1,500 & 1,500 \\
+Host 1 & \textcolor{red!70!black}{11,500} & \textbf{\textcolor{green!40!black}{11,600}} \\
+\bottomrule\end{tabular}\par}
+\end{column}
+\end{columns}
+\end{frame}
+\begin{frame}[fragile]{How to handle rendezvous}
 \begin{columns}[T]
 \begin{column}{0.36\textwidth}
 \begin{lstlisting}
 num_ranks 2
 rank 0 {
-l1: send 100000b to 1 cpu 1
-l2: calc 10 cpu 1
+l1: send 100000b to 1 cpu 0
+l2: calc 100 cpu 1
 l2 requires l1
 }
 rank 1 {
@@ -1151,52 +1222,26 @@ l1 requires l0
 \end{lstlisting}
 \end{column}
 \begin{column}{0.6\textwidth}
-\small
-\begin{itemize}
-\item 100,000\,B is a rendezvous message: the send ends when rank 1 posts its receive, at 50,000.
-\item The simulator then raises rank 0's clock at the \textbf{receiver's} CPU index: CPU 0, not CPU 1.
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{0.5mm}
+\item 100,000\,B is above $S$: the data only moves once rank 1 has posted its receive, at 50,000.
+\item Today the match raises the sender's clock to 50,000: upstream's workaround for bug 5, on the wrong CPU. With fix 5 the end time is passed on instead.
+\item \textbf{Simplified:} the sender learns of the match instantly.
 \end{itemize}
-\thento{\texttt{l2} runs at 1,500 instead of 50,000. Reported: 50,000, only because CPU 0 was raised. Correct: 50,010.}
-\end{column}
-\end{columns}
-\end{frame}
-\begin{frame}[fragile]{Fix 6: remember the sender's CPU with the queued message}
-\begin{columns}[T]
-\begin{column}{0.49\textwidth}\fixhead{Original}
-\begin{lstlisting}[style=fix]
-typedef struct {
-  btime_t starttime;
-  uint32_t size, src, tag, node_index;
-} ruqelem_t;
-
-// a receive matches a queued rendezvous msg
-auto& t = nexto[matched_elem.src]
-               [@-elem.proc-@];
-t = std::max(t, elem.time);
-\end{lstlisting}
-\end{column}
-\begin{column}{0.49\textwidth}\fixhead{Suggested fix}
-\begin{lstlisting}[style=fix]
-typedef struct {
-  btime_t starttime;
-  uint32_t size, src, tag, node_index;
-  @+uint8_t proc, nic;  // the sender's+@
-} ruqelem_t;
-// a receive matches a queued rendezvous msg
-auto& t = nexto[matched_elem.src]
-               [@+matched_elem.proc+@];
-t = std::max(t, elem.time);
-\end{lstlisting}
 \end{column}
 \end{columns}
 \vspace{2mm}
-\begin{itemize}
-\item The same for \texttt{nextgs} with \texttt{nic}; the message stores both when it is queued.
-\item Still open, to decide with fix 5: an arriving message is charged to the receiver at once, on the sender's CPU index, before its receive is posted.
-\end{itemize}
-\source{\texttt{LogGOPSim.cpp:54--58}, \texttt{:389--390}; code simplified.}
+{\centering\footnotesize\setlength{\tabcolsep}{6pt}\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Sender learns of match} & \texttt{l2} \textbf{starts} & \textbf{Host 0} \\
+\midrule
+today & \textcolor{red!70!black}{0} & \textcolor{red!70!black}{50,000} \\
+instant, with fix 5 & 50,000 & 50,100 \\
+$+L$, with fix 5 & 52,500 & 52,600 \\
+\bottomrule
+\end{tabular}\par}
 \end{frame}
-\begin{frame}[fragile]{Bug 7: operations in a cycle never run, silently}
+\begin{frame}[fragile]{Bug 6: operations in a cycle never run, silently}
 \begin{columns}[T]
 \begin{column}{0.36\textwidth}
 \begin{lstlisting}
@@ -1220,7 +1265,7 @@ b requires a
 \end{column}
 \end{columns}
 \end{frame}
-\begin{frame}[fragile]{Fix 7: check that every operation ran}
+\begin{frame}[fragile]{Fix 6: check that every operation ran}
 \begin{columns}[T]
 \begin{column}{0.49\textwidth}\fixhead{Original}
 \begin{lstlisting}[style=fix]
@@ -1260,7 +1305,7 @@ for(uint i=0; i<p; ++i) {
 \end{itemize}
 \source{\texttt{SimulationSchedule.hpp:49--51}, \texttt{LogGOPSim.cpp:579--600}.}
 \end{frame}
-\begin{frame}[fragile]{Bug 8: times wrap around}
+\begin{frame}[fragile]{Bug 7: times wrap around}
 \begin{columns}[T]
 \begin{column}{0.36\textwidth}
 \begin{lstlisting}
@@ -1293,7 +1338,7 @@ b requires a
 \end{column}
 \end{columns}
 \end{frame}
-\begin{frame}[fragile]{Fix 8: charge no bytes for an empty message, reject overflow}
+\begin{frame}[fragile]{Fix 7: charge no bytes for an empty message, reject overflow}
 \begin{columns}[T]
 \begin{column}{0.49\textwidth}\fixhead{Original}
 \begin{lstlisting}[style=fix]
@@ -1344,27 +1389,46 @@ case OP_LOCOP:
 \bottomrule
 \end{tabular}
 \vfill
-\highlight{The format became flexible, and nothing got slower. Along the way: eight bugs, three fixed, five with proposed fixes.}
+\highlight{The format became flexible, and nothing got slower. Along the way: seven bugs, three fixed, four with proposed fixes.}
 \end{frame}
 
-\begin{frame}{Outlook}
+\begin{frame}{Who did what}
+\small
+\newenvironment{work}{\begin{itemize}\setlength{\itemsep}{0.5mm}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}}{\end{itemize}}
 \begin{columns}[T]
-\begin{column}{0.47\textwidth}
-\textbf{Next}
-\begin{itemize}
-\item Repeat the CPU benchmarks on the ETH student cluster: bare Linux, cold caches.
-\item Choose the decoder automatically from trace size and startup cost.
-\item \texttt{auto} encoding: compare padded record sizes, not bits.
-\item Agree on and upstream the simulator fixes (bugs 4--8).
-\end{itemize}
+\begin{column}{0.20\textwidth}
+\textbf{Joshua Durrant}
+\begin{work}
+\item Benchmarks
+\item GPU (CUDA)
+\end{work}
 \end{column}
-\begin{column}{0.49\textwidth}
-\textbf{GPU}
-\begin{itemize}
-\item Hide the CUDA start: 31--47\% of a GPU conversion on our PC, 11--24\% on the cluster's PCIe GPUs.
-\item GB10: map the text's pages before the copy in the converter's own GPU scan, too.
-\item Merge the GPU passes into the converter.
-\end{itemize}
+\begin{column}{0.24\textwidth}
+\textbf{Alexander Falter}
+\begin{work}
+\item Coordination
+\item OpenMP passes
+\item Lazy decoding
+\item Differential tests
+\item Simulator audit
+\end{work}
+\end{column}
+\begin{column}{0.20\textwidth}
+\textbf{Samuel Garcin}
+\begin{work}
+\item Decode plan
+\item JIT (C, ORC)
+\end{work}
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{Mykhaylo Gershman}
+\begin{work}
+\item Format
+\item Conversion (CPU/GPU)
+\item Adapters \& runners
+\item ATLAHS
+\item Tests
+\end{work}
 \end{column}
 \end{columns}
 \end{frame}
