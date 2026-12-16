@@ -12,6 +12,7 @@ Plots: [`plots/`](plots/). Campaign: `bench/results/raw/20261213-132514-DESKTOP-
 |---|---|---|---|
 | Conversion, 8 threads (geometric mean over 20 traces) | 1× | **6.1× faster** (1.9–11.9×) | few-rank AI traces gain most: vllm 11.9×, llama 9.8×, moe 9.3× |
 | Conversion, 1 thread | 1× | **2.5× faster** (1.9–3.1×) | |
+| Conversion against upstream (1 thread) | 0.58× | **3.6× faster** (1.1–5.3×) on 8 threads, 1.00× on 1 | measured 16 Dec, see [Conversion](#conversion) |
 | Thread scaling t1 → t8 (8 cores) | 1.48× (1.03–1.75×) | **3.54×** (1.1–4.6×) | dsc scales whatever the rank count |
 | Converter memory, 1e7 ops, 64 ranks | 304 MB | 1,015 MB in memory, 88 MB scanning to disk | dsc holds the whole trace unless it exceeds the limit |
 | Converter memory, 5e7 ops | 1,525 MB, 92.7 s | **414 MB, 16.9 s** (scans to disk by itself) | |
@@ -69,6 +70,21 @@ to disk, at 14% extra time. Simulation is unaffected.
   (geometric mean).
 * **Scanning to disk takes 14% longer** than scanning in memory (geometric mean; 2–30%).
 * **Legacy output is equally fast** in both builds (1.06×).
+
+### Against upstream's converter
+
+![conversion time against upstream](plots/upstream_convert.png)
+
+The campaign of 13 Dec compares only our own converters. On 16 Dec upstream's `txt2bin` was timed against them on the same 20
+traces (798 runs, `bench/configs/upstream-convert.json`, all numbers in [`upstream-convert.md`](upstream-convert.md)):
+
+* **On 8 threads, the scan is 3.6× faster than upstream** (geometric mean, 1.1–5.3×; 3.4–5.3× from 1e7 operations).
+* **On one thread, they are equally fast** (1.00×, 0.67–1.26×). Upstream has only one thread.
+* **main is 1.7× slower than upstream**, even with 8 threads: it parses the text in every pass.
+* **The scan needs more memory:** at most 1,084 MB on these traces, upstream 298 MB (it holds one rank at a time).
+* **Fairness:** upstream ends with `sync()`, which waits for the disk. Without it the scan is still 3.4× faster. Upstream writes the
+  legacy format; its files are identical to main's legacy files on all 20 traces. On the trace with custom fields it reads a version
+  without them.
 
 ## (b) Worst-case memory: scaling one dimension at a time
 
@@ -489,11 +505,12 @@ parsing of CSV and JSON. This is a short search, not a systematic review.
 
 ## Caveats
 
-* **Absolute times are 1–5% too long.** WSL's monotonic clock, which the harness uses, ran fast: by 1.2–3.4% during the
+* **Absolute times are 1–5% too long.** WSL's monotonic clock, which the harness used then, ran fast: by 1.2–3.4% during the
   conversions, 2.7–4.6% end to end and 4.0–4.8% for moe8x8b (505 s are really about 483 s, 461 s about 442 s). This follows from the
   wall-clock timestamps of the runs and is a lower bound, as it ignores the time between runs. The versions ran in alternation, so ratios between them change by 0.1% (median of 432, at most
   0.8%). Nothing in this file is corrected. The November campaigns are 5–10% too long (ratios: at most 0.4%).
-  `CLOCK_MONOTONIC_RAW` was exact in a test against Windows' clock, so use it for new measurements.
+  `CLOCK_MONOTONIC_RAW` was exact in a test against Windows' clock. The harness's wall times use it since 16 Dec 2026
+  (`"clock": "monotonic_raw"` in `runs.jsonl`); the simulator's phase timer and the GPU tools don't yet.
 * **One machine, WSL2:** no frequency control, a shared host. Results are medians with bootstrap
   CIs, not cross-machine claims. The branch's own numbers (M3 Pro, cluster) are an independent
   check: they convert their own Llama recording (5.7M operations, 8 custom fields) in 0.76 s at 12

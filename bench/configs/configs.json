@@ -35,6 +35,7 @@
   "convert_tools": {
     "_doc": "txt2bin variants for the conversion experiment: build, output format, --threads (omp/lazy only; 0 = OMP_NUM_THREADS or all cores).",
     "base-legacy":   {"build": "base",   "format": "legacy"},
+    "base-legacy-nosync": {"build": "base", "format": "legacy", "no_sync": true},
     "master-legacy": {"build": "master", "format": "legacy"},
     "master-sd":     {"build": "master", "format": "self-describing"},
     "omp-legacy-t1": {"build": "omp", "format": "legacy", "threads": 1},

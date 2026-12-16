@@ -330,6 +330,7 @@ sampling until it converges or hits the cap; both outcomes are recorded in `stat
 | `configs/quick.json` | smoke test of the whole harness (minutes) | 1e5 |
 | `configs/standard.json` | reportable local campaign (~2-3 h) | 2e7 |
 | `configs/full.json` | full local campaign (TASK.md's `full`) incl. memory budget, ~8-9 h | 1e8 |
+| `configs/upstream-convert.json` | upstream's converter against main and the scan branch (~1 h); tables and plot: `analyze_upstream_convert.py` | 1e7 |
 | `configs/cluster-limits.json` | cluster: cold page cache and enforced memory limits, main and the scan branch included (~2-3 h) | 5e7 |
 | `configs/cluster-gb10.json` | GB10 node (aarch64, big.LITTLE) | 1e9 |
 | `configs/cluster-x86.json` | 2080 Ti / default x86 node | 1e8 |

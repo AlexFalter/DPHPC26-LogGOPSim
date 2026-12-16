@@ -408,9 +408,14 @@ def _exit_code(status):
     return os.WEXITSTATUS(status)
 
 
+def clock_ns():
+    """CLOCK_MONOTONIC_RAW: time services may slew the other clocks, under WSL by up to 10% (bench/results/dsc/README.md, Caveats)."""
+    return time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW)
+
+
 def run_measured(cmd, env=None, cwd=None, cpus=None, membind=None, timeout=None, stdout_path=None,
                  stderr_path=None, sample_interval=0.02):
-    """Runs cmd once and measures it: wall time (perf_counter_ns around fork..wait), the child's
+    """Runs cmd once and measures it: wall time (clock_ns around fork..wait), the child's
     own rusage via wait4 (max RSS, CPU times, page faults, context switches) and peak
     RssAnon/RssFile sampled from /proc (anonymous memory cannot be reclaimed; file pages can).
     Pins to cpus (sched_setaffinity) and, if membind is given and numactl exists, binds memory."""
@@ -426,7 +431,7 @@ def run_measured(cmd, env=None, cwd=None, cpus=None, membind=None, timeout=None,
     peaks, stop = {}, threading.Event()
     timed_out = [False]
     try:
-        t0 = time.perf_counter_ns()
+        t0 = clock_ns()
         proc = subprocess.Popen(cmd, env=env, cwd=cwd, stdout=out, stderr=err, preexec_fn=preexec)
         sampler = threading.Thread(target=_sample_status, args=(proc.pid, peaks, stop, sample_interval),
                                    daemon=True)
@@ -442,7 +447,7 @@ def run_measured(cmd, env=None, cwd=None, cpus=None, membind=None, timeout=None,
             killer = threading.Timer(timeout, kill)
             killer.start()
         _, status, ru = os.wait4(proc.pid, 0)
-        t1 = time.perf_counter_ns()
+        t1 = clock_ns()
         proc.returncode = _exit_code(status)
         if killer:
             killer.cancel()
@@ -457,6 +462,7 @@ def run_measured(cmd, env=None, cwd=None, cpus=None, membind=None, timeout=None,
         "exit_code": proc.returncode,
         "timed_out": timed_out[0],
         "wall_ns": t1 - t0,
+        "clock": "monotonic_raw",
         "utime_s": ru.ru_utime,
         "stime_s": ru.ru_stime,
         "maxrss_kb": ru.ru_maxrss,

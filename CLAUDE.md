@@ -34,9 +34,19 @@ from 7625f0f, i.e. without sweep and batched mode). 12/12 files identical everyw
       (b8a001e, pushed). `presentation.tex`, `presentation-notes.md` and `project_report.tex` still say it (told the user).
 - **WSL's monotonic clock runs fast** (0.6% after a start of WSL, up to 8-10% hours later; two programs steer it: systemd-timesyncd and probably
   WSL's own chrony). Local absolute times are too long: 13 Dec 1-5%, November 5-10%; ratios change < 1%. Only the MoE times on slide 39 are
-  corrected. CLOCK_MONOTONIC_RAW is exact. Open, offered to the user: switch the harness (`benchlib.py` `perf_counter_ns`, steady_clock
-  in the C++ tools) to it.
+  corrected. CLOCK_MONOTONIC_RAW is exact; `benchlib.run_measured` uses it since 2026-12-16, PhaseTiming.hpp and the GPU tools don't.
 - `bench/results/gpu-compare-old/` (untracked) is the user's backup, identical to the committed first run; not committed.
+
+**Upstream's converter + November slides (user asked 2026-12-16)**
+- [x] `bench/configs/upstream-convert.json`, `bench/analyze_upstream_convert.py`, `bench/results/dsc/upstream-convert.md`: the scan is 3.6x faster than
+      upstream on 8 threads, 1.00x on 1; main is 1.7x slower than upstream (the old 6.1x was against main). `run_measured` uses CLOCK_MONOTONIC_RAW.
+- [x] Final talk: commit 414907b, pushed (on top of Alexander's f575b01). 66 slides: 36 JIT break-even, 37 10^8 operations, 39 lazy memory (from the
+      November deck), 40 conversion against upstream, 43 and 64 updated. Plan 32:00 of 30 min; the notes list what to skip (2:40).
+- Lazy decoding: benchmarked only in November (20 generated traces: 8.9x less memory than upstream, 2.7x less than main, same speed); not on recorded
+  traces or dictionary files. `cluster-limits` has LAZY-interp on Llama.
+- [ ] CPU jobs on the cluster: the user submits them (`quick`, `cluster-limits`, `cluster-x86` = the November study, `cluster-gb10`); when results
+      are back, compare with the local ones and update slides 33, 35-40.
+- Offered, not answered: correct "message matching" in `project_report.tex` (lines 1551, 1732).
 
 **GPU fault (local RTX 2080):** unreliable with all cores busy. The replay crashed once and hung once (4.5 h: the host loop
 restarted the kernel forever; now it stops with "the GPU replay is stuck", tested on a broken copy); fixed replay 6/6 equal to the

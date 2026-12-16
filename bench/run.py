@@ -468,6 +468,12 @@ class Campaign:
                       f"{'' if ok else '  [ran ' + data['runner_actual'] + ']'}", flush=True)
 
     # ------------------------------------------------------------ convert
+    def nosync_library(self):
+        library = self.scratch / "nosync.so"
+        if not library.exists():
+            subprocess.run(["cc", "-shared", "-fPIC", "-o", library, bl.BENCH / "instrumentation" / "nosync.c"], check=True)
+        return library
+
     def run_convert(self, exp):
         """exp may add "cache": ["cold"] (input evicted before each run) and "limits_gb" (memory limits)."""
         tools = self.cfg["convert_tools"]
@@ -523,6 +529,8 @@ class Campaign:
                 if spec.get("report_schema"):
                     cmd += ["--report-schema"]
                 env.update(spec.get("env", {}))
+            if spec.get("no_sync"):
+                env["LD_PRELOAD"] = str(self.nosync_library())
             cpus = self.cpus(c["threads"])
             snap = self.env_snapshot(cpus)
             cache = self.cache_state([str(src)], c["cache"])
