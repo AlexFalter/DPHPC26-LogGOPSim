@@ -44,14 +44,27 @@ from 7625f0f, i.e. without sweep and batched mode). 12/12 files identical everyw
       November deck), 40 conversion against upstream, 43 and 64 updated. Plan 32:00 of 30 min; the notes list what to skip (2:40).
 - Lazy decoding: benchmarked only in November (20 generated traces: 8.9x less memory than upstream, 2.7x less than main, same speed); not on recorded
   traces or dictionary files. `cluster-limits` has LAZY-interp on Llama.
-- [ ] CPU jobs on the cluster: the user submits them (`quick`, `cluster-limits`, `cluster-x86` = the November study, `cluster-gb10`); when results
-      are back, compare with the local ones and update slides 33, 35-40.
+- [x] CPU jobs on the cluster: `quick` and `cluster-limits` are back, see the next section.
 - Offered, not answered: correct "message matching" in `project_report.tex` (lines 1551, 1732).
 
 **GPU fault (local RTX 2080):** unreliable with all cores busy. The replay crashed once and hung once (4.5 h: the host loop
 restarted the kernel forever; now it stops with "the GPU replay is stuck", tested on a broken copy); fixed replay 6/6 equal to the
 CPU. A test without repo code crashed in 2 of 6 full-load runs; each of the 46 cores alone passed. Power limit 306 W (default 245),
 GPU Tweak III installed. **User reset it to defaults 2026-12-16 (245 W): smtest2 60 passed 12/12.** `evaluate.py` records failed replays and goes on.
+
+## Slides reworked, cluster CPU results (user asked 2026-12-16)
+
+"So I have now the new-raw folder. Please go through the final talk slides and also check the formating, as it is all over the place
+currently in the benchmarking and gpu experiments part. Please add things and recheck if the entire benchmarking suite is now covered."
+
+- [x] Slides: commit 879e431 on local `presentation/final-talk` (on top of Mykhaylo's f63937b), **not pushed, ask first**. One layout for parts 3 and 4
+      (macros `benchcols`, `benchtable`, `benchitems`, `\takeaway`, `\benchsource`, `\slidelabel` in the preamble; charts are pgfplots now). New slide 42
+      (cluster node), orc on 37, backup slides 69-76 (69 = map of every experiment). Notes updated: 33:10 of 30 min, list of what to skip.
+- [x] Cluster CPU runs (`quick`, `cluster-limits` on node13): copied to `bench/results/raw/`, written up in `bench/results/dsc/README.md` ("On a cluster
+      node"), tables generated. `bench/results/new-raw/` is the user's copy (the PC campaigns in it equal `raw/`); not committed.
+- [ ] Simulating under a memory limit didn't run (node disk had ~9 GB free, 5e7 trace skipped). New `bench/configs/cluster-memory.json` (2e7, ~1 h):
+      `bash bench/cluster/submit.sh dphpc 2080ti cluster-memory`. When it is back: slide 73 (backup) and the last source line there, notes 42/68/73.
+- `cluster-x86`/`cluster-gb10` results: none yet (not known whether submitted); their 1e8 traces need ~15 GB of node disk.
 
 ## Three follow-ups + "Who did what" slide (user asked 2026-12-15, second request)
 

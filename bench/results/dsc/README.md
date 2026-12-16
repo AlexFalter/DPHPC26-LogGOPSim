@@ -192,6 +192,42 @@ queue whenever its CPU or network card is busy, and tries again later. Counted w
   speedup on the five that were timed (two alltoall traces, DLRM, Llama, MoE). The lists are short.
 * Not tried: keeping waiting operations in a list per CPU and network card. The order of events must stay the same.
 
+## On a cluster node (16 Dec 2026)
+
+Campaign `20261216-140240-studgpu-node13-cluster-limits` (352 runs, `bench/configs/cluster-limits.json`): one node of the student
+cluster, Xeon Gold 6240, 4 CPUs, bare Linux, the node's local disk. Tables in
+`bench/results/tables/20261216-140240-studgpu-node13-cluster-limits/`. All 10 (trace, configuration) pairs simulate like upstream.
+
+Simulation, speedup over upstream (medians of 6 runs):
+
+| | stencil 1e7, cached | from disk | Llama 7B, cached | from disk |
+|---|---|---|---|---|
+| upstream | 5.36 s | 6.37 s | 2.76 s | 3.33 s |
+| main, `plan` | 0.98× | 1.10× | 0.93× | 1.04× |
+| main, `jit` (warm) | 1.07× | 1.19× | 1.00× | 1.12× |
+| dsc, `plan` | 0.96× | 1.10× | 0.92× | 1.06× |
+| lazy, `plan` | 0.99× | 1.12× | 0.93× | 1.05× |
+
+* **The speedups are close to the PC's** while the trace is cached: 4–7% lower on the stencil (main `plan` 1.03×, `jit` 1.11×, lazy 1.06×
+  there), within 1% on Llama.
+* **From disk, the smaller file wins:** 142 MB instead of 464 MB for the stencil. Even `plan` is then faster than upstream on both.
+
+Conversion, seconds:
+
+| | upstream, 1 thread | main t1 / t2 / t4 | dsc scan t1 / t2 / t4 | dsc, scan to disk, t2 |
+|---|---|---|---|---|
+| stencil 1e7, cached | 11.8 | 27.6 / 22.0 / 18.8 | 12.2 / 6.7 / **4.5** | 7.1 |
+| stencil 1e7, from disk | 12.1 | – / 23.9 / – | – / 8.7 / – | 9.2 |
+| Llama 7B, cached | 7.0 | – / 14.4 / – | – / 4.2 / – | 4.7 |
+| Llama 7B, from disk | 7.1 | – / 15.4 / – | – / 4.3 / – | 5.7 |
+
+* On one thread the scan is as fast as upstream (0.97×), on four 2.6× faster. From disk with two threads: 1.4× (stencil), 1.6× (Llama).
+* **Memory limits** (enforced, one Slurm step per run) on Llama: every converter finishes within 1 GiB: main 15.5 s with 638 MB, the
+  scan 4.7 s with 503 MB, with `--memory-limit 256M` 5.8 s with 209 MB.
+* **Not measured:** the node's disk had only about 9 GB free, so the stencil with 5e7 operations was skipped. With it went the
+  experiment that simulates with less memory than the trace needs. `bench/configs/cluster-memory.json` repeats it with 2e7 operations:
+  `bash bench/cluster/submit.sh <tag> 2080ti cluster-memory`.
+
 ## File size
 
 ![file size](plots/file_size.png)
@@ -512,10 +548,10 @@ parsing of CSV and JSON. This is a short search, not a systematic review.
   `CLOCK_MONOTONIC_RAW` was exact in a test against Windows' clock. The harness's wall times use it since 16 Dec 2026
   (`"clock": "monotonic_raw"` in `runs.jsonl`); the simulator's phase timer and the GPU tools don't yet.
 * **One machine, WSL2:** no frequency control, a shared host. Results are medians with bootstrap
-  CIs, not cross-machine claims. The branch's own numbers (M3 Pro, cluster) are an independent
+  CIs. Two of the traces were repeated on a [cluster node](#on-a-cluster-node-16-dec-2026); the simulation speedups are within 7%. The branch's own numbers (M3 Pro, cluster) are an independent
   check: they convert their own Llama recording (5.7M operations, 8 custom fields) in 0.76 s at 12
   threads on an M3 Pro; we convert ATLAHS llama7b (5.3M operations) in 1.29 s at 8 threads.
-* **Warm page cache only.** Conversion from a cold cache measures the disk.
+* **Warm page cache only** on the PC; from disk: [cluster node](#on-a-cluster-node-16-dec-2026).
 * **Large cells reached their repetition cap** (see Setup); their CIs are wider than ±5%.
 * **Memory of very short runs is a lower bound.** The sampler reads RssAnon every 20 ms, so
   runs under ~60 ms (dlrm, cloverleaf, stencil 1e5) may miss the peak; dlrm's 0.1 MB is a sample
@@ -524,7 +560,7 @@ parsing of CSV and JSON. This is a short search, not a systematic review.
 * **Simulated times inherit LogGOPSim's timing bugs** (finding 6). Comparisons between builds
   are unaffected; absolute times of the multi-CPU AI traces are not predictions.
 * **moe8x8b end to end** has 3 repetitions per configuration, no warm-up and 8-minute runs.
-* **GPU results are on an RTX 2080 over PCIe 3.0** only; GB10 (unified memory) was not run.
+* **GPU results here are from an RTX 2080 over PCIe 3.0.** The cluster's GPUs, GB10 included, are in `bench/gpu/README.md`.
 
 ## Reproduce
 

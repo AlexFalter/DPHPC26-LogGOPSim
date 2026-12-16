@@ -1,0 +1,1519 @@
+{
+  "argv": [
+    "/home/jdurrant/DPHPC26-LogGOPSim/bench/run.py",
+    "--config",
+    "/home/jdurrant/DPHPC26-LogGOPSim/bench/configs/cluster-limits.json",
+    "--budget-hours",
+    "4"
+  ],
+  "builds": {
+    "base": {
+      "binaries": {
+        "LogGOPSim": "/tmp/lgs-bench-16131/work/build/base/LogGOPSim",
+        "bench_decode_micro": null,
+        "first_pass_bench": null,
+        "schedgen": "/tmp/lgs-bench-16131/work/build/base/schedgen",
+        "txt2bin": "/tmp/lgs-bench-16131/work/build/base/txt2bin"
+      },
+      "build_dir": "/tmp/lgs-bench-16131/work/build/base",
+      "build_type": "",
+      "built_at": "2026-12-16T12:59:12Z",
+      "c_flags": "",
+      "cmake_args": "-S /tmp/lgs-bench-16131/work/src/base/src -B /tmp/lgs-bench-16131/work/build/base -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON -DGRAPHVIZ_ROOT=/home/jdurrant/.lgs-bench-env/tools-x86_64",
+      "cmake_version": "3.28.3",
+      "commit": "76451de16546c7ea39651c183cbc532f4a3457c0",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++11",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "instrumentation": null,
+      "instrumented": false,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "upstream",
+      "llvm_dir": null,
+      "llvm_enabled": false,
+      "loggopsim_compile_command": "/usr/bin/g++ -I/home/jdurrant/.lgs-bench-env/tools-x86_64/include -I/home/jdurrant/.lgs-bench-env/tools-x86_64/include/graphviz -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -O2 -g -DNDEBUG -std=gnu++11 -o CMakeFiles/LogGOPSim.dir/LogGOPSim/LogGOPSim.cpp.o -c /tmp/lgs-bench-16131/work/src/base/src/LogGOPSim/LogGOPSim.cpp",
+      "name": "base",
+      "orc_plugin": null,
+      "ref": "76451de16546c7ea39651c183cbc532f4a3457c0",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "schedgen"
+      ],
+      "worktree": "/tmp/lgs-bench-16131/work/src/base",
+      "worktree_status": []
+    },
+    "dsc": {
+      "binaries": {
+        "LogGOPSim": "/tmp/lgs-bench-16131/work/build/dsc/LogGOPSim",
+        "bench_decode_micro": "/tmp/lgs-bench-16131/work/build/dsc/bench_decode_micro",
+        "first_pass_bench": null,
+        "schedgen": "/tmp/lgs-bench-16131/work/build/dsc/schedgen",
+        "txt2bin": "/tmp/lgs-bench-16131/work/build/dsc/txt2bin"
+      },
+      "build_dir": "/tmp/lgs-bench-16131/work/build/dsc",
+      "build_type": "",
+      "built_at": "2026-12-16T12:59:53Z",
+      "c_flags": "",
+      "cmake_args": "-S /tmp/lgs-bench-16131/work/src/dsc/src -B /tmp/lgs-bench-16131/work/build/dsc -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON -DGRAPHVIZ_ROOT=/home/jdurrant/.lgs-bench-env/tools-x86_64 -DBUILD_TESTING=OFF -DLOGGOPSIM_BUILD_BENCHMARKS=OFF -DBUILD_ATLAHS=OFF -DLOGGOPSIM_WITH_LLVM=OFF -DCMAKE_PROJECT_LogGOPSim_INCLUDE=/home/jdurrant/DPHPC26-LogGOPSim/bench/micro/inject.cmake -DLOGGOPSIM_GPU_SCAN=CUDA -DCMAKE_CUDA_COMPILER=/usr/local/bin/nvcc -DCMAKE_CUDA_ARCHITECTURES=native",
+      "cmake_version": "3.28.3",
+      "commit": "8173cac9eaf32ca8f9120006c7b499390cfc8283",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++23",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "instrumentation": {
+        "applied": true,
+        "edits": 19,
+        "files": [
+          "src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/TraceFileView.cpp",
+          "src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+          "src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+          "src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp"
+        ],
+        "header_sha256": "938337e2e85bcf0af8f40d7c79f048c0c705fb3587d7c91d5e82e7094b4aca01",
+        "script_sha256": "0fce0bc7fbaadacdf370d9ec4b98bd63640a50d507f02f37413e599e761544e7"
+      },
+      "instrumented": true,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "new",
+      "llvm_dir": null,
+      "llvm_enabled": false,
+      "loggopsim_compile_command": "/usr/bin/g++ -I/home/jdurrant/.lgs-bench-env/tools-x86_64/include -I/home/jdurrant/.lgs-bench-env/tools-x86_64/include/graphviz -I/tmp/lgs-bench-16131/work/src/dsc/src/LogGOPSim -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -O2 -g -DNDEBUG -std=gnu++23 -o CMakeFiles/LogGOPSim.dir/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp.o -c /tmp/lgs-bench-16131/work/src/dsc/src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+      "name": "dsc",
+      "orc_plugin": null,
+      "ref": "8173cac9eaf32ca8f9120006c7b499390cfc8283",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "schedgen",
+        "bench_decode_micro"
+      ],
+      "worktree": "/tmp/lgs-bench-16131/work/src/dsc",
+      "worktree_status": [
+        " M src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/TraceFileView.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp",
+        "?? .bench-phase-timing.json",
+        "?? src/LogGOPSim/trace_format/PhaseTiming.hpp"
+      ]
+    },
+    "lazy": {
+      "binaries": {
+        "LogGOPSim": "/tmp/lgs-bench-16131/work/build/lazy/LogGOPSim",
+        "bench_decode_micro": null,
+        "first_pass_bench": "/tmp/lgs-bench-16131/work/build/lazy/first_pass_bench",
+        "schedgen": null,
+        "txt2bin": "/tmp/lgs-bench-16131/work/build/lazy/txt2bin"
+      },
+      "build_dir": "/tmp/lgs-bench-16131/work/build/lazy",
+      "build_type": "",
+      "built_at": "2026-12-16T13:00:15Z",
+      "c_flags": "",
+      "cmake_args": "-S /tmp/lgs-bench-16131/work/src/lazy/src -B /tmp/lgs-bench-16131/work/build/lazy -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON -DGRAPHVIZ_ROOT=/home/jdurrant/.lgs-bench-env/tools-x86_64 -DBUILD_TESTING=OFF -DLOGGOPSIM_BUILD_BENCHMARKS=OFF -DBUILD_ATLAHS=OFF -DLOGGOPSIM_WITH_LLVM=OFF",
+      "cmake_version": "3.28.3",
+      "commit": "81436e9f1e78ca3b2b606d802159206ef20201ca",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++23",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "instrumentation": {
+        "applied": true,
+        "edits": 19,
+        "files": [
+          "src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/TraceFileView.cpp",
+          "src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+          "src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+          "src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp"
+        ],
+        "header_sha256": "938337e2e85bcf0af8f40d7c79f048c0c705fb3587d7c91d5e82e7094b4aca01",
+        "script_sha256": "0fce0bc7fbaadacdf370d9ec4b98bd63640a50d507f02f37413e599e761544e7"
+      },
+      "instrumented": true,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "new",
+      "llvm_dir": null,
+      "llvm_enabled": false,
+      "loggopsim_compile_command": "/usr/bin/g++ -I/home/jdurrant/.lgs-bench-env/tools-x86_64/include -I/home/jdurrant/.lgs-bench-env/tools-x86_64/include/graphviz -I/tmp/lgs-bench-16131/work/src/lazy/src/LogGOPSim -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -O2 -g -DNDEBUG -std=gnu++23 -o CMakeFiles/LogGOPSim.dir/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp.o -c /tmp/lgs-bench-16131/work/src/lazy/src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+      "name": "lazy",
+      "orc_plugin": null,
+      "ref": "81436e9f1e78ca3b2b606d802159206ef20201ca",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "first_pass_bench"
+      ],
+      "worktree": "/tmp/lgs-bench-16131/work/src/lazy",
+      "worktree_status": [
+        " M src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/TraceFileView.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp",
+        "?? .bench-phase-timing.json",
+        "?? src/LogGOPSim/trace_format/PhaseTiming.hpp"
+      ]
+    },
+    "main": {
+      "binaries": {
+        "LogGOPSim": "/tmp/lgs-bench-16131/work/build/main/LogGOPSim",
+        "bench_decode_micro": "/tmp/lgs-bench-16131/work/build/main/bench_decode_micro",
+        "first_pass_bench": null,
+        "schedgen": "/tmp/lgs-bench-16131/work/build/main/schedgen",
+        "txt2bin": "/tmp/lgs-bench-16131/work/build/main/txt2bin"
+      },
+      "build_dir": "/tmp/lgs-bench-16131/work/build/main",
+      "build_type": "",
+      "built_at": "2026-12-16T13:00:39Z",
+      "c_flags": "",
+      "cmake_args": "-S /tmp/lgs-bench-16131/work/src/main/src -B /tmp/lgs-bench-16131/work/build/main -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON -DGRAPHVIZ_ROOT=/home/jdurrant/.lgs-bench-env/tools-x86_64 -DBUILD_TESTING=OFF -DLOGGOPSIM_BUILD_BENCHMARKS=OFF -DBUILD_ATLAHS=OFF -DLOGGOPSIM_WITH_LLVM=OFF -DCMAKE_PROJECT_LogGOPSim_INCLUDE=/home/jdurrant/DPHPC26-LogGOPSim/bench/micro/inject.cmake",
+      "cmake_version": "3.28.3",
+      "commit": "18ee9593246d81edf01590af371da7284aa8dd47",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++23",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "instrumentation": {
+        "applied": true,
+        "edits": 19,
+        "files": [
+          "src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/TraceFileView.cpp",
+          "src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+          "src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+          "src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp"
+        ],
+        "header_sha256": "938337e2e85bcf0af8f40d7c79f048c0c705fb3587d7c91d5e82e7094b4aca01",
+        "script_sha256": "0fce0bc7fbaadacdf370d9ec4b98bd63640a50d507f02f37413e599e761544e7"
+      },
+      "instrumented": true,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "new",
+      "llvm_dir": null,
+      "llvm_enabled": false,
+      "loggopsim_compile_command": "/usr/bin/g++ -I/home/jdurrant/.lgs-bench-env/tools-x86_64/include -I/home/jdurrant/.lgs-bench-env/tools-x86_64/include/graphviz -I/tmp/lgs-bench-16131/work/src/main/src/LogGOPSim -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -O2 -g -DNDEBUG -std=gnu++23 -o CMakeFiles/LogGOPSim.dir/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp.o -c /tmp/lgs-bench-16131/work/src/main/src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+      "name": "main",
+      "orc_plugin": null,
+      "ref": "18ee9593246d81edf01590af371da7284aa8dd47",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "schedgen",
+        "bench_decode_micro"
+      ],
+      "worktree": "/tmp/lgs-bench-16131/work/src/main",
+      "worktree_status": [
+        " M src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/TraceFileView.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp",
+        "?? .bench-phase-timing.json",
+        "?? src/LogGOPSim/trace_format/PhaseTiming.hpp"
+      ]
+    },
+    "master": {
+      "binaries": {
+        "LogGOPSim": "/tmp/lgs-bench-16131/work/build/master/LogGOPSim",
+        "bench_decode_micro": "/tmp/lgs-bench-16131/work/build/master/bench_decode_micro",
+        "first_pass_bench": null,
+        "schedgen": "/tmp/lgs-bench-16131/work/build/master/schedgen",
+        "txt2bin": "/tmp/lgs-bench-16131/work/build/master/txt2bin"
+      },
+      "build_dir": "/tmp/lgs-bench-16131/work/build/master",
+      "build_type": "",
+      "built_at": "2026-12-16T13:01:01Z",
+      "c_flags": "",
+      "cmake_args": "-S /tmp/lgs-bench-16131/work/src/master/src -B /tmp/lgs-bench-16131/work/build/master -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON -DGRAPHVIZ_ROOT=/home/jdurrant/.lgs-bench-env/tools-x86_64 -DBUILD_TESTING=OFF -DLOGGOPSIM_BUILD_BENCHMARKS=OFF -DBUILD_ATLAHS=OFF -DLOGGOPSIM_WITH_LLVM=OFF -DCMAKE_PROJECT_LogGOPSim_INCLUDE=/home/jdurrant/DPHPC26-LogGOPSim/bench/micro/inject.cmake",
+      "cmake_version": "3.28.3",
+      "commit": "d7b342d7517ccadf5e2eb350faeda191d10a9927",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++23",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "instrumentation": {
+        "applied": true,
+        "edits": 19,
+        "files": [
+          "src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/TraceFileView.cpp",
+          "src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+          "src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+          "src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp"
+        ],
+        "header_sha256": "938337e2e85bcf0af8f40d7c79f048c0c705fb3587d7c91d5e82e7094b4aca01",
+        "script_sha256": "0fce0bc7fbaadacdf370d9ec4b98bd63640a50d507f02f37413e599e761544e7"
+      },
+      "instrumented": true,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "new",
+      "llvm_dir": null,
+      "llvm_enabled": false,
+      "loggopsim_compile_command": "/usr/bin/g++ -I/home/jdurrant/.lgs-bench-env/tools-x86_64/include -I/home/jdurrant/.lgs-bench-env/tools-x86_64/include/graphviz -I/tmp/lgs-bench-16131/work/src/master/src/LogGOPSim -isystem /usr/lib/x86_64-linux-gnu/openmpi/include -isystem /usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -O2 -g -DNDEBUG -std=gnu++23 -o CMakeFiles/LogGOPSim.dir/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp.o -c /tmp/lgs-bench-16131/work/src/master/src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+      "name": "master",
+      "orc_plugin": null,
+      "ref": "d7b342d7517ccadf5e2eb350faeda191d10a9927",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "schedgen",
+        "bench_decode_micro"
+      ],
+      "worktree": "/tmp/lgs-bench-16131/work/src/master",
+      "worktree_status": [
+        " M src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/TraceFileView.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp",
+        "?? .bench-phase-timing.json",
+        "?? src/LogGOPSim/trace_format/PhaseTiming.hpp"
+      ]
+    }
+  },
+  "config": {
+    "_doc": "ETH student cluster: what the local study could not measure, because WSL neither enforces memory limits nor reads from a bare disk. (1) Which converter and which simulator still finish when the memory is limited, (2) conversion and simulation from a cold page cache. Two threads for every conversion, so that nodes with 2, 3, 4 and 20 CPUs compare; the thread experiment uses what the node has. Memory needed at 5e7 operations, from the local study: upstream's simulator 39 B per operation = 2.0 GB, main 10 B = 0.5 GB, the scan branch 8 B = 0.4 GB; converting: main ~0.5-1.5 GB (grows with the threads), the branch's scan in memory ~100 B = 5 GB, its scan to disk 0.4 GB. The branch's default limit is a quarter of the node's RAM: it knows nothing about a job's limit, so dsc-auto-t2 is expected to be killed where dsc-auto-t2-m256M finishes. Limited runs start with the trace evicted, because pages another process has cached are not charged to the limited one. ~2-3 h on an x86 node.",
+    "builds": {
+      "base": {
+        "description": "Unmodified upstream spcl/LogGOPSim: the last upstream commit before this project (merge of PR #18)",
+        "instrument": false,
+        "kind": "upstream",
+        "ref": "76451de16546c7ea39651c183cbc532f4a3457c0",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "schedgen"
+        ]
+      },
+      "dsc": {
+        "branch": "feature/disk-scan-conversion",
+        "description": "feature/disk-scan-conversion (15 commits on main): dictionary/renumber encodings, txt2bin --read parse-once/parse-each-pass/scan-cpu/scan-gpu, scan to disk under --memory-limit, --config TOML",
+        "gpu_scan": true,
+        "instrument": true,
+        "kind": "new",
+        "ref": "8173cac9eaf32ca8f9120006c7b499390cfc8283",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "schedgen",
+          "bench_decode_micro"
+        ]
+      },
+      "lazy": {
+        "branch": "feature/lazy-decoding",
+        "description": "--lazy-decoding (ready nodes as indices, dependency counters in memory, trace never written); includes omp-first-pass",
+        "instrument": true,
+        "kind": "new",
+        "ref": "81436e9f1e78ca3b2b606d802159206ef20201ca",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "first_pass_bench"
+        ]
+      },
+      "main": {
+        "branch": "master",
+        "description": "origin/master (18ee959): master + parallel OpenMP txt2bin (PR #3); the 'before' of the disk-scan-conversion comparison",
+        "instrument": true,
+        "kind": "new",
+        "ref": "18ee9593246d81edf01590af371da7284aa8dd47",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "schedgen",
+          "bench_decode_micro"
+        ]
+      },
+      "master": {
+        "branch": "master before the parallel conversion (PR #3)",
+        "description": "Self-describing format v2, unified TraceReader, plan runners plan/jit/orc/templated_node/templated_schema",
+        "instrument": true,
+        "kind": "new",
+        "ref": "d7b342d7517ccadf5e2eb350faeda191d10a9927",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "schedgen",
+          "bench_decode_micro"
+        ]
+      },
+      "master-plain": {
+        "description": "master without phase-timing hooks: checks that the instrumentation changes nothing",
+        "instrument": false,
+        "kind": "new",
+        "ref": "d7b342d7517ccadf5e2eb350faeda191d10a9927",
+        "targets": [
+          "LogGOPSim"
+        ]
+      },
+      "omp": {
+        "branch": "feature/omp-first-pass (PR #3)",
+        "description": "Parallel (OpenMP) txt2bin first pass, legacy writer with pwrite",
+        "instrument": true,
+        "kind": "new",
+        "ref": "34cd5fc6492a80172b0d6e4b009973a6dded217c",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "first_pass_bench"
+        ]
+      }
+    },
+    "check": {
+      "byte_identity_max_records": 1000000,
+      "viz_max_records": 1000000
+    },
+    "configs": {
+      "BASE": {
+        "build": "base",
+        "file": "legacy"
+      },
+      "BASE-savemem": {
+        "args": [
+          "--save-mem"
+        ],
+        "build": "base",
+        "copy_trace": true,
+        "file": "legacy"
+      },
+      "DSC-interp": {
+        "build": "dsc",
+        "decoder": "plan",
+        "file": "dsc",
+        "phase_timing": true
+      },
+      "DSC-legacyfile": {
+        "build": "dsc",
+        "file": "legacy",
+        "phase_timing": true
+      },
+      "DSC-mainfile-interp": {
+        "build": "dsc",
+        "decoder": "plan",
+        "file": "sd",
+        "optional": true,
+        "phase_timing": true
+      },
+      "DSC-offset-interp": {
+        "build": "dsc",
+        "decoder": "plan",
+        "file": "dsc-offset",
+        "phase_timing": true
+      },
+      "DSC-offset-spec-warm": {
+        "build": "dsc",
+        "decoder": "jit",
+        "file": "dsc-offset",
+        "jit_cache": "warm",
+        "phase_timing": true
+      },
+      "DSC-spec-warm": {
+        "build": "dsc",
+        "decoder": "jit",
+        "file": "dsc",
+        "jit_cache": "warm",
+        "phase_timing": true
+      },
+      "LAZY-eager-interp": {
+        "build": "lazy",
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "LAZY-interp": {
+        "args": [
+          "--lazy-decoding"
+        ],
+        "build": "lazy",
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "LAZY-legacyfile": {
+        "args": [
+          "--lazy-decoding"
+        ],
+        "build": "lazy",
+        "file": "legacy",
+        "phase_timing": true
+      },
+      "LAZY-spec-warm": {
+        "args": [
+          "--lazy-decoding"
+        ],
+        "build": "lazy",
+        "decoder": "jit",
+        "file": "sd",
+        "jit_cache": "warm",
+        "phase_timing": true
+      },
+      "MAIN-interp": {
+        "build": "main",
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "MAIN-legacyfile": {
+        "build": "main",
+        "file": "legacy",
+        "phase_timing": true
+      },
+      "MAIN-spec-warm": {
+        "build": "main",
+        "decoder": "jit",
+        "file": "sd",
+        "jit_cache": "warm",
+        "phase_timing": true
+      },
+      "NEW-interp": {
+        "build": "master",
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "NEW-interp-notiming": {
+        "build": "master",
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": false
+      },
+      "NEW-legacyfile": {
+        "build": "master",
+        "file": "legacy",
+        "phase_timing": true
+      },
+      "NEW-orc": {
+        "build": "master",
+        "decoder": "orc",
+        "env": {
+          "LOGGOPSIM_ORC_REUSE": "0"
+        },
+        "file": "sd",
+        "optional": true,
+        "phase_timing": true
+      },
+      "NEW-savemem-interp": {
+        "args": [
+          "--save-mem"
+        ],
+        "build": "master",
+        "copy_trace": true,
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "NEW-spec-cold": {
+        "build": "master",
+        "decoder": "jit",
+        "file": "sd",
+        "jit_cache": "cold",
+        "phase_timing": true
+      },
+      "NEW-spec-warm": {
+        "build": "master",
+        "decoder": "jit",
+        "file": "sd",
+        "jit_cache": "warm",
+        "phase_timing": true
+      },
+      "NEW-tnode": {
+        "build": "master",
+        "decoder": "templated_node",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "NEW-tschema": {
+        "build": "master",
+        "decoder": "templated_schema",
+        "file": "sd",
+        "optional": true,
+        "phase_timing": true
+      },
+      "PLAIN-interp": {
+        "build": "master-plain",
+        "decoder": "plan",
+        "file": "sd"
+      }
+    },
+    "convert_tools": {
+      "_doc": "txt2bin variants for the conversion experiment: build, output format, --threads (omp/lazy only; 0 = OMP_NUM_THREADS or all cores).",
+      "_doc_cluster": "Two threads: bench/configs/cluster-limits.json, so that nodes with 2 to 20 CPUs compare.",
+      "_doc_dsc": "main = origin/master (OpenMP txt2bin); dsc = feature/disk-scan-conversion: config_style=config passes --config ([[custom]]); read/encoding/memory_limit map to --read/--encoding/--memory-limit; env TXT2BIN_FORCE_DISK_SCAN=1 forces the scan to disk (the branch's own measurement switch).",
+      "_doc_dsc_gb10": "Thread counts of the GB10 node (bench/configs/dsc-gb10.json): 4 (a 2080 Ti node's cores), 10 (the Cortex-X925 cores), 20 (all cores).",
+      "base-legacy": {
+        "build": "base",
+        "format": "legacy"
+      },
+      "dsc-auto-t1": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "report_schema": true,
+        "threads": 1
+      },
+      "dsc-auto-t10": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "report_schema": true,
+        "threads": 10
+      },
+      "dsc-auto-t2": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "report_schema": true,
+        "threads": 2
+      },
+      "dsc-auto-t2-m256M": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "memory_limit": "256M",
+        "report_schema": true,
+        "threads": 2
+      },
+      "dsc-auto-t20": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "report_schema": true,
+        "threads": 20
+      },
+      "dsc-auto-t4": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "report_schema": true,
+        "threads": 4
+      },
+      "dsc-auto-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "report_schema": true,
+        "threads": 8
+      },
+      "dsc-auto-t8-m1G": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "memory_limit": "1G",
+        "report_schema": true,
+        "threads": 8
+      },
+      "dsc-auto-t8-m256M": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "memory_limit": "256M",
+        "report_schema": true,
+        "threads": 8
+      },
+      "dsc-legacy-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "legacy",
+        "report_schema": true,
+        "threads": 8
+      },
+      "dsc-offset-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "encoding": "offset",
+        "format": "self-describing",
+        "report_schema": true,
+        "threads": 8
+      },
+      "dsc-parse-each-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "parse-each-pass",
+        "report_schema": true,
+        "threads": 8
+      },
+      "dsc-parse-once-t1": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "parse-once",
+        "report_schema": true,
+        "threads": 1
+      },
+      "dsc-parse-once-t20": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "parse-once",
+        "report_schema": true,
+        "threads": 20
+      },
+      "dsc-parse-once-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "parse-once",
+        "report_schema": true,
+        "threads": 8
+      },
+      "dsc-parse-once-t8-m256M": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "memory_limit": "256M",
+        "read": "parse-once",
+        "report_schema": true,
+        "threads": 8
+      },
+      "dsc-scan-disk-t2": {
+        "build": "dsc",
+        "config_style": "config",
+        "env": {
+          "TXT2BIN_FORCE_DISK_SCAN": "1"
+        },
+        "format": "self-describing",
+        "read": "scan-cpu",
+        "report_schema": true,
+        "threads": 2
+      },
+      "dsc-scan-disk-t20": {
+        "build": "dsc",
+        "config_style": "config",
+        "env": {
+          "TXT2BIN_FORCE_DISK_SCAN": "1"
+        },
+        "format": "self-describing",
+        "read": "scan-cpu",
+        "report_schema": true,
+        "threads": 20
+      },
+      "dsc-scan-disk-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "env": {
+          "TXT2BIN_FORCE_DISK_SCAN": "1"
+        },
+        "format": "self-describing",
+        "read": "scan-cpu",
+        "report_schema": true,
+        "threads": 8
+      },
+      "dsc-scan-gpu-t1": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "scan-gpu",
+        "report_schema": true,
+        "threads": 1
+      },
+      "dsc-scan-gpu-t10": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "scan-gpu",
+        "report_schema": true,
+        "threads": 10
+      },
+      "dsc-scan-gpu-t20": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "scan-gpu",
+        "report_schema": true,
+        "threads": 20
+      },
+      "dsc-scan-gpu-t4": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "scan-gpu",
+        "report_schema": true,
+        "threads": 4
+      },
+      "dsc-scan-gpu-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "scan-gpu",
+        "report_schema": true,
+        "threads": 8
+      },
+      "main-legacy-t8": {
+        "build": "main",
+        "format": "legacy",
+        "threads": 8
+      },
+      "main-sd-t1": {
+        "build": "main",
+        "format": "self-describing",
+        "threads": 1
+      },
+      "main-sd-t10": {
+        "build": "main",
+        "format": "self-describing",
+        "threads": 10
+      },
+      "main-sd-t2": {
+        "build": "main",
+        "format": "self-describing",
+        "threads": 2
+      },
+      "main-sd-t20": {
+        "build": "main",
+        "format": "self-describing",
+        "threads": 20
+      },
+      "main-sd-t4": {
+        "build": "main",
+        "format": "self-describing",
+        "threads": 4
+      },
+      "main-sd-t8": {
+        "build": "main",
+        "format": "self-describing",
+        "threads": 8
+      },
+      "master-legacy": {
+        "build": "master",
+        "format": "legacy"
+      },
+      "master-sd": {
+        "build": "master",
+        "format": "self-describing"
+      },
+      "omp-legacy-t1": {
+        "build": "omp",
+        "format": "legacy",
+        "threads": 1
+      },
+      "omp-legacy-t16": {
+        "build": "omp",
+        "format": "legacy",
+        "threads": 16
+      },
+      "omp-legacy-t2": {
+        "build": "omp",
+        "format": "legacy",
+        "threads": 2
+      },
+      "omp-legacy-t4": {
+        "build": "omp",
+        "format": "legacy",
+        "threads": 4
+      },
+      "omp-legacy-t8": {
+        "build": "omp",
+        "format": "legacy",
+        "threads": 8
+      },
+      "omp-sd-t1": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 1
+      },
+      "omp-sd-t16": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 16
+      },
+      "omp-sd-t2": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 2
+      },
+      "omp-sd-t20": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 20
+      },
+      "omp-sd-t4": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 4
+      },
+      "omp-sd-t8": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 8
+      }
+    },
+    "environment": {
+      "cache_method": "auto",
+      "env_padding": true,
+      "membind": true,
+      "noisy_loadavg_per_cpu": 0.5,
+      "pin": true,
+      "timeout_s": 3600
+    },
+    "experiments": [
+      {
+        "_doc": "Who still converts with 1, 2 and 4 GiB? main against the branch with its default limit and with --memory-limit 256M.",
+        "cache": [
+          "cold"
+        ],
+        "kind": "convert",
+        "limits_gb": [
+          1,
+          2,
+          4
+        ],
+        "name": "convert_memory_limit",
+        "reps": 3,
+        "tools": [
+          "main-sd-t2",
+          "dsc-auto-t2",
+          "dsc-auto-t2-m256M"
+        ],
+        "traces": [
+          {
+            "records": 50000000.0
+          },
+          {
+            "ranks": 4,
+            "records": 5324230,
+            "workload": "atlahs:llama7b_16_rt"
+          }
+        ],
+        "warmup": 0
+      },
+      {
+        "_doc": "Who still simulates, and how much slower, with less memory than the trace needs? Upstream writes into the mapped trace, so its pages cannot be dropped.",
+        "cache": [
+          "cold"
+        ],
+        "configs": [
+          "BASE",
+          "MAIN-interp",
+          "DSC-interp",
+          "LAZY-interp"
+        ],
+        "kind": "memcap",
+        "limits_gb": [
+          0.5,
+          1,
+          2,
+          4
+        ],
+        "name": "simulate_memory_limit",
+        "reps": 3,
+        "traces": {
+          "records": 50000000.0
+        },
+        "warmup": 0
+      },
+      {
+        "_doc": "Conversion from a cold page cache: how much of the branch's advantage is left when the disk has to deliver the text?",
+        "cache": [
+          "warm",
+          "cold"
+        ],
+        "kind": "convert",
+        "name": "cold_convert",
+        "tools": [
+          "base-legacy",
+          "main-sd-t2",
+          "dsc-auto-t2",
+          "dsc-scan-disk-t2"
+        ],
+        "traces": [
+          {
+            "records": 10000000.0
+          },
+          {
+            "ranks": 4,
+            "records": 5324230,
+            "workload": "atlahs:llama7b_16_rt"
+          }
+        ]
+      },
+      {
+        "_doc": "Simulation from a cold page cache: the smaller files should help here.",
+        "cache": [
+          "warm",
+          "cold"
+        ],
+        "configs": [
+          "BASE",
+          "MAIN-interp",
+          "MAIN-spec-warm",
+          "DSC-interp",
+          "LAZY-interp"
+        ],
+        "kind": "e2e",
+        "name": "cold_simulate",
+        "traces": [
+          {
+            "records": 10000000.0
+          },
+          {
+            "ranks": 4,
+            "records": 5324230,
+            "workload": "atlahs:llama7b_16_rt"
+          }
+        ]
+      },
+      {
+        "_doc": "Thread scaling on the node's own CPUs; more threads than CPUs are skipped.",
+        "kind": "convert",
+        "name": "convert_threads",
+        "tools": [
+          "main-sd-t1",
+          "main-sd-t2",
+          "main-sd-t4",
+          "main-sd-t8",
+          "main-sd-t20",
+          "dsc-auto-t1",
+          "dsc-auto-t2",
+          "dsc-auto-t4",
+          "dsc-auto-t8",
+          "dsc-auto-t20"
+        ],
+        "traces": [
+          {
+            "records": 10000000.0
+          }
+        ]
+      }
+    ],
+    "name": "cluster-limits",
+    "params": {
+      "G": 6,
+      "L": 2500,
+      "O": 0,
+      "S": 65535,
+      "g": 1000,
+      "o": 1500
+    },
+    "repetitions": {
+      "caps": [
+        {
+          "max": 10,
+          "min": 5,
+          "min_records": 5000000.0
+        },
+        {
+          "max": 5,
+          "min": 3,
+          "min_records": 30000000.0
+        }
+      ],
+      "ci_rel": 0.05,
+      "confidence": 0.95,
+      "max": 20,
+      "min": 5,
+      "warmup": 1
+    },
+    "trace_defaults": {
+      "ranks": 64,
+      "records": 1000000.0,
+      "schema": "inferred",
+      "workload": "stencil3d"
+    }
+  },
+  "flags_check": {
+    "compilers": {
+      "base": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+      "dsc": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+      "lazy": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+      "main": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+      "master": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+    },
+    "flags": {
+      "base": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "dsc": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "lazy": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "main": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "master": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ]
+    },
+    "identical_compiler": true,
+    "identical_flags": true,
+    "note": "Only -std may differ: upstream's CMakeLists sets CMAKE_CXX_STANDARD 11, NEW requires 23.",
+    "std": {
+      "base": "-std=gnu++11",
+      "dsc": "-std=gnu++23",
+      "lazy": "-std=gnu++23",
+      "main": "-std=gnu++23",
+      "master": "-std=gnu++23"
+    }
+  },
+  "machine": {
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cgroup": "0::/system.slice/slurmstepd.scope/s1NDM9ZEY07K00/step_batch/user/task_0",
+    "cgroup_memory_max": "max",
+    "cpu_capacity": {
+      "0": "1024",
+      "1": "1024",
+      "2": "1024",
+      "3": "1024"
+    },
+    "cpufreq": {
+      "0": {
+        "cpuinfo_max_freq": "3900000",
+        "scaling_cur_freq": "2499160",
+        "scaling_driver": "intel_cpufreq",
+        "scaling_governor": "schedutil",
+        "scaling_max_freq": "3900000",
+        "scaling_min_freq": "1000000"
+      },
+      "1": {
+        "cpuinfo_max_freq": "3900000",
+        "scaling_cur_freq": "3360200",
+        "scaling_driver": "intel_cpufreq",
+        "scaling_governor": "schedutil",
+        "scaling_max_freq": "3900000",
+        "scaling_min_freq": "1000000"
+      },
+      "2": {
+        "cpuinfo_max_freq": "3900000",
+        "scaling_cur_freq": "1000000",
+        "scaling_driver": "intel_cpufreq",
+        "scaling_governor": "schedutil",
+        "scaling_max_freq": "3900000",
+        "scaling_min_freq": "1000000"
+      },
+      "3": {
+        "cpuinfo_max_freq": "3900000",
+        "scaling_cur_freq": "3119295",
+        "scaling_driver": "intel_cpufreq",
+        "scaling_governor": "schedutil",
+        "scaling_max_freq": "3900000",
+        "scaling_min_freq": "1000000"
+      }
+    },
+    "cpufreq_boost": null,
+    "date_utc": "2026-12-16T13:02:40Z",
+    "hostname": "studgpu-node13.inf.ethz.ch",
+    "intel_no_turbo": "0",
+    "is_root": false,
+    "is_wsl": false,
+    "kernel": "7.0.0-44-generic",
+    "loadavg": [
+      2.3486328125,
+      1.50537109375,
+      0.8046875
+    ],
+    "lscpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  36\nOn-line CPU(s) list:                     0-35\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) Gold 6240 CPU @ 2.60GHz\nCPU family:                              6\nModel:                                   85\nThread(s) per core:                      1\nCore(s) per socket:                      18\nSocket(s):                               2\nStepping:                                7\nCPU(s) scaling MHz:                      34%\nCPU max MHz:                             3900.0000\nCPU min MHz:                             1000.0000\nBogoMIPS:                                5200.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cdp_l3 intel_ppin ssbd mba ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts pku ospke avx512_vnni md_clear flush_l1d arch_capabilities\nL1d cache:                               1.1 MiB (36 instances)\nL1i cache:                               1.1 MiB (36 instances)\nL2 cache:                                36 MiB (36 instances)\nL3 cache:                                49.5 MiB (2 instances)\nNUMA node(s):                            2\nNUMA node0 CPU(s):                       0-17\nNUMA node1 CPU(s):                       18-35\nVulnerability Gather data sampling:      Vulnerable\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\nVulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT disabled\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Mitigation; Enhanced IBRS\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Mitigation; TSX disabled\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace",
+    "mem_total_kb": 394831260,
+    "nproc_online": 36,
+    "numa_nodes": [
+      "node0",
+      "node1"
+    ],
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "perf_event_paranoid": "4",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "slurm": {
+      "SLURM_CLUSTER_NAME": "cluster",
+      "SLURM_CONF": "/etc/slurm/slurm.conf",
+      "SLURM_CPUS_ON_NODE": "4",
+      "SLURM_EXPORT_ENV": "ALL,CONFIG=cluster-limits,BUDGET_HOURS=4,REPO=/home/jdurrant/DPHPC26-LogGOPSim",
+      "SLURM_GET_USER_ENV": "1",
+      "SLURM_GPUS": "2080ti:1",
+      "SLURM_GPUS_ON_NODE": "1",
+      "SLURM_GTIDS": "0",
+      "SLURM_JOBID": "16131",
+      "SLURM_JOB_ACCOUNT": "dphpc",
+      "SLURM_JOB_CPUS_PER_NODE": "4",
+      "SLURM_JOB_END_TIME": "1797447522",
+      "SLURM_JOB_EXCLUSIVE": "NO",
+      "SLURM_JOB_GID": "467458",
+      "SLURM_JOB_GPUS": "0",
+      "SLURM_JOB_ID": "16131",
+      "SLURM_JOB_NAME": "lgs-bench",
+      "SLURM_JOB_NODELIST": "studgpu-node13",
+      "SLURM_JOB_NUM_NODES": "1",
+      "SLURM_JOB_OVERSUBSCRIBE": "YES",
+      "SLURM_JOB_PARTITION": "jobs",
+      "SLURM_JOB_QOS": "jdurrant-dphpc",
+      "SLURM_JOB_SLUID": "s1NDM9ZEY07K00",
+      "SLURM_JOB_START_TIME": "1797425922",
+      "SLURM_JOB_UID": "565159",
+      "SLURM_JOB_USER": "jdurrant",
+      "SLURM_LOCALID": "0",
+      "SLURM_MEM_PER_NODE": "36864",
+      "SLURM_NNODES": "1",
+      "SLURM_NODEID": "0",
+      "SLURM_NODELIST": "studgpu-node13",
+      "SLURM_OOM_KILL_STEP": "0",
+      "SLURM_PRIO_PROCESS": "0",
+      "SLURM_PROCID": "0",
+      "SLURM_STEPID": "-5",
+      "SLURM_STEP_ID": "-5",
+      "SLURM_SUBMIT_DIR": "/home/jdurrant/DPHPC26-LogGOPSim",
+      "SLURM_SUBMIT_HOST": "student-cluster2.inf.ethz.ch",
+      "SLURM_TASKS_PER_NODE": "1",
+      "SLURM_TASK_PID": "8724",
+      "SLURM_TOPOLOGY_ADDR": "studgpu-node13",
+      "SLURM_TOPOLOGY_ADDR_PATTERN": "node"
+    },
+    "swap_total_kb": 1925116,
+    "thp_enabled": "always [madvise] never"
+  },
+  "params": {
+    "G": 6,
+    "L": 2500,
+    "O": 0,
+    "S": 65535,
+    "g": 1000,
+    "o": 1500
+  },
+  "pinning": {
+    "enabled": true,
+    "fixed_cpus": null,
+    "membind": true
+  },
+  "repo": {
+    "head": "1f6cb2aaaeb1821017e4cb800f44f56872b851b9",
+    "status": [
+      " D bench/results/gpu-compare/1080ti-15791/convert.err",
+      " D bench/results/gpu-compare/1080ti-15791/convert.jsonl",
+      " D bench/results/gpu-compare/1080ti-15791/convert.md",
+      " D bench/results/gpu-compare/1080ti-15791/cpu-check.jsonl",
+      " D bench/results/gpu-compare/1080ti-15791/decode.err",
+      " D bench/results/gpu-compare/1080ti-15791/decode.jsonl",
+      " D bench/results/gpu-compare/1080ti-15791/encode.jsonl",
+      " D bench/results/gpu-compare/1080ti-15791/gpu.json",
+      " D bench/results/gpu-compare/1080ti-15791/identity.txt",
+      " D bench/results/gpu-compare/1080ti-15791/machine.txt",
+      " D bench/results/gpu-compare/1080ti-15791/profile.err",
+      " D bench/results/gpu-compare/1080ti-15791/profile.jsonl",
+      " D bench/results/gpu-compare/1080ti-15791/profile.md",
+      " D bench/results/gpu-compare/1080ti-15791/traces-sha256.txt",
+      " D bench/results/gpu-compare/2080-local/convert.err",
+      " D bench/results/gpu-compare/2080-local/convert.jsonl",
+      " D bench/results/gpu-compare/2080-local/convert.md",
+      " D bench/results/gpu-compare/2080-local/cpu-check.jsonl",
+      " D bench/results/gpu-compare/2080-local/decode.err",
+      " D bench/results/gpu-compare/2080-local/decode.jsonl",
+      " D bench/results/gpu-compare/2080-local/encode.jsonl",
+      " D bench/results/gpu-compare/2080-local/gpu.json",
+      " D bench/results/gpu-compare/2080-local/identity.txt",
+      " D bench/results/gpu-compare/2080-local/machine.txt",
+      " D bench/results/gpu-compare/2080-local/profile.err",
+      " D bench/results/gpu-compare/2080-local/profile.jsonl",
+      " D bench/results/gpu-compare/2080-local/profile.md",
+      " D bench/results/gpu-compare/2080-local/traces-sha256.txt",
+      " D bench/results/gpu-compare/2080ti-15790/convert.err",
+      " D bench/results/gpu-compare/2080ti-15790/convert.jsonl",
+      " D bench/results/gpu-compare/2080ti-15790/convert.md",
+      " D bench/results/gpu-compare/2080ti-15790/cpu-check.jsonl",
+      " D bench/results/gpu-compare/2080ti-15790/decode.err",
+      " D bench/results/gpu-compare/2080ti-15790/decode.jsonl",
+      " D bench/results/gpu-compare/2080ti-15790/encode.jsonl",
+      " D bench/results/gpu-compare/2080ti-15790/gpu.json",
+      " D bench/results/gpu-compare/2080ti-15790/identity.txt",
+      " D bench/results/gpu-compare/2080ti-15790/machine.txt",
+      " D bench/results/gpu-compare/2080ti-15790/profile.err",
+      " D bench/results/gpu-compare/2080ti-15790/profile.jsonl",
+      " D bench/results/gpu-compare/2080ti-15790/profile.md",
+      " D bench/results/gpu-compare/2080ti-15790/traces-sha256.txt",
+      " D bench/results/gpu-compare/5060ti-15789/convert.err",
+      " D bench/results/gpu-compare/5060ti-15789/convert.jsonl",
+      " D bench/results/gpu-compare/5060ti-15789/convert.md",
+      " D bench/results/gpu-compare/5060ti-15789/cpu-check.jsonl",
+      " D bench/results/gpu-compare/5060ti-15789/decode.err",
+      " D bench/results/gpu-compare/5060ti-15789/decode.jsonl",
+      " D bench/results/gpu-compare/5060ti-15789/encode.jsonl",
+      " D bench/results/gpu-compare/5060ti-15789/gpu.json",
+      " D bench/results/gpu-compare/5060ti-15789/identity.txt",
+      " D bench/results/gpu-compare/5060ti-15789/machine.txt",
+      " D bench/results/gpu-compare/5060ti-15789/profile.err",
+      " D bench/results/gpu-compare/5060ti-15789/profile.jsonl",
+      " D bench/results/gpu-compare/5060ti-15789/profile.md",
+      " D bench/results/gpu-compare/5060ti-15789/toolchain.log",
+      " D bench/results/gpu-compare/5060ti-15789/traces-sha256.txt",
+      " D bench/results/gpu-compare/gb10-15822/convert.err",
+      " D bench/results/gpu-compare/gb10-15822/convert.jsonl",
+      " D bench/results/gpu-compare/gb10-15822/convert.md",
+      " D bench/results/gpu-compare/gb10-15822/cpu-check.jsonl",
+      " D bench/results/gpu-compare/gb10-15822/decode.err",
+      " D bench/results/gpu-compare/gb10-15822/decode.jsonl",
+      " D bench/results/gpu-compare/gb10-15822/encode.jsonl",
+      " D bench/results/gpu-compare/gb10-15822/gpu.json",
+      " D bench/results/gpu-compare/gb10-15822/identity.txt",
+      " D bench/results/gpu-compare/gb10-15822/machine.txt",
+      " D bench/results/gpu-compare/gb10-15822/profile.err",
+      " D bench/results/gpu-compare/gb10-15822/profile.jsonl",
+      " D bench/results/gpu-compare/gb10-15822/profile.md",
+      " D bench/results/gpu-compare/gb10-15822/toolchain.log",
+      " D bench/results/gpu-compare/gb10-15822/traces-sha256.txt",
+      "?? bench/results/raw/20261216-135334-studgpu-node13-quick/",
+      "?? bench/results/slurm/",
+      "?? bench/results/tables/20261216-135334-studgpu-node13-quick/"
+    ]
+  },
+  "scratch": "/tmp/lgs-bench-16131/scratch/20261216-140240-studgpu-node13-cluster-limits",
+  "scratch_fs": "ext2/ext3",
+  "traces": {
+    "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+      "created": "2026-12-16T13:01:01Z",
+      "dsc_header_bytes": 11738,
+      "dsc_header_sha256": "baf507d7ac69766bf5f270af618a2b007919382bc5274921d08036d8af7f4f7f",
+      "dsc_record_bits": 104,
+      "experiments": [
+        "convert_memory_limit",
+        "cold_convert",
+        "cold_simulate"
+      ],
+      "files": {
+        "dsc": {
+          "bytes": 91688842,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.dsc.bin",
+          "sha256": "2ac1ae74becbe6c20ebfdf9eb1f3c6278d8545a44a4dbc108b151832839d6154"
+        },
+        "dsc-offset": {
+          "bytes": 107650200,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.dsc-offset.bin",
+          "sha256": "97fc7b4fd84a68c82d9b42822b926e4d6a7a52315521e513e9cd1de5f0beb081"
+        },
+        "goal": {
+          "bytes": 378761916,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.goal"
+        },
+        "legacy": {
+          "bytes": 241872936,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.legacy.bin",
+          "sha256": "e2ff6c7d6c88fcb14fe33ed9d1dc8430b129cb426f639b38857177a3eabaa0f1"
+        },
+        "sd": {
+          "bytes": 107650189,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.sd.bin",
+          "sha256": "e629f4524c1eacf55b51c59c5ffa4c11996909152f84b3156ad667dec5325cf1"
+        }
+      },
+      "generation": {
+        "edges": 8556960,
+        "generator": "import",
+        "ranks_found": 4,
+        "records": 5324230,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/llama7b_16_rt.goal",
+        "source_bytes": 378761916
+      },
+      "generator_version": 3,
+      "header_bytes": 395,
+      "header_sha256": "4986cdacdcf477409d6ca7cca2e9f030054458eabd89e78c2454ff487d157f77",
+      "record_bits": 128,
+      "spec": {
+        "ranks": 4,
+        "records": 5324230,
+        "schema": "inferred",
+        "workload": "atlahs:llama7b_16_rt"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 10.004623942999956,
+        "txt2bin_base_legacy_s": 7.865784561,
+        "txt2bin_dsc-offset_s": 2.280684313,
+        "txt2bin_dsc_s": 2.183654736,
+        "txt2bin_master_sd_s": 16.195418223
+      }
+    },
+    "stencil3d-p64-n1e7-inferred": {
+      "created": "2026-12-16T13:01:42Z",
+      "dsc_header_bytes": 742543,
+      "dsc_header_sha256": "fb55e971d96464b4cfca455439e91303ca01fd18bedf827e692ed2abcbbf07ec",
+      "dsc_record_bits": 56,
+      "experiments": [
+        "cold_convert",
+        "cold_simulate",
+        "convert_threads"
+      ],
+      "files": {
+        "dsc": {
+          "bytes": 112278607,
+          "name": "stencil3d-p64-n1e7-inferred.dsc.bin",
+          "sha256": "dc8a9e5f68984290c5e0aa5acd6c60bcaaea95245a4420894fa348dcd0622ab6"
+        },
+        "dsc-offset": {
+          "bytes": 141535894,
+          "name": "stencil3d-p64-n1e7-inferred.dsc-offset.bin",
+          "sha256": "e376d04065e8dded32d5e67f8cfd014239ce6fe03b1876fb866ae6b6e331f3f3"
+        },
+        "goal": {
+          "bytes": 763620252,
+          "name": "stencil3d-p64-n1e7-inferred.goal"
+        },
+        "legacy": {
+          "bytes": 463835982,
+          "name": "stencil3d-p64-n1e7-inferred.legacy.bin",
+          "sha256": "9b80ae83006fac17425f93779801ab53f3a2b86989e6a1cb3ec35dee5e965921"
+        },
+        "sd": {
+          "bytes": 141535883,
+          "name": "stencil3d-p64-n1e7-inferred.sd.bin",
+          "sha256": "82ec15c97214b8901385121f2802329a52074169c7008bee684ddb368d94186a"
+        }
+      },
+      "generation": {
+        "edges": 18460416,
+        "generator": "goalgen",
+        "iterations": 12019,
+        "params": {
+          "compute": 50000,
+          "halo_x": 32768,
+          "halo_y": 32768,
+          "halo_z": 131072
+        },
+        "ranks": 64,
+        "records": 9999808,
+        "schema": "inferred",
+        "seed": 20261112,
+        "workload": "stencil3d"
+      },
+      "generator_version": 3,
+      "header_bytes": 395,
+      "header_sha256": "938bffcde964adba5825ee0b540d407e788276895d4b8223b991e3b2da640b72",
+      "record_bits": 80,
+      "spec": {
+        "ranks": 64,
+        "records": 10000000,
+        "schema": "inferred",
+        "workload": "stencil3d"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 5.296903580999924,
+        "txt2bin_base_legacy_s": 13.547419841,
+        "txt2bin_dsc-offset_s": 3.726609298,
+        "txt2bin_dsc_s": 5.276285437,
+        "txt2bin_master_sd_s": 27.184969646
+      }
+    },
+    "stencil3d-p64-n5e7-inferred": {
+      "experiments": [
+        "convert_memory_limit",
+        "simulate_memory_limit"
+      ],
+      "spec": {
+        "ranks": 64,
+        "records": 50000000,
+        "schema": "inferred",
+        "workload": "stencil3d"
+      },
+      "status": "skipped_disk"
+    }
+  },
+  "traces_dir": "/tmp/lgs-bench-16131/work/traces",
+  "traces_fs": "ext2/ext3"
+}

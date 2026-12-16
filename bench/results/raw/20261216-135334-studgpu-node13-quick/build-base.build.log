@@ -1,0 +1,29 @@
+[1/15] Generating getopt parser code ...
+[2/15] Generating getopt parser code ...
+[3/15] Generating getopt parser code ...
+[4/15] Generating re2c parser code ...
+[5/15] Building CXX object CMakeFiles/schedgen.dir/Schedgen/buffer_element.cpp.o
+[6/15] Building C object CMakeFiles/LogGOPSim.dir/LogGOPSim/loggopsim_cmdline.c.o
+[7/15] Building C object CMakeFiles/txt2bin.dir/LogGOPSim/txt2bin_cmdline.c.o
+[8/15] Building CXX object CMakeFiles/txt2bin.dir/LogGOPSim/txt2bin.cpp.o
+[9/15] Building C object CMakeFiles/schedgen.dir/Schedgen/schedgen_cmdline.c.o
+[10/15] Linking CXX executable txt2bin
+[11/15] Building CXX object CMakeFiles/schedgen.dir/Schedgen/schedgen.cpp.o
+[12/15] Building CXX object CMakeFiles/schedgen.dir/Schedgen/process_trace.cpp.o
+[13/15] Linking CXX executable schedgen
+[14/15] Building CXX object CMakeFiles/LogGOPSim.dir/LogGOPSim/LogGOPSim.cpp.o
+In file included from /tmp/lgs-bench-16130/work/src/base/src/LogGOPSim/LogGOPSim.cpp:39:
+/tmp/lgs-bench-16130/work/src/base/src/LogGOPSim/Parser.hpp: In constructor ‘Parser::Parser(char*, bool)’:
+/tmp/lgs-bench-16130/work/src/base/src/LogGOPSim/Parser.hpp:731:22: warning: ignoring return value of ‘size_t fread(void*, size_t, size_t, FILE*)’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  731 |                 fread(&magic_cookie, sizeof(uint64_t), 1, schedules_fd);
+      |                 ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/lgs-bench-16130/work/src/base/src/LogGOPSim/Parser.hpp:742:22: warning: ignoring return value of ‘size_t fread(void*, size_t, size_t, FILE*)’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  742 |                 fread(&num_ranks_in_schedule, sizeof(uint32_t), 1, schedules_fd);
+      |                 ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/lgs-bench-16130/work/src/base/src/LogGOPSim/Parser.hpp:743:22: warning: ignoring return value of ‘size_t fread(void*, size_t, size_t, FILE*)’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  743 |                 fread(&max_cpu, sizeof(uint8_t), 1, schedules_fd);
+      |                 ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/lgs-bench-16130/work/src/base/src/LogGOPSim/Parser.hpp:744:22: warning: ignoring return value of ‘size_t fread(void*, size_t, size_t, FILE*)’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  744 |                 fread(&max_nic, sizeof(uint8_t), 1, schedules_fd);
+      |                 ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[15/15] Linking CXX executable LogGOPSim

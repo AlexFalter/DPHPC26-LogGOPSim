@@ -298,6 +298,7 @@ interrupted campaign (cells with enough repetitions are skipped).
 git fetch origin                                             # the builds are fixed commits of every branch
 bash bench/cluster/submit.sh <tag> 2080ti quick              # smoke test, minutes
 bash bench/cluster/submit.sh <tag> 2080ti                    # cold cache and memory limits, ~2-3 h
+bash bench/cluster/submit.sh <tag> 2080ti cluster-memory     # only the memory limits, needs ~6 GB of disk, ~1 h
 bash bench/cluster/submit.sh <tag> 2080ti cluster-x86        # the whole study on x86, up to 21 h
 bash bench/cluster/submit.sh <tag> gb10 cluster-gb10         # the whole study on the GB10, up to 21 h
 ```
@@ -317,8 +318,10 @@ checkout, the log to `bench/results/slurm/`. A requeued job resumes its campaign
   `--mem`. Before the first one it checks that a program that needs more than its limit is really
   killed, and skips these experiments otherwise (`memory-limits.json` in the campaign says why).
   Under WSL that test fails: `systemd-run` accepts the limit and nothing enforces it.
-* **Not tried on the cluster yet.** Tested here: the whole job outside Slurm, and the limited runs
-  with a stand-in for `srun`. The first thing to look at in the log is the line `memory limits:`.
+* **State (16 Dec 2026):** `quick` and `cluster-limits` ran on a 2080 Ti node; memory limits are enforced there (the line
+  `memory limits:` in the log). The node's disk had about 9 GB free, so the 5e7 trace was skipped, and with it the simulations
+  under a memory limit: `cluster-memory` repeats them with 2e7 operations. The 1e8 traces of `cluster-x86` need about 15 GB.
+  Results: `results/dsc/README.md`, "On a cluster node".
 
 Nodes are shared, so expect more `noisy` flags and wider CIs than locally. The CI rule keeps
 sampling until it converges or hits the cap; both outcomes are recorded in `status.json`.
@@ -332,6 +335,7 @@ sampling until it converges or hits the cap; both outcomes are recorded in `stat
 | `configs/full.json` | full local campaign (TASK.md's `full`) incl. memory budget, ~8-9 h | 1e8 |
 | `configs/upstream-convert.json` | upstream's converter against main and the scan branch (~1 h); tables and plot: `analyze_upstream_convert.py` | 1e7 |
 | `configs/cluster-limits.json` | cluster: cold page cache and enforced memory limits, main and the scan branch included (~2-3 h) | 5e7 |
+| `configs/cluster-memory.json` | cluster: simulating and converting under memory limits only, for nodes with little free disk (~1 h) | 2e7 |
 | `configs/cluster-gb10.json` | GB10 node (aarch64, big.LITTLE) | 1e9 |
 | `configs/cluster-x86.json` | 2080 Ti / default x86 node | 1e8 |
 | `configs/builds.json` | build catalogue (refs, instrumentation) | |

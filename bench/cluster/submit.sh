@@ -8,6 +8,7 @@
 #            gb10 (20 ARM CPUs, 112 GiB), or any (whatever is free: 2 CPUs, 24 GiB)
 #   CONFIG   cluster-limits  what WSL could not measure: cold page cache, enforced memory limits;
 #                            ~2-3 h (default)
+#            cluster-memory  only the memory limits, with a trace that fits on a nearly full disk; ~1 h
 #            cluster-x86     the whole study again on an x86 node, up to 21 h
 #            cluster-gb10    the whole study on the GB10, up to 21 h, traces up to 1e9 operations
 #            quick           smoke test, minutes; or a path to a config
@@ -27,6 +28,7 @@ case "$NODE" in
 esac
 case "$CONFIG" in
   quick) TIME=2:00:00; BUDGET=1 ;;
+  cluster-memory) TIME=3:00:00; BUDGET=2 ;;
   cluster-limits) TIME=6:00:00; BUDGET=4 ;;
   *) TIME=23:59:00; BUDGET=21 ;;
 esac

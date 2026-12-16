@@ -1,0 +1,170 @@
+{
+  "builds": {
+    "base": {
+      "commit": "76451de16546c7ea39651c183cbc532f4a3457c0",
+      "txt2bin": "/tmp/lgs-bench-16131/work/build/base/txt2bin"
+    },
+    "dsc": {
+      "commit": "8173cac9eaf32ca8f9120006c7b499390cfc8283",
+      "txt2bin": "/tmp/lgs-bench-16131/work/build/dsc/txt2bin"
+    },
+    "main": {
+      "commit": "18ee9593246d81edf01590af371da7284aa8dd47",
+      "txt2bin": "/tmp/lgs-bench-16131/work/build/main/txt2bin"
+    },
+    "master": {
+      "commit": "d7b342d7517ccadf5e2eb350faeda191d10a9927",
+      "txt2bin": "/tmp/lgs-bench-16131/work/build/master/txt2bin"
+    }
+  },
+  "traces": {
+    "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+      "created": "2026-12-16T13:01:01Z",
+      "dsc_header_bytes": 11738,
+      "dsc_header_sha256": "baf507d7ac69766bf5f270af618a2b007919382bc5274921d08036d8af7f4f7f",
+      "dsc_record_bits": 104,
+      "experiments": [
+        "convert_memory_limit",
+        "cold_convert",
+        "cold_simulate"
+      ],
+      "files": {
+        "dsc": {
+          "bytes": 91688842,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.dsc.bin",
+          "sha256": "2ac1ae74becbe6c20ebfdf9eb1f3c6278d8545a44a4dbc108b151832839d6154"
+        },
+        "dsc-offset": {
+          "bytes": 107650200,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.dsc-offset.bin",
+          "sha256": "97fc7b4fd84a68c82d9b42822b926e4d6a7a52315521e513e9cd1de5f0beb081"
+        },
+        "goal": {
+          "bytes": 378761916,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.goal"
+        },
+        "legacy": {
+          "bytes": 241872936,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.legacy.bin",
+          "sha256": "e2ff6c7d6c88fcb14fe33ed9d1dc8430b129cb426f639b38857177a3eabaa0f1"
+        },
+        "sd": {
+          "bytes": 107650189,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.sd.bin",
+          "sha256": "e629f4524c1eacf55b51c59c5ffa4c11996909152f84b3156ad667dec5325cf1"
+        }
+      },
+      "generation": {
+        "edges": 8556960,
+        "generator": "import",
+        "ranks_found": 4,
+        "records": 5324230,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/llama7b_16_rt.goal",
+        "source_bytes": 378761916
+      },
+      "generator_version": 3,
+      "header_bytes": 395,
+      "header_sha256": "4986cdacdcf477409d6ca7cca2e9f030054458eabd89e78c2454ff487d157f77",
+      "record_bits": 128,
+      "spec": {
+        "ranks": 4,
+        "records": 5324230,
+        "schema": "inferred",
+        "workload": "atlahs:llama7b_16_rt"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 10.004623942999956,
+        "txt2bin_base_legacy_s": 7.865784561,
+        "txt2bin_dsc-offset_s": 2.280684313,
+        "txt2bin_dsc_s": 2.183654736,
+        "txt2bin_master_sd_s": 16.195418223
+      }
+    },
+    "stencil3d-p64-n1e7-inferred": {
+      "created": "2026-12-16T13:01:42Z",
+      "dsc_header_bytes": 742543,
+      "dsc_header_sha256": "fb55e971d96464b4cfca455439e91303ca01fd18bedf827e692ed2abcbbf07ec",
+      "dsc_record_bits": 56,
+      "experiments": [
+        "cold_convert",
+        "cold_simulate",
+        "convert_threads"
+      ],
+      "files": {
+        "dsc": {
+          "bytes": 112278607,
+          "name": "stencil3d-p64-n1e7-inferred.dsc.bin",
+          "sha256": "dc8a9e5f68984290c5e0aa5acd6c60bcaaea95245a4420894fa348dcd0622ab6"
+        },
+        "dsc-offset": {
+          "bytes": 141535894,
+          "name": "stencil3d-p64-n1e7-inferred.dsc-offset.bin",
+          "sha256": "e376d04065e8dded32d5e67f8cfd014239ce6fe03b1876fb866ae6b6e331f3f3"
+        },
+        "goal": {
+          "bytes": 763620252,
+          "name": "stencil3d-p64-n1e7-inferred.goal"
+        },
+        "legacy": {
+          "bytes": 463835982,
+          "name": "stencil3d-p64-n1e7-inferred.legacy.bin",
+          "sha256": "9b80ae83006fac17425f93779801ab53f3a2b86989e6a1cb3ec35dee5e965921"
+        },
+        "sd": {
+          "bytes": 141535883,
+          "name": "stencil3d-p64-n1e7-inferred.sd.bin",
+          "sha256": "82ec15c97214b8901385121f2802329a52074169c7008bee684ddb368d94186a"
+        }
+      },
+      "generation": {
+        "edges": 18460416,
+        "generator": "goalgen",
+        "iterations": 12019,
+        "params": {
+          "compute": 50000,
+          "halo_x": 32768,
+          "halo_y": 32768,
+          "halo_z": 131072
+        },
+        "ranks": 64,
+        "records": 9999808,
+        "schema": "inferred",
+        "seed": 20261112,
+        "workload": "stencil3d"
+      },
+      "generator_version": 3,
+      "header_bytes": 395,
+      "header_sha256": "938bffcde964adba5825ee0b540d407e788276895d4b8223b991e3b2da640b72",
+      "record_bits": 80,
+      "spec": {
+        "ranks": 64,
+        "records": 10000000,
+        "schema": "inferred",
+        "workload": "stencil3d"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 5.296903580999924,
+        "txt2bin_base_legacy_s": 13.547419841,
+        "txt2bin_dsc-offset_s": 3.726609298,
+        "txt2bin_dsc_s": 5.276285437,
+        "txt2bin_master_sd_s": 27.184969646
+      }
+    },
+    "stencil3d-p64-n5e7-inferred": {
+      "experiments": [
+        "convert_memory_limit",
+        "simulate_memory_limit"
+      ],
+      "spec": {
+        "ranks": 64,
+        "records": 50000000,
+        "schema": "inferred",
+        "workload": "stencil3d"
+      },
+      "status": "skipped_disk"
+    }
+  },
+  "updated": "2026-12-16T13:02:40Z"
+}

@@ -1,0 +1,46 @@
+{
+  "identical_flags": true,
+  "identical_compiler": true,
+  "flags": {
+    "base": [
+      "-DNDEBUG",
+      "-O2",
+      "-g"
+    ],
+    "lazy": [
+      "-DNDEBUG",
+      "-O2",
+      "-g"
+    ],
+    "master": [
+      "-DNDEBUG",
+      "-O2",
+      "-g"
+    ],
+    "master-plain": [
+      "-DNDEBUG",
+      "-O2",
+      "-g"
+    ],
+    "omp": [
+      "-DNDEBUG",
+      "-O2",
+      "-g"
+    ]
+  },
+  "compilers": {
+    "base": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "lazy": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "master": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "master-plain": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "omp": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "std": {
+    "base": "-std=gnu++11",
+    "lazy": "-std=gnu++23",
+    "master": "-std=gnu++23",
+    "master-plain": "-std=gnu++23",
+    "omp": "-std=gnu++23"
+  },
+  "note": "Only -std may differ: upstream's CMakeLists sets CMAKE_CXX_STANDARD 11, NEW requires 23."
+}

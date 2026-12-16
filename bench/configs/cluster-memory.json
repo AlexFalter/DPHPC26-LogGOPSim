@@ -1,0 +1,21 @@
+{
+  "_doc": "ETH student cluster: simulating and converting with less memory than the trace needs. The same two experiments as in cluster-limits, with a trace small enough for a node whose local disk is nearly full: the job of 2026-12-16 had about 9 GB, so the trace of 5e7 operations was skipped. At 2e7 operations the files take 2.5 GB and the branch's scan to disk about 2 GB more. Anonymous memory expected from the local study: upstream's simulator 39 B per operation = 780 MB, main 10 B = 200 MB, the scan branch 8 B = 160 MB, lazy decoding 4 B = 80 MB; converting with 2 threads: main ~0.15 GB, the branch's scan in memory ~100 B = 2 GB, its scan to disk 0.2 GB. The branch's default limit is a quarter of the node's RAM, not of the job's limit, so dsc-auto-t2 is expected to be killed at 1 GiB. ~1 h on an x86 node.",
+  "include": ["builds.json", "configs.json"],
+  "repetitions": {"warmup": 0, "min": 3, "max": 5, "ci_rel": 0.05, "confidence": 0.95},
+  "environment": {"pin": true, "membind": true, "env_padding": true, "noisy_loadavg_per_cpu": 0.5,
+                  "timeout_s": 3600, "cache_method": "auto"},
+  "check": {"viz_max_records": 1000000, "byte_identity_max_records": 1000000},
+  "trace_defaults": {"workload": "stencil3d", "ranks": 64, "records": 2e7, "schema": "inferred"},
+  "experiments": [
+    {"name": "simulate_memory_limit", "kind": "memcap",
+     "_doc": "Who still simulates, and how much slower, with less memory than the trace needs? Upstream writes into the mapped trace, so its pages cannot be dropped.",
+     "traces": {"records": 2e7},
+     "configs": ["BASE", "MAIN-interp", "DSC-interp", "LAZY-interp"],
+     "cache": ["cold"], "limits_gb": [0.25, 0.5, 1, 2], "warmup": 0, "reps": 3},
+    {"name": "convert_memory_limit", "kind": "convert",
+     "_doc": "Who still converts? main against the branch with its default limit and with --memory-limit 256M.",
+     "traces": {"records": 2e7},
+     "tools": ["main-sd-t2", "dsc-auto-t2", "dsc-auto-t2-m256M"],
+     "cache": ["cold"], "limits_gb": [0.5, 1, 2, 4], "warmup": 0, "reps": 3}
+  ]
+}

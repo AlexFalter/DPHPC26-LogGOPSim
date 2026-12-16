@@ -1,0 +1,383 @@
+config /home/jdurrant/DPHPC26-LogGOPSim/bench/configs/cluster-limits.json; builds: base,dsc,lazy,main,master; BENCH_WORK=/tmp/lgs-bench-16131/work
+NOTE: LLVM not found: the orc runner is unavailable (NEW-orc is reported as unavailable).
+=== base: 76451de16546c7ea39651c183cbc532f4a3457c0 = 76451de16546c7ea39651c183cbc532f4a3457c0 (upstream, instrument=False)
+Preparing worktree (detached HEAD 76451de)
+    base: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++11
+=== dsc: 8173cac9eaf32ca8f9120006c7b499390cfc8283 = 8173cac9eaf32ca8f9120006c7b499390cfc8283 (new, instrument=True)
+Preparing worktree (detached HEAD 8173cac)
+phase timing applied to /tmp/lgs-bench-16131/work/src/dsc (19 edits in 8 files)
+    dsc: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++23
+=== lazy: 81436e9f1e78ca3b2b606d802159206ef20201ca = 81436e9f1e78ca3b2b606d802159206ef20201ca (new, instrument=True)
+Preparing worktree (detached HEAD 81436e9)
+phase timing applied to /tmp/lgs-bench-16131/work/src/lazy (19 edits in 8 files)
+    lazy: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++23
+=== main: 18ee9593246d81edf01590af371da7284aa8dd47 = 18ee9593246d81edf01590af371da7284aa8dd47 (new, instrument=True)
+Preparing worktree (detached HEAD 18ee959)
+phase timing applied to /tmp/lgs-bench-16131/work/src/main (19 edits in 8 files)
+    main: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++23
+=== master: d7b342d7517ccadf5e2eb350faeda191d10a9927 = d7b342d7517ccadf5e2eb350faeda191d10a9927 (new, instrument=True)
+Preparing worktree (detached HEAD d7b342d)
+phase timing applied to /tmp/lgs-bench-16131/work/src/master (19 edits in 8 files)
+    master: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++23
+flags identical across ['base', 'dsc', 'lazy', 'main', 'master']: True; compiler identical: True
+builds ready in /tmp/lgs-bench-16131/work/build
+3 traces in /tmp/lgs-bench-16131/work/traces (fs ext2/ext3), rough upper bound 9.5 GB while converting
++ atlahs_llama7b_16_rt-p4-n5.32423e6-inferred
+  records=5324230 edges=8556960 legacy=241.9 MB sd=107.7 MB record_bits=128 identity={}
++ stencil3d-p64-n1e7-inferred
+  records=9999808 edges=18460416 legacy=463.8 MB sd=141.5 MB record_bits=80 identity={}
+! stencil3d-p64-n5e7-inferred: needs ~7.2 GB, only 6.3 GB free: skipped
+manifest: /tmp/lgs-bench-16131/work/traces/manifest.json (1 failed/skipped)
+WARNING: some traces failed or were skipped (see the manifest); their cells are skipped
+campaign /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred: {'BASE': 'pass', 'DSC-interp': 'pass', 'LAZY-interp': 'pass', 'MAIN-interp': 'pass', 'MAIN-spec-warm': 'pass'}
+stencil3d-p64-n1e7-inferred: {'BASE': 'pass', 'DSC-interp': 'pass', 'LAZY-interp': 'pass', 'MAIN-interp': 'pass', 'MAIN-spec-warm': 'pass'}
+correctness: OK -> /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness.md
+memory limits: srun (srun: enforced)
+  skip stencil3d-p64-n5e7-inferred: GOAL file not kept (run gen_traces.py for this config)
+[convert_memory_limit] 9 cells
+    dsc-auto-t2-m256M atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 4G     6474.8 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     4664.4 ms
+    dsc-auto-t2-m256M atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     5760.4 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 2G     4961.4 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 4G    15870.7 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G    15454.8 ms
+    dsc-auto-t2-m256M atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 2G     5559.4 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 2G    15309.0 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 4G     4326.1 ms
+  [convert_memory_limit] round 1: 9 cells still sampling
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 2G     5233.6 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 2G    15338.2 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G    15728.3 ms
+    dsc-auto-t2-m256M atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 2G     4890.5 ms
+    dsc-auto-t2-m256M atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     5752.3 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 4G     4327.2 ms
+    dsc-auto-t2-m256M atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 4G     5880.3 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     5349.1 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 4G    15488.0 ms
+  [convert_memory_limit] round 2: 9 cells still sampling
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G    15432.6 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 4G     5345.2 ms
+    dsc-auto-t2-m256M atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     6178.3 ms
+    dsc-auto-t2-m256M atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 4G     5957.0 ms
+    dsc-auto-t2-m256M atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 2G     5896.9 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     4341.1 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 2G    16895.0 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 2G     4322.3 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 4G    15314.8 ms
+  skip stencil3d-p64-n5e7-inferred: trace missing (run gen_traces.py)
+[simulate_memory_limit] 0 cells
+[cold_convert] 16 cells
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold    15220.8 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     3270.6 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     5167.6 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            cold    12096.9 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     7661.0 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    21869.8 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            cold     8716.5 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     6924.3 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            warm     7132.0 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     5856.7 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     7089.6 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            cold     9247.5 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm    14471.6 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            warm    11818.5 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4703.9 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            cold    23715.7 ms
+  [cold_convert] round 1: 16 cells still sampling
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            cold     9617.1 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            cold    12170.2 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            warm    11935.3 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold    15318.6 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     3817.1 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            cold    23760.3 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     6018.9 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     8466.1 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            warm     7064.9 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4255.8 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     4315.6 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            cold     9196.0 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    21958.6 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     6957.8 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     7093.1 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm    14399.8 ms
+  [cold_convert] round 2: 16 cells still sampling
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm    14371.4 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            cold    12152.0 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold    15320.4 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4877.6 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     4192.9 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     5661.8 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            warm     7100.1 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            cold     9146.0 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            cold     9708.9 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            warm    11624.6 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    21933.4 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     7905.6 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     7433.4 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     7149.1 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     3279.2 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            cold    23971.8 ms
+  [cold_convert] round 3: 16 cells still sampling
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6696.9 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     4449.2 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     6965.1 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     7327.4 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4511.9 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            cold    12408.2 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            cold    23907.2 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm    14404.5 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            warm    11767.7 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold    15425.9 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     5687.1 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            warm     8229.1 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            cold     9187.9 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    21882.2 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            cold     9684.6 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4518.5 ms
+  [cold_convert] round 4: 16 cells still sampling
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm    14450.6 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            cold    24011.2 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            cold    12098.6 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            warm    11927.0 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     7738.5 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            warm     7064.4 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     4290.9 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     7059.2 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     4845.2 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    21895.8 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            cold     9274.9 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     6914.8 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4966.3 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold    15404.9 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            cold     8747.8 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4477.7 ms
+  [cold_convert] round 5: 16 cells still sampling
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     5937.1 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            cold     8723.9 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     7093.4 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    22025.6 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            cold    23975.3 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6707.7 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     3823.0 ms
+    base-legacy      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     6979.9 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4121.2 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold    15479.7 ms
+    main-sd-t2       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm    14489.1 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            warm     7086.6 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            warm    11817.1 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     4319.5 ms
+    base-legacy      stencil3d-p64-n1e7-inferred            cold    12078.2 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            cold     9260.8 ms
+  [cold_convert] round 6: 7 cells still sampling
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     5542.6 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            cold     8651.8 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     5407.7 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4685.5 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            warm     8157.2 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4242.5 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6718.8 ms
+  [cold_convert] round 7: 7 cells still sampling
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     5518.4 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            warm     7087.8 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4838.1 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            cold     8642.0 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6688.6 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     5237.4 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     3984.8 ms
+  [cold_convert] round 8: 7 cells still sampling
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4769.0 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     3281.4 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     4338.2 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            cold     9618.8 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            warm     7085.0 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     5503.5 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     7796.7 ms
+  [cold_convert] round 9: 6 cells still sampling
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6701.5 ms
+    dsc-scan-disk-t2 stencil3d-p64-n1e7-inferred            warm     7975.1 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     4317.4 ms
+    dsc-scan-disk-t2 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     3830.7 ms
+    dsc-auto-t2      atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     4354.3 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            cold     8702.0 ms
+[cold_simulate] 20 cells
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            cold     5378.3 ms  rss    138.6 MB  sim 5080.9 ms
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     2958.3 ms  rss    106.4 MB  sim 2847.0 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2760.8 ms  rss    234.1 MB
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3331.1 ms  rss    234.1 MB
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2976.4 ms  rss    106.6 MB  sim 2875.7 ms
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2958.1 ms  rss    126.3 MB  sim 2851.0 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            warm     5533.2 ms  rss    113.0 MB  sim 5326.7 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            cold     5791.1 ms  rss    113.1 MB  sim 5484.3 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold     6386.9 ms  rss    445.3 MB
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2996.7 ms  rss     91.4 MB  sim 2896.9 ms
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3182.4 ms  rss    106.4 MB  sim 3067.8 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            warm     5506.6 ms  rss    138.4 MB  sim 5313.7 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            cold     5791.6 ms  rss    138.6 MB  sim 5493.3 ms
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            warm     5003.1 ms  rss    138.5 MB  sim 4811.3 ms
+    LAZY-interp          stencil3d-p64-n1e7-inferred            cold     5702.5 ms  rss    176.5 MB  sim 5386.5 ms
+    LAZY-interp          stencil3d-p64-n1e7-inferred            warm     5395.1 ms  rss    176.6 MB  sim 5188.0 ms
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5351.8 ms  rss    445.4 MB
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2749.5 ms  rss    106.6 MB  sim 2655.9 ms
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3154.6 ms  rss    126.3 MB  sim 3034.9 ms
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3150.3 ms  rss     91.3 MB  sim 3040.6 ms
+  [cold_simulate] round 1: 20 cells still sampling
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3321.9 ms  rss    234.1 MB
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2755.7 ms  rss    234.1 MB
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            cold     5335.5 ms  rss    138.6 MB  sim 5032.7 ms
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3149.8 ms  rss    126.3 MB  sim 3029.3 ms
+    LAZY-interp          stencil3d-p64-n1e7-inferred            warm     5401.9 ms  rss    176.5 MB  sim 5193.9 ms
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2998.2 ms  rss     91.3 MB  sim 2896.2 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold     6370.1 ms  rss    445.3 MB
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3189.6 ms  rss    106.4 MB  sim 3073.6 ms
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5366.0 ms  rss    445.5 MB
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2947.7 ms  rss    126.3 MB  sim 2840.2 ms
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3154.2 ms  rss     91.3 MB  sim 3043.5 ms
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2755.8 ms  rss    106.6 MB  sim 2654.7 ms
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            warm     5001.0 ms  rss    138.5 MB  sim 4810.1 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            warm     5560.4 ms  rss    113.0 MB  sim 5354.5 ms
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2977.7 ms  rss    106.4 MB  sim 2877.4 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            warm     5429.0 ms  rss    138.5 MB  sim 5238.6 ms
+    LAZY-interp          stencil3d-p64-n1e7-inferred            cold     5692.3 ms  rss    176.5 MB  sim 5378.6 ms
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     2996.4 ms  rss    106.5 MB  sim 2885.3 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            cold     5776.2 ms  rss    138.5 MB  sim 5478.7 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            cold     5811.2 ms  rss    112.9 MB  sim 5499.8 ms
+  [cold_simulate] round 2: 20 cells still sampling
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2761.7 ms  rss    234.1 MB
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3323.6 ms  rss    234.1 MB
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2991.1 ms  rss     91.4 MB  sim 2891.0 ms
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5366.5 ms  rss    445.4 MB
+    LAZY-interp          stencil3d-p64-n1e7-inferred            warm     5400.0 ms  rss    176.5 MB  sim 5194.0 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold     6380.7 ms  rss    445.3 MB
+    LAZY-interp          stencil3d-p64-n1e7-inferred            cold     5697.1 ms  rss    176.5 MB  sim 5377.2 ms
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            warm     5003.7 ms  rss    138.5 MB  sim 4811.0 ms
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3147.7 ms  rss    126.3 MB  sim 3027.7 ms
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2755.7 ms  rss    106.6 MB  sim 2651.3 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            warm     5484.9 ms  rss    138.5 MB  sim 5293.5 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            warm     5546.1 ms  rss    112.9 MB  sim 5342.2 ms
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2986.3 ms  rss    106.4 MB  sim 2885.3 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            cold     5801.4 ms  rss    112.9 MB  sim 5487.7 ms
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3189.3 ms  rss    106.3 MB  sim 3075.5 ms
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3155.0 ms  rss     91.3 MB  sim 3044.7 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            cold     5760.9 ms  rss    138.5 MB  sim 5463.9 ms
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2951.4 ms  rss    126.3 MB  sim 2843.7 ms
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            cold     5331.2 ms  rss    138.6 MB  sim 5023.8 ms
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     2966.8 ms  rss    106.5 MB  sim 2852.5 ms
+  [cold_simulate] round 3: 20 cells still sampling
+    LAZY-interp          stencil3d-p64-n1e7-inferred            warm     5393.4 ms  rss    176.6 MB  sim 5186.3 ms
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3194.1 ms  rss    106.4 MB  sim 3082.6 ms
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2782.2 ms  rss    106.6 MB  sim 2681.9 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            warm     5566.9 ms  rss    113.1 MB  sim 5361.5 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            cold     5821.1 ms  rss    113.1 MB  sim 5510.0 ms
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2977.2 ms  rss    106.4 MB  sim 2877.4 ms
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            warm     5007.6 ms  rss    138.5 MB  sim 4817.4 ms
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2958.7 ms  rss    126.3 MB  sim 2850.3 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            cold     5769.3 ms  rss    138.6 MB  sim 5480.5 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3328.0 ms  rss    234.1 MB
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2999.4 ms  rss     91.3 MB  sim 2899.3 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2756.3 ms  rss    234.1 MB
+    LAZY-interp          stencil3d-p64-n1e7-inferred            cold     5706.1 ms  rss    176.5 MB  sim 5387.7 ms
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5351.8 ms  rss    445.4 MB
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     2969.9 ms  rss    106.4 MB  sim 2854.0 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold     6354.2 ms  rss    445.3 MB
+    MAIN-interp          stencil3d-p64-n1e7-inferred            warm     5437.8 ms  rss    138.6 MB  sim 5251.7 ms
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3180.3 ms  rss    126.3 MB  sim 3067.6 ms
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3147.1 ms  rss     91.3 MB  sim 3035.4 ms
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            cold     5351.1 ms  rss    138.6 MB  sim 5040.3 ms
+  [cold_simulate] round 4: 20 cells still sampling
+    BASE                 stencil3d-p64-n1e7-inferred            cold     6372.4 ms  rss    445.3 MB
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            warm     4997.1 ms  rss    138.5 MB  sim 4806.0 ms
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            cold     5333.2 ms  rss    138.6 MB  sim 5031.2 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            warm     5480.6 ms  rss    138.4 MB  sim 5286.8 ms
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2976.2 ms  rss    106.4 MB  sim 2875.0 ms
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3161.3 ms  rss     91.3 MB  sim 3045.3 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            cold     5781.0 ms  rss    138.5 MB  sim 5480.2 ms
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2948.5 ms  rss    126.3 MB  sim 2840.8 ms
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2759.1 ms  rss    106.6 MB  sim 2658.3 ms
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     2953.4 ms  rss    106.5 MB  sim 2840.3 ms
+    LAZY-interp          stencil3d-p64-n1e7-inferred            cold     5725.6 ms  rss    176.5 MB  sim 5404.4 ms
+    LAZY-interp          stencil3d-p64-n1e7-inferred            warm     5406.3 ms  rss    176.6 MB  sim 5198.9 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2761.2 ms  rss    234.1 MB
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5429.0 ms  rss    445.5 MB
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2993.4 ms  rss     91.3 MB  sim 2893.4 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3325.4 ms  rss    234.1 MB
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3157.3 ms  rss    126.3 MB  sim 3039.1 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            cold     5804.9 ms  rss    113.1 MB  sim 5492.1 ms
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3186.5 ms  rss    106.4 MB  sim 3070.2 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            warm     5560.5 ms  rss    113.1 MB  sim 5353.3 ms
+  [cold_simulate] round 5: 20 cells still sampling
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     2965.7 ms  rss    106.4 MB  sim 2853.5 ms
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            cold     5341.4 ms  rss    138.6 MB  sim 5033.4 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3326.1 ms  rss    234.1 MB
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2951.7 ms  rss    126.3 MB  sim 2845.3 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold     6376.5 ms  rss    445.3 MB
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2760.3 ms  rss    234.1 MB
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3195.8 ms  rss    106.4 MB  sim 3082.1 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            warm     5587.1 ms  rss    112.9 MB  sim 5377.9 ms
+    LAZY-interp          stencil3d-p64-n1e7-inferred            cold     5695.1 ms  rss    176.4 MB  sim 5373.8 ms
+    LAZY-interp          stencil3d-p64-n1e7-inferred            warm     5394.3 ms  rss    176.5 MB  sim 5185.7 ms
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2988.2 ms  rss     91.3 MB  sim 2896.5 ms
+    MAIN-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2974.6 ms  rss    106.4 MB  sim 2873.9 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            warm     5437.4 ms  rss    138.5 MB  sim 5253.0 ms
+    MAIN-spec-warm       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2746.1 ms  rss    106.6 MB  sim 2650.3 ms
+    LAZY-interp          atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3157.2 ms  rss    126.3 MB  sim 3035.0 ms
+    MAIN-interp          stencil3d-p64-n1e7-inferred            cold     5764.5 ms  rss    138.6 MB  sim 5466.0 ms
+    DSC-interp           stencil3d-p64-n1e7-inferred            cold     5817.2 ms  rss    113.1 MB  sim 5498.7 ms
+    DSC-interp           atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold     3149.6 ms  rss     91.3 MB  sim 3040.3 ms
+    MAIN-spec-warm       stencil3d-p64-n1e7-inferred            warm     5011.8 ms  rss    138.5 MB  sim 4819.2 ms
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5348.5 ms  rss    445.4 MB
+[convert_threads] 6 cells
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6714.4 ms
+    dsc-auto-t4      stencil3d-p64-n1e7-inferred            warm     4497.5 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    22221.2 ms
+    main-sd-t4       stencil3d-p64-n1e7-inferred            warm    18818.5 ms
+    main-sd-t1       stencil3d-p64-n1e7-inferred            warm    27594.5 ms
+    dsc-auto-t1      stencil3d-p64-n1e7-inferred            warm    12212.6 ms
+  [convert_threads] round 1: 6 cells still sampling
+    main-sd-t4       stencil3d-p64-n1e7-inferred            warm    18786.0 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6733.4 ms
+    dsc-auto-t4      stencil3d-p64-n1e7-inferred            warm     4619.9 ms
+    main-sd-t1       stencil3d-p64-n1e7-inferred            warm    27694.9 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    21940.7 ms
+    dsc-auto-t1      stencil3d-p64-n1e7-inferred            warm    12208.9 ms
+  [convert_threads] round 2: 6 cells still sampling
+    dsc-auto-t4      stencil3d-p64-n1e7-inferred            warm     4683.5 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    21979.5 ms
+    main-sd-t4       stencil3d-p64-n1e7-inferred            warm    18792.8 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6714.3 ms
+    main-sd-t1       stencil3d-p64-n1e7-inferred            warm    27622.0 ms
+    dsc-auto-t1      stencil3d-p64-n1e7-inferred            warm    12213.9 ms
+  [convert_threads] round 3: 6 cells still sampling
+    main-sd-t1       stencil3d-p64-n1e7-inferred            warm    27628.2 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    22246.8 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     7592.9 ms
+    dsc-auto-t1      stencil3d-p64-n1e7-inferred            warm    12198.2 ms
+    dsc-auto-t4      stencil3d-p64-n1e7-inferred            warm     4492.1 ms
+    main-sd-t4       stencil3d-p64-n1e7-inferred            warm    18737.0 ms
+  [convert_threads] round 4: 6 cells still sampling
+    dsc-auto-t4      stencil3d-p64-n1e7-inferred            warm     4414.8 ms
+    main-sd-t1       stencil3d-p64-n1e7-inferred            warm    27625.6 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6727.9 ms
+    main-sd-t4       stencil3d-p64-n1e7-inferred            warm    18785.0 ms
+    dsc-auto-t1      stencil3d-p64-n1e7-inferred            warm    12204.3 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    22063.2 ms
+  [convert_threads] round 5: 6 cells still sampling
+    dsc-auto-t4      stencil3d-p64-n1e7-inferred            warm     4355.7 ms
+    main-sd-t2       stencil3d-p64-n1e7-inferred            warm    21942.8 ms
+    dsc-auto-t1      stencil3d-p64-n1e7-inferred            warm    12207.3 ms
+    main-sd-t1       stencil3d-p64-n1e7-inferred            warm    27687.4 ms
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6707.6 ms
+    main-sd-t4       stencil3d-p64-n1e7-inferred            warm    18791.1 ms
+  [convert_threads] round 6: 1 cells still sampling
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6716.4 ms
+  [convert_threads] round 7: 1 cells still sampling
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     7685.1 ms
+  [convert_threads] round 8: 1 cells still sampling
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6704.7 ms
+  [convert_threads] round 9: 1 cells still sampling
+    dsc-auto-t2      stencil3d-p64-n1e7-inferred            warm     6710.1 ms
+done: /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits
+analyze with: python3 bench/analyze.py /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits
+matplotlib not installed: tables only (pip install matplotlib)
+tables: /home/jdurrant/DPHPC26-LogGOPSim/bench/results/tables/20261216-140240-studgpu-node13-cluster-limits
+plots:  /home/jdurrant/DPHPC26-LogGOPSim/bench/results/plots/20261216-140240-studgpu-node13-cluster-limits
