@@ -544,6 +544,25 @@ int decode(const u8* r, u8* const* t) {
 
 \partframe{3}{Benchmarks}{Does the new format cost anything?}
 
+\begin{frame}{Every benchmark answers a question}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{L{0.21\linewidth}L{0.35\linewidth}L{0.36\linewidth}}
+\toprule
+\textbf{Question} & \textbf{What we ran} & \textbf{Why} \\
+\midrule
+Are the results still right? & 156 trace and configuration pairs, each against upstream & Fast but wrong is worthless, so this check runs before any timing \\
+Is simulating slower? & Whole simulations: legacy and new files, \texttt{plan} and \texttt{jit} & It is the time a user waits for \\
+What does decoding cost? & Only the decoder, on every record & Whole runs hide it: 40--95 of about 500\,ns per operation \\
+Is converting faster? & 12 ways to convert 20 traces, with 1 and 8 threads & Every trace is converted first; parsing per rank can't use 8 threads on 2 ranks \\
+How much memory at worst? & One property scaled at a time; limits of 1\,GB and 256\,MB & An average trace doesn't show what breaks first \\
+Is the file small? & One recording in five formats & Chakra is the common alternative \\
+\bottomrule
+\end{tabular}
+\vfill
+\highlight{From the project goals and from Timo: worst-case memory, choice of traces, other formats.}
+\end{frame}
+
 \begin{frame}{How we measured}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
@@ -568,6 +587,28 @@ int decode(const u8* r, u8* const* t) {
 \vspace{4mm}
 \highlight{\raggedright 5,933 runs in one campaign (13 Dec 2026): build, generate, check, run, analyse.}
 \source{Intel i9-9900K (8 cores), 15.5\,GiB, WSL2 Ubuntu 24.04, warm page cache; RTX 2080 for the GPU runs.}
+\end{frame}
+
+\begin{frame}{Why these 29 traces}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{L{0.10\linewidth}L{0.38\linewidth}L{0.44\linewidth}}
+\toprule
+\textbf{Property} & \textbf{Traces} & \textbf{Why it matters} \\
+\midrule
+\multicolumn{3}{l}{\color{black!60}16 generated: one property changes, the rest stays fixed} \\
+Size & 3D stencil, $10^5$ to $5\cdot10^7$ operations & Cost per operation; the largest exceeds the memory limit \\
+Ranks & 64 to 32,768 ranks, $10^7$ operations & Parsing per rank needs many; the simulator keeps state for each \\
+Values & 3 or 84,000 sizes; a 64-bit custom field & Best and worst case for dictionaries \\
+Structure & alltoall, allreduce, pipeline, MoE, data-parallel & 1--2 dependencies per operation; alltoall is mostly message matching \\
+\midrule
+\multicolumn{3}{l}{\color{black!60}13 recorded by ATLAHS: do the conclusions hold on real programs?} \\
+AI & DLRM, Llama, Grok, MoE, vLLM, MMaDA & Few, huge ranks: vLLM has 2 of 1.2 million operations \\
+HPC & LULESH, MILC, ICON, HPCG, \dots & Uneven ranks: LULESH's largest is twice the mean \\
+\bottomrule
+\end{tabular}
+\vfill
+\highlight{Only the recorded traces had tags above 32 bits (five of them) and dependency cycles (two).}
 \end{frame}
 
 \begin{frame}[t]{Simulation time against upstream LogGOPSim}
@@ -693,6 +734,25 @@ Llama 7B (ATLAHS) & 2.47\,s & 1.13 & 0.93 & \nz{1.00} \\
 
 \partframe{4}{GPU experiments}{Where does a GPU help with a trace format?}
 
+\begin{frame}{Each GPU experiment led to the next}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{rL{0.32\linewidth}L{0.22\linewidth}L{0.36\linewidth}}
+\toprule
+& \textbf{Question} & \textbf{Experiment} & \textbf{Answer} \\
+\midrule
+1 & Can a GPU read the file? & Decode every record & Yes; 85\% of the time is the copy \\
+2 & Can it create the file? (Timo) & Pack decoded columns & Yes, 100$\times$ faster than one CPU core \\
+3 & Why doesn't the GPU scan beat 8 threads? & Time every step & Starting CUDA, copies and the passes on the CPU \\
+4 & Can the other passes move too? & All passes on the GPU & 1.25--2.3$\times$ faster than 8 threads \\
+5 & And beyond the GPU's memory? & Batches of whole ranks & 8.1\,GB of text in 11.6\,s; scan to disk: 37.9\,s \\
+6 & Can it speed up simulating? & Replay one run for 1,024 latencies & Yes, but 3 simulations and interpolation are usually more accurate \\
+7 & Does this hold elsewhere? & Four GPUs of the cluster & On PCIe yes, on the GB10 not yet \\
+\bottomrule
+\end{tabular}
+\source{1--6: RTX 2080 (8\,GB), i9-9900K, WSL2. The next slides show 1, 3, 4 and 7.}
+\end{frame}
+
 \begin{frame}[t]{Decoding a whole trace on the GPU}
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
@@ -811,29 +871,41 @@ MoE 8x8B & 11.4 & 2.7 & \textbf{1.4} \\
 \end{itemize}
 \source{Prototype on a copy of the converter, not merged. RTX 2080 (PCIe 3.0), i9-9900K, WSL2; medians of 5 runs.}
 \end{frame}
-\begin{frame}{Prepared: the student cluster's four GPUs}
+\begin{frame}[t]{The same conversions on the student cluster's GPUs}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\centering\textbf{Whole conversion, 3D stencil, $10^7$ nodes}\par\vspace{1mm}
 \footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{L{0.15\linewidth}L{0.12\linewidth}L{0.2\linewidth}L{0.42\linewidth}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
 \toprule
-\textbf{GPU} & \textbf{CPU cores per job} & \textbf{Link to the CPU} & \textbf{Why it is interesting} \\
+& \textbf{CPU} & \texttt{scan-} & \textbf{all on} & \textbf{Speedup,} \\
+& \textbf{threads} & \texttt{cpu} & \textbf{GPU} & \textbf{3 traces} \\
 \midrule
-GTX 1080 Ti & 2 & PCIe 3.0 x16 & oldest GPU, slowest CPU \\
-RTX 2080 Ti & 4 & PCIe 3.0 x16 & same generation as our RTX 2080, on bare Linux \\
-RTX 5060 Ti & 3 & PCIe, 8 lanes & newest GPU, but half the link \\
-GB10 & 20 (Arm) & shared memory & no copy at all \\
+GTX 1080 Ti & 2 & 10.5\,s & 1.5\,s & \textbf{4.6--7.0$\times$} \\
+RTX 5060 Ti & 3 & 6.7\,s & 1.2\,s & \textbf{3.5--5.6$\times$} \\
+RTX 2080 Ti & 4 & 4.7\,s & 1.2\,s & \textbf{2.5--4.1$\times$} \\
+RTX 2080 (PC) & 8 & 2.6\,s & 1.1\,s & 1.4--2.2$\times$ \\
+GB10 & 20 & 1.1\,s & 3.6\,s & \textcolor{red!65!black}{0.26--0.30$\times$} \\
 \bottomrule
 \end{tabular}
+\end{column}
+\begin{column}{0.45\textwidth}
+\footnotesize
+\textbf{Predicted before the runs}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Right:} CUDA starts faster on bare Linux, in 0.14--0.26\,s; on WSL, 0.40\,s.
+\item \textbf{Right:} on the GB10, reading the binary file in place beats copying it.
+\item \textbf{Partly:} fewer CPU cores, larger gain, but we expected nearer to 6--10$\times$.
+\item \textbf{Open:} does the link decide? The decoding test failed on two nodes.
+\end{itemize}
+\end{column}
+\end{columns}
 \vfill
 \small
-\textbf{Predictions, written down before the runs}
-\begin{enumerate}\setlength{\itemsep}{0pt}
-\item The link decides, not the GPU: the 5060 Ti decodes a file more slowly than the 1080 Ti.
-\item With only 2--4 CPU cores per job, the GPU conversion gains more than on our machine: nearer to 6--10$\times$ than to 1.3--2.3$\times$.
-\item On bare Linux, CUDA starts in less than WSL's 0.42\,s.
-\item On the GB10, reading the mapped file directly beats copying it.
-\end{enumerate}
-\source{One job script per GPU type (\texttt{bench/cluster/gpu\_compare.sbatch}), tested end to end on the RTX 2080; not yet run on the cluster.}
+\textbf{Surprise: the GB10's GPU loses to its own CPU.} It copies the text at 0.3\,GB/s, the binary file at 60.
+\thento{Likely cause: a page fault for every 4\,KB that no CPU thread has read yet. A test is ready.}
+\source{Jobs of 15 Dec 2026, medians of 5 runs. Identical files on every GPU (12 of 12 checks each).}
 \end{frame}
 
 % ================================================================ part 5: bug reports
@@ -1254,7 +1326,7 @@ case OP_LOCOP:
 \begin{column}{0.47\textwidth}
 \textbf{Next}
 \begin{itemize}
-\item Run the prepared jobs on the ETH student cluster: four GPU generations, bare Linux, cold caches.
+\item Repeat the CPU benchmarks on the ETH student cluster: bare Linux, cold caches.
 \item Choose the decoder automatically from trace size and startup cost.
 \item \texttt{auto} encoding: compare padded record sizes, not bits.
 \item Agree on and upstream the simulator fixes (bugs 4--8).
@@ -1263,8 +1335,8 @@ case OP_LOCOP:
 \begin{column}{0.49\textwidth}
 \textbf{GPU}
 \begin{itemize}
-\item Hide the CUDA start, now 31--47\% of a GPU conversion.
-\item Traces larger than the GPU's memory: scan window by window, as the scan to disk does.
+\item Hide the CUDA start: 31--47\% of a GPU conversion on our PC, 10--27\% on the cluster's PCIe GPUs.
+\item GB10: map the text's pages before the copy, and measure again.
 \item Merge the GPU passes into the converter.
 \end{itemize}
 \end{column}
