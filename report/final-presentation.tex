@@ -256,7 +256,7 @@ alltoall\_256 & 2\% \\
 \begin{itemize}
 \item This is the share of the simulation time spent decoding with the first, generic decoder.
 \item Bit positions are only known when the file is opened. For every field of every node, the generic decoder read the field's metadata, passed the value through a \texttt{std::variant} and called an assignment function.
-\item alltoall\_256 spends almost all its time matching messages.
+\item alltoall\_256 mostly retries: 99\% of its events go back into the queue because a network card or CPU is busy.
 \end{itemize}
 \end{frame}
 

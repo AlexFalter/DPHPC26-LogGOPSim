@@ -44,7 +44,7 @@ Numbers are in ns of simulated time unless said otherwise. Default LogGOPS param
 
 **3. Part 1 title (0:10).** Point at the roadmap: five parts, in this order. First what the file looks like and how it is read, then how it is written fast.
 
-*Slides 4–11 are Mykhaylo's slides from `report/presentation.tex` (commit `8173cac`), unchanged. These notes follow his notes in `presentation-notes.md`.*
+*Slides 4–11 are Mykhaylo's slides from `report/presentation.tex` (commit `8173cac`), unchanged except for the last bullet of slide 9. These notes follow his notes in `presentation-notes.md`.*
 
 **4. The file describes itself (0:20).**
 - The schema header in front of the records says what is in them, so a reader needs no built-in knowledge of the layout.
@@ -74,7 +74,8 @@ Numbers are in ns of simulated time unless said otherwise. Default LogGOPS param
 
 **9. Flexibility has a cost at read time (0:25).** *(Samuel)*
 - With the first, generic decoder, decoding was 40–47% of the simulation time on broadcast and dissemination: every field of every node went through metadata lookups, a `std::variant` and a function call.
-- alltoall shows 2% because message matching dominates there. That's goal 3.
+- alltoall shows 2% because LogGOPSim mostly retries there: if an operation's network card or CPU is busy, it goes back into the event queue. We counted 25 million events, 99% of them retries. Slide 39 comes back to this.
+- Cutting the decoding cost is goal 3, the next two slides.
 
 **10. Build the decoder once, run it for every node (0:30).**
 - Sequence diagram: setup once (map the file, check bindings), then repeated `read_node` calls.
