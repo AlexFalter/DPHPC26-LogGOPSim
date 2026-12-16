@@ -115,23 +115,28 @@
 \titlepage
 \end{frame}
 
-\begin{frame}{Project goals}
-\small
-\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{L{0.36\linewidth}L{0.58\linewidth}}
-\toprule
-\textbf{Goal} & \textbf{What we built} \\
-\midrule
-1.\ Self-describing, extensible format & A header that describes every field; custom fields; encodings \\
-2.\ Load-time validation & Simulator adapters check their fields against the header \\
-3.\ Runtime specialization (JIT) & Decode plan, C JIT with cache, LLVM ORC \\
-4.\ Benchmarking & One harness: upstream LogGOPSim against our builds, 29 traces \\
-\midrule
-\textcolor{black!60}{Beyond the brief} & Parallel conversion, lazy decoding, CUDA experiments, an audit \\
-\bottomrule
-\end{tabular}
+\begin{frame}{The problem, and our goals}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\textbf{The original binary format}
+\begin{itemize}\small
+\item \textbf{Fixed:} every record has the same hard-coded fields at fixed widths, whether a trace needs them or not.
+\item \textbf{Closed:} new information has no place of its own, so it is hidden in other fields.
+\item \textbf{Implicit:} the file doesn't say how to read it, so a mismatch \textbf{silently} gives wrong results.
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\textbf{Our goals}
+\begin{enumerate}\small
+\item \textbf{Self-describing:} the file says what is in it, producers can add fields, and old files still work.
+\item \textbf{Validation:} the simulator checks the fields it needs before it starts.
+\item \textbf{Specialization:} reading stays fast despite the flexibility.
+\item \textbf{Benchmarking:} measured against upstream LogGOPSim.
+\end{enumerate}
+\end{column}
+\end{columns}
 \vfill
-\highlight{The new format must not cost anything: converting, reading and simulating should get faster, not slower.}
+\thento{None of this may cost anything: files should get smaller, and converting, reading and simulating faster, not slower.}
 \end{frame}
 
 % ================================================================ part 1: format & decoding
@@ -162,14 +167,13 @@
 \begin{itemize}
 \item A new magic number tells the formats apart.
 \thento{Legacy files stay readable through the same reader.}
-\item Each field names its own encoding, so one file can mix them.
+\item All records in a file have the same size, so node $i$ is still found directly.
 \end{itemize}
 \vfill
 \end{frame}
 
-\begin{frame}{Two encodings}
-Each field already gets only as many bits as it needs; an \textbf{encoding} stores even less.
-\vspace{3mm}
+\begin{frame}{Shrinking fields: compression}
+\vspace{2mm}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \textbf{Offset:} values close together
@@ -188,22 +192,24 @@ Each field already gets only as many bits as it needs; an \textbf{encoding} stor
 \end{itemize}
 \vspace{2mm}
 {\centering\resizebox{\linewidth}{!}{\dictfig}\par}
-\vspace{2mm}
-\small\textbf{Renumber:} the index without the dictionary; only set in the configuration file.
 \end{column}
 \end{columns}
 \vfill
+\thento{Ideally, we infer from the data which one fits each field best.}
+\vspace{2mm}
 \end{frame}
 
 \begin{frame}{\texttt{auto} picks the cheaper encoding for each field}
 \vfill
-{\centering\resizebox{\linewidth}{!}{\input{diagrams/auto-encoding.tex}}\par}
+{\centering\resizebox{\linewidth}{!}{\def\autoencodingbrief{}\input{diagrams/auto-encoding.tex}}\par}
 \vfill
+To know which encoding is best, we need a good estimate of how small each would make the field.
 \begin{itemize}
-\item \textbf{HyperLogLog} estimates a field's distinct values in 4\,KiB, without keeping them; thread sketches merge exactly.
-\item A dictionary pays if the bits it saves on the records exceed its header.
-\item Only fields where a dictionary may win cost a second pass and memory.
-\item \textbf{\texttt{auto-renumber}:} the same choice for renumbering, which wins whenever its index is narrower.
+\item \textbf{Offset:} its size follows exactly from the minimum and maximum, which pass 1 keeps anyway.
+\item \textbf{Dictionary:} its size needs the number of distinct values, and counting them exactly is expensive.
+\thento{\textbf{HyperLogLog} estimates it in 4\,KiB per field: the fields where a dictionary could win become candidates.}
+\vspace{1.5mm}
+\item Pass 2 collects only the candidates' values and decides with the exact count.
 \end{itemize}
 \vfill
 \end{frame}
@@ -227,79 +233,44 @@ encoding = "auto-renumber"
 \end{column}
 \begin{column}{0.54\textwidth}
 \begin{itemize}
-\item \textbf{Custom fields} are declared in the configuration file, each with an optional encoding.
-\item From then on they're treated exactly like standard fields.
-\item The five message-identity fields are only compared, so they can be \textbf{renumbered}.
+\item \textbf{Custom fields} are declared in the configuration file.
+\thento{From then on they're treated exactly like standard fields.}
+\vspace{1.5mm}
+\item Some fields, like IDs, are only compared.
+\thento{You can pick \texttt{auto-renumber}: a dictionary encoding that doesn't store the dictionary.}
 \end{itemize}
 \end{column}
 \end{columns}
 \vspace{5mm}
-\begin{lstlisting}
-before: l2: send 1024b to 1 tag 3050012001 cpu 0 nic 2
-after:  l2: send 1024b to 1 tag 0 cpu 0 nic 0 stream_id 0 gpu_id 2 peer_gpu_id 2
-            chunk_id 3 channel_id 5 sequence_id 12 message_kind 0 communicator_id 1
+\begin{lstlisting}[escapeinside={(*}{*)}]
+before: l2: send 1024b to 1 tag (*\textcolor{blue!70!black}{\bfseries 3}*)(*\textcolor{green!45!black}{\bfseries 05}*)(*\textcolor{orange!85!black}{\bfseries 0012}*)(*\textcolor{violet!80!black}{\bfseries 0}*)(*\textcolor{red!70!black}{\bfseries 01}*) cpu 0 nic (*\textcolor{teal!80!black}{\bfseries 2}*)
+after:  l2: send 1024b to 1 tag 0 cpu 0 nic 0 stream_id 0 (*\textcolor{teal!80!black}{\bfseries gpu\_id 2}*) peer_gpu_id 2
+            (*\textcolor{blue!70!black}{\bfseries chunk\_id 3}*) (*\textcolor{green!45!black}{\bfseries channel\_id 5}*) (*\textcolor{orange!85!black}{\bfseries sequence\_id 12}*) (*\textcolor{violet!80!black}{\bfseries message\_kind 0}*) (*\textcolor{red!70!black}{\bfseries communicator\_id 1}*)
 \end{lstlisting}
-\end{frame}
-
-\begin{frame}{Flexibility has a cost at read time}
-\centering
-\begin{tabular}{lr}
-\toprule
-\textbf{Trace} & \textbf{Time spent decoding} \\
-\midrule
-bcast\_64k & 40\% \\
-dissem\_16k & 47\% \\
-alltoall\_256 & 2\% \\
-\bottomrule
-\end{tabular}
-\par\raggedright\vspace{6mm}
-\begin{itemize}
-\item This is the share of the simulation time spent decoding with the first, generic decoder.
-\item Bit positions are only known when the file is opened. For every field of every node, the generic decoder read the field's metadata, passed the value through a \texttt{std::variant} and called an assignment function.
-\item alltoall\_256 mostly retries: 99\% of its events go back into the queue because a network card or CPU is busy.
-\end{itemize}
+\vspace{-1mm}
+{\footnotesize Custom fields are written as \texttt{name value} on the operation's line.\par}
 \end{frame}
 
 \begin{frame}{Build the decoder once, run it for every node}
-\vfill\centering\resizebox{\linewidth}{!}{\input{diagrams/decode-once.tex}}
+\vfill\centering\resizebox{!}{0.62\textheight}{\input{diagrams/decode-once-slide.tex}}
 \vfill\par\raggedright
 \begin{itemize}
-\item \textbf{Once:} the decoder combines the header and the simulator's bindings into a \textbf{decode plan} and picks a runner.
+\item \textbf{Once:} the decoder combines the header and the simulator's bindings into a \textbf{decode plan}.
 \item \textbf{For every node:} the runner applies the plan to the record's bits and fills the node struct.
 \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Compiled runners hard-code the layout}
-\begin{columns}[T]
-\begin{column}{0.46\textwidth}
-\begin{lstlisting}
-int decode(const u8* r, u8* const* t) {
-  u64 w, c;
-  // peer: 16 bits at bit 3
-  memcpy(&w, r + 0x0, 8);
-  c = (w >> 0x3) & 0xffff;
-  store32(t[0] + 0x3c, c);
-  // size: 0 bits, constant 1024
-  store64(t[0] + 0x40, 0x400);
-  // ... further fields
-  return 1;
-}
-\end{lstlisting}
-{\scriptsize\color{black!55}Generated C for bcast\_64k, simplified.\par}
-\end{column}
-\begin{column}{0.5\textwidth}
-\small
+\begin{frame}{Specializing the decoder: compile the plan}
+\vfill
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/specialize-decoder.tex}}\par}
+\vfill
 \begin{itemize}
-\item All positions and masks are constants, so there is no loop and no lookup.
-\item \texttt{jit} compiles it with \texttt{cc} and caches it. The first run takes about 340\,ms.
-\item \texttt{orc} builds it in memory with LLVM. Every run starts about 9\,ms later than \texttt{plan}, mostly to load LLVM.
-\item \texttt{plan} is the interpreter, the default and the fallback.
-\item Only numbers from the header go into the code, so a trace can't inject code.
-\end{itemize}
+\item \texttt{plan} is one generic function: the plan's numbers are its \textbf{arguments}, filled in again for every node.
+\thento{\texttt{jit} and \texttt{orc} write a new function for this trace, with the arguments built in as \textbf{constants}.}
 \vspace{1mm}
-\highlight{When only decoding, \texttt{jit} takes 12--18\,ns per node, about 2$\times$ faster than the interpreter and within 6\% of code compiled ahead of time.}
-\end{column}
-\end{columns}
+\item \texttt{jit} compiles it with the system C compiler and caches it; \texttt{orc} compiles it in memory with LLVM.
+\end{itemize}
+\vfill
 \end{frame}
 
 % ---------------------------------------------------------------- conversion (from slides/simulator-bugs, unchanged)
@@ -317,18 +288,18 @@ int decode(const u8* r, u8* const* t) {
 \vspace{1mm}
 \diagram{input-reading}
 \vspace{2mm}
-\thento{All give the same output, so you don't have to choose: \texttt{-{}-read auto} picks one, falling back only when it must.}
+\thento{All give the same output. \texttt{-{}-read auto} always starts with the fastest and falls back only when it must:}
 \vspace{2mm}
 {\centering\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=26mm,
   mode/.style={processbox,text width=21mm,minimum height=8mm},
   why/.style={font=\footnotesize,align=center,midway,below=1mm}]
-\node[mode] (a) {scan in memory};
-\node[mode,right=of a] (b) {scan to disk};
-\node[mode,right=of b] (c) {parse once};
-\node[mode,right=of c] (d) {parse in every pass};
+\node[mode,fill=cyan!12,draw=cyan!50!black] (a) {scan in memory};
+\node[mode,right=of a,fill=cyan!12,draw=cyan!50!black] (b) {scan to disk};
+\node[mode,right=of b,fill=red!13,draw=red!55!black] (c) {parse once};
+\node[mode,right=of c,fill=red!13,draw=red!55!black] (d) {parse in every pass};
 \draw[arrow] (a) -- node[why] {columns exceed\\\texttt{-{}-memory-limit}} (b);
-\draw[arrow] (b) -- node[why] {scan can't\\read the input} (c);
-\draw[arrow] (c) -- node[why] {temporary\\file fails} (d);
+\draw[arrow] (b) -- node[why] {a line the\\scan can't read} (c);
+\draw[arrow] (c) -- node[why] {no space for the\\temporary file} (d);
 \end{tikzpicture}}\par}
 \end{frame}
 \begin{frame}{Old approach: parse in each pass, one rank per thread}
@@ -365,13 +336,13 @@ int decode(const u8* r, u8* const* t) {
 \end{itemize}
 \end{frame}
 \begin{frame}{Approach 2: scanning the text into columns}
-\vspace{1mm}
-{\centering\resizebox{\linewidth}{!}{\input{diagrams/scan-pipeline.tex}}\par}
-\vspace{2mm}
 \begin{itemize}
 \item With the temporary file, the later passes are quick, but building it is slow: parsing goes rank by rank.
 \end{itemize}
-\thento{The scan parallelizes even the pass that builds the ranks, across the whole trace.}
+\thento{Parallelize the parse itself: split it into steps that each work on independent pieces (chunks, lines, operations), and keep the serial work that order needs to a minimum.}
+\vfill
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/scan-pipeline.tex}}\par}
+\vfill
 \end{frame}
 \begin{frame}{Steps 1--3: find where each line ends}
 \vspace{1mm}
@@ -425,11 +396,9 @@ int decode(const u8* r, u8* const* t) {
 \end{columns}
 \vspace{2mm}
 \begin{itemize}
-\item Step 8 resolves all dependencies at once, but labels can overlap between ranks, so we need a table that maps a rank and label to the operation it refers to.
-\item Each thread tries to claim its slot with an atomic compare-and-swap; if that fails because another label holds it, it takes the next slot.
+\item We want to resolve all dependencies in parallel, but labels can overlap between ranks, so we need a table that maps a rank and label to the operation it refers to.
+\item We use a standard lock-free hash table: one thread per operation inserts its label, claiming a slot with compare-and-swap and taking the next slot if it is taken (linear probing).
 \end{itemize}
-\vspace{1mm}
-\thento{Looking up a dependency's label, the rank and label in a slot tell whether it is the right one; if not, try the next slot.}
 \end{frame}
 \begin{frame}{Step 8: turn labels into node indices}
 \vspace{3mm}
@@ -443,30 +412,39 @@ int decode(const u8* r, u8* const* t) {
 \end{frame}
 \begin{frame}{Next steps}
 \vspace{2mm}
-{\centering\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=7mm,
-  p/.style={processbox,text width=22mm,minimum height=12mm,align=center}]
-\node[outputbox,align=center,inner sep=4pt] (c) {\textbf{Columns}\\[1mm]
+{\centering\resizebox{\linewidth}{!}{\begin{tikzpicture}[
+  kept/.style={outputbox,align=center,inner sep=4pt,anchor=north},
+  p/.style={processbox,text width=22mm,minimum height=10mm,align=center}]
+\node[kept] (ops) at (0,0) {\textbf{Operations}\\[1mm]
   {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{l|cccccc}
   & \textit{type} & \textit{peer} & \textit{size} & \textit{tag} & \textit{cpu} & \textit{nic} \\\hline
   op.\ 0 & send & 1 & 8 & 5 & 0 & 0 \\
   op.\ 1 & calc & 0 & 100 & 0 & 0 & 0 \\
   op.\ 2 & recv & 0 & 8 & 5 & 0 & 0
-  \end{tabular}}\\[1.5mm]
+  \end{tabular}}};
+\node[kept,right=4mm of ops.north east,anchor=north west] (deps) {\textbf{Dependencies}\\[1mm]
   {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{l|cc}
   & \textit{dependent} & \textit{prerequisite} \\\hline
   dep.\ 0 & node 1 & node 0
   \end{tabular}}};
-\node[p,right=of c] (p1) {\textbf{Pass 1}\\{\footnotesize statistics}};
-\node[p,right=of p1] (p2) {\textbf{Pass 2}\\{\footnotesize dictionary values}};
-\node[p,right=of p2] (p3) {\textbf{Pass 3}\\{\footnotesize write the file}};
-\draw[arrow] (c) -- (p1); \draw[arrow] (p1) -- (p2); \draw[arrow] (p2) -- (p3);
+\node[kept,right=4mm of deps.north east,anchor=north west] (ranks) {\textbf{Rank table}\\[1mm]
+  {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{c|cc}
+  \textit{rank} & \textit{first op.} & \textit{first dep.} \\\hline
+  0 & 0 & 0 \\ 1 & 2 & 1
+  \end{tabular}}};
+\begin{scope}[on background layer]
+\node[draw=black!45,fill=black!5,rounded corners,fit=(ops)(deps)(ranks),inner xsep=4mm,inner ysep=3mm,
+  label={[font=\small\bfseries]above:Result of the scan},
+  label={[font=\scriptsize,text=black!60]below:in memory, or in temporary files}] (result) {};
+\end{scope}
+\node[p,right=12mm of result.east] (passes) {\textbf{Passes 1, 2, 3}};
+\draw[arrow] (result.east) -- (passes.west);
 \end{tikzpicture}}\par}
-\vspace{3mm}
+\vspace{4mm}
 \begin{itemize}
 \item The same passes as before, but much faster: each reads its ranks from the columns instead of parsing the text.
 \item The columns can be read from any node, so every pass cuts the ranks into tasks and runs on all cores.
 \end{itemize}
-
 \end{frame}
 \begin{frame}{When the columns don't fit: scan to disk}
 \vspace{3mm}
@@ -497,6 +475,30 @@ int decode(const u8* r, u8* const* t) {
 \vspace{2mm}
 \thento{Trade-off: much less memory, but a bit slower, mostly from writing the columns to the files and reading them back.}
 \end{frame}
+\begin{frame}{Scan to disk: a rank cut between two windows}
+\vspace{1mm}
+\vfill
+{\centering\resizebox{\linewidth}{!}{\input{diagrams/disk-scan-cut.tex}}\par}
+\vfill
+\end{frame}
+\begin{frame}{Limitation: the scan needs one statement per line}
+\vspace{4mm}
+{\centering\begin{tikzpicture}[
+  code/.style={draw,rounded corners=2pt,align=left,inner sep=6pt,font=\ttfamily\small,text width=44mm,minimum height=22mm,anchor=north},
+  codetitle/.style={font=\small\bfseries,anchor=south,yshift=1mm}]
+\node[code,fill=green!8,draw=green!50!black] (ok) at (0,0) {rank 0 \{\\\ \ l1: calc 5\\\ \ l2: send 8b to 1\\\}};
+\node[codetitle,text=green!40!black] at (ok.north) {Scanned};
+\node[code,fill=red!8,draw=red!55!black] (bad) at (6.2,0) {rank 0 \{ l1: calc 5\\\ \ l2: send 8b to 1\\\}};
+\node[codetitle,text=red!55!black] at (bad.north) {Valid GOAL, but not scanned};
+\end{tikzpicture}\par}
+\vspace{5mm}
+\begin{itemize}
+\item Threads start at any line end, and each thread reads its line as one statement.
+\item GOAL already ends every operation at a line end, but \texttt{rank 0 \{} or \texttt{\}} may share a line with one.
+\end{itemize}
+\vspace{1mm}
+\thento{The scan detects such a line and falls back to parsing. This could be fixed, but it would slow down every line, and traces are almost always well formed.}
+\end{frame}
 % ================================================================ part 2: simulator
 
 \partframe{2}{Simulator changes}{One reader for every simulator; less work per node}
@@ -511,7 +513,7 @@ int decode(const u8* r, u8* const* t) {
   sim/.style={box,fill=orange!20,text width=34mm,align=center},
   adp/.style={box,fill=green!12,text width=40mm,align=center}]
 \node[box,fill=blue!8,text width=28mm,minimum height=22mm,align=center] (trace) at (0,0)
-  {\textbf{One trace}\\[2pt]{\footnotesize header}\\{\footnotesize + records}};
+  {\textbf{One trace}\\[2pt]{\footnotesize new or legacy}};
 \node[adp] (la) at (6,1.3) {\textbf{LogGOPSimAdapter}\\\footnotesize checks its bindings\\against the header \textcolor{green!45!black}{\checkmark}};
 \node[adp,fill=red!12,draw=red!60!black] (aa) at (6,-1.3) {\textbf{AtlahsAdapter}\\\footnotesize no \texttt{gpu\_id} in the header\\\textcolor{red!70!black}{$\times$ throws an error}};
 \node[sim] (lgs) at (11.4,1.3) {\textbf{LogGOPSim}\\\footnotesize reads its 6 fields};
@@ -524,8 +526,8 @@ int decode(const u8* r, u8* const* t) {
 \vfill
 \begin{itemize}
 \item Missing fields, wrong types and values that don't fit are errors when the adapter is created.
-\item The check uses the decoded range: a field holding 1000--1003 can't go into a \texttt{uint8\_t}, although its 2 stored bits would. Copying would silently give 234.
 \item One trace can be read by several simulators, even at the same time; each reads only its fields.
+\item \textbf{Legacy files} are checked the same way: their reader knows the old fixed layout, so asking for a field it lacks, like a custom one, is an error too.
 \end{itemize}
 \vfill
 \end{frame}

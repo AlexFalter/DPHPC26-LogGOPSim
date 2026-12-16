@@ -1,18 +1,20 @@
 \begin{tikzpicture}[node distance=6mm and 4mm,
   pass/.style={processbox,text width=13mm},
+  parsing/.style={fill=red!13,draw=red!55!black},
+  scanning/.style={fill=cyan!12,draw=cyan!50!black},
   parse/.style={arrow,line width=1.6pt},
   filebox/.style={box,fill=black!6,draw=black!45,text width=15mm},
   title/.style={font=\small\bfseries,align=center},
   note/.style={font=\small,align=center}]
 % parse-each-pass: every pass parses the text.
-\node[pass] (a2) at (0,0) {Pass 2};
-\node[pass,left=of a2] (a1) {Pass 1};
-\node[pass,right=of a2] (a3) {Pass 3};
+\node[pass,parsing] (a2) at (0,0) {Pass 2};
+\node[pass,parsing,left=of a2] (a1) {Pass 1};
+\node[pass,parsing,right=of a2] (a3) {Pass 3};
 \node[inputbox,text width=22mm,above=13mm of a2] (ga) {GOAL text};
 \foreach \p in {a1,a2,a3} \draw[parse] (ga) -- (\p);
 \node[title,above=2mm of ga] {\texttt{parse-each-pass}};
 % parse-once: pass 1 parses and fills the temporary file.
-\node[pass,right=14mm of a3] (b1) {Pass 1};
+\node[pass,parsing,right=14mm of a3] (b1) {Pass 1};
 \node[filebox,right=of b1] (f) {Temporary\\file};
 \node[pass,right=of f,yshift=6mm] (b2) {Pass 2};
 \node[pass,right=of f,yshift=-6mm] (b3) {Pass 3};
@@ -23,7 +25,7 @@
 \node[title,above=2mm of gb] {\texttt{parse-once}};
 % scan-cpu and scan-gpu: one scan fills columns in memory or, beyond the memory limit, in temporary files,
 % which every pass reads.
-\node[processbox,text width=16mm,right=14mm of b2,yshift=-6mm] (s) {Scan\\{\footnotesize CPU or GPU}};
+\node[processbox,scanning,text width=16mm,right=14mm of b2,yshift=-6mm] (s) {Scan\\{\footnotesize CPU or GPU}};
 \node[outputbox,text width=17mm,right=of s] (c) {Columns\\{\footnotesize in memory or files}};
 \node[pass,right=of c,yshift=10mm] (c1) {Pass 1};
 \node[pass,right=of c] (c2) {Pass 2};
@@ -37,4 +39,11 @@
 \node[note] at (a2 |- c3.south) [below=2mm] {three parses, nothing kept};
 \node[note] at (f |- c3.south) [below=2mm] {one parse; a file on disk};
 \node[note] at (c |- c3.south) [below=2mm] {one scan; the trace in memory or on disk};
+% Legend: which passes parse the text.
+\node[pass,parsing,minimum height=4mm,text width=4mm,inner sep=0pt,anchor=north west] (lp) at ([yshift=-11mm]a1.south west |- c3.south) {};
+\node[note,anchor=west] (lpt) at (lp.east) {parses the text};
+\node[pass,minimum height=4mm,text width=4mm,inner sep=0pt,anchor=west] (ln) at ([xshift=6mm]lpt.east) {};
+\node[note,anchor=west] (lnt) at (ln.east) {reads what was stored};
+\node[pass,scanning,minimum height=4mm,text width=4mm,inner sep=0pt,anchor=west] (ls) at ([xshift=6mm]lnt.east) {};
+\node[note,anchor=west] at (ls.east) {scans the text, without a parser};
 \end{tikzpicture}

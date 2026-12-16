@@ -1,15 +1,24 @@
-\begin{tikzpicture}[node distance=7mm and 8mm,
-  question/.style={box,fill=black!4,text width=36mm},
+\begin{tikzpicture}[node distance=6mm and 8mm,
+  question/.style={box,fill=black!4,text width=34mm,align=flush center},
+  size/.style={box,fill=blue!8,text width=44mm,align=flush center},
   result/.style={outputbox,text width=17mm,minimum height=7mm},
   answer/.style={font=\small,midway}]
-\node[processbox,text width=34mm] (e) {\textbf{Pass 1}\\estimate distinct\\values (HyperLogLog)};
-\node[question,right=of e] (q1) {Dictionary smaller even\\for estimate $- 3\sigma$?};
-\node[processbox,text width=29mm,right=of q1] (c) {\textbf{Pass 2}\\collect exact values\\(memory budget)};
-\node[question,text width=40mm,right=of c] (q2) {Values fit the budget, and\\dictionary smaller for\\the exact count?};
+% Pass 1 gives each field's offset size exactly and its dictionary size as an estimate.
+% \autoencodingbrief (the slides) leaves out the safety margin and the memory budget, which the report explains.
+\node[processbox,text width=36mm,align=flush center] (e) {\textbf{Pass 1}\\minimum and maximum,\\estimated number of\\distinct values};
+\node[size,anchor=west] (so) at ([xshift=12mm,yshift=8mm]e.east) {\textbf{Offset size: exact}\\{\footnotesize bits of max $-$ min per record}};
+\node[size,anchor=west] (sd) at ([xshift=12mm,yshift=-8mm]e.east) {\textbf{Dictionary size: estimated}\\{\footnotesize index bits per record + the values}};
+\draw[arrow] (e.east) -- ++(4mm,0) |- (so.west);
+\draw[arrow] (e.east) -- ++(4mm,0) |- (sd.west);
+\coordinate (join) at ([xshift=6mm]so.east |- e.east);
+\draw (so.east) -| (join); \draw (sd.east) -| (join);
+\node[question,right=4mm of join] (q1) {Could the dictionary be smaller?\ifdefined\autoencodingbrief\else\\{\footnotesize (estimate $- 3\sigma$)}\fi};
+\draw[arrow] (join) -- (q1);
+\node[processbox,text width=30mm,align=flush center,right=of q1] (c) {\textbf{Pass 2}\\collect exact values\ifdefined\autoencodingbrief\else\\(memory budget)\fi};
+\node[question,text width=36mm,right=of c] (q2) {Smaller with the exact count\ifdefined\autoencodingbrief\else, and within the budget\fi?};
 \node[result,right=of q2] (d) {dictionary};
 \node[result,below=of q1] (o1) {offset};
 \node[result] (o3) at (q2 |- o1) {offset};
-\draw[arrow] (e)--(q1);
 \draw[arrow] (q1)-- node[answer,above] {yes} (c);
 \draw[arrow] (c)--(q2);
 \draw[arrow] (q2)-- node[answer,above] {yes} (d);

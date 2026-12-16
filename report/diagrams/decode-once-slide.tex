@@ -1,0 +1,43 @@
+% Decoding in two phases, for the slides: once per file the decoder turns the header and the
+% simulator's bindings into a decode plan; for every node the chosen runner applies the plan to the
+% record and fills the simulator's node struct. The report's version is decode-once.tex.
+\begin{tikzpicture}[
+  stage/.style={box,text width=30mm,minimum height=12mm},
+  runnerbox/.style={box,fill=green!12,text width=46mm,minimum height=8mm,font=\small,align=left},
+  phase/.style={font=\small\bfseries,anchor=north west,inner sep=2mm},
+  band/.style={rounded corners=4pt,inner xsep=4mm,inner ysep=3mm}]
+% Once, when the file is opened.
+\node[inputbox,stage] (header) at (0,0.85) {Header\\\footnotesize field layout};
+\node[inputbox,stage] (bind) at (0,-0.85) {Simulator\\\footnotesize field bindings};
+\node[processbox,stage] (decoder) at (4.6,0) {Decoder};
+\node[outputbox,stage,text width=40mm] (plan) at (10,0) {Decode plan\\\footnotesize one step per field:\\offset, shift, mask, base};
+\draw[arrow] (header.east) -- (decoder);
+\draw[arrow] (bind.east) -- (decoder);
+\draw[arrow] (decoder) -- node[above,font=\scriptsize]{builds} (plan);
+% For every node: the runner sits right below the plan it applies.
+\node[runnerbox] (r1) at (10,-3.9) {\texttt{plan}\hfill{\scriptsize interpreter}};
+\node[runnerbox,below=1.2mm of r1] (r2) {\texttt{jit}, \texttt{orc}\hfill{\scriptsize compiled C / LLVM}};
+\node[runnerbox,below=1.2mm of r2] (r3) {\texttt{templated\_node}\hfill{\scriptsize per node type}};
+\node[draw=black!50,rounded corners=3pt,inner sep=2mm,fit=(r1)(r3)] (runners) {};
+\node[font=\small\bfseries,anchor=south west] at (runners.north west) {Runner};
+\node[inputbox,stage] (record) at (decoder |- runners) {Record\\\footnotesize packed bits};
+\coordinate (nodex) at (15.4,0);
+\node[outputbox,stage] (node) at (nodex |- runners) {Node struct\\\footnotesize e.g.\ \texttt{AtlahsNode}};
+\coordinate (choice) at (runners.south);
+\draw[arrow] (record) -- (runners);
+\draw[arrow] (runners) -- (node);
+\draw[arrow] (plan.south) -- node[right,font=\scriptsize]{chosen at start} ([yshift=5mm]runners.north);
+% The loop: after one node, the next record goes through the same runner.
+\coordinate (loopy) at ([yshift=-5mm]choice);
+\draw[arrow,thick,orange!80!black] (node.south) -- (node.south |- loopy) -- node[below,font=\small,text=orange!60!black]{next node: repeat for all of them} (record.south |- loopy) -- (record.south);
+\coordinate (oncecorner) at (node.east |- plan);
+\coordinate (oncetop) at ([yshift=6mm]header.north);
+\coordinate (eachtop) at ([yshift=7mm]runners.north);
+\coordinate (eachbottom) at ([yshift=-6mm]loopy);
+\begin{scope}[on background layer]
+  \node[band,fill=blue!4,fit=(header)(bind)(plan)(oncecorner)(oncetop)] (once) {};
+  \node[band,fill=orange!6,fit=(record)(node)(runners)(choice)(eachtop)(eachbottom)] (each) {};
+\end{scope}
+\node[phase] at (once.north west) {Once, when the file is opened};
+\node[phase] at (each.north west) {For every node: a loop};
+\end{tikzpicture}

@@ -1,0 +1,60 @@
+% The plan runner against the compiled runners, on shared rows (record on top, node struct below).
+% Left: the same paths, with the shift and mask as arguments filled in from the decode plan for
+% every node. Right: the same numbers as constants in the generated code, one straight path per field.
+% Fields as in the generated C for bcast_64k.
+\begin{tikzpicture}[
+  cell/.style={draw=black!55,minimum height=7mm,font=\small,inner sep=1pt},
+  member/.style={draw=black!55,fill=orange!20,minimum height=7mm,minimum width=12mm,font=\small},
+  rowlabel/.style={font=\small,anchor=east},
+  title/.style={font=\bfseries,anchor=south},
+  const/.style={font=\scriptsize\ttfamily,inner sep=1.5pt},
+  panel/.style={draw=black!25,rounded corners=4pt,inner sep=4mm}]
+% Left: the plan runner. The same paths as on the right, but the shift and mask are arguments,
+% filled in from the decode plan for every field of every node.
+\node[cell,fill=green!15,minimum width=10mm] (lt) at (1.6,0) {type};
+\node[cell,fill=blue!12,minimum width=24mm,right=0mm of lt] (lp) {peer};
+\node[cell,fill=violet!12,minimum width=14mm,right=0mm of lp] (lg) {tag};
+\node[rowlabel] at (lt.west) {Record};
+\coordinate (ny) at (0,-4);
+\node[member] (nt) at (lt |- ny) {type};
+\node[member] (np) at (lp |- ny) {peer};
+\node[member] (ng) at (lg |- ny) {tag};
+\node[rowlabel] at (nt.west) {Node};
+\draw[arrow] (lt) -- node[const,right,align=left,pos=0.5]{\textgreater\kern0pt\textgreater{}\textcolor{orange!70!black}{\textit{bit}}\\\& \textcolor{orange!70!black}{\textit{mask}}} (nt);
+\draw[arrow] (lp) -- node[const,right,align=left,pos=0.5]{\textgreater\kern0pt\textgreater{}\textcolor{orange!70!black}{\textit{bit}}\\\& \textcolor{orange!70!black}{\textit{mask}}} (np);
+\draw[arrow] (lg) -- node[const,right,align=left,pos=0.5] (garg) {\textgreater\kern0pt\textgreater{}\textcolor{orange!70!black}{\textit{bit}}\\\& \textcolor{orange!70!black}{\textit{mask}}} (ng);
+\coordinate (lextra) at ([xshift=-14mm]lt.west);
+\coordinate (lright) at ([xshift=12mm]lg.east);
+\node[panel,fit=(lt)(lg)(nt)(ng)(lextra)(lright)] (lpanel) {};
+\node[title] at (lpanel.north) {\texttt{plan}: interprets the decode plan};
+% In the middle: the decode plan both runners use.
+\node[outputbox,align=center,inner sep=3pt,anchor=west] (table) at ([xshift=30mm]lpanel.east |- 0,-2) {\textbf{Decode plan}\\[0.5mm]
+  {\scriptsize\ttfamily\setlength{\tabcolsep}{3pt}\begin{tabular}{l|rrr}
+  \textrm{\textit{field}} & \textrm{\textit{bit}} & \textrm{\textit{mask}} & \textrm{\textit{base}} \\\hline
+  type & 0 & 0x7 & 0 \\ peer & 3 & 0xffff & 0 \\ tag & 19 & 0x7f & 0
+  \end{tabular}}};
+% A round trip per node: the arguments go in, the next node comes back for its own.
+\draw[arrow,thick,orange!80!black] ([yshift=3mm]table.west) -- node[above,font=\scriptsize]{fill in the arguments} ([yshift=3mm]table.west -| garg.east);
+\draw[arrow,thick,orange!80!black] ([yshift=-3mm]table.west -| garg.east) -- node[below,font=\scriptsize]{next node} ([yshift=-3mm]table.west);
+% Right: the compiled runners.
+\coordinate (rx) at ([xshift=26mm]table.east);
+\node[cell,fill=green!15,minimum width=10mm,anchor=west] (rt) at ([xshift=12mm]rx |- lt) {type};
+\node[cell,fill=blue!12,minimum width=24mm,right=0mm of rt] (rp) {peer};
+\node[cell,fill=violet!12,minimum width=14mm,right=0mm of rp] (rg) {tag};
+\node[rowlabel] at (rt.west) {Record};
+\node[member] (mt) at (rt |- np) {type};
+\node[member] (mp) at (rp |- np) {peer};
+\node[member] (mg) at (rg |- np) {tag};
+\node[rowlabel] at (mt.west) {Node};
+\draw[arrow] (rt) -- node[const,right,align=left,pos=0.5]{\textgreater\kern0pt\textgreater{}0\\\& 0x7} (mt);
+\draw[arrow] (rp) -- node[const,right,align=left,pos=0.5]{\textgreater\kern0pt\textgreater{}3\\\& 0xffff} (mp);
+\draw[arrow] (rg) -- node[const,right,align=left,pos=0.5]{\textgreater\kern0pt\textgreater{}19\\\& 0x7f} (mg);
+\coordinate (rtop) at (rt |- lpanel.north);
+\coordinate (rbottom) at (rt |- lpanel.south);
+\coordinate (rleft) at ([xshift=-14mm]rt.west);
+\coordinate (rright) at ([xshift=4mm]rg.east);
+\node[panel,inner sep=0mm,fit=(rtop)(rbottom)(rleft)(rright)] (rpanel) {};
+\node[title] at (rpanel.north) {\texttt{jit}, \texttt{orc}: compile it};
+\draw[arrow,orange!80!black] (table.east) -- node[above,font=\scriptsize]{compiled in} node[below,font=\scriptsize]{once} (table.east -| rpanel.west);
+\node[font=\small,text=black!65,anchor=north] at ([yshift=-2mm]rpanel.south) {the plan's numbers become constants: no table, no loop};
+\end{tikzpicture}

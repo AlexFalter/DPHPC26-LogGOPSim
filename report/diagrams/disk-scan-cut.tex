@@ -1,0 +1,53 @@
+% The scan to disk: a rank cut between two windows. Each window's operation columns are appended;
+% which rank is open, its labels and its dependencies are kept until the rank closes. Each box on
+% the right is level with the line its arrow comes from, so the arrows run straight.
+\begin{tikzpicture}[
+  line/.style={draw=black!40,minimum height=7mm,text width=30mm,inner xsep=3pt,font=\ttfamily\scriptsize,anchor=north west},
+  w1/.style={fill=blue!10},
+  w2/.style={fill=orange!18},
+  row/.style={draw=black!40,minimum height=7mm,text width=31mm,inner xsep=3pt,font=\scriptsize,anchor=north west},
+  cell/.style={draw=black!40,minimum height=4mm,inner xsep=3pt,inner ysep=0pt,font=\scriptsize,anchor=north west,align=center},
+  hcell/.style={cell,fill=black!10,font=\scriptsize\itshape},
+  head/.style={font=\small\bfseries}]
+\def\pitch{0.7}
+% The text, window by window.
+\node[head,anchor=south west] at (0,0.05) {GOAL text};
+\foreach \t [count=\i from 0] in {rank 0 \{, l1: send 8b to 1, l2: calc 100}
+  \node[line,w1] (a\i) at (0,-\i*\pitch) {\t};
+\foreach \t [count=\i from 0] in {l2 requires l1, \}, rank 1 \{, l3: recv 8b from 0, \}}
+  \node[line,w2] (b\i) at (0,-3*\pitch-0.45-\i*\pitch) {\t};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt},thick,blue!60!black] ([xshift=-2mm]a0.north west) -- node[left=5pt,font=\scriptsize] {window 1} ([xshift=-2mm]a2.south west);
+\draw[decorate,decoration={brace,mirror,amplitude=4pt},thick,orange!70!black] ([xshift=-2mm]b0.north west) -- node[left=5pt,font=\scriptsize] {window 2} ([xshift=-2mm]b4.south west);
+\coordinate (cut) at ([yshift=-2.25mm]a2.south east);
+\draw[red!70!black,thick,densely dashed] ([xshift=-1mm]cut -| a2.west) -- ([xshift=1mm]cut);
+
+% Right: the operation columns, level with l1; what is kept, level with the cut; the dependency
+% lists, level with rank 0's closing brace.
+\coordinate (rightcol) at (6.4,0);
+\node[row,w1] (o0) at (rightcol |- a1.north) {op.\ 0: send, peer 1, 8\,B};
+\node[row,w1] (o1) at (o0.north east) {op.\ 1: calc, 100};
+\node[row,w2] (o2) at (o1.north east) {op.\ 2: recv, peer 0, 8\,B};
+\node[head,anchor=south west] at (o0.north west) {Temporary file: operation columns};
+
+% What is kept in memory: three small tables, centred on the cut.
+\coordinate (ktop) at ([xshift=2mm,yshift=6mm]rightcol |- cut);
+\node[font=\scriptsize\bfseries,anchor=north west,text width=22mm,align=left] (ktitle) at (ktop) {Kept in memory\\between the windows};
+\node[hcell,text width=13mm] (r0) at ([xshift=25mm]ktop) {open rank};
+\node[cell,w1,text width=13mm] (r1) at (r0.south west) {0};
+\node[hcell,text width=26mm] (l0) at ([xshift=42mm]ktop) {labels};
+\node[cell,w1,text width=26mm] (l1) at (l0.south west) {(0, \texttt{l1}) $\to$ op.\ 0};
+\node[cell,w1,text width=26mm] (l2) at (l1.south west) {(0, \texttt{l2}) $\to$ op.\ 1};
+\node[hcell,text width=26mm] (p0) at ([xshift=71mm]ktop) {dependencies};
+\node[cell,w2,text width=26mm] (p1) at (p0.south west) {node 1 after node 0};
+\begin{scope}[on background layer]
+\node[draw=black!45,fill=black!5,rounded corners,fit=(ktitle)(r0)(l2)(p0),inner sep=2mm] (kept) {};
+\end{scope}
+
+\node[row,w2] (d0) at (rightcol |- b1.north) {rank 0: op.\ 1 after op.\ 0};
+\node[row,w2] (d1) at (d0.north east) {rank 1: none};
+\node[head,anchor=north west] at (d0.south west) {Temporary file: dependency lists};
+
+\draw[arrow] ([xshift=2mm]a1.east) -- node[above,font=\scriptsize] {append} (a1.east -| o0.west);
+\draw[arrow,red!70!black] ([xshift=2mm]cut) -- node[above,font=\scriptsize] {cut inside rank 0} (cut -| kept.west);
+\draw[arrow,orange!70!black] ([xshift=2mm]b1.east) -- node[above,font=\scriptsize] {rank 0 closes} (b1.east -| d0.west);
+\end{tikzpicture}
