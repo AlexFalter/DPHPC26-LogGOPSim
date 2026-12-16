@@ -257,9 +257,9 @@ Prototypes on branch `cuda-experiments`, not merged. Slides 41–44: one RTX 208
 **45. The same conversions on the student cluster's GPUs (0:35).**
 - The same job on four GPU types, with the predictions written down before the runs.
 - Table: the fewer CPU cores a job gets, the more the GPU gains, because the GPU conversion takes 1.2–1.5 s on every PCIe GPU while the CPU scan slows down. Speedups are ranges over the stencil, Llama and MoE.
-- Predictions: CUDA starts in 0.14–0.26 s on bare Linux (0.40 s on WSL). On the GB10, reading the binary file in place takes 0.9–2.8 ms against 2.7–6.8 ms with a copy. The gain is 2.5–7.0×; we expected nearer to 6–10×. Whether the link decides is open: on the 2080 Ti and 5060 Ti the decoding test didn't find one of CUDA's libraries. Fixed in the job, not run again yet.
-- The GB10 surprise: copying the text takes 1.2–2.8 of 1.9–3.8 s. Without it, the GPU would be about level with the 20 CPU threads on the stencil and MoE, and still slower on Llama.
-- The cause is a hypothesis: the binary file's pages were touched by the CPU before its copy, the text's were not, and the time fits about 13 µs per 4 KB page. Say "likely", unless the new run is in.
+- Predictions: CUDA starts in 0.15–0.27 s on bare Linux (0.40 s on WSL). On the GB10, reading the binary file in place takes 0.9–2.8 ms against 2.6–6.7 ms with a copy. The gain is 2.5–6.2×; we expected nearer to 6–10×. The link decides where the copy runs at the link's speed, from locked memory: 15.2 ms on the 1080 Ti, 23.1 ms on the newer 5060 Ti with half the lanes (stencil). From ordinary memory they are within 10%.
+- The GB10 surprise: copying the text took 1.2–2.8 of 1.9–3.9 s, only 0.3 GB/s, although the binary file copies at 60 GB/s. We suspected page faults: the binary file's pages had been read by the CPU before, the text's had not, and the time fits 13–14 µs per 4 KB page.
+- The second run confirms it: the CPU maps the pages first, and mapping plus copying takes 25–49 ms. The whole conversion is then 955 ms on the stencil (20 CPU threads: 1,095), 1,070 on MoE (1,013) and 760 on Llama (517), and 4.2–6.5× faster than one CPU thread. On the PCIe GPUs this step doesn't help.
 
 ## Part 5: Bug reports (6:20) *(Alexander)*
 
