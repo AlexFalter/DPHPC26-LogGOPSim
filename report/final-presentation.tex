@@ -600,7 +600,7 @@ Is the file small? & One recording in five formats & Chakra is the common altern
 Size & 3D stencil, $10^5$ to $5\cdot10^7$ operations & Cost per operation; the largest exceeds the memory limit \\
 Ranks & 64 to 32,768 ranks, $10^7$ operations & Parsing per rank needs many; the simulator keeps state for each \\
 Values & 3 or 84,000 sizes; a 64-bit custom field & Best and worst case for dictionaries \\
-Structure & alltoall, allreduce, pipeline, MoE, data-parallel & 1--2 dependencies per operation; alltoall is mostly message matching \\
+Structure & alltoall, allreduce, pipeline, MoE, data-parallel & 1--2 dependencies per operation; alltoall is mostly retried sends \\
 \midrule
 \multicolumn{3}{l}{\color{black!60}13 recorded by ATLAHS: do the conclusions hold on real programs?} \\
 AI & DLRM, Llama, Grok, MoE, vLLM, MMaDA & Few, huge ranks: vLLM has 2 of 1.2 million operations \\
@@ -717,6 +717,31 @@ Llama 7B (ATLAHS) & 2.47\,s & 1.13 & 0.93 & \nz{1.00} \\
 \end{itemize}
 \source{Both traces published by ATLAHS (SC'25). Chakra: one GPU's file measured, times 16.}
 \end{frame}
+
+\begin{frame}{Worst cases: which trace is the hardest?}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{0.10\linewidth}L{0.205\linewidth}L{0.205\linewidth}L{0.375\linewidth}}
+\toprule
+& \textbf{Worst trace} & \textbf{Worst (median)} & \textbf{Why} \\
+\midrule
+Simulate & \textbf{MoE 8x8B} & 42 (0.5)\,\textmu s per op & 99.6\% of 3.6 billion events are retries \\
+File size & \textbf{MoE 8x8B} & 18.1 (11.2)\,B per op & 482,582 different tags, 3,275 sizes \\
+\midrule
+\multicolumn{4}{l}{\color{black!60}Converter, parsing per rank: worst with few, huge ranks} \\
+Time & vLLM, 2 ranks & 2.9 (1.6)\,\textmu s per op & Only 2 of 8 threads have work \\
+Memory & MMaDA, 2 ranks & 246 (40)\,B per op & Whole ranks; $10^8$ ops in one: $\approx$25\,GB \\
+\midrule
+\multicolumn{4}{l}{\color{black!60}Converter, scan: worst just below the memory limit (\nicefrac{1}{4} of RAM)} \\
+Time & Stencil, custom fields & 0.40 (0.24)\,\textmu s per op & Four more fields per operation \\
+Memory & \textbf{MoE 8x8B} & 1.1 (0.2)\,GB & Whole trace; from disk: $\le$\,0.43\,GB \\
+\bottomrule
+\end{tabular}
+\vfill
+\highlight{\textbf{MoE 8x8B is the hardest overall}, but the event loop makes it slow, not the format: 8.0\,min, and 7.4\,min in upstream.}
+\source{8 threads, \texttt{plan} decoder; in brackets: median. Simulation times corrected for WSL's clock (4.6\% fast).}
+\end{frame}
+
 \begin{frame}{What the benchmarks show}
 \centering\vfill
 \begin{tikzpicture}[choice/.style={text width=29mm,minimum width=0pt,minimum height=36mm}]
@@ -727,7 +752,7 @@ Llama 7B (ATLAHS) & 2.47\,s & 1.13 & 0.93 & \nz{1.00} \\
 \end{tikzpicture}
 \vfill
 \par\raggedright
-\highlight{With the interpreter, the new format is on par with upstream (0.99$\times$); large AI traces lose up to 9\%. Where message matching dominates, every version is within 5\%.}
+\highlight{With the interpreter, the new format is on par with upstream (0.99$\times$); large AI traces lose up to 9\%. Where LogGOPSim mostly retries operations (alltoall), every version is within 5\%.}
 \end{frame}
 
 % ================================================================ part 4: GPU experiments (branch cuda-experiments)
