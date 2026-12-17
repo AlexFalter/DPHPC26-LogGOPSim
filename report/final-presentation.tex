@@ -556,6 +556,7 @@ after:  l2: send 1024b to 1 tag 0 cpu 0 nic 0 stream_id 0 (*\textcolor{teal!80!b
 \vfill
 \end{frame}
 \begin{frame}{Lazy decoding: never write the trace}
+\slidelabel{s:lazyflow}
 \vspace{2mm}\centering\resizebox{0.93\linewidth}{!}{\input{diagrams/lazy-flow.tex}}
 \par\raggedright\vspace{2mm}
 \small
@@ -1294,44 +1295,7 @@ b requires a
 \end{tikzpicture}\par}
 \vfill
 \end{frame}
-\begin{frame}[fragile]{Fix 5: a dependent starts when its prerequisite ends}
-\begin{columns}[T]
-\begin{column}{0.49\textwidth}\fixhead{Original}
-\begin{lstlisting}[style=fix]
-std::vector<@-int-@> check_hosts;
-
-case OP_LOCOP:  // a calc ran
-  nexto[h][p] = elem.time+elem.size+noise;
-  check_hosts.push_back(@-h-@);
-
-// release the ready operations of each host
-for(@-int host-@ : check_hosts) ...
-  freeop->time = @-nexto[host][freeop->proc]-@;
-\end{lstlisting}
-\end{column}
-\begin{column}{0.49\textwidth}\fixhead{Suggested fix}
-\begin{lstlisting}[style=fix]
-@+struct Done { int host; btime_t end; };+@
-std::vector<@+Done+@> check_hosts;
-case OP_LOCOP:  // a calc ran
-  nexto[h][p] = elem.time+elem.size+noise;
-  check_hosts.push_back(@+{h, nexto[h][p]}+@);
-
-// release the ready operations of each host
-for(@+auto [host, end]+@ : check_hosts) ...
-  freeop->time = @+std::max(end,+@
-      @+nexto[host][freeop->proc])+@;
-\end{lstlisting}
-\end{column}
-\end{columns}
-\vspace{2mm}
-\begin{itemize}
-\item Each case passes on when the operation it finished ends.
-\item On one CPU nothing changes: its clock is already past that time.
-\end{itemize}
-\source{\texttt{LogGOPSim.cpp:269}, \texttt{:281--288}, \texttt{:540--549}; code simplified.}
-\end{frame}
-\begin{frame}[fragile]{Fix 5: an operation ends when its CPU is free}
+\begin{frame}[fragile]{An operation ends when its CPU is free}
 \begin{columns}[T]
 \begin{column}{0.44\textwidth}
 {\small\textbf{Eager send, 1,001\,B}}\par\vspace{1mm}
@@ -1400,7 +1364,7 @@ l1 requires l0
 \footnotesize
 \begin{itemize}\setlength{\itemsep}{0.5mm}
 \item 100,000\,B is above $S$: the data only moves once rank 1 has posted its receive, at 50,000.
-\item Today the match raises the sender's clock to 50,000: upstream's workaround for bug 5, on the wrong CPU. With fix 5 the end time is passed on instead.
+\item Today the match raises the sender's clock to 50,000: upstream's workaround for bug 5, on the wrong CPU. With fix 5 (next slide) the end time is passed on instead.
 \item \textbf{Simplified:} the sender learns of the match instantly.
 \end{itemize}
 \end{column}
@@ -1415,6 +1379,49 @@ instant, with fix 5 & 50,000 & 50,100 \\
 $+L$, with fix 5 & 52,500 & 52,600 \\
 \bottomrule
 \end{tabular}\par}
+\end{frame}
+\begin{frame}[fragile]{Fix 5: pass the end time on, keep the latest per operation}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}\fixhead{Original}
+\begin{lstlisting}[style=fix]
+case OP_LOCOP:  // a calc ran
+  nexto[h][p] = elem.time+elem.size+noise;
+  MarkNodeAsDone(i);
+void release_dependents(deps) {
+  for(auto d : deps)
+
+    if(--count[d] == 0) ready.push_back(d);
+
+}
+// release loop
+freeop->time =
+    nexto[host][freeop->proc];
+\end{lstlisting}
+\end{column}
+\begin{column}{0.49\textwidth}\fixhead{Suggested fix}
+\begin{lstlisting}[style=fix]
+case OP_LOCOP:  // a calc ran
+  nexto[h][p] = elem.time+elem.size+noise;
+  MarkNodeAsDone(i, @+nexto[h][p]+@);
+void release_dependents(deps, @+end+@) {
+  for(auto d : deps) @+{+@
+    @+earliest[d] = max(earliest[d], end);+@
+    if(--count[d] == 0) ready.push_back(d);
+  @+}+@
+}
+// release loop
+freeop->time = @+max(earliest[i],+@
+    nexto[host][freeop->proc]@+)+@;
+\end{lstlisting}
+\end{column}
+\end{columns}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Each case passes on when its operation ends. With several prerequisites, the latest end is kept in an array next to the counter: 8\,B per operation.
+\item The same approach as lazy decoding (slide~\ref{s:lazyflow}): its counters already live in such an array.
+\item Prototyped as an option: without it, every result stays the same.
+\end{itemize}
+\source{\texttt{LogGOPSim.cpp:281--287}, \texttt{:540--549}, \texttt{SimulationSchedule.hpp}; code simplified.}
 \end{frame}
 \begin{frame}[fragile]{Bug 6: operations in a cycle never run, silently}
 \begin{columns}[T]
