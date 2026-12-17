@@ -1,13 +1,33 @@
 # Comparison with other trace formats (supervisor note e: "compare with other traces, ns-3, Chakra, ...")
 
-`goal_to_chakra.py` writes a GOAL trace as MLCommons Chakra execution traces, and
-`compare_formats.py` measures the same workload as GOAL text, legacy binary, the self-describing
-format (main and `feature/disk-scan-conversion`) and Chakra ET, raw and with gzip/xz.
+`goal_to_chakra.py` writes a GOAL trace as MLCommons Chakra execution traces, `goal_to_parquet.py` as
+Apache Parquet and `goal_to_otf2.c` as an OTF2 archive. `compare_formats.py` measures the same workload
+in all of them and as GOAL text, legacy binary and the self-describing format (main and
+`feature/disk-scan-conversion`), raw and with gzip/xz.
 
 ```sh
 BENCH_WORK=~/lgs-bench python3 bench/formats/compare_formats.py stencil3d-p64-n1e6-inferred \
     atlahs_icon_64-p64-n3.09815e6-inferred ...   # traces whose GOAL text the manifest kept
+# Parquet needs pyarrow. OTF2 (Ubuntu: libopen-trace-format2-dev) needs the writer compiled:
+cc -O2 bench/formats/goal_to_otf2.c -o goal_to_otf2 $(otf2-config --cflags --ldflags --libs)
+python3 bench/formats/compare_formats.py ... --otf2 goal_to_otf2
 ```
+
+## Which formats are worth comparing? (checked 17 Dec 2026)
+
+| format | used for | comparable? |
+|---|---|---|
+| [Chakra ET](https://arxiv.org/abs/2305.14516) (MLCommons) | ASTRA-sim; recorded from PyTorch | **Yes, the closest one:** a dependency graph per rank that a simulator replays. Measured, as recorded and with GOAL's content |
+| [OTF2](https://www.vi-hps.org/projects/score-p) (Score-P) | the standard event log for HPC; [TraceR](https://github.com/hpcgroup/TraceR) replays it | **For size only:** a time-ordered log of MPI calls. It has no event for a dependency, so a schedule must first be derived from it. Measured, without the dependencies |
+| [Apache Parquet](https://parquet.apache.org/docs/) | tables in data analysis | **Yes, as the alternative to a format of our own:** it describes itself and packs values with dictionaries and bit-packing, like ours, but column by column. Measured with all of GOAL's content |
+| DUMPI ([SST](https://github.com/sstsimulator/sst-dumpi)) | SST/macro | No: the same kind of data as OTF2, an MPI call log, tied to one simulator |
+| SimGrid's time-independent traces, BigSim, PSiNS | their own simulators | No: [ATLAHS](https://arxiv.org/html/2505.08936v1) (section 2.1) describes them as tightly coupled to one simulator and made for HPC; SimGrid's are text, like GOAL's |
+| [Pallas](https://per3s.github.io/slides/Catherine_guelque_2025.pdf), [Pilgrim](https://sc21.supercomputing.org/proceedings/tech_paper/tech_paper_pages/pap177.html) | compact event logs for analysis | No: they store repeated sequences once. Relevant as an idea for smaller files, not as input for a simulator |
+| Kineto JSON, Nsight SQLite | raw profiles | No: ATLAHS and Chakra are made from them |
+| ns-3 | | No workload trace format |
+
+ATLAHS compares sizes with Chakra only (its Fig. 9: GOAL files are "consistently and notably smaller"). We found no published comparison of
+trace formats as simulator input that includes OTF2 or Parquet. This is a short search, not a systematic review.
 
 ## What the formats are for
 
@@ -38,5 +58,18 @@ dependency DAGs of compute and communication operations. Its main differences:
 ## Results
 
 See `bench/results/formats/sizes.md` (generated) and the summary in `bench/results/dsc/README.md`.
-`goal_to_chakra.py` maps only GOAL's standard fields. For the `custom` schema, the Chakra size
-therefore excludes the four custom fields, and so does the legacy size, which cannot store them.
+The writers map only GOAL's standard fields. For the `custom` schema, the Chakra, OTF2 and Parquet sizes
+therefore exclude the four custom fields, and so does the legacy size, which cannot store them.
+
+* **Parquet files are 2.2–7.2× smaller** than the converter branch's default (38 against 92 MB for Llama 7B, 9 MB with zstd), and
+  decoding a whole file takes only 17–64 ns per operation on one thread (`plan` 94, `jit` 57). Columns explain the size: equal neighbours
+  collapse into runs, while our records have a fixed size, and the Parquet writer stores a dependency as a distance.
+* **But a column can only be read page by page.** The specification calls pages
+  ["indivisible"](https://github.com/apache/parquet-format#configurations) and recommends 8 KB for single-row lookups (which makes our files
+  at most 2% larger). LogGOPSim reads one operation when its dependencies are done, and jumps between ranks. So the file would have to be
+  decoded first: 47–50 B per operation in memory that the kernel cannot reclaim, more than upstream's simulator (39 B), main (10 B) or
+  lazy decoding (4 B). Parquet also has no lists of *dependents*, which the simulator needs; they would be built while loading.
+* **Consequence:** for storing traces, a columnar file is the better choice; for simulating, records of a fixed size. A reader that
+  decodes a window per rank, or a conversion from Parquet, would be possible; neither was tried.
+* **OTF2 takes 10–13 B per operation**, about as much as our format, without any dependency. This is a lower bound: one event per message,
+  without the Enter and Leave of the MPI call.

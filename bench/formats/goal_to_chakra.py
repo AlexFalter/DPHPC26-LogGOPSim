@@ -89,43 +89,26 @@ DEP = re.compile(r"^\s*(\S+)\s+(requires|irequires)\s+(\S+)\s*$")
 TOKEN = re.compile(r"[A-Za-z_]+|-?\d+")
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("input")
-    ap.add_argument("prefix")
-    ap.add_argument("--names", action="store_true", help="store the GOAL label as the node name")
-    a = ap.parse_args()
-    metadata = length_delimited(1, b"0.0.4")
-    total_bytes = total_nodes = ranks = 0
+def read_goal(path):
+    """Yields (rank, operations, finish_deps, start_deps) per rank. An operation is (label, kind, values);
+    the dependencies of operation i are the indices finish_deps[i] (requires) and start_deps[i] (irequires)."""
     rank = None
     ops, deps = [], []
-
-    def flush():
-        nonlocal total_bytes, total_nodes
-        index = {label: i for i, (label, _, _) in enumerate(ops)}
-        finish = [[] for _ in ops]
-        start = [[] for _ in ops]
-        for a_label, kind, b_label in deps:
-            (finish if kind == "requires" else start)[index[a_label]].append(index[b_label])
-        with open(f"{a.prefix}.{rank}.et", "wb") as out:
-            out.write(varint(len(metadata)) + metadata)
-            for i, (label, kind, values) in enumerate(ops):
-                message = node(i, kind, values, finish[i], start[i], label, a.names)
-                out.write(varint(len(message)) + message)
-            total_bytes += out.tell()
-        total_nodes += len(ops)
-
-    with open(a.input) as f:
+    with open(path) as f:
         for line in f:
             s = line.strip()
             if not s or s.startswith("num_ranks"):
                 continue
             if s.startswith("rank "):
                 rank, ops, deps = int(s.split()[1]), [], []
-                ranks += 1
                 continue
             if s == "}":
-                flush()
+                index = {label: i for i, (label, _, _) in enumerate(ops)}
+                finish = [[] for _ in ops]
+                start = [[] for _ in ops]
+                for a_label, kind, b_label in deps:
+                    (finish if kind == "requires" else start)[index[a_label]].append(index[b_label])
+                yield rank, ops, finish, start
                 continue
             m = OP.match(s)
             if m:
@@ -147,6 +130,25 @@ def main():
                 deps.append((m.group(1), m.group(2), m.group(3)))
                 continue
             raise SystemExit(f"cannot parse: {line!r}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("input")
+    ap.add_argument("prefix")
+    ap.add_argument("--names", action="store_true", help="store the GOAL label as the node name")
+    a = ap.parse_args()
+    metadata = length_delimited(1, b"0.0.4")
+    total_bytes = total_nodes = ranks = 0
+    for rank, ops, finish, start in read_goal(a.input):
+        ranks += 1
+        with open(f"{a.prefix}.{rank}.et", "wb") as out:
+            out.write(varint(len(metadata)) + metadata)
+            for i, (label, kind, values) in enumerate(ops):
+                message = node(i, kind, values, finish[i], start[i], label, a.names)
+                out.write(varint(len(message)) + message)
+            total_bytes += out.tell()
+        total_nodes += len(ops)
     print(f"{ranks} ranks, {total_nodes} nodes, {total_bytes} bytes ({total_bytes / max(1, total_nodes):.1f} B/node)",
           file=sys.stderr)
 

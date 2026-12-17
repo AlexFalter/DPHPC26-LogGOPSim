@@ -21,6 +21,23 @@ Plots: [`plots/`](plots/). Campaign: `bench/results/raw/20261213-132514-DESKTOP-
 | Simulator memory | 1× | 0.7–0.86× (custom schema: 0.41×) | follows the file size |
 | Decoding, ns per record | 1× | 1.00× | dictionaries cost nothing measurable |
 
+**Totals instead of means.** The table gives geometric means of speedups. Hoefler & Belli
+([SC'15](https://htor.inf.ethz.ch/publications/img/hoefler-scientific-benchmarking.pdf), rule 4) advise against that: "Avoid summarizing
+ratios; summarize the costs or rates that the ratios base on instead." The final talk therefore uses the total time, as if all traces ran
+one after the other. Large traces weigh more in it, and they gain most from the scan:
+
+| | total | | geometric mean |
+|---|---|---|---|
+| Simulation, 17 traces (without moe8x8b): upstream | 41.4 s | | |
+| legacy file / main `plan` / main `jit` | 36.2 / 40.2 / 37.8 s | 1.14× / 1.03× / 1.09× | 1.19× / 0.99× / 1.08× |
+| moe8x8b: upstream / main `plan` | 461 / 505 s | 0.91× | |
+| Conversion, 20 traces (16 Dec): upstream | 83.8 s | | |
+| main t8 / scan t1 / scan t8 | 136.4 / 79.2 / 19.4 s | 0.61× / 1.06× / **4.3×** | 0.58× / 1.00× / 3.6× |
+| upstream without `sync()` | 81.4 s | scan t8 4.2× | 3.4× |
+| Conversion, 20 traces (13 Dec): main t8 / scan t8 / to disk / on the GPU t8 | 144.6 / 20.3 / 23.9 / 27.0 s | 7.1× / 6.1× / 5.4× over main | 6.1× / 5.4× / 3.1× |
+| Simulator memory, 16 traces from 1e6 operations: upstream / main / dsc | 3,283 / 1,165 / 926 MB | 2.8× / 3.5× less | 2.9× / 3.9× less |
+| Files, 29 traces: legacy / main / dsc | 7,215 / 2,382 / 1,960 MB | dsc 0.82× main | 0.78× |
+
 **Correctness.** Every (trace, configuration) pair simulates exactly like upstream LogGOPSim on the
 legacy file: 156/156 pairs on 27 traces, including the per-operation `-V` timeline on the 12
 traces up to 1e6 operations. All 21 validation tests pass. Every `--read` mode of the branch
@@ -363,10 +380,14 @@ The CPU keeps only the header and the rank table. Details are in `bench/gpu/READ
 DUMPI qualitatively. [`bench/results/formats/sizes.md`](../formats/sizes.md) measures the same
 workload in each representation, written by `goal_to_chakra.py` (MLCommons Chakra ET, protobuf):
 
-| bytes per operation | GOAL text | legacy | main | dsc | Chakra ET |
-|---|---|---|---|---|---|
-| raw | 49–130 | 44–47 | 12–21 | 9–17 | 29–56 |
-| xz -6 | 0.9–4.1 | 0.3–3.2 | 0.2–4.1 | 0.2–4.3 | 2.0–4.0 |
+| bytes per operation | GOAL text | legacy | main | dsc | Chakra ET | OTF2, without dependencies | Parquet |
+|---|---|---|---|---|---|---|---|
+| raw | 49–130 | 44–47 | 12–21 | 9–17 | 29–56 | 10–13 | 1.7–7.1 |
+| xz -6 | 0.9–4.1 | 0.3–3.2 | 0.2–4.1 | 0.2–4.3 | 2.0–4.0 | 0.1–2.5 | 0.01–0.6 |
+
+* **Parquet is 2.2–7.2× smaller than dsc** (added 17 Dec), but has to be decoded before a simulator can jump between operations, which
+  takes 47–50 B per operation in memory. Our format is the smallest of these that can be read one operation at a time. Which other
+  formats are worth comparing, and why: [`bench/formats/README.md`](../../formats/README.md).
 
 * **Chakra ET is 1.7–4.4× larger than main's self-describing file:** it repeats attribute names and
   varint tags per node, and has no fixed record size. A reader must parse sequentially, so it

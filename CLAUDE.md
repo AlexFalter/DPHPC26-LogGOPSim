@@ -57,14 +57,22 @@ GPU Tweak III installed. **User reset it to defaults 2026-12-16 (245 W): smtest2
 "So I have now the new-raw folder. Please go through the final talk slides and also check the formating, as it is all over the place
 currently in the benchmarking and gpu experiments part. Please add things and recheck if the entire benchmarking suite is now covered."
 
-- [x] Slides: commit 879e431 on local `presentation/final-talk` (on top of Mykhaylo's f63937b), **not pushed, ask first**. One layout for parts 3 and 4
+- [x] Slides: commit 879e431 on `presentation/final-talk` (on top of Mykhaylo's f63937b), pushed 2026-12-17. One layout for parts 3 and 4
       (macros `benchcols`, `benchtable`, `benchitems`, `\takeaway`, `\benchsource`, `\slidelabel` in the preamble; charts are pgfplots now). New slide 42
       (cluster node), orc on 37, backup slides 69-76 (69 = map of every experiment). Notes updated: 33:10 of 30 min, list of what to skip.
 - [x] Cluster CPU runs (`quick`, `cluster-limits` on node13): copied to `bench/results/raw/`, written up in `bench/results/dsc/README.md` ("On a cluster
       node"), tables generated. `bench/results/new-raw/` is the user's copy (the PC campaigns in it equal `raw/`); not committed.
 - [ ] Simulating under a memory limit didn't run (node disk had ~9 GB free, 5e7 trace skipped). New `bench/configs/cluster-memory.json` (2e7, ~1 h):
       `bash bench/cluster/submit.sh dphpc 2080ti cluster-memory`. When it is back: slide 73 (backup) and the last source line there, notes 42/68/73.
-- `cluster-x86`/`cluster-gb10` results: none yet (not known whether submitted); their 1e8 traces need ~15 GB of node disk.
+- `cluster-x86`: running since 2026-12-17 (user); `cluster-memory` can run since cuda-experiments was pushed (d37f28f). When they are back: slides 34, 42, 73.
+
+**Slide feedback (user, 2026-12-17)** - all done in 02323c7 on `presentation/final-talk`, pushed 2026-12-17:
+- No grey source line at the bottom of any slide (parts 3, 4 and backup); the sources are a table in the presenter notes (start of part 3). No dates on slides.
+- **No geometric means any more:** Hoefler & Belli rule 4 says not to average ratios. Slides use total times (simulation `jit` 1.09x, `plan` 1.03x, legacy
+  1.14x; conversion 4.3x; simulator memory 2.8-3.5x). The dsc README has both. Use totals for new summaries.
+- Slide 43 compares with Chakra, OTF2 and Parquet (`bench/formats/`: `goal_to_parquet.py`, `goal_to_otf2.c`, `compare_formats.py --otf2`; pyarrow and OTF2 are
+  in `~/lgs-bench/formats-env`, no root needed: PYTHONPATH=site, LD_LIBRARY_PATH=otf2/usr/lib/x86_64-linux-gnu). Parquet is smaller (38 vs 92 MB) but
+  must be decoded whole (48 B/op).
 
 ## Three follow-ups + "Who did what" slide (user asked 2026-12-15, second request)
 
