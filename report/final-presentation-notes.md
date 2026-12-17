@@ -155,7 +155,7 @@ Numbers are in ns of simulated time unless said otherwise. Default LogGOPS param
 **25. When the columns don't fit: scan to disk (0:35).**
 - Problem: the columns, line ends and label table of the whole trace are in memory at once, about the size of the text (0.86 GB for Llama).
 - Solution: scan 16 MiB windows, append their columns to temporary files, and let the passes read them back. Only the current window and the labels of ranks still open stay in memory.
-- Trade-off: 0.19 instead of 0.86 GB for Llama; across all traces 14% slower (slide 72).
+- Trade-off: 0.19 instead of 0.86 GB for Llama; over all traces 18% more time (slide 72).
 
 **26. Scan to disk: a rank cut between two windows (0:35).**
 - Windows end at a line end and are read in order, so a cut never splits a line, but it can split a rank.
@@ -190,10 +190,21 @@ Numbers are in ns of simulated time unless said otherwise. Default LogGOPS param
 
 ## Part 3: Benchmarks (7:30) *(Joshua)*
 
-Three sets of measurements with the same harness. Each slide names its set in the last line.
-- 17 Nov, PC (`bench/results/tables/`): when compiling pays off, 10^8 operations and lazy decoding (slides 37, 38, 40). Its converter results aren't shown, because the converter has been replaced since.
-- 13 Dec, PC (`bench/results/dsc/`): upstream, main and the converter branch on 29 traces; upstream's converter followed on 16 Dec (slide 41).
-- 16 Dec, one node of the student cluster: two traces, read from disk, with fewer cores and with memory limits (slide 42).
+The slides don't give sources or dates; here they are, for questions.
+
+| Slides | Measured | Machine | Details |
+|---|---|---|---|
+| 36, 39, 43, 44, 72, left half of 73 | 13 Dec, 5,933 runs | PC | main and the converter branch, 29 traces |
+| 37, 38, 40, 70, 71, right half of 73 | 17 Nov, 6,559 runs | PC | 3D stencil, 64 ranks, unless the slide says otherwise. Its converter results aren't shown, because the converter has been replaced since |
+| 41, upstream in 72 | 16 Dec, 898 runs | PC | upstream's converter against ours, 20 traces |
+| 42, cluster rows of 73 | 16 Dec, 352 runs | cluster node | two traces |
+| 43, OTF2 and Parquet | 17 Dec | PC | written by `bench/formats/` |
+| 47–50, 75, 76 | 18 Nov to 15 Dec | RTX 2080 in the PC | medians of 3–10 runs |
+| 51 | 16 Dec | four GPUs of the cluster | medians of 5 runs |
+
+The PC's clock ran fast under WSL: its times are 1–5% too long in December and 5–10% in November. Speedups change by less than 1% (slide 74). Only the times of MoE 8x8B (slides 36 and 44) are corrected.
+
+**Averages over traces are total times**, as if all traces ran one after the other, never means of speedups. Hoefler & Belli, whose method we follow, rule out averaging ratios (rule 4: "Avoid summarizing ratios; summarize the costs or rates that the ratios base on instead"). An earlier version of the slides had geometric means: 1.08× instead of 1.09× for simulating with `jit`, 3.6× instead of 4.3× for converting. The total gives large traces more weight, and they gain most from the scan.
 
 Colours in the charts: grey is upstream, navy the new format with main's converter, gold what came later (scan, dictionaries, lazy decoding). On slide 37, navy is `jit` and gold `orc`.
 
@@ -203,12 +214,13 @@ Colours in the charts: grey is upstream, navy the new format with main's convert
 - Don't read the table. Say: "Each benchmark is there because of one question", then pick three rows.
 - *Right first:* the correctness check runs before any timing. If a configuration simulates differently from upstream, its speed doesn't count.
 - *Decoding alone:* an operation takes about 500 ns to simulate (10^7-operation stencil in 5.08 s), and decoding 40–95 ns of that. Differences between decoders would drown in a whole run, so they get their own benchmark.
+- The questions come from the project goals and from Timo (memory, why these traces, other formats).
 - *Worst-case memory:* Timo's question. Scale one property and fix the others, so that we know which one memory depends on. The answer differs: largest rank for parsing per rank, whole trace for the scan.
 - *Another machine:* a PC with WSL is one machine, and with a warm cache it never shows what the disk costs. Hence the cluster runs (slide 42).
 - If asked for the 12 variants (slide 72): main and the branch, each writing the legacy and the new format; parsing once, parsing in each pass, scanning on the CPU, on the GPU and to disk; offsets only; some with 1 and 8 threads.
 
 **34. How we measured (0:35).**
-- Point at the table once: three campaigns on one PC, one on the cluster, and the GPUs in part 4.
+- Point at the table once: everything ran on one PC, the core of it again on a cluster node, and the GPU experiments on five GPUs.
 - Three builds from git with identical flags: upstream (76451de), main (our master: new format, all decoders, restructured simulator) and the converter branch (`feature/disk-scan-conversion`: scan, dictionaries).
 - 29 traces: 16 generated, each varying one property (Timo asked why each: size, rank count, rank skew between ranks, field entropy, dependency structure), and 13 recorded by ATLAHS. Five ATLAHS AI traces carry 64-bit tags, which upstream truncates silently and our converters reject; we renumber them, keeping the order, which leaves matching unchanged.
 - Method after Hoefler & Belli: 5–20 runs until the CI of the median is within ±5% (large traces are capped at 3–8 runs, so their CIs are wider), pinned processes, runs under load dropped.
@@ -226,9 +238,12 @@ Colours in the charts: grey is upstream, navy the new format with main's convert
 
 **36. Simulation time against upstream (0:50).**
 - Left column: upstream's time. The others: our speedup over it. Grey: within 5%.
-- Legacy file through our reader: 1.19×. That's the restructured simulator: it decodes a node once instead of three times, reads dependency lists as views into the file and reuses its ready-node buffers.
-- New format with `plan`: 0.99× overall, but the large AI traces lose 6–9% (Llama 0.93, MILC 0.94, MoE 0.91): unpacking bits costs more than copying a 39-byte record.
-- With the warm JIT: 1.08×, so the new format is faster than upstream.
+- The bold row adds up the times of the 17 traces that every version simulated: 41.4 s with upstream, 37.8 s with `jit`. The row below gives the range, so nothing hides in the sum.
+- If asked why not the geometric mean: a mean of ratios isn't the ratio of anything you can measure. See the start of part 3.
+- Legacy file through our reader: 1.14×. That's the restructured simulator: it decodes a node once instead of three times, reads dependency lists as views into the file and reuses its ready-node buffers.
+- New format with `plan`: 1.03× in total, but large recorded traces lose 6–9% (Llama 0.93, MILC 0.94, MoE 0.91): unpacking bits costs more than copying a 39-byte record.
+- With the warm JIT: 1.09×, so the new format is faster than upstream.
+- MoE 8x8B has its own row: it takes 7.4 minutes, 11 times as long as all the others together, and would decide the sum alone. `jit` wasn't measured on it.
 - Dictionaries cost nothing measurable (branch vs main 0.99×; decoding 1.00×).
 - The other workloads show the same picture (slide 70).
 - Be honest if asked: the new format isn't free with the interpreter; the gain from restructuring pays for it.
@@ -237,7 +252,7 @@ Colours in the charts: grey is upstream, navy the new format with main's convert
 - Right table: decoding alone. `jit` and `orc` are 1.7× faster than `plan`, but still slower than reading legacy records (57 against 41 ns).
 - `jit` with an empty cache starts the system's C compiler: 241 ms. Divided by the saving per operation, it pays off after 6.4 million operations (7.8 million when reading in dependency order).
 - `orc` compiles in memory with LLVM: 7 ms to compile and 16 ms to load.
-- The plot measures whole simulations: above the dashed line, compiling has paid off. `jit` with an empty cache crosses it at 8.0 million operations, `orc` at about 1 million. Model and measurement agree.
+- The plot measures whole simulations: above the dashed line, compiling has paid off. `jit` with an empty cache crosses it at about 8 million operations, `orc` at about 1 million. The model's 6 million is close: it only counts decoding.
 - In practice: small traces use `plan` or a cached `jit`, large ones `jit` or `orc`. `orc` needs a build with LLVM, `jit` a C compiler at run time.
 
 **38. 10^8 operations: up to 1.36× faster (0:30).**
@@ -248,9 +263,9 @@ Colours in the charts: grey is upstream, navy the new format with main's convert
 - If asked about the number of ranks: with 8 ranks at 10^7 operations, `plan` is 11% slower than upstream; from 512 ranks it is 7–12% faster.
 
 **39. Memory: the converter and the simulator (0:30).**
-- Left plot, converter: parsing per rank (navy) grows with threads × largest rank. The scan (gold) grows with the whole trace, 49 B per operation + 27 B per dependency, up to a quarter of the RAM; at 5·10^7 operations it switches to the disk scan by itself and drops to 0.42 GB. On every trace, the disk scan stayed at or below 0.43 GB, at 14% more time.
+- Left plot, converter: parsing per rank (navy) grows with threads × largest rank. The scan (gold) grows with the whole trace, 49 B per operation + 27 B per dependency, up to a quarter of the RAM; at 5·10^7 operations it switches to the disk scan by itself and drops to 0.42 GB. On every trace, the disk scan stayed at or below 0.43 GB, at 18% more time.
 - The worst cases are on slide 44. If asked: Llama needs 0.97 GB when parsing per rank, 0.50 GB with the scan in memory and 0.19 GB with a 256 MB limit.
-- Right plot, simulator: memory follows the file. 39 B per operation upstream, 10 for main, 7 for the branch: 2.9× and 3.9× less (geometric mean over 16 traces). Extrapolated to 10^9 operations: 39 GB upstream, 7–8 GB for the branch.
+- Right plot, simulator: memory follows the file. 39 B per operation upstream, 10 for main, 7 for the branch: 2.8× and 3.5× less, adding up the 16 traces with a million operations or more. Extrapolated to 10^9 operations: 39 GB upstream, 7–8 GB for the branch.
 
 **40. Lazy decoding: memory (0:30).**
 - "Non-reclaimable" is anonymous memory: the kernel can't drop it, only swap it out. Clean file pages can simply be read again.
@@ -260,13 +275,13 @@ Colours in the charts: grey is upstream, navy the new format with main's convert
 - If asked why lazy's total memory (2.0 GB) is higher than main's (1.6 GB): the total also counts shared file pages, and lazy keeps its counters next to them.
 - On a recorded trace (Llama, on the cluster) lazy decoding is as fast as `plan` without it (slide 42). Not measured: files with dictionaries.
 
-**41. Conversion: the scan is 3.6× faster than upstream (0:40).**
+**41. Conversion: the scan is 4.3× faster than upstream (0:40).**
 - Plot: 20 traces from small to large; higher is faster. The dashed line is upstream, which has one thread. Gold squares: the scan, filled with 8 threads, hollow with one. Navy dots: main, parsing per rank on 8 threads, below the line on every trace.
-- On 8 threads the scan is 3.6× faster than upstream, on the traces with 10 million operations or more 3.4–5.3×. On one thread they are equally fast on average (0.67–1.26×), although the scan also works out the layout and packs the bits.
-- Main was slower than upstream, even with 8 threads: it parses the text again in every pass, and a rank can't be split between threads. The scan is 6.1× faster than main; the few-rank AI traces gain most (vLLM 11×, Llama 10×).
-- Scaling from 1 to 8 threads: 3.6× with the scan, 1.5× when parsing per rank. Parsing once alone is already 3.1× faster than main.
-- *Memory:* upstream holds one rank at a time, at most 0.3 GB on these traces; the scan holds the whole trace, up to 1.1 GB. With a memory limit it scans to disk, at 14% more time (slides 72 and 73).
-- If asked whether it is fair: upstream's converter ends with `sync()`, which waits for the disk; without it the scan is still 3.4× faster. Upstream writes the legacy format, and on the trace with custom fields it reads a version without them. Its files are identical to our legacy files on all 20 traces.
+- All 20 traces take upstream 84 s and the scan 19 s on 8 threads: 4.3× faster, on the traces with 10 million operations or more 3.4–5.3×. On one thread they are about equally fast (79 s; 0.67–1.26×), although the scan also works out the layout and packs the bits.
+- Main was slower than upstream, even with 8 threads: it parses the text again in every pass, and a rank can't be split between threads. The scan is 7× faster than main; the few-rank AI traces gain most (vLLM 11×, Llama 10×).
+- Scaling from 1 to 8 threads: 4.1× with the scan, 1.5× when parsing per rank. Parsing once alone is already 3.4× faster than main.
+- *Memory:* upstream holds one rank at a time, at most 0.3 GB on these traces; the scan holds the whole trace, up to 1.1 GB. With a memory limit it scans to disk, at 18% more time (slides 72 and 73).
+- If asked whether it is fair: upstream's converter ends with `sync()`, which waits for the disk; without it the scan is still 4.2× faster. Upstream writes the legacy format, and on the trace with custom fields it reads a version without them. Its files are identical to our legacy files on all 20 traces.
 
 **42. On the cluster: the same picture, and better from disk (0:35).**
 - Say: "We repeated the core of it on a cluster node: another CPU, no WSL, four cores, and the disk." Then the first and the last column.
@@ -276,11 +291,15 @@ Colours in the charts: grey is upstream, navy the new format with main's convert
 - Correctness here, too: 10 of 10 pairs identical to upstream.
 - If asked why only two traces: one job, one node, and a local disk that was nearly full. The 5·10^7-operation stencil didn't fit, so one planned experiment didn't run: simulating with less memory than the trace needs.
 
-**43. File size (0:30).**
-- 8–18 bytes per operation in the new format, against 43–47 in the legacy file (both including dependency lists).
-- Dictionaries make files 22% smaller than offsets alone; up to 52% on the custom schema, where a 64-bit communicator hash with two values becomes a 1-bit index.
-- Chakra: the same Llama recording is 2.2 GB, because it stores PyTorch operators with their metadata; even the same GOAL schedule written as Chakra is 1.7–4.4× larger, and node *i* can't be read without parsing the nodes before it.
-- If asked about compression: xz brings every format to 0.2–4.3 B per operation, and dictionary indices compress slightly worse. The packed formats keep random access.
+**43. File size: would an existing format do? (0:30).**
+- Say: "Two columns matter: does the format know the dependencies, and can a simulator read one operation at a time?" Then the rows Chakra, Parquet and ours.
+- *Chakra* is the closest format: also a dependency graph per rank. The published recording of the same run is 2.2 GB (one GPU's file measured, times 16), because it stores PyTorch operators with their metadata. Our schedule written as Chakra is 184 MB, over nine traces 1.7–4.4× larger than our offset encoding. Operation *i* can't be reached without parsing the ones before it.
+- *OTF2* is the standard log of HPC tools. It is small, but has no event for a dependency, so this is only part of the content.
+- *Parquet* is the fair competitor, and its file is smaller: 38 MB, and 9 MB with zstd. It stores columns, so equal neighbours collapse, while our records have a fixed size. The price: a column can only be read page by page, and LogGOPSim jumps between operations and ranks. So the file must be decoded first: fast (20 ns per operation), but then everything sits in memory, 48 B per operation that the kernel can't reclaim.
+- If asked for the consequence: for archiving traces, a columnar file is the better choice; for simulating, records of a fixed size. A reader that decodes a window per rank would be possible; we haven't tried it.
+- Dictionaries make the 29 files together 18% smaller than offsets alone, up to 52% on the custom schema, where a 64-bit communicator hash with two values becomes a 1-bit index.
+- Why not DUMPI, SimGrid's or BigSim's traces: MPI logs like OTF2, or tied to one simulator (`bench/formats/README.md`). ns-3 has no workload trace format; ATLAHS feeds it GOAL.
+- If asked about compression: xz brings our files to 0.2–4.3 B per operation, but then they can't be read in place.
 
 **44. Worst cases: which trace is the hardest? (0:35).**
 - Timo's question. Say: "The answer depends on the step, but one recording comes up most: mixture-of-experts training, MoE 8x8B on 64 GPUs." Then the first row and one converter row.
@@ -408,7 +427,7 @@ The next ten slides are the audit's four bugs, each with its fix; after fix 5 co
 **67. Who did what (0:15).** Read the columns briefly. "Coordination" covers organizing the team and the presentation; the OpenMP passes were the first parallel converter, later replaced by the scan.
 
 **68. Questions.** Likely questions:
-- *Why is the new format slower than upstream with the interpreter on AI traces?* Unpacking bits costs instructions; the legacy record is a plain copy. The JIT recovers it (1.08× overall).
+- *Why is the new format slower than upstream with the interpreter on AI traces?* Unpacking bits costs instructions; the legacy record is a plain copy. The JIT recovers it (1.09× in total).
 - *Which decoder should be the default?* Short runs `plan` or a cached `jit`; long runs `jit`. With an empty cache, `jit` pays off from 8 million operations, `orc` from about 1 million (slide 37).
 - *Do the bugs change your benchmark numbers?* No: every build runs the same event loop, so the comparisons hold. The absolute simulated times of multi-CPU AI traces are affected (bug 5).
 - *Why not just fix bugs 5–7?* 6 and 7 are small and local. 5 changes the predictions of every multi-CPU trace, and rendezvous needs a modelling choice (slide 61). Only fix 4 has been run.
@@ -430,8 +449,9 @@ The next ten slides are the audit's four bugs, each with its fix; after fix 5 co
 - A simulator that doesn't ask for the custom fields doesn't pay for them.
 
 **72. Conversion: every variant we measured.**
-- Read two steps: parsing once instead of in every pass (3.1×), then the scan (6.1×).
-- The scan to disk is the one to use when memory is short: 223 MB at most, and still 5.4×.
+- The column adds up the conversion times of all 20 traces. Read two steps: parsing once instead of in every pass (145 to 43 s), then the scan (20 s).
+- For one encoding, all variants write byte-identical files.
+- The scan to disk is the one to use when memory is short: 223 MB at most, and still 24 s.
 - The scan on the GPU here is the branch's own, with the passes on the CPU (slide 49). Offsets only is faster because it skips the dictionary pass.
 
 **73. Memory limits, and upstream's `--save-mem`.**
