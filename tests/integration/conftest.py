@@ -120,7 +120,7 @@ def atlahs_generator(atlahs_dir):
 @pytest.fixture(scope="session")
 def atlahs_upstream_revision():
     """The upstream ATLAHS commit the fork branched from."""
-    return (REPOSITORY / "src/LogGOPSim/simulators/atlahs/UPSTREAM_REVISION").read_text().split()[0]
+    return (REPOSITORY / "src/simulators/atlahs/UPSTREAM_REVISION").read_text().split()[0]
 
 
 @pytest.fixture(scope="session")

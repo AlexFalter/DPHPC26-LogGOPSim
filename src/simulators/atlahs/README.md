@@ -83,7 +83,7 @@ Every operation, including calculations, carries all eight. Sends and receives u
 
 ```sh
 build/txt2bin \
-  -i src/LogGOPSim/simulators/atlahs/examples/two_rank_four_gpu.goal \
+  -i src/simulators/atlahs/examples/two_rank_four_gpu.goal \
   -o /tmp/gpu-example.bin
 
 build/atlahs-htsim/datacenter/htsim_ndp \
@@ -172,8 +172,8 @@ Download URLs, sizes and SHA-256 checksums are in `tests/data/atlahs_recorded_tr
 
 ```sh
 docker build --platform linux/arm64 -t dhpc-nsys-export:2026.3.1 \
-  -f src/LogGOPSim/simulators/atlahs/integration/Dockerfile.nsys-export \
-  src/LogGOPSim/simulators/atlahs/integration
+  -f src/simulators/atlahs/integration/Dockerfile.nsys-export \
+  src/simulators/atlahs/integration
 docker run --rm dhpc-nsys-export:2026.3.1 --version
 ```
 

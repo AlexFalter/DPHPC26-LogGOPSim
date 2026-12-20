@@ -4,7 +4,7 @@ Unlike the emitter fixtures, this runs get_traced_events.py on real SQLite expor
 with an independently built pinned upstream backend (the atlahs_reference target). Logs and a
 result.json (including each stage's wall-clock time) are kept in a new run directory under
 build/atlahs-recorded-run, also on failure.
-Needs --recorded-traces; see src/LogGOPSim/simulators/atlahs/README.md.
+Needs --recorded-traces; see src/simulators/atlahs/README.md.
 """
 
 import hashlib

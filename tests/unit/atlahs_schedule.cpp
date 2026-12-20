@@ -1,8 +1,8 @@
 #include "lgs/Parser.hpp"
 #include "TestHelpers.hpp"
-#include "binary_writing/LegacyTraceWriter.hpp"
-#include "binary_writing/TraceWriter.hpp"
-#include "goal_parsing/Goal.hpp"
+#include "conversion/writing/LegacyTraceWriter.hpp"
+#include "conversion/writing/TraceWriter.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
 #include "conversion/TraceAnalysis.hpp"
 
 #include <gtest/gtest.h>
@@ -46,8 +46,7 @@ protected:
         traceschema::TraceAnalysis analysis(fields);
         analysis.observe_rank(graph);
         std::ostringstream bytes;
-        traceschema::TraceWriter writer(bytes, analysis.create_schema(1), 1,
-                                        analysis.get_node_index_bits(), fields);
+        traceschema::TraceWriter writer(bytes, analysis.create_schema(1), 1, fields);
         writer.write_rank(graph);
         writer.finish();
         return bytes.str();

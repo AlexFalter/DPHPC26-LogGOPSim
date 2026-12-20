@@ -3,6 +3,8 @@
 #include <gtest/gtest.h>
 
 #include <cstdint>
+#include <list>
+#include <random>
 
 namespace {
 
@@ -101,4 +103,72 @@ TEST_F(AtlahsMatching, KeepsLegacyAndExplicitMatchingApart) {
     EXPECT_FALSE(result.message_id.explicit_fields);
     EXPECT_EQ(mixed.size(), 1u);
     EXPECT_EQ(match(legacy, &mixed), -1) << "a legacy message matched an explicit receive";
+}
+
+// The indexed queue chooses exactly what upstream's list scan chooses: the matching entry with the
+// smallest offset, and among equal offsets the one queued first. Random queues mix wildcards on
+// both sides, equal offsets, legacy and explicit entries, and re-queued entries.
+TEST(AtlahsMatchingIndex, AgreesWithAFullScan) {
+    struct Reference {
+        std::list<ruqelem_t> entries;
+        int match(const graph_node_properties& elem, ruqelem_t* result) {
+            int attempts = 0;
+            auto selected = entries.end();
+            for (auto iter = entries.begin(); iter != entries.end(); ++iter) {
+                ++attempts;
+                if (!matches(elem, *iter)) continue;
+                if (selected == entries.end() || iter->offset < selected->offset) selected = iter;
+            }
+            if (selected == entries.end()) return -1;
+            *result = *selected;
+            entries.erase(selected);
+            return attempts;
+        }
+    };
+    std::mt19937 random(7);
+    const auto pick = [&random](std::uint32_t values) { return static_cast<std::uint32_t>(random() % values); };
+    const auto identity = [&](bool explicit_fields) {
+        MessageIdentity id;
+        if (explicit_fields) id = {true, pick(2), pick(2), pick(3), pick(2), pick(2)};
+        return id;
+    };
+    for (int round = 0; round < 2000; ++round) {
+        ruq_t queue;
+        Reference reference;
+        for (int step = 0; step < 60; ++step) {
+            const bool explicit_fields = pick(3) == 0;
+            if (pick(2) == 0) {
+                ruqelem_t entry;
+                entry.src = pick(5) == 0 ? ANY_SOURCE : pick(3);
+                entry.tag = !explicit_fields && pick(5) == 0 ? ANY_TAG : pick(3);
+                entry.message_id = identity(explicit_fields);
+                entry.gpu = pick(2);
+                entry.peer_gpu = pick(2);
+                entry.offset = pick(8); // equal offsets are common
+                entry.size = static_cast<std::uint32_t>(step); // tells entries apart
+                queue.push_back(entry);
+                reference.entries.push_back(entry);
+            } else {
+                graph_node_properties elem{};
+                elem.target = pick(5) == 0 ? ANY_SOURCE : pick(3);
+                elem.tag = !explicit_fields && pick(5) == 0 ? ANY_TAG : pick(3);
+                elem.message_id = identity(explicit_fields);
+                elem.gpu = pick(2);
+                elem.peer_gpu = pick(2);
+                ruqelem_t indexed{}, scanned{};
+                const int indexed_result = match(elem, &queue, &indexed);
+                ASSERT_EQ(indexed_result, reference.match(elem, &scanned));
+                if (indexed_result >= 0) {
+                    ASSERT_EQ(indexed.size, scanned.size);
+                    if (pick(3) == 0) { // re-queued, as a message retry does
+                        queue.push_back(indexed);
+                        reference.entries.push_back(scanned);
+                    }
+                }
+            }
+            ASSERT_EQ(queue.size(), reference.entries.size());
+            auto expected = reference.entries.begin();
+            for (const auto& entry : queue) ASSERT_EQ(entry.size, (expected++)->size);
+        }
+    }
 }
