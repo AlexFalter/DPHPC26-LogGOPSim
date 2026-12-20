@@ -1,10 +1,8 @@
-#include "binary_writing/TraceWriter.hpp"
-#include "trace_format/BinaryFormat.hpp"
-#include "binary_writing/RankPacking.hpp"
-#include "goal_parsing/Goal.hpp"
+#include "conversion/writing/TraceWriter.hpp"
+#include "format/BinaryFormat.hpp"
+#include "conversion/writing/RankPacking.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
 
-#include <algorithm>
-#include <array>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -24,31 +22,16 @@ static void seek_to(std::ostream& output, std::uint64_t offset) {
     if (!output) throw std::runtime_error("Failed to seek in trace output");
 }
 
-static void reserve_rank_table(std::ostream& output, std::uint32_t rank_count) {
-    const std::array<std::byte, 4096> zeros{};
-    auto remaining = calculate_rank_table_size_bytes(rank_count);
-    while (remaining != 0) {
-        const auto chunk_size = static_cast<std::size_t>(std::min(remaining, std::uint64_t{zeros.size()}));
-        write_bytes(output, std::span(zeros).first(chunk_size));
-        remaining -= chunk_size;
-    }
-}
-
 TraceWriter::TraceWriter(std::ostream& output, RecordLayout layout,
-                         std::uint32_t rank_count, std::uint32_t node_index_bits,
-                         std::vector<FieldValueInfo> custom_fields)
-    : output_(output), rank_packer_(std::move(layout), node_index_bits, custom_fields),
-      rank_count_(rank_count) {
+                         std::uint32_t rank_count, std::vector<FieldValueInfo> custom_fields)
+    : output_(output), rank_packer_(std::move(layout), custom_fields), rank_count_(rank_count) {
     if (output_.tellp() != std::streampos{0})
         throw std::invalid_argument("Trace output must be seekable and positioned at byte zero");
-    const auto header = write_binary_header(rank_packer_.get_layout(), rank_count_, node_index_bits);
-    rank_table_offset_ = header.size();
-    next_rank_offset_ = rank_table_offset_ + calculate_rank_table_size_bytes(rank_count_);
-    if (!std::in_range<std::streamoff>(next_rank_offset_))
-        throw std::invalid_argument("Rank table exceeds stream capacity");
+    // Placeholders for the rank table's offset and encodings; finish() writes the final values.
+    const auto header = write_binary_header(rank_packer_.get_layout(), rank_count_);
+    next_rank_offset_ = header.size();
     write_bytes(output_, header);
-    reserve_rank_table(output_, rank_count_);
-    rank_table_.reserve(calculate_rank_table_size_bytes(rank_count_));
+    ranks_.reserve(rank_count_);
 }
 
 void TraceWriter::write_rank(const Goal& graph) {
@@ -56,29 +39,25 @@ void TraceWriter::write_rank(const Goal& graph) {
 }
 
 void TraceWriter::write_packed_rank(const PackedRankData& packed, std::uint32_t node_count) {
-    if (finished_ || ranks_written_ == rank_count_)
+    if (finished_ || ranks_.size() == rank_count_)
         throw std::logic_error("No more ranks expected by trace writer");
-
     const auto end_offset = next_rank_offset_ + packed.bytes.size();
     if (!std::in_range<std::streamoff>(end_offset))
         throw std::invalid_argument("Trace file exceeds stream capacity");
-    const RankTableEntry entry{next_rank_offset_, node_count, packed.dependency_count, packed.root_count};
-
     write_bytes(output_, packed.bytes);
-    const auto entry_bytes = write_rank_table_entry(entry);
-    rank_table_.insert(rank_table_.end(), entry_bytes.begin(), entry_bytes.end());
-
+    ranks_.push_back({next_rank_offset_, node_count, packed.dependency_count, packed.root_count});
     next_rank_offset_ = end_offset;
-    ++ranks_written_;
 }
 
 void TraceWriter::finish() {
     if (finished_) return;
-    if (ranks_written_ != rank_count_)
+    if (ranks_.size() != rank_count_)
         throw std::logic_error("Trace writer has not received every rank");
-    // Seeking flushes the stream, so the table is written once rather than entry by entry.
-    seek_to(output_, rank_table_offset_);
-    write_bytes(output_, rank_table_);
+    const auto encodings = calculate_rank_count_encodings(ranks_);
+    write_bytes(output_, write_rank_table(ranks_, encodings));
+    // Same length as the placeholder header.
+    seek_to(output_, 0);
+    write_bytes(output_, write_binary_header(rank_packer_.get_layout(), rank_count_, encodings, next_rank_offset_));
     output_.flush();
     if (!output_) throw std::runtime_error("Failed to flush trace output");
     finished_ = true;

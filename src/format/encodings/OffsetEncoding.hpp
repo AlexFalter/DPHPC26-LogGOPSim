@@ -1,7 +1,7 @@
 #ifndef LOGGOPSIM_OFFSETENCODING_HPP
 #define LOGGOPSIM_OFFSETENCODING_HPP
 
-#include "trace_format/FieldTypes.hpp"
+#include "format/FieldTypes.hpp"
 
 namespace traceschema {
 

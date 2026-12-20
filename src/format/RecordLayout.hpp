@@ -1,8 +1,8 @@
 #ifndef LOGGOPSIM_RECORDLAYOUT_HPP
 #define LOGGOPSIM_RECORDLAYOUT_HPP
 
-#include "trace_format/FieldIdentity.hpp"
-#include "trace_format/FieldEncoding.hpp"
+#include "format/FieldIdentity.hpp"
+#include "format/encodings/FieldEncoding.hpp"
 
 #include <array>
 #include <concepts>

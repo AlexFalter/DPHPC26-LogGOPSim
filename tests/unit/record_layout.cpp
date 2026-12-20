@@ -1,7 +1,7 @@
 #include "TestHelpers.hpp"
 #include "conversion/TraceAnalysis.hpp"
-#include "trace_format/BinaryIO.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "format/BinaryIO.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -437,20 +437,6 @@ TEST(RecordLayout, ValidateRejectsInconsistentEncodings) {
     EXPECT_THAT([&] { overflowing.validate_layout(); }, RejectsWith("overflows"));
 }
 
-TEST(TraceAnalysis, SizesNodeIndicesForTheLargestRank) {
-    TraceAnalysis statistics;
-    EXPECT_EQ(statistics.get_node_index_bits(), 1u);
-    statistics.finish_rank(1, 1, 0);
-    EXPECT_EQ(statistics.get_node_index_bits(), 1u);
-    statistics.finish_rank(256, 1, 255);
-    EXPECT_EQ(statistics.get_node_index_bits(), 8u);
-    statistics.finish_rank(257, 1, 256);
-    EXPECT_EQ(statistics.get_node_index_bits(), 9u);
-    statistics.finish_rank(1000, 1, 999);
-    statistics.finish_rank(2, 1, 1);
-    EXPECT_EQ(statistics.get_node_index_bits(), 10u);
-}
-
 TEST(TraceAnalysis, InfersSchemaFromObservedValues) {
     TraceAnalysis observed;
     observed.observe(FieldId::Type, 1);
@@ -706,7 +692,8 @@ TEST(TraceAnalysis, StandardFieldsChooseTheirEncoding) {
 
 TEST(TraceAnalysis, EmptyTraceStillYieldsASchema) {
     const auto schema = TraceAnalysis{}.create_schema(2);
-    EXPECT_EQ(schema.fields.size(), 11u);
+    EXPECT_EQ(schema.fields.size(), 10u);
+    EXPECT_EQ(schema.find_field(FieldId::StartDependentsIndex), nullptr) << "follows from depIx and nDep";
     EXPECT_EQ(schema.find_field(FieldId::Size)->bit_width, 0u);
     EXPECT_EQ(schema.record_size_bits, 8u);
 }

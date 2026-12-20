@@ -1,5 +1,5 @@
-#include "trace_format/DictionaryEncoding.hpp"
-#include "trace_format/OffsetEncoding.hpp"
+#include "format/encodings/DictionaryEncoding.hpp"
+#include "format/encodings/OffsetEncoding.hpp"
 
 #include <algorithm>
 #include <bit>

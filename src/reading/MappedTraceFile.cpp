@@ -1,4 +1,4 @@
-#include "binary_reading/MappedTraceFile.hpp"
+#include "reading/MappedTraceFile.hpp"
 
 #include <fcntl.h>
 #include <stdexcept>

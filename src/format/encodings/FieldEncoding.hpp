@@ -1,8 +1,8 @@
 #ifndef LOGGOPSIM_FIELDENCODING_HPP
 #define LOGGOPSIM_FIELDENCODING_HPP
 
-#include "trace_format/DictionaryEncoding.hpp"
-#include "trace_format/OffsetEncoding.hpp"
+#include "format/encodings/DictionaryEncoding.hpp"
+#include "format/encodings/OffsetEncoding.hpp"
 
 #include <bit>
 #include <cstdint>

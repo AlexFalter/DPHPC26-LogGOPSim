@@ -1,7 +1,7 @@
 #ifndef LOGGOPSIM_RECORDPACKING_HPP
 #define LOGGOPSIM_RECORDPACKING_HPP
 
-#include "trace_format/RecordLayout.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <cstddef>
 #include <span>

@@ -41,6 +41,20 @@ inline constexpr std::array standard_fields{
     StandardFieldDefinition{FieldId::StartDependentsCount, "nSDep"},
     StandardFieldDefinition{FieldId::StartDependentsIndex, "sDepIx"}};
 
+// Whether self-describing records store a standard field. A node's start dependents follow its
+// finish dependents in the rank's dependency array, so sDepIx is always depIx + nDep and is not
+// stored. Files written before this rule contain it; readers then use the stored value.
+[[nodiscard]] constexpr bool is_stored_standard_field(FieldId id) { return id != FieldId::StartDependentsIndex; }
+
+// The standard fields that records store, in standard_fields order.
+inline constexpr auto stored_standard_fields = [] {
+    std::array<StandardFieldDefinition, standard_fields.size() - 1> stored{};
+    std::size_t next = 0;
+    for (const auto& definition : standard_fields)
+        if (is_stored_standard_field(definition.id)) stored[next++] = definition;
+    return stored;
+}();
+
 using FieldIdentity = std::variant<FieldId, std::string>;
 namespace schema_helpers {
 const char* get_standard_field_name(FieldId id);

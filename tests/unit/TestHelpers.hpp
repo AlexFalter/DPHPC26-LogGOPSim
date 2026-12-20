@@ -1,6 +1,8 @@
 #pragma once
 
-#include "binary_writing/RecordPacking.hpp"
+#include "conversion/writing/RecordPacking.hpp"
+#include "format/BinaryFormat.hpp"
+#include "format/BinaryIO.hpp"
 
 #include <gmock/gmock.h>
 
@@ -145,6 +147,54 @@ inline std::vector<std::byte> pack_record(const traceschema::RecordPacker& packe
                                           const traceschema::RecordValues& values) {
     std::vector<std::byte> bytes(static_cast<std::size_t>(packer.get_layout().get_record_size_bytes()));
     packer.pack(values, bytes);
+    return bytes;
+}
+
+// Changes the counts in a version 4 file's rank table and leaves the rank data alone; the
+// header is rewritten with the encodings the new counts need, at the same length.
+template<typename Change>
+void change_rank_counts(std::vector<std::byte>& file, Change change) {
+    using namespace traceschema;
+    const auto header = read_binary_header(file);
+    auto ranks = read_rank_table(file, header);
+    change(ranks);
+    const auto encodings = calculate_rank_count_encodings(ranks);
+    const auto table = write_rank_table(ranks, encodings);
+    file.resize(static_cast<std::size_t>(header.rank_table_offset_bytes));
+    file.insert(file.end(), table.begin(), table.end());
+    const auto updated = write_binary_header(header.layout, header.rank_count, encodings, header.rank_table_offset_bytes);
+    std::ranges::copy(updated, file.begin());
+}
+
+// The same trace as a version 3 file: the table of offsets and counts follows the header, and
+// every dependency and root entry takes index_bits.
+inline std::vector<std::byte> write_as_version3(std::span<const std::byte> file, std::uint32_t index_bits) {
+    using namespace traceschema;
+    const auto header = read_binary_header(file);
+    const auto ranks = read_rank_table(file, header);
+    auto bytes = write_version3_binary_header(header.layout, header.rank_count, index_bits);
+    const auto record_size = header.layout.get_record_size_bytes();
+    auto offset = bytes.size() + std::size_t{header.rank_count} * rank_table_entry_size_bytes;
+    std::vector<std::byte> data;
+    for (const auto& rank : ranks) {
+        const auto entry = write_rank_table_entry({offset, rank.node_count, rank.dependency_count, rank.root_count});
+        bytes.insert(bytes.end(), entry.begin(), entry.end());
+        const auto old_bits = get_node_index_bits(header, rank.node_count);
+        auto source = file.subspan(static_cast<std::size_t>(rank.data_offset_bytes));
+        const auto records = take_next_bytes(source, std::uint64_t{rank.node_count} * record_size);
+        data.insert(data.end(), records.begin(), records.end());
+        for (const auto count : {rank.dependency_count, rank.root_count}) {
+            const auto old_array = take_next_bytes(source, bit_packing::calculate_index_array_size_bytes(count, old_bits));
+            std::vector<std::byte> array(bit_packing::calculate_index_array_size_bytes(count, index_bits));
+            for (std::uint64_t index = 0; index < count; ++index)
+                bit_packing::write_bits(array, index * index_bits, index_bits,
+                                        bit_packing::read_bits(old_array, index * old_bits, old_bits));
+            data.insert(data.end(), array.begin(), array.end());
+            offset += array.size();
+        }
+        offset += records.size();
+    }
+    bytes.insert(bytes.end(), data.begin(), data.end());
     return bytes;
 }
 

@@ -1,5 +1,5 @@
-#include "trace_format/RecordLayout.hpp"
-#include "trace_format/BinaryIO.hpp"
+#include "format/RecordLayout.hpp"
+#include "format/BinaryIO.hpp"
 
 #include <magic_enum/magic_enum.hpp>
 

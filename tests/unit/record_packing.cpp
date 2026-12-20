@@ -1,7 +1,7 @@
 #include "TestHelpers.hpp"
-#include "binary_writing/RecordPacking.hpp"
-#include "trace_format/BinaryIO.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "conversion/writing/RecordPacking.hpp"
+#include "format/BinaryIO.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <gtest/gtest.h>
 

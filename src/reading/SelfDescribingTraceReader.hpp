@@ -1,11 +1,11 @@
 #ifndef LOGGOPSIM_SELFDESCRIBINGTRACEREADER_HPP
 #define LOGGOPSIM_SELFDESCRIBINGTRACEREADER_HPP
 
-#include "binary_reading/DependencyGraph.hpp"
-#include "binary_reading/FieldBindings.hpp"
-#include "binary_reading/NodeValidator.hpp"
-#include "binary_reading/TraceFileView.hpp"
-#include "binary_reading/decoding/Decoder.hpp"
+#include "reading/DependencyGraph.hpp"
+#include "reading/FieldBindings.hpp"
+#include "reading/NodeValidator.hpp"
+#include "reading/TraceFileView.hpp"
+#include "reading/decoding/Decoder.hpp"
 #include "simulators/BaseDeserializedGraphNode.hpp"
 
 #include <concepts>
@@ -58,6 +58,7 @@ public:
     }
     [[nodiscard]] std::span<const FieldStorageInfo> get_selected_fields() const { return decoder_.get_selected_fields(); }
     [[nodiscard]] std::string_view get_runner_name() const { return decoder_.get_runner_name(); }
+    void prefetch_node(std::uint32_t rank, std::uint32_t index) const { file_.prefetch_node(rank, index); }
 
     template<class Output>
     [[nodiscard]] Output read_node(std::uint32_t rank, std::uint32_t index) const {
@@ -105,6 +106,7 @@ public:
     // Configure once before mutation; the unsigned counter must represent zero and have no wildcard.
     void set_dependency_counter(FieldIdentity field);
     std::uint64_t decrement_dependency_count(std::uint32_t rank, std::uint32_t index);
+    [[nodiscard]] std::uint64_t read_dependency_count(std::uint32_t rank, std::uint32_t index) const;
     [[nodiscard]] std::uint64_t get_resource_count(FieldIdentity field) const;
 
 private:
@@ -126,7 +128,8 @@ private:
         if constexpr (std::derived_from<Output, BaseDeserializedGraphNode>) {
             const auto dependency_count = DependencyGraph::get_count_binding<Output>();
             add(OutputStruct::Node, std::span(&dependency_count, 1));
-            add(OutputStruct::DependencyLists, std::span(DependencyGraph::get_list_bindings()));
+            const auto lists = DependencyGraph::get_list_bindings(layout);
+            add(OutputStruct::DependencyLists, std::span(lists));
         }
         return Decoder(layout, requirements, destinations);
     }
@@ -138,8 +141,8 @@ private:
         const auto fields = get_selected_fields();
         validate_field_bindings<Output>(bindings, fields);
         if constexpr (std::derived_from<Output, BaseDeserializedGraphNode>)
-            validate_field_bindings<DependencyGraph::ListPositions>(DependencyGraph::get_list_bindings(),
-                                                                    fields.subspan(bindings.size() + 1));
+            validate_field_bindings<DependencyGraph::ListPositions>(
+                DependencyGraph::get_list_bindings(file_.get_layout()), fields.subspan(bindings.size() + 1));
     }
 
     void check_peer_range() const;

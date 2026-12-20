@@ -1,6 +1,7 @@
-#include "binary_writing/RankPacking.hpp"
-#include "trace_format/BinaryIO.hpp"
-#include "goal_parsing/Goal.hpp"
+#include "conversion/writing/RankPacking.hpp"
+#include "format/BinaryFormat.hpp"
+#include "format/BinaryIO.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
 #include "conversion/RankSpool.hpp"
 #include "conversion/goal_scan/ScannedTrace.hpp"
 
@@ -10,12 +11,8 @@
 
 namespace traceschema {
 
-RankPacker::RankPacker(RecordLayout layout, std::uint32_t node_index_bits,
-                       std::span<const FieldValueInfo> custom_fields)
-    : record_packer_(std::move(layout)), node_index_bits_(node_index_bits),
-      custom_field_count_(custom_fields.size()) {
-    if (node_index_bits < 1 || node_index_bits > 64)
-        throw std::invalid_argument("Node index width must be 1..64 bits");
+RankPacker::RankPacker(RecordLayout layout, std::span<const FieldValueInfo> custom_fields)
+    : record_packer_(std::move(layout)), custom_field_count_(custom_fields.size()) {
     for (const auto& field : get_layout().fields) {
         if (const auto* id = std::get_if<FieldId>(&field.field)) value_origins_.push_back(*id);
         else {
@@ -43,13 +40,6 @@ void RankPacker::collect_field_values(const View& rank, std::uint32_t node, std:
     }
 }
 
-static void validate_node_index_width(std::size_t node_count, std::uint32_t node_index_bits) {
-    const auto maximum_node_index = node_count == 0 ? 0 : node_count - 1;
-    const auto required_index_bits = calculate_required_bits(maximum_node_index);
-    if (node_index_bits < required_index_bits)
-        throw std::invalid_argument("Node index width cannot represent this rank");
-}
-
 static std::vector<std::byte> allocate_rank_bytes(
     std::size_t node_count, std::size_t record_size_bytes, std::uint64_t index_arrays_size_bytes) {
     std::vector<std::byte> bytes;
@@ -66,10 +56,9 @@ static std::vector<std::byte> allocate_rank_bytes(
 }
 
 static PackedRankData allocate_packed_rank(
-    std::size_t node_count, std::uint32_t dependency_count, std::uint32_t root_count,
-    std::size_t record_size_bytes, std::uint32_t node_index_bits) {
-    validate_node_index_width(node_count, node_index_bits);
-
+    std::uint32_t node_count, std::uint32_t dependency_count, std::uint32_t root_count,
+    std::size_t record_size_bytes) {
+    const auto node_index_bits = calculate_node_index_bits(node_count);
     const auto appendix_bytes = bit_packing::calculate_index_array_size_bytes(dependency_count, node_index_bits);
     const auto root_bytes = bit_packing::calculate_index_array_size_bytes(root_count, node_index_bits);
     auto bytes = allocate_rank_bytes(node_count, record_size_bytes, appendix_bytes + root_bytes);
@@ -117,7 +106,7 @@ private:
 template<RankView View>
 PackedRankData RankPacker::allocate(const View& rank) const {
     return allocate_packed_rank(rank.get_node_count(), rank.get_dependency_count(), rank.get_root_count(),
-                                static_cast<std::size_t>(get_layout().get_record_size_bytes()), node_index_bits_);
+                                static_cast<std::size_t>(get_layout().get_record_size_bytes()));
 }
 
 PackedRankData RankPacker::allocate(const GoalRankView& rank) const {
@@ -146,18 +135,19 @@ template<RankView View>
 void RankPacker::pack_dependencies(const View& rank, PackedRankData& packed) const {
     const auto bytes = std::span(packed.bytes);
     const auto node_count = rank.get_node_count();
+    const auto node_index_bits = calculate_node_index_bits(node_count);
     // Finish dependents precede start dependents, matching the records' list indices.
     DependencyAppendixWriter appendix(
         bytes.subspan(packed.dependency_appendix_offset, packed.root_indices_offset - packed.dependency_appendix_offset),
-        node_count, node_index_bits_, packed.dependency_count);
+        node_count, node_index_bits, packed.dependency_count);
     const auto root_indices = bytes.subspan(packed.root_indices_offset);
     std::uint64_t root_bit_offset = 0;
     for (std::uint32_t node = 0; node < node_count; ++node) {
         if (rank.get_operation_value(node, FieldId::DependencyCount) == FieldValue{std::uint64_t{0}}) {
-            if (root_bit_offset == std::uint64_t{packed.root_count} * node_index_bits_)
+            if (root_bit_offset == std::uint64_t{packed.root_count} * node_index_bits)
                 throw std::invalid_argument("Root count does not match the graph");
-            bit_packing::write_bits(root_indices, root_bit_offset, node_index_bits_, node);
-            root_bit_offset += node_index_bits_;
+            bit_packing::write_bits(root_indices, root_bit_offset, node_index_bits, node);
+            root_bit_offset += node_index_bits;
         }
         appendix.append(rank, node);
     }

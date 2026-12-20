@@ -1,5 +1,5 @@
-#include "binary_writing/RecordPacking.hpp"
-#include "trace_format/BinaryIO.hpp"
+#include "conversion/writing/RecordPacking.hpp"
+#include "format/BinaryIO.hpp"
 
 #include <algorithm>
 #include <stdexcept>

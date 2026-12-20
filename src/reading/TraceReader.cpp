@@ -1,6 +1,6 @@
-#include "binary_reading/TraceReader.hpp"
+#include "reading/TraceReader.hpp"
 
-#include "trace_format/BinaryFormat.hpp"
+#include "format/BinaryFormat.hpp"
 
 #include <stdexcept>
 

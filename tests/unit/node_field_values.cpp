@@ -1,8 +1,8 @@
 #include "TestHelpers.hpp"
-#include "binary_writing/RankPacking.hpp"
-#include "binary_writing/RecordPacking.hpp"
-#include "goal_parsing/Goal.hpp"
-#include "trace_format/BinaryFormat.hpp"
+#include "conversion/writing/RankPacking.hpp"
+#include "conversion/writing/RecordPacking.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
+#include "format/BinaryFormat.hpp"
 
 #include <gtest/gtest.h>
 
@@ -49,7 +49,7 @@ protected:
 
     // The values the writer stores for the node, in layout order.
     RecordValues pack_node(const RecordLayout& record_layout, std::span<const FieldValueInfo> declarations) {
-        const auto packed = RankPacker(record_layout, 1, declarations).pack(graph);
+        const auto packed = RankPacker(record_layout, declarations).pack(graph);
         return decode_record(record_layout, std::span(packed.bytes).first(record_layout.get_record_size_bytes()));
     }
 

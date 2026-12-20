@@ -1,8 +1,8 @@
 #ifndef LOGGOPSIM_TRACEREADER_HPP
 #define LOGGOPSIM_TRACEREADER_HPP
 
-#include "binary_reading/LegacyTraceReader.hpp"
-#include "binary_reading/SelfDescribingTraceReader.hpp"
+#include "reading/LegacyTraceReader.hpp"
+#include "reading/SelfDescribingTraceReader.hpp"
 
 #include <concepts>
 #include <cstddef>
@@ -87,6 +87,10 @@ public:
     [[nodiscard]] std::vector<Node> read_root_nodes(std::uint32_t rank) const {
         return visit([&](const auto& reader) { return reader.template read_root_nodes<Node>(rank); });
     }
+    // A hint that the node will be read soon; it changes no result.
+    void prefetch_node(std::uint32_t rank, std::uint32_t index) const {
+        visit([&](const auto& reader) { reader.prefetch_node(rank, index); });
+    }
     // The dependency list released by this event, without decoding the node.
     [[nodiscard]] DependencyListView read_dependents(
         std::uint32_t rank, std::uint32_t index, DependencyEvent event) const {
@@ -94,6 +98,10 @@ public:
     }
     std::uint64_t decrement_dependency_count(std::uint32_t rank, std::uint32_t index) {
         return visit([&](auto& reader) { return reader.decrement_dependency_count(rank, index); });
+    }
+    // The stored dependency count, without changing the file.
+    [[nodiscard]] std::uint64_t read_dependency_count(std::uint32_t rank, std::uint32_t index) const {
+        return visit([&](const auto& reader) { return reader.read_dependency_count(rank, index); });
     }
     [[nodiscard]] std::uint64_t get_resource_count(const FieldIdentity& field) const {
         return visit([&](const auto& reader) { return reader.get_resource_count(field); });

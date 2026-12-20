@@ -1,4 +1,4 @@
-#include "trace_format/OffsetEncoding.hpp"
+#include "format/encodings/OffsetEncoding.hpp"
 
 #include <bit>
 #include <limits>

@@ -1,10 +1,10 @@
 #include "TestHelpers.hpp"
-#include "binary_writing/LegacyTraceWriter.hpp"
-#include "binary_writing/RecordPacking.hpp"
-#include "binary_writing/TraceWriter.hpp"
-#include "goal_parsing/Goal.hpp"
+#include "conversion/writing/LegacyTraceWriter.hpp"
+#include "conversion/writing/RecordPacking.hpp"
+#include "conversion/writing/TraceWriter.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
 #include "simulators/loggopsim/SimulationSchedule.hpp"
-#include "trace_format/BinaryFormat.hpp"
+#include "format/BinaryFormat.hpp"
 
 #include <gtest/gtest.h>
 
@@ -78,7 +78,7 @@ protected:
     }
 
     void write_ranks(std::ostream& output) {
-        TraceWriter writer(output, layout, 3, 2, custom_fields);
+        TraceWriter writer(output, layout, 3, custom_fields);
         writer.write_rank(first);
         writer.write_rank(second);
         writer.write_rank(empty);
@@ -103,15 +103,14 @@ protected:
 };
 
 RankTableEntry read_table_entry(std::span<const std::byte> file, const BinaryHeader& header, std::size_t rank) {
-    return read_rank_table_entry(file.subspan(header.rank_table_offset_bytes + rank * rank_table_entry_size_bytes,
-                                              rank_table_entry_size_bytes));
+    return read_rank_table(file, header).at(rank);
 }
 
 } // namespace
 
 TEST_F(TraceWriterTest, EnforcesRankCountAndFinishOrder) {
     std::ostringstream output(std::ios::out | std::ios::binary);
-    TraceWriter writer(output, layout, 3, 2, custom_fields);
+    TraceWriter writer(output, layout, 3, custom_fields);
     writer.write_rank(first);
     EXPECT_THROW(writer.finish(), std::logic_error) << "finished before every rank was written";
     writer.write_rank(second);
@@ -127,18 +126,20 @@ TEST_F(TraceWriterTest, WritesHeaderRankTableAndRecords) {
     const auto bytes = std::as_bytes(std::span(file));
     const auto header = read_binary_header(bytes);
     EXPECT_EQ(header.rank_count, 3u);
-    EXPECT_EQ(header.node_index_bits, 2u);
-    EXPECT_EQ(header.rank_table_offset_bytes, header.header_size_bytes);
+    // Node counts 3, 2, 0; dependency counts 3, 1, 0; root counts 1, 1, 0.
+    EXPECT_EQ(header.rank_count_encodings, (RankCountEncodings{{0, 2}, {0, 2}, {0, 1}}));
 
     const auto record_size = header.layout.get_record_size_bytes();
     const auto rank0 = read_table_entry(bytes, header, 0);
     const auto rank1 = read_table_entry(bytes, header, 1);
     const auto rank2 = read_table_entry(bytes, header, 2);
-    const auto data_begin = header.header_size_bytes + 3 * rank_table_entry_size_bytes;
-    EXPECT_EQ(rank0, (RankTableEntry{data_begin, 3, 3, 1}));
-    EXPECT_EQ(rank1, (RankTableEntry{data_begin + 3 * record_size + 2, 2, 1, 1}));
+    // The rank data follows the header; each rank's indices take the bits its nodes need
+    // (2 for rank 0, 1 for rank 1), each array padded to a byte. The 15-bit table ends the file.
+    EXPECT_EQ(rank0, (RankTableEntry{header.header_size_bytes, 3, 3, 1}));
+    EXPECT_EQ(rank1, (RankTableEntry{rank0.data_offset_bytes + 3 * record_size + 2, 2, 1, 1}));
     EXPECT_EQ(rank2, (RankTableEntry{rank1.data_offset_bytes + 2 * record_size + 2, 0, 0, 0}));
-    EXPECT_EQ(rank2.data_offset_bytes, file.size());
+    EXPECT_EQ(header.rank_table_offset_bytes, rank2.data_offset_bytes);
+    EXPECT_EQ(file.size(), header.rank_table_offset_bytes + 2);
 
     const auto read_record = [&](const RankTableEntry& rank, std::size_t node) {
         return decode_record(header.layout, bytes.subspan(rank.data_offset_bytes + node * record_size, record_size));
@@ -231,7 +232,7 @@ TEST_F(TraceWriterTest, LegacyWritersAreIndependent) {
 
 TEST_F(TraceWriterTest, ZeroRankFileHasOnlyTheHeader) {
     std::ostringstream output;
-    TraceWriter writer(output, layout, 0, 2, custom_fields);
+    TraceWriter writer(output, layout, 0, custom_fields);
     writer.finish();
     const auto file = output.str();
     const auto header = read_binary_header(std::as_bytes(std::span(file)));
@@ -239,56 +240,58 @@ TEST_F(TraceWriterTest, ZeroRankFileHasOnlyTheHeader) {
     EXPECT_EQ(file.size(), header.header_size_bytes);
 }
 
-// The rank table is reserved in chunks; consecutive empty ranks share an offset.
+// Consecutive empty ranks share an offset; equal counts take no table bits.
 TEST_F(TraceWriterTest, WritesManyEmptyRanks) {
     std::ostringstream output;
-    TraceWriter writer(output, layout, 300, 2, custom_fields);
+    TraceWriter writer(output, layout, 300, custom_fields);
     for (int rank = 0; rank < 300; ++rank) writer.write_rank(empty);
     writer.finish();
     const auto file = output.str();
     const auto bytes = std::as_bytes(std::span(file));
     const auto header = read_binary_header(bytes);
-    EXPECT_EQ(file.size(), header.header_size_bytes + 300 * rank_table_entry_size_bytes);
+    EXPECT_EQ(file.size(), header.header_size_bytes);
+    const auto ranks = read_rank_table(bytes, header);
+    ASSERT_EQ(ranks.size(), 300u);
     for (std::size_t rank = 0; rank < 300; ++rank)
-        ASSERT_EQ(read_table_entry(bytes, header, rank), (RankTableEntry{file.size(), 0, 0, 0})) << "rank " << rank;
+        ASSERT_EQ(ranks[rank], (RankTableEntry{file.size(), 0, 0, 0})) << "rank " << rank;
 }
 
 TEST_F(TraceWriterTest, RejectsUnusableStreams) {
     std::ostringstream nonempty;
     nonempty << "prefix";
-    EXPECT_THROW(TraceWriter(nonempty, layout, 0, 2, custom_fields), std::invalid_argument);
+    EXPECT_THROW(TraceWriter(nonempty, layout, 0, custom_fields), std::invalid_argument);
 
     FailingBuffer unseekable;
     unseekable.fail_seek = true;
     std::ostream unseekable_output(&unseekable);
-    EXPECT_THROW(TraceWriter(unseekable_output, layout, 0, 2, custom_fields), std::invalid_argument);
+    EXPECT_THROW(TraceWriter(unseekable_output, layout, 0, custom_fields), std::invalid_argument);
 
     FailingBuffer unwritable;
     unwritable.fail_write = true;
     std::ostream unwritable_output(&unwritable);
-    EXPECT_THROW(TraceWriter(unwritable_output, layout, 0, 2, custom_fields), std::runtime_error);
+    EXPECT_THROW(TraceWriter(unwritable_output, layout, 0, custom_fields), std::runtime_error);
 }
 
 TEST_F(TraceWriterTest, ReportsFailedRankWritesSeeksAndFlushes) {
     {
         FailingBuffer buffer;
         std::ostream output(&buffer);
-        TraceWriter writer(output, layout, 1, 2, custom_fields);
+        TraceWriter writer(output, layout, 1, custom_fields);
         buffer.fail_write = true;
         EXPECT_THROW(writer.write_rank(first), std::runtime_error) << "failed write";
     }
     {
-        // The rank table is written by finish(), which seeks back to it.
+        // finish() appends the rank table, then seeks back to rewrite the header.
         FailingBuffer buffer;
         std::ostream output(&buffer);
-        TraceWriter writer(output, layout, 1, 2, custom_fields);
+        TraceWriter writer(output, layout, 1, custom_fields);
         buffer.fail_seek = true;
         writer.write_rank(first);
         EXPECT_THROW(writer.finish(), std::runtime_error) << "failed seek";
     }
     FailingBuffer buffer;
     std::ostream output(&buffer);
-    TraceWriter writer(output, layout, 0, 2, custom_fields);
+    TraceWriter writer(output, layout, 0, custom_fields);
     buffer.fail_flush = true;
     EXPECT_THROW(writer.finish(), std::runtime_error);
 }

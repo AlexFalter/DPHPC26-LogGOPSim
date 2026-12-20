@@ -1,13 +1,13 @@
 #pragma once
 
-#include "binary_reading/DependencyGraph.hpp"
-#include "binary_reading/DependencyListView.hpp"
-#include "binary_reading/FieldBindings.hpp"
-#include "binary_reading/NodeValidator.hpp"
-#include "binary_reading/decoding/DecodePlan.hpp"
+#include "reading/DependencyGraph.hpp"
+#include "reading/DependencyListView.hpp"
+#include "reading/FieldBindings.hpp"
+#include "reading/NodeValidator.hpp"
+#include "reading/decoding/DecodePlan.hpp"
 #include "simulators/BaseDeserializedGraphNode.hpp"
-#include "trace_format/BinaryFormat.hpp"
-#include "trace_format/LegacyFormat.hpp"
+#include "format/BinaryFormat.hpp"
+#include "format/LegacyFormat.hpp"
 
 #include <concepts>
 #include <cstdint>
@@ -59,6 +59,13 @@ public:
         if (index >= node_count_) throw std::invalid_argument("Node index outside legacy rank");
         return records_.subspan(std::size_t{index} * legacy_format::record_bytes, legacy_format::record_bytes);
     }
+    // Asks the CPU to start loading the node's record, which can span two cache lines.
+    void prefetch(std::uint32_t index) const {
+        if (index >= node_count_) return;
+        const auto* first = records_.data() + std::size_t{index} * legacy_format::record_bytes;
+        __builtin_prefetch(first);
+        __builtin_prefetch(first + legacy_format::record_bytes - 1);
+    }
     [[nodiscard]] DependencyListView read_dependents(std::uint32_t index, DependencyEvent event) const {
         const auto bytes = record(index);
         const auto position = event == DependencyEvent::Finish
@@ -77,6 +84,9 @@ public:
         if (count == 0) throw std::invalid_argument("Dependency counter is already zero");
         write_native(bytes.data(), count - 1);
         return count - 1;
+    }
+    [[nodiscard]] std::uint32_t read_dependency_count(std::uint32_t index) const {
+        return read_native<std::uint32_t>(record(index).data());
     }
 
 private:
@@ -118,6 +128,9 @@ public:
     }
     // Legacy files are read at fixed offsets, without a plan runner.
     [[nodiscard]] std::string_view get_runner_name() const { return "legacy"; }
+    void prefetch_node(std::uint32_t rank, std::uint32_t index) const {
+        if (rank < ranks_.size()) ranks_[rank].prefetch(index);
+    }
 
     template<class Output>
     [[nodiscard]] Output read_node(std::uint32_t rank, std::uint32_t index) const {
@@ -152,6 +165,9 @@ public:
     }
     std::uint64_t decrement_dependency_count(std::uint32_t rank, std::uint32_t index) {
         return get_rank(rank).decrement_dependency_count(index);
+    }
+    [[nodiscard]] std::uint64_t read_dependency_count(std::uint32_t rank, std::uint32_t index) const {
+        return get_rank(rank).read_dependency_count(index);
     }
     // The header stores the largest CPU and NIC; no other resource is described.
     [[nodiscard]] std::uint64_t get_resource_count(FieldIdentity field) const {

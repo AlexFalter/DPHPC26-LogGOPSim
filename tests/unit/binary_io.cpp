@@ -1,4 +1,4 @@
-#include "trace_format/BinaryIO.hpp"
+#include "format/BinaryIO.hpp"
 
 #include <gtest/gtest.h>
 

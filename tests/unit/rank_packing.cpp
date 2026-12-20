@@ -1,9 +1,9 @@
 #include "TestHelpers.hpp"
-#include "binary_writing/RankPacking.hpp"
-#include "binary_writing/RecordPacking.hpp"
-#include "goal_parsing/Goal.hpp"
-#include "trace_format/BinaryFormat.hpp"
-#include "trace_format/BinaryIO.hpp"
+#include "conversion/writing/RankPacking.hpp"
+#include "conversion/writing/RecordPacking.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
+#include "format/BinaryFormat.hpp"
+#include "format/BinaryIO.hpp"
 
 #include <gtest/gtest.h>
 
@@ -58,21 +58,18 @@ protected:
     Node* receive = graph.Recv(Node::any_source, 1024, Node::any_tag, 0, 0);
 };
 
-std::uint64_t read_index64(const PackedRankData& rank, std::uint64_t offset, std::size_t index) {
-    return read_little_endian<std::uint64_t>(std::span(rank.bytes).subspan(offset + index * 8, 8));
-}
-
 } // namespace
 
 TEST_F(RankPackingTest, PacksRecordsAppendixAndRoots) {
-    const auto packed = RankPacker(layout, 2, custom_fields).pack(graph);
+    const auto packed = RankPacker(layout, custom_fields).pack(graph);
     const auto record_size = layout.get_record_size_bytes();
     EXPECT_EQ(packed.dependency_appendix_offset, 3 * record_size);
     EXPECT_EQ(packed.dependency_count, 3u);
     EXPECT_EQ(packed.root_indices_offset, packed.dependency_appendix_offset + 1);
     EXPECT_EQ(packed.root_count, 1u);
     EXPECT_EQ(packed.bytes.size(), packed.root_indices_offset + 1);
-    // Appendix [send=1, receive=2, receive=2], tightly packed into 2-bit indices.
+    // Appendix [send=1, receive=2, receive=2], tightly packed into 2-bit indices, the fewest that
+    // index the rank's three nodes.
     EXPECT_EQ(packed.bytes[packed.dependency_appendix_offset], std::byte{0x29});
     EXPECT_EQ(packed.bytes.back(), std::byte{0}) << "root index zero or its padding changed";
 
@@ -91,7 +88,7 @@ TEST_F(RankPackingTest, PacksRecordsAppendixAndRoots) {
 }
 
 TEST_F(RankPackingTest, LeavesTheGraphAndPackerReusable) {
-    RankPacker packer(layout, 2, custom_fields);
+    RankPacker packer(layout, custom_fields);
     const auto first = packer.pack(graph).bytes;
     EXPECT_EQ(packer.pack(graph).bytes, first) << "the dependency cursor leaked across calls";
     EXPECT_EQ(calc->dependency_count, 0u);
@@ -101,22 +98,8 @@ TEST_F(RankPackingTest, LeavesTheGraphAndPackerReusable) {
     EXPECT_EQ(calc->start_dependents.front(), receive);
 }
 
-TEST_F(RankPackingTest, UsesTheFileWideIndexWidth) {
-    const auto wider = RankPacker(layout, 5, custom_fields).pack(graph);
-    EXPECT_EQ(wider.root_indices_offset, wider.dependency_appendix_offset + 2);
-    EXPECT_EQ(wider.bytes.size(), wider.root_indices_offset + 1);
-    EXPECT_EQ(wider.bytes[wider.dependency_appendix_offset], std::byte{0x41});
-    EXPECT_EQ(wider.bytes[wider.dependency_appendix_offset + 1], std::byte{0x08});
-    EXPECT_EQ(wider.bytes.back(), std::byte{0});
-
-    const auto widest = RankPacker(layout, 64, custom_fields).pack(graph);
-    for (std::size_t index = 0; index < 3; ++index)
-        EXPECT_EQ(read_index64(widest, widest.dependency_appendix_offset, index), index == 0 ? 1u : 2u);
-    EXPECT_EQ(widest.bytes.size(), widest.root_indices_offset + 8);
-    EXPECT_EQ(read_index64(widest, widest.root_indices_offset, 0), 0u);
-}
-
-// Roots are the nodes without dependencies, in node order, padded with zero bits.
+// Roots are the nodes without dependencies, in node order, padded with zero bits; ten nodes
+// take 4-bit indices.
 TEST_F(RankPackingTest, ListsRootsInNodeOrder) {
     Goal multiple_roots;
     for (std::uint32_t index = 0; index < 10; ++index) {
@@ -128,13 +111,10 @@ TEST_F(RankPackingTest, ListsRootsInNodeOrder) {
             else multiple_roots.Dependency(node, predecessor);
         }
     }
-    const auto roots = RankPacker(layout, 4, custom_fields).pack(multiple_roots);
+    const auto roots = RankPacker(layout, custom_fields).pack(multiple_roots);
     EXPECT_EQ(roots.root_count, 5u);
     EXPECT_TRUE(std::ranges::equal(std::span(roots.bytes).subspan(roots.root_indices_offset),
                                    std::vector{std::byte{0x20}, std::byte{0x64}, std::byte{0x08}}));
-    const auto wide = RankPacker(layout, 64, custom_fields).pack(multiple_roots);
-    for (std::size_t index = 0; index < wide.root_count; ++index)
-        EXPECT_EQ(read_index64(wide, wide.root_indices_offset, index), index * 2);
 }
 
 // Including an unmatched receive.
@@ -142,7 +122,7 @@ TEST_F(RankPackingTest, IndependentNodesAreAllRoots) {
     Goal independent;
     independent.Calc(1000, 0, 0)->custom_values = calc->custom_values;
     independent.Recv(Node::any_source, 1024, Node::any_tag, 0, 0)->custom_values = receive->custom_values;
-    const auto packed = RankPacker(layout, 1, custom_fields).pack(independent);
+    const auto packed = RankPacker(layout, custom_fields).pack(independent);
     EXPECT_EQ(packed.dependency_count, 0u);
     EXPECT_EQ(packed.root_count, 2u);
     EXPECT_EQ(packed.dependency_appendix_offset, packed.root_indices_offset);
@@ -150,7 +130,7 @@ TEST_F(RankPackingTest, IndependentNodesAreAllRoots) {
 }
 
 TEST_F(RankPackingTest, EmptyRankHasNoData) {
-    const auto packed = RankPacker(layout, 1, custom_fields).pack(Goal{});
+    const auto packed = RankPacker(layout, custom_fields).pack(Goal{});
     EXPECT_TRUE(packed.bytes.empty());
     EXPECT_EQ(packed.dependency_count, 0u);
     EXPECT_EQ(packed.dependency_appendix_offset, 0u);
@@ -158,14 +138,12 @@ TEST_F(RankPackingTest, EmptyRankHasNoData) {
     EXPECT_EQ(packed.root_indices_offset, 0u);
 }
 
-TEST_F(RankPackingTest, RejectsMissingDeclarationsAndBadIndexWidths) {
-    EXPECT_THROW((void)RankPacker(layout, 2, {}).pack(graph), std::invalid_argument);
-    for (const auto width : {0u, 1u, 65u})
-        EXPECT_THROW((void)RankPacker(layout, width, custom_fields).pack(graph), std::invalid_argument) << "width " << width;
+TEST_F(RankPackingTest, RejectsMissingDeclarations) {
+    EXPECT_THROW((void)RankPacker(layout, {}).pack(graph), std::invalid_argument);
 }
 
 TEST_F(RankPackingTest, RejectsInconsistentGraphs) {
-    RankPacker packer(layout, 2, custom_fields);
+    RankPacker packer(layout, custom_fields);
     Node foreign{};
     calc->finish_dependents[0] = &foreign;
     EXPECT_THROW((void)packer.pack(graph), std::invalid_argument) << "dependent outside the rank";

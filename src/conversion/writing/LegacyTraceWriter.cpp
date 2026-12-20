@@ -1,8 +1,8 @@
-#include "binary_writing/LegacyTraceWriter.hpp"
-#include "goal_parsing/Goal.hpp"
-#include "trace_format/BinaryFormat.hpp"
-#include "trace_format/LegacyFormat.hpp"
-#include "trace_format/BinaryIO.hpp"
+#include "conversion/writing/LegacyTraceWriter.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
+#include "format/BinaryFormat.hpp"
+#include "format/LegacyFormat.hpp"
+#include "format/BinaryIO.hpp"
 
 #include <algorithm>
 #include <cerrno>

@@ -1,7 +1,7 @@
 #ifndef LOGGOPSIM_DEPENDENCYLISTVIEW_HPP
 #define LOGGOPSIM_DEPENDENCYLISTVIEW_HPP
 
-#include "trace_format/BinaryIO.hpp"
+#include "format/BinaryIO.hpp"
 
 #include <cstddef>
 #include <cstdint>

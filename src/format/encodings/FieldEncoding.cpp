@@ -1,4 +1,4 @@
-#include "trace_format/FieldEncoding.hpp"
+#include "format/encodings/FieldEncoding.hpp"
 
 #include <stdexcept>
 

@@ -1,8 +1,8 @@
 #ifndef LOGGOPSIM_TRACEFILEVIEW_HPP
 #define LOGGOPSIM_TRACEFILEVIEW_HPP
 
-#include "trace_format/BinaryFormat.hpp"
-#include "binary_reading/DependencyListView.hpp"
+#include "format/BinaryFormat.hpp"
+#include "reading/DependencyListView.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -22,6 +22,11 @@ public:
     [[nodiscard]] std::uint32_t get_root_count(std::uint32_t rank) const;
     [[nodiscard]] std::uint32_t read_root(std::uint32_t rank, std::uint32_t index) const;
     [[nodiscard]] std::span<std::byte> get_node_record_bytes(std::uint32_t rank, std::uint32_t index) const;
+    // Asks the CPU to start loading the node's record; does nothing for a node outside the file.
+    void prefetch_node(std::uint32_t rank, std::uint32_t index) const {
+        if (rank >= ranks_.size() || index >= ranks_[rank].entry.node_count) return;
+        __builtin_prefetch(ranks_[rank].nodes.data() + std::size_t{index} * record_size_bytes_);
+    }
     // Mapped bytes from the start of a record to the end of the file; fast decoders may read
     // past the record itself.
     [[nodiscard]] std::size_t get_readable_bytes(std::span<const std::byte> record) const {
@@ -38,6 +43,7 @@ public:
 private:
     struct RankSections {
         RankTableEntry entry;
+        std::uint32_t index_bits; // width of the rank's dependency and root entries
         std::span<std::byte> nodes;
         std::span<std::byte> dependencies;
         std::span<std::byte> roots;
@@ -49,12 +55,9 @@ private:
     const std::byte* file_end_;
     bool dependency_indices_validated_ = false;
 
-    void read_rank_table(std::span<std::byte> file);
-    void validate_rank_entry(const RankTableEntry& entry, std::uint64_t minimum_offset,
-                             std::size_t file_size) const;
-    // Cuts the rank's node records, dependency list and roots off the front of remaining.
-    [[nodiscard]] RankSections take_rank_sections(std::span<std::byte>& remaining,
-                                                  const RankTableEntry& entry) const;
+    // Splits each rank's data, located and bounds-checked by read_rank_table, into its node
+    // records, dependency list and roots.
+    [[nodiscard]] RankSections get_rank_sections(std::span<std::byte> file, const RankTableEntry& entry) const;
 };
 
 } // namespace traceschema

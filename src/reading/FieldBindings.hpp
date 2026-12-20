@@ -1,7 +1,7 @@
 #ifndef LOGGOPSIM_FIELDBINDINGS_HPP
 #define LOGGOPSIM_FIELDBINDINGS_HPP
 
-#include "trace_format/RecordLayout.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <concepts>
 #include <cstdint>

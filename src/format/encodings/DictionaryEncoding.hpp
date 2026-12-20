@@ -1,7 +1,7 @@
 #ifndef LOGGOPSIM_DICTIONARYENCODING_HPP
 #define LOGGOPSIM_DICTIONARYENCODING_HPP
 
-#include "trace_format/FieldTypes.hpp"
+#include "format/FieldTypes.hpp"
 
 #include <bit>
 #include <cstdint>

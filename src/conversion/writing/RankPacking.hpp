@@ -2,8 +2,8 @@
 #define LOGGOPSIM_RANKPACKING_HPP
 
 #include "conversion/RankView.hpp"
-#include "trace_format/RecordLayout.hpp"
-#include "binary_writing/RecordPacking.hpp"
+#include "format/RecordLayout.hpp"
+#include "conversion/writing/RecordPacking.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -29,8 +29,8 @@ struct PackedRankData {
 // buffer across nodes and ranks, so each thread needs its own packer.
 class RankPacker {
 public:
-    RankPacker(RecordLayout layout, std::uint32_t node_index_bits,
-               std::span<const FieldValueInfo> custom_fields = {});
+    // Dependency and root entries take the fewest bits that index the rank's nodes.
+    explicit RankPacker(RecordLayout layout, std::span<const FieldValueInfo> custom_fields = {});
     // A whole rank: allocate, then pack_nodes over all nodes and pack_dependencies. The
     // templates are instantiated for GoalRankView, SpooledRankView and ScannedRankView.
     template<RankView View>
@@ -55,7 +55,6 @@ public:
 private:
     using ValueOrigin = std::variant<FieldId, std::size_t>; // a standard field, or an index into the custom values
     RecordPacker record_packer_;
-    std::uint32_t node_index_bits_;
     std::size_t custom_field_count_;
     std::vector<ValueOrigin> value_origins_;
     RecordValues field_values_;
