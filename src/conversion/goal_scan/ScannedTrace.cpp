@@ -1,5 +1,5 @@
 #include "conversion/goal_scan/ScannedTrace.hpp"
-#include "goal_parsing/Goal.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
 
 #include <algorithm>
 #include <stdexcept>

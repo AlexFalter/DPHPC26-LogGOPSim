@@ -1,8 +1,8 @@
 #ifndef LOGGOPSIM_RANKVIEW_HPP
 #define LOGGOPSIM_RANKVIEW_HPP
 
-#include "trace_format/FieldIdentity.hpp"
-#include "trace_format/FieldTypes.hpp"
+#include "format/FieldIdentity.hpp"
+#include "format/FieldTypes.hpp"
 
 #include <concepts>
 #include <cstddef>

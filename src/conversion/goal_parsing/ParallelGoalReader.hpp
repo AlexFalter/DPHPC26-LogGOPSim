@@ -1,9 +1,9 @@
 #ifndef LOGGOPSIM_PARALLELGOALREADER_HPP
 #define LOGGOPSIM_PARALLELGOALREADER_HPP
 
-#include "goal_parsing/Goal.hpp"
-#include "goal_parsing/GoalBlockParser.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
+#include "conversion/goal_parsing/GoalBlockParser.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <cstddef>
 #include <cstdint>

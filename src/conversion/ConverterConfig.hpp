@@ -1,7 +1,7 @@
 #ifndef LOGGOPSIM_CONVERTERCONFIG_HPP
 #define LOGGOPSIM_CONVERTERCONFIG_HPP
 
-#include "trace_format/RecordLayout.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <istream>
 #include <span>

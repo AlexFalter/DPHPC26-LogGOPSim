@@ -5,8 +5,8 @@
 #include "conversion/RankView.hpp"
 #include "conversion/goal_scan/GoalScan.hpp"
 #include "conversion/goal_scan/ScannedTrace.hpp"
-#include "goal_parsing/Goal.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <cstdint>
 #include <expected>

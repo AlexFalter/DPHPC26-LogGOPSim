@@ -1,7 +1,7 @@
 #include "TestHelpers.hpp"
-#include "binary_writing/RecordPacking.hpp"
+#include "conversion/writing/RecordPacking.hpp"
 #include "conversion/ConverterConfig.hpp"
-#include "goal_parsing/GoalReader.hpp"
+#include "conversion/goal_parsing/GoalReader.hpp"
 #include "conversion/TraceAnalysis.hpp"
 
 #include <gtest/gtest.h>

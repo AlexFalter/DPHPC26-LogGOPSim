@@ -35,14 +35,20 @@ def bits(data, offset, width):
     return (int.from_bytes(data, "little") >> offset) & ((1 << width) - 1)
 
 
+PREFIX = "<8sHQQIIQ" + "IB" * 3
+
+
 def decode_self_describing(data):
-    """(ranks, fields, index bits); each rank is (nodes, dependents, roots), a node a dict of
-    field values with None for ANY. Checks padding, offsets and roots along the way."""
-    magic, version, header_size, record_bits, field_count, rank_count, index_bits, table = \
-        struct.unpack_from("<8sHQQIIBQ", data)
-    assert magic == b"GOALSD01" and version == 3
-    assert table == header_size and 1 <= index_bits <= 64
-    offset = struct.calcsize("<8sHQQIIBQ")
+    """(ranks, fields, index bits per rank); each rank is (nodes, dependents, roots), a node a dict
+    of field values with None for ANY and sDepIx derived if absent. Checks padding, sizes and roots along
+    the way."""
+    magic, version, header_size, record_bits, field_count, rank_count, table, *count_encodings = \
+        struct.unpack_from(PREFIX, data)
+    assert magic == b"GOALSD01" and version == 4
+    # (minimum, bits) of the node, dependency and root counts.
+    count_encodings = list(zip(count_encodings[::2], count_encodings[1::2]))
+    assert all(count_bits <= 32 for _, count_bits in count_encodings)
+    offset = struct.calcsize(PREFIX)
     fields = []
     for _ in range(field_count):
         kind, value_type, width, wildcard, bit_offset, base, maximum, identity, encoding = \
@@ -72,12 +78,21 @@ def decode_self_describing(data):
         assert values is None or values == sorted(set(values)), "dictionary is not ascending"
         fields.append((name, width, bit_offset, base, maximum, wildcard, values))
     assert offset == header_size, "wrong header extent"
+    # The rank table ends the file: each rank's counts minus their minimum, bit-packed in rank order.
+    entry_bits = sum(count_bits for _, count_bits in count_encodings)
+    table_bytes = data[table:]
+    assert len(table_bytes) == (rank_count * entry_bits + 7) // 8, "wrong rank table size"
+    assert int.from_bytes(table_bytes, "little") >> (rank_count * entry_bits) == 0, "table padding is not zero"
     record_size = record_bits // 8
-    next_offset = table + rank_count * 20
-    ranks = []
+    start = header_size  # The rank data follows the header, rank after rank.
+    ranks, widths = [], []
     for rank in range(rank_count):
-        start, node_count, edge_count, root_count = struct.unpack_from("<QIII", data, table + rank * 20)
-        assert start == next_offset, "rank payloads are not consecutive"
+        counts, bit = [], rank * entry_bits
+        for minimum, count_bits in count_encodings:
+            counts.append(minimum + bits(table_bytes, bit, count_bits))
+            bit += count_bits
+        node_count, edge_count, root_count = counts
+        index_bits = max(1, (node_count - 1).bit_length())  # The fewest that index the rank's nodes.
         nodes = []
         for node_index in range(node_count):
             record = data[start + node_index * record_size:start + (node_index + 1) * record_size]
@@ -91,6 +106,8 @@ def decode_self_describing(data):
                     assert code <= maximum, f"invalid code for {name}"
                     node[name] = values[code] if values is not None else base + code
             assert int.from_bytes(record, "little") >> sum(f[1] for f in fields) == 0, "record padding is not zero"
+            # The start dependents follow the finish dependents; readers derive sDepIx if absent.
+            assert node.setdefault("sDepIx", node["depIx"] + node["nDep"]) == node["depIx"] + node["nDep"]
             nodes.append(node)
         appendix_start = start + node_count * record_size
         roots_start = appendix_start + (edge_count * index_bits + 7) // 8
@@ -104,10 +121,11 @@ def decode_self_describing(data):
         assert int.from_bytes(roots, "little") >> (root_count * index_bits) == 0, "root padding is not zero"
         assert all(index < node_count for index in edges + root_indices), "index outside the rank"
         assert root_indices == [i for i, node in enumerate(nodes) if node["depcnt"] == 0], "wrong roots"
-        next_offset = roots_start + roots_size
+        start = roots_start + roots_size
         ranks.append((nodes, edges, root_indices))
-    assert next_offset == len(data), "trailing or missing rank bytes"
-    return ranks, fields, index_bits
+        widths.append(index_bits)
+    assert start == table, "the rank data does not end at the rank table"
+    return ranks, fields, widths
 
 
 def decode_legacy(data):
@@ -177,7 +195,7 @@ def test_stores_the_legacy_graph(convert, output):
     convert(SCHEDULE)
     packed, _, index_bits = decode_self_describing(output.read_bytes())
     assert_same_graphs(legacy, packed)
-    assert index_bits == 2
+    assert index_bits == [2, 1, 1]  # three, two and no nodes
     assert packed[0][1] == [1, 2, 2]
     assert packed[1][1] == [1]
 
@@ -392,7 +410,7 @@ def test_writes_empty_ranks(convert, output):
 def test_sizes_indices_for_the_node_count(convert, output):
     convert("num_ranks 1\nrank 0 {\n" + "".join(f"l{i}: calc 1\n" for i in range(9)) + "}\n")
     ranks, _, index_bits = decode_self_describing(output.read_bytes())
-    assert index_bits == 4
+    assert index_bits == [4]
     assert ranks[0][2] == list(range(9))
 
 

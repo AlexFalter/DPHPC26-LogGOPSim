@@ -1,8 +1,8 @@
 #ifndef LOGGOPSIM_GOALREADER_HPP
 #define LOGGOPSIM_GOALREADER_HPP
 
-#include "goal_parsing/Goal.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <cstdint>
 #include <memory>

@@ -1,5 +1,5 @@
 #include "TestHelpers.hpp"
-#include "binary_writing/RecordPacking.hpp"
+#include "conversion/writing/RecordPacking.hpp"
 #include "conversion/ConverterConfig.hpp"
 #include "conversion/TraceAnalysis.hpp"
 
@@ -60,9 +60,9 @@ TEST(CustomFields, KeepsDeclarationOrderAndPacks) {
     fields[0].value_range = UnsignedRange{0, 7};
     fields[1].value_range = SignedRange{-2, 2};
     const auto schema = TraceAnalysis(fields).create_schema(2);
-    ASSERT_EQ(schema.fields.size(), 13u);
-    EXPECT_EQ(std::get<std::string>(schema.fields[11].field), "gpu_id");
-    EXPECT_EQ(std::get<std::string>(schema.fields[12].field), "priority");
+    ASSERT_EQ(schema.fields.size(), 12u) << "ten stored standard fields, then the custom ones";
+    EXPECT_EQ(std::get<std::string>(schema.fields[10].field), "gpu_id");
+    EXPECT_EQ(std::get<std::string>(schema.fields[11].field), "priority");
     const RecordPacker packer(build_record_layout(fields));
     const RecordValues values{FieldValue{std::uint64_t{7}}, FieldValue{std::int64_t{-1}}};
     EXPECT_EQ(decode_record(packer.get_layout(), pack_record(packer, values)), values);
@@ -126,7 +126,7 @@ TEST(StandardFieldEncodings, RejectInvalidEntries) {
                              "[standard]\nsize = 3", "[standard]\nsize = ['offset']", "[standard]\ndepcnt = 'dictionary'",
                              "[standard]\ntype = 'dictionary'", "[standard]\nsize = 'renumber'",
                              "[standard]\npeer = 'renumber'", "[standard.size]\nencoding = 'offset'", "standard = 3",
-                             "size = 'offset'"})
+                             "size = 'offset'", "[standard]\nsDepIx = 'offset'" /* derived, not stored */})
         EXPECT_THROW((void)parse_standard(text), std::invalid_argument) << text;
 }
 

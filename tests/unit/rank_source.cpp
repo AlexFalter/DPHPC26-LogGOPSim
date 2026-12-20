@@ -3,10 +3,10 @@
 // threads, the GPU or to disk) the same passes. The GPU tests are skipped where this txt2bin has
 // no GPU scan.
 #include "TestHelpers.hpp"
-#include "binary_writing/RankPacking.hpp"
+#include "conversion/writing/RankPacking.hpp"
 #include "conversion/RankSpool.hpp"
 #include "conversion/ConverterConfig.hpp"
-#include "goal_parsing/GoalReader.hpp"
+#include "conversion/goal_parsing/GoalReader.hpp"
 #include "conversion/RankSource.hpp"
 #include "conversion/TraceAnalysis.hpp"
 #include "conversion/goal_scan/GoalScan.hpp"
@@ -239,7 +239,7 @@ void expect_scanned_like_parsed(const std::string& text, ScanMethod method,
         graphs.push_back(std::move(graph));
     }
     ASSERT_EQ(scanned->num_ranks, graphs.size());
-    RankPacker packer(statistics.create_schema(graphs.size()), statistics.get_node_index_bits(), fields);
+    RankPacker packer(statistics.create_schema(graphs.size()), fields);
     for (std::uint32_t rank = 0; rank < graphs.size(); ++rank) {
         SCOPED_TRACE("rank " + std::to_string(rank));
         const auto view = scanned->load(rank);
@@ -289,7 +289,7 @@ TEST_P(RankSpoolBlocks, GivesBackTheParsedRanks) {
     }
     spool.finish_writing();
     EXPECT_GT(spool.get_size_bytes(), 0u);
-    RankPacker packer(statistics.create_schema(graphs.size()), statistics.get_node_index_bits(), fields);
+    RankPacker packer(statistics.create_schema(graphs.size()), fields);
     for (std::uint32_t rank = 0; rank < graphs.size(); ++rank) {
         SCOPED_TRACE("rank " + std::to_string(rank));
         const auto spooled = spool.load(rank);
@@ -334,7 +334,7 @@ TEST(RankPacker, PacksNodeRangesLikeAWholeRank) {
     spool.finish_writing();
     const auto scanned = scan_goal(input.path(), fields, ScanProcessor::Cpu, 2);
     ASSERT_TRUE(scanned) << scanned.error().message;
-    RankPacker packer(statistics.create_schema(23), statistics.get_node_index_bits(), fields);
+    RankPacker packer(statistics.create_schema(23), fields);
     for (std::uint32_t rank = 0; rank < 23; ++rank) {
         SCOPED_TRACE("rank " + std::to_string(rank));
         expect_ranges_like_whole(spool.load(rank), packer, fields, 23);

@@ -61,6 +61,9 @@ static StandardEncodingModes read_standard_encodings(const toml::node* node, Enc
         const auto field = std::ranges::find(standard_fields, key.str(), &StandardFieldDefinition::name);
         if (field == standard_fields.end())
             throw std::invalid_argument("Unknown standard field '" + std::string(key.str()) + "'");
+        if (!is_stored_standard_field(field->id))
+            throw std::invalid_argument("Standard field '" + std::string(key.str()) +
+                                        "' is not stored: it follows from depIx and nDep");
         modes[std::to_underlying(field->id) - 1] = read_encoding(&value, field->id);
     }
     return modes;

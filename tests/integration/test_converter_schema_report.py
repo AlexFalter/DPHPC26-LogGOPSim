@@ -60,8 +60,7 @@ def test_report_lists_ranges_widths_and_offsets(converter, tmp_path):
         "tag": ("42..42", "yes", "base 42", 1), "cpu": ("0..2", "no", "base 0", 2),
         "nic": ("0..1", "no", "base 0", 1), "nDep": ("0..1", "no", "base 0", 1),
         "depIx": ("0..1", "no", "base 0", 1), "nSDep": ("0..1", "no", "base 0", 1),
-        "sDepIx": ("0..1", "no", "base 0", 1),
-    }
+    }  # sDepIx is not stored: it is depIx + nDep.
     offsets = [0]
     for row in expected.values():
         offsets.append(offsets[-1] + row[3])
@@ -69,7 +68,8 @@ def test_report_lists_ranges_widths_and_offsets(converter, tmp_path):
         name: (*row, offset) for (name, row), offset in zip(expected.items(), offsets)}
     assert "Ranks: 2; nodes: 4; dependency edges: 2" in reported.stdout
     assert "Proposed node record: 24 bits / 3 bytes" in reported.stdout
-    assert "Proposed root/dependency node indices: 1 bits each, shared file-wide; base 0" in reported.stdout
+    assert ("Proposed root/dependency node indices: per rank, the fewest bits that index its nodes; "
+            "1 bits in the largest rank") in reported.stdout
 
 
 @pytest.mark.parametrize("report", [False, True], ids=["plain", "report"])
@@ -103,7 +103,7 @@ def test_keeps_boundary_values(converter, tmp_path):
 def test_sizes_indices_for_the_largest_rank(converter, tmp_path, text, index_bits):
     result, _ = convert(converter, tmp_path, text)
     assert result.returncode == 0, result.stderr
-    assert f"Proposed root/dependency node indices: {index_bits} bits each" in result.stdout
+    assert f"{index_bits} bits in the largest rank" in result.stdout
 
 
 # Without --config, the converter loads the project configuration, also from another

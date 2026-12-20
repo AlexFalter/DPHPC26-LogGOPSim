@@ -1,7 +1,8 @@
 #include "conversion/TraceAnalysis.hpp"
-#include "goal_parsing/Goal.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
 #include "conversion/ConverterConfig.hpp"
-#include "trace_format/BinaryIO.hpp"
+#include "format/BinaryFormat.hpp"
+#include "format/BinaryIO.hpp"
 
 #include <algorithm>
 #include <array>
@@ -101,7 +102,7 @@ TraceAnalysis::TraceAnalysis(std::vector<FieldValueInfo> custom_fields, Standard
                              std::uint64_t memory_budget_bytes, std::uint32_t partial_count)
     : custom_fields_(std::move(custom_fields)), standard_encodings_(standard_encodings) {
     validate_custom_fields(custom_fields_);
-    for (const auto& definition : standard_fields) {
+    for (const auto& definition : stored_standard_fields) {
         const auto index = std::to_underlying(definition.id) - 1;
         standard_distinct_[index] = DistinctValues::create(standard_encodings_[index], definition.id);
     }
@@ -212,11 +213,6 @@ void TraceAnalysis::merge(const TraceAnalysis& other) {
     max_edges_ = std::max(max_edges_, other.max_edges_);
 }
 
-std::uint32_t TraceAnalysis::get_node_index_bits() const {
-    const auto maximum_index = max_nodes_ == 0 ? 0 : max_nodes_ - 1;
-    return calculate_required_bits(maximum_index);
-}
-
 FieldValueInfo TraceAnalysis::get_standard_field(FieldId id) const {
     auto field = FieldValueInfo::create_standard(id);
     const auto& statistics = fields_.at(static_cast<std::size_t>(id) - 1);
@@ -272,7 +268,7 @@ std::optional<TraceAnalysis> TraceAnalysis::prepare_dictionary_pass(
         return candidate ? field.encoding : EncodingMode::Offset;
     };
     auto standard_encodings = standard_encodings_;
-    for (const auto& definition : standard_fields) {
+    for (const auto& definition : stored_standard_fields) {
         const auto index = std::to_underlying(definition.id) - 1;
         standard_encodings[index] = choose(get_standard_field(definition.id), standard_distinct_[index]);
     }
@@ -309,7 +305,7 @@ FieldValueInfo TraceAnalysis::resolve_encoding(FieldValueInfo field, const Disti
 
 std::vector<FieldValueInfo> TraceAnalysis::resolve_fields(std::uint64_t num_ranks) const {
     std::vector<FieldValueInfo> fields;
-    for (const auto& definition : standard_fields)
+    for (const auto& definition : stored_standard_fields)
         fields.push_back(resolve_encoding(get_standard_field(definition.id),
                                           standard_distinct_[std::to_underlying(definition.id) - 1], num_ranks));
     for (std::size_t index = 0; index < custom_fields_.size(); ++index)
@@ -366,7 +362,7 @@ void TraceAnalysis::print_report(std::ostream& output, const RecordLayout& schem
     const auto note_exceeded = [&](const DistinctValues& distinct, std::string_view name) {
         if (distinct.exceeds_limit()) exceeded += (exceeded.empty() ? "" : ", ") + std::string(name);
     };
-    for (const auto& definition : standard_fields)
+    for (const auto& definition : stored_standard_fields)
         note_exceeded(standard_distinct_[std::to_underlying(definition.id) - 1], definition.name);
     for (std::size_t index = 0; index < custom_fields_.size(); ++index)
         note_exceeded(custom_distinct_[index], std::get<std::string>(custom_fields_[index].field));
@@ -377,8 +373,8 @@ void TraceAnalysis::print_report(std::ostream& output, const RecordLayout& schem
            << "Largest rank: nodes=" << max_nodes_ << "; roots=" << max_roots_
            << "; edges=" << max_edges_ << '\n'
            << (layout_used ? "Root/dependency node indices: " : "Proposed root/dependency node indices: ")
-           << get_node_index_bits()
-           << " bits each, shared file-wide; base 0 (legacy: 32 bits).\n"
+           << "per rank, the fewest bits that index its nodes; " << calculate_node_index_bits(max_nodes_)
+           << " bits in the largest rank (legacy: 32 bits).\n"
            << "Header and root/dependency array sizes are not included in the node record size.\n"
            << "Numeric storage: offset fields store value - base (unsigned), dictionary fields the value's\n"
            << "index in the header's dictionary, renumbered fields that index as the value; constant fields\n"

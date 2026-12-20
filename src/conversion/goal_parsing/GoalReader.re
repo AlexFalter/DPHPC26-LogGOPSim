@@ -10,8 +10,8 @@
 #include <stdlib.h>
 #include <inttypes.h>
 
-#include "goal_parsing/GoalReader.hpp"
-#include "goal_parsing/GoalBlockParser.hpp"
+#include "conversion/goal_parsing/GoalReader.hpp"
+#include "conversion/goal_parsing/GoalBlockParser.hpp"
 
 #include <algorithm>
 #include <cstdarg>

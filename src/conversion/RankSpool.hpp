@@ -3,8 +3,8 @@
 
 #include "conversion/PageArray.hpp"
 #include "conversion/TemporaryFile.hpp"
-#include "trace_format/FieldTypes.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "format/FieldTypes.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <array>
 #include <cstddef>
@@ -87,7 +87,7 @@ public:
         return decode(get_standard_field(id), node);
     }
     [[nodiscard]] FieldValue get_custom_value(std::uint32_t node, std::size_t custom) const {
-        return decode(fields_.at(stored_standard_fields.size() + custom), node);
+        return decode(fields_.at(stored_field_ids.size() + custom), node);
     }
     [[nodiscard]] std::uint32_t get_finish_dependent_count(std::uint32_t node) const {
         return static_cast<std::uint32_t>(decode_unsigned(get_standard_field(FieldId::FinishDependentsCount), node));
@@ -100,11 +100,14 @@ public:
         return decode_unsigned(get_standard_field(FieldId::FinishDependentsIndex), node);
     }
 
-    // The standard fields a spooled rank stores, in storage order: all but the start dependents'
-    // list index, which follows from the finish dependents'.
-    static constexpr std::array stored_standard_fields{
-        FieldId::DependencyCount, FieldId::Type, FieldId::Peer, FieldId::Size, FieldId::Tag, FieldId::Cpu,
-        FieldId::Nic, FieldId::FinishDependentsCount, FieldId::FinishDependentsIndex, FieldId::StartDependentsCount};
+    // The standard fields a spooled rank stores, in storage order: the same as in the output's
+    // records, so without the start dependents' list index.
+    static constexpr auto stored_field_ids = [] {
+        std::array<FieldId, traceschema::stored_standard_fields.size()> ids{};
+        for (std::size_t index = 0; index < ids.size(); ++index)
+            ids[index] = traceschema::stored_standard_fields[index].id;
+        return ids;
+    }();
 
     // How one field is stored: code = value - minimum, or wildcard_code for a wildcard.
     struct StoredField {
@@ -116,7 +119,7 @@ public:
 
 private:
     std::span<const std::byte> records_, dependencies_;
-    std::vector<StoredField> fields_; // stored_standard_fields, then the custom fields.
+    std::vector<StoredField> fields_; // stored_field_ids, then the custom fields.
     std::uint32_t node_count_ = 0, dependency_count_ = 0, root_count_ = 0, node_index_bits_ = 0;
     std::uint64_t record_bits_ = 0;
 

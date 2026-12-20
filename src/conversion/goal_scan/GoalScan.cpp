@@ -1,6 +1,6 @@
 #include "conversion/goal_scan/GoalScan.hpp"
 #include "conversion/goal_scan/ScanInput.hpp"
-#include "goal_parsing/Goal.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
 
 #include <algorithm>
 #include <bit>

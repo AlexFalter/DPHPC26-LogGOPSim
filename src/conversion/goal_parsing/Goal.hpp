@@ -1,7 +1,7 @@
 #pragma once
 
-#include "trace_format/FieldIdentity.hpp"
-#include "trace_format/FieldTypes.hpp"
+#include "format/FieldIdentity.hpp"
+#include "format/FieldTypes.hpp"
 
 #include <algorithm>
 #include <cassert>

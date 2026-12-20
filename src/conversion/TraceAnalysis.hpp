@@ -3,7 +3,7 @@
 
 #include "conversion/HyperLogLog.hpp"
 #include "conversion/RankView.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <array>
 #include <cstddef>
@@ -56,7 +56,6 @@ public:
     // Adds statistics collected separately (e.g. by another thread) over other ranks.
     // The result does not depend on the order in which partial statistics are merged.
     void merge(const TraceAnalysis& other);
-    [[nodiscard]] std::uint32_t get_node_index_bits() const;
     // An empty analysis for another pass over the trace. The Auto fields a dictionary may shrink,
     // judged by an optimistic bound on their estimated distinct values, stay Auto and collect
     // their values; the other Auto fields become Offset fields. AutoRenumber fields alike, judged
@@ -65,10 +64,10 @@ public:
     [[nodiscard]] std::optional<TraceAnalysis> prepare_dictionary_pass(
         std::uint64_t num_ranks, std::uint64_t memory_budget_bytes = std::numeric_limits<std::uint64_t>::max(),
         std::uint32_t partial_count = 1) const;
-    // The fields with their observed ranges and resolved encodings: the standard fields in
-    // standard_fields order, then the custom fields. An Auto field uses a dictionary if it
-    // collected its values and a dictionary of exactly those values stores it in fewer bits;
-    // otherwise offset encoding. See prepare_dictionary_pass.
+    // The fields with their observed ranges and resolved encodings: the standard fields that
+    // records store, in stored_standard_fields order, then the custom fields. An Auto field uses
+    // a dictionary if it collected its values and a dictionary of exactly those values stores it
+    // in fewer bits; otherwise offset encoding. See prepare_dictionary_pass.
     [[nodiscard]] std::vector<FieldValueInfo> resolve_fields(std::uint64_t num_ranks) const;
     // The record layout of the resolved fields.
     [[nodiscard]] RecordLayout create_schema(std::uint64_t num_ranks) const;
@@ -155,7 +154,7 @@ void TraceAnalysis::observe_nodes(const View& rank, NodeRange nodes) {
             observe_custom_value(index, rank.get_custom_value(node, index));
         // Calculations have no peer or tag.
         const bool calculation = is_calculation(rank, node);
-        for (const auto& definition : standard_fields) {
+        for (const auto& definition : stored_standard_fields) {
             const auto id = definition.id;
             if (calculation && (id == FieldId::Peer || id == FieldId::Tag)) continue;
             const auto value = get_field_value(rank, node, id, entry);

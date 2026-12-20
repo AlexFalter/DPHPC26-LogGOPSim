@@ -2,7 +2,7 @@
 #define LOGGOPSIM_GOALSCAN_HPP
 
 #include "conversion/goal_scan/ScannedTrace.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <cstdint>
 #include <expected>

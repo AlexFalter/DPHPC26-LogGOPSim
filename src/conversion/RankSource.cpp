@@ -1,6 +1,6 @@
 #include "conversion/RankSource.hpp"
-#include "goal_parsing/GoalReader.hpp"
-#include "goal_parsing/ParallelGoalReader.hpp"
+#include "conversion/goal_parsing/GoalReader.hpp"
+#include "conversion/goal_parsing/ParallelGoalReader.hpp"
 #include "conversion/RankTasks.hpp"
 #include "conversion/goal_scan/GoalScan.hpp"
 

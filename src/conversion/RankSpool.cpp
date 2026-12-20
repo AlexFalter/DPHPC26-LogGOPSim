@@ -1,7 +1,8 @@
 #include "conversion/RankSpool.hpp"
 #include "conversion/RankView.hpp"
-#include "goal_parsing/Goal.hpp"
-#include "trace_format/BinaryIO.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
+#include "format/BinaryFormat.hpp"
+#include "format/BinaryIO.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -17,14 +18,14 @@ static_assert(RankView<SpooledRankView>);
 namespace {
 
 using StoredField = SpooledRankView::StoredField;
-constexpr auto& stored_standard_fields = SpooledRankView::stored_standard_fields;
+constexpr auto& stored_field_ids = SpooledRankView::stored_field_ids;
 
 // Where each standard field is in storage order, by FieldId; none for fields that are not stored.
 constexpr auto stored_positions = [] {
     std::array<std::uint8_t, standard_fields.size() + 1> positions{};
     positions.fill(std::numeric_limits<std::uint8_t>::max());
-    for (std::size_t position = 0; position < stored_standard_fields.size(); ++position)
-        positions[std::to_underlying(stored_standard_fields[position])] = static_cast<std::uint8_t>(position);
+    for (std::size_t position = 0; position < stored_field_ids.size(); ++position)
+        positions[std::to_underlying(stored_field_ids[position])] = static_cast<std::uint8_t>(position);
     return positions;
 }();
 
@@ -128,10 +129,6 @@ std::uint64_t assign_bit_offsets(std::span<StoredField> fields) {
     return offset;
 }
 
-std::uint32_t get_node_index_bits(std::uint32_t node_count) {
-    return calculate_required_bits(node_count == 0 ? 0 : node_count - 1);
-}
-
 std::uint64_t get_byte_count(std::uint64_t bits) { return round_up_to_byte(bits) / bits_per_byte; }
 
 } // namespace
@@ -149,18 +146,18 @@ void RankSpool::append(const Goal& graph, int thread) {
     if (std::ranges::any_of(graph.GetNodes(), [&](const Node* node) {
             return node && node->custom_values.size() != custom_count; }))
         throw std::invalid_argument("Node custom value count does not match declarations");
-    const auto field_count = stored_standard_fields.size() + custom_count;
+    const auto field_count = stored_field_ids.size() + custom_count;
     // Calls visit(field index, value) for every stored value of a node; calculations store no
     // peer or tag.
     const auto for_each_value = [&](std::uint32_t node, std::uint64_t list_index, auto visit) {
         const bool calculation = is_calculation(rank, node);
-        for (std::size_t index = 0; index < stored_standard_fields.size(); ++index) {
-            const auto id = stored_standard_fields[index];
+        for (std::size_t index = 0; index < stored_field_ids.size(); ++index) {
+            const auto id = stored_field_ids[index];
             if (!(calculation && (id == FieldId::Peer || id == FieldId::Tag)))
                 visit(index, get_field_value(rank, node, id, list_index));
         }
         for (std::size_t custom = 0; custom < custom_count; ++custom)
-            visit(stored_standard_fields.size() + custom, rank.get_custom_value(node, custom));
+            visit(stored_field_ids.size() + custom, rank.get_custom_value(node, custom));
     };
     const auto get_list_length = [&](std::uint32_t node) {
         return rank.get_finish_dependent_count(node) + std::uint64_t{rank.get_start_dependent_count(node)};
@@ -168,7 +165,7 @@ void RankSpool::append(const Goal& graph, int thread) {
 
     std::vector<ValueRange> ranges(field_count);
     for (std::size_t custom = 0; custom < custom_count; ++custom)
-        ranges[stored_standard_fields.size() + custom].is_signed = custom_types_[custom] == FieldType::SignedInteger;
+        ranges[stored_field_ids.size() + custom].is_signed = custom_types_[custom] == FieldType::SignedInteger;
     std::uint64_t list_index = 0;
     for (std::uint32_t node = 0; node < node_count; ++node) {
         for_each_value(node, list_index, [&](std::size_t index, const FieldValue& value) { ranges[index].observe(value); });
@@ -178,7 +175,7 @@ void RankSpool::append(const Goal& graph, int thread) {
     auto& buffer = buffers_.at(static_cast<std::size_t>(thread));
     auto& bytes = buffer.bytes;
     const auto start = bytes.size();
-    const auto index_bits = get_node_index_bits(node_count);
+    const auto index_bits = calculate_node_index_bits(node_count);
     for (const std::uint64_t count : {node_count, rank.get_dependency_count(), rank.get_root_count()})
         write_varint(bytes, count);
     std::vector<StoredField> fields;
@@ -267,9 +264,9 @@ SpooledRankView::SpooledRankView(std::span<const std::byte> stored, std::size_t 
     node_count_ = reader.read_count();
     dependency_count_ = reader.read_count();
     root_count_ = reader.read_count();
-    node_index_bits_ = get_node_index_bits(node_count_);
-    fields_.reserve(stored_standard_fields.size() + custom_count);
-    for (std::size_t index = 0; index < stored_standard_fields.size() + custom_count; ++index) {
+    node_index_bits_ = calculate_node_index_bits(node_count_);
+    fields_.reserve(stored_field_ids.size() + custom_count);
+    for (std::size_t index = 0; index < stored_field_ids.size() + custom_count; ++index) {
         const auto flags = reader.read_byte();
         std::uint64_t minimum = 0, extent = 0;
         if (flags & has_values) {
@@ -286,7 +283,7 @@ SpooledRankView::SpooledRankView(std::span<const std::byte> stored, std::size_t 
 
 const StoredField& SpooledRankView::get_standard_field(FieldId id) const {
     const auto position = stored_positions.at(std::to_underlying(id));
-    if (position >= stored_standard_fields.size()) throw std::logic_error("Field is not stored in the spool");
+    if (position >= stored_field_ids.size()) throw std::logic_error("Field is not stored in the spool");
     return fields_[position];
 }
 

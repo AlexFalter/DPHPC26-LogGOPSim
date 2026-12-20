@@ -3,9 +3,9 @@
 
 #include "conversion/PageArray.hpp"
 #include "conversion/goal_scan/ScanKernels.h"
-#include "trace_format/FieldIdentity.hpp"
-#include "trace_format/FieldTypes.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "format/FieldIdentity.hpp"
+#include "format/FieldTypes.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <algorithm>
 #include <cstddef>

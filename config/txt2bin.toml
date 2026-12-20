@@ -39,7 +39,7 @@
 #   nDep      nodes that start when this one finishes       auto, offset, dictionary
 #   depIx     where those dependents start in the list      auto, offset, dictionary
 #   nSDep     nodes that start when this one starts         auto, offset, dictionary
-#   sDepIx    where those dependents start in the list      auto, offset, dictionary
+#   (Their list starts right after the finish dependents, at depIx + nDep, so it is not stored.)
 
 # [standard]
 # depcnt = "auto"
@@ -52,7 +52,6 @@
 # nDep = "auto"
 # depIx = "auto"
 # nSDep = "auto"
-# sDepIx = "auto"
 
 # Each [[custom]] declares one custom field; declaration order is storage order.
 #   name      unique GOAL identifier, not a standard field name or keyword.
@@ -66,7 +65,7 @@
 # type = "unsigned"
 
 # ATLAHS --explicit-fields requires eight unsigned declarations. See
-# src/LogGOPSim/simulators/atlahs/README.md for the complete set and example.
+# src/simulators/atlahs/README.md for the complete set and example.
 
 # This file says what the output holds. How txt2bin reads its input (--read: parse once with a
 # temporary file, parse in every pass, or scan into memory or temporary files) is a command-line

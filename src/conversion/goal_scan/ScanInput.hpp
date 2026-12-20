@@ -5,8 +5,8 @@
 // the custom fields, the line count and the messages.
 #include "conversion/PageArray.hpp"
 #include "conversion/goal_scan/ScanDevice.hpp"
-#include "trace_format/FieldTypes.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "format/FieldTypes.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <cstdint>
 #include <span>

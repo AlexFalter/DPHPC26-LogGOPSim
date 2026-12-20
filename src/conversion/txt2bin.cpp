@@ -1,8 +1,8 @@
 #include "conversion/ConverterConfig.hpp"
 #include "conversion/RankSource.hpp"
 #include "conversion/TraceAnalysis.hpp"
-#include "binary_writing/LegacyTraceWriter.hpp"
-#include "binary_writing/TraceWriter.hpp"
+#include "conversion/writing/LegacyTraceWriter.hpp"
+#include "conversion/writing/TraceWriter.hpp"
 #include "txt2bin_cmdline.h"
 
 #include <unistd.h>
@@ -58,7 +58,7 @@ static std::uint32_t run_analysis_pass(RankSource& source, TraceAnalysis& statis
 
 // Packs the ranks on the source's threads, one packer each (large ranks in pieces on several
 // threads), and writes them in rank order.
-static void write_self_describing(RankSource& source, const TraceAnalysis& statistics,
+static void write_self_describing(RankSource& source,
                                   const traceschema::RecordLayout& schema, std::uint32_t num_ranks,
                                   const std::vector<traceschema::FieldValueInfo>& custom_fields, const char* path) {
     // The stream's default buffer of a few KiB splits each packed rank into as many small writes,
@@ -68,11 +68,10 @@ static void write_self_describing(RankSource& source, const TraceAnalysis& stati
     output.rdbuf()->pubsetbuf(buffer.data(), static_cast<std::streamsize>(buffer.size()));
     output.open(path, std::ios::binary | std::ios::trunc);
     if (!output) throw std::invalid_argument("Cannot open binary output file");
-    const auto node_index_bits = statistics.get_node_index_bits();
-    traceschema::TraceWriter writer(output, schema, num_ranks, node_index_bits, custom_fields);
+    traceschema::TraceWriter writer(output, schema, num_ranks, custom_fields);
     std::vector<traceschema::RankPacker> packers;
     for (int thread = 0; thread < source.get_thread_count(); ++thread)
-        packers.emplace_back(schema, node_index_bits, custom_fields);
+        packers.emplace_back(schema, custom_fields);
     // A rank's packed bytes live from the first of its pieces until it is written; its pieces
     // fill them on several threads.
     std::vector<traceschema::PackedRankData> packed(num_ranks);
@@ -186,7 +185,7 @@ int main(int argc, char** argv) try {
         }
     }
     const auto schema = statistics.create_schema(num_ranks);
-    if (self_describing) write_self_describing(source, statistics, schema, num_ranks, custom_fields, args.output_arg);
+    if (self_describing) write_self_describing(source, schema, num_ranks, custom_fields, args.output_arg);
     if (args.report_schema_flag) {
         statistics.print_report(std::cout, schema, self_describing
             ? traceschema::ReportedLayoutUsage::UsedInOutput

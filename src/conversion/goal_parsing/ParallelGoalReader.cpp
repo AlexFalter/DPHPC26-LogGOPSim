@@ -1,4 +1,4 @@
-#include "goal_parsing/ParallelGoalReader.hpp"
+#include "conversion/goal_parsing/ParallelGoalReader.hpp"
 #include "conversion/RankTasks.hpp"
 
 #include <algorithm>

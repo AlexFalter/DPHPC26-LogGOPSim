@@ -14,7 +14,7 @@ def test_generated_broadcast_converts_and_simulates(generator, schedgen, convert
     if generator == "schedgen":
         command = [schedgen, "--commsize", "8", "--ptrn", "binomialtreebcast", "-o", goal]
     else:
-        command = [sys.executable, REPOSITORY / "src/Schedgen2/schedgen.py", "bcast", "--output", goal]
+        command = [sys.executable, REPOSITORY / "src/generation/Schedgen2/schedgen.py", "bcast", "--output", goal]
     run(command, cwd=tmp_path)
     assert goal.is_file() and "num_ranks" in goal.read_text()
     outputs = []

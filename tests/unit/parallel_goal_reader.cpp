@@ -1,8 +1,8 @@
 // ParallelGoalReader must produce the same graphs, statistics and errors as GoalReader.
 #include "TestHelpers.hpp"
 #include "conversion/ConverterConfig.hpp"
-#include "goal_parsing/GoalReader.hpp"
-#include "goal_parsing/ParallelGoalReader.hpp"
+#include "conversion/goal_parsing/GoalReader.hpp"
+#include "conversion/goal_parsing/ParallelGoalReader.hpp"
 #include "conversion/TraceAnalysis.hpp"
 
 #include <gtest/gtest.h>
