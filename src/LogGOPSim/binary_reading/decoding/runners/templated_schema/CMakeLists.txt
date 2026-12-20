@@ -1,1 +1,0 @@
-target_sources(trace_schema PRIVATE TemplatedSchemaRunner.cpp)
