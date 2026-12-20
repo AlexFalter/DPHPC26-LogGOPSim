@@ -1,7 +1,9 @@
-/build/
+/old-report/build/
 /__pycache__/
 # LaTeX auxiliary files from builds outside build/
 *.aux
+*.bbl
+*.blg
 *.fdb_latexmk
 *.fls
 *.log
@@ -9,4 +11,4 @@
 *.synctex.gz
 *.toc
 
-/build/
+/old-report/build/
