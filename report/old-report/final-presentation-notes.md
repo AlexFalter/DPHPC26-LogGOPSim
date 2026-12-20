@@ -82,7 +82,7 @@ Numbers are in ns of simulated time unless said otherwise. Default LogGOPS param
 **9. Build the decoder once, run it for every node (0:30).**
 - Top row, once when the file is opened: the header and the simulator's bindings become the decode plan. Bottom row, the loop: for every node, the runner applies the plan to the record and fills the node struct, then takes the next record.
 - The decode plan is the bridge: one step per field the simulator needs.
-- The runner is not picked automatically: `plan` is the default because it always works (no C compiler, no LLVM, any trace and simulator, no setup cost); the others are opt-in via `LOGGOPSIM_DECODER`, and a runner that can't handle the trace falls back to `plan`. If asked which to use: `jit` for large or repeated runs (slides 37 and 38); an automatic choice by trace size and cache is not implemented yet.
+- The runner is picked automatically by default: `auto` starts with `plan` (always works: no C compiler, no LLVM, any trace and simulator, no setup cost), compiles `orc` (or `jit`) in the background after 65,536 records, and switches once it is ready; a decoder already in the `jit` cache is used from the start. `LOGGOPSIM_DECODER` still forces one runner, and a runner that can't handle the trace falls back to `plan`. Short runs never start a compilation.
 - A differential test checks every runner against the exact decoder on random layouts and records.
 
 **10. Specializing the decoder: compile the plan (0:40).** *(Goal 3)*

@@ -1,0 +1,10 @@
+% Left: one statement per line, which the scan reads. Right: the same rank as valid GOAL the scan
+% does not read, because "rank 0 {" shares its line with an operation. Same example as the deck.
+\begin{tikzpicture}[
+  code/.style={draw,rounded corners=2pt,align=left,inner sep=6pt,font=\ttfamily\small,text width=44mm,minimum height=22mm,anchor=north},
+  codetitle/.style={font=\small\bfseries,anchor=south,yshift=1mm}]
+\node[code,fill=green!8,draw=green!50!black] (ok) at (0,0) {rank 0 \{\\\ \ l1: calc 5\\\ \ l2: send 8b to 1\\\}};
+\node[codetitle,text=green!40!black] at (ok.north) {Scanned};
+\node[code,fill=red!8,draw=red!55!black] (bad) at (6.2,0) {rank 0 \{ l1: calc 5\\\ \ l2: send 8b to 1\\\}};
+\node[codetitle,text=red!55!black] at (bad.north) {Valid GOAL, but not scanned};
+\end{tikzpicture}

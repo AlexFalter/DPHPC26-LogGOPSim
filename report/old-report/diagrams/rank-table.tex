@@ -1,0 +1,20 @@
+% The rank table at the end of the file (top row), with one entry (bottom) zoomed in. Each count is
+% stored minus the smallest over all ranks, in the bits the largest difference needs; the minimums
+% and widths are in the header's fixed prefix. Values in the zoomed row are an example.
+\begin{tikzpicture}[
+  cell/.style={draw=black!65,minimum height=11mm,inner sep=1pt,align=center,font=\small},
+  detail/.style={draw=black!65,minimum height=15mm,inner sep=1pt,align=center,font=\small},
+  zoom/.style={draw=black!45,dashed}]
+\node[cell,fill=black!6,minimum width=24mm,anchor=west] (t0) at (30mm,0) {Rank 0};
+\node[cell,fill=black!20,line width=1pt,minimum width=24mm,right=0mm of t0] (t1) {Rank 1};
+\node[cell,fill=black!6,minimum width=14mm,right=0mm of t1] (td) {\dots};
+\node[cell,fill=black!6,minimum width=24mm,right=0mm of td] (tr) {Rank $r{-}1$};
+\begin{scope}[yshift=-28mm]
+\node[detail,fill=black!6,minimum width=48mm,anchor=west] (nc) at (0,0) {Node count\\[-1pt]{\footnotesize\ttfamily 7}{\scriptsize\ stored as }{\footnotesize\ttfamily 7$-$5 = 2}\\[-1pt]{\scriptsize\color{black!60}2 bits}};
+\node[detail,fill=black!6,minimum width=48mm,right=0mm of nc] (dc) {Dependency count\\[-1pt]{\footnotesize\ttfamily 6}{\scriptsize, the same on every rank}\\[-1pt]{\scriptsize\color{black!60}0 bits}};
+\node[detail,fill=black!6,minimum width=48mm,right=0mm of dc] (rc) {Root count\\[-1pt]{\footnotesize\ttfamily 1}{\scriptsize\ stored as }{\footnotesize\ttfamily 1$-$0 = 1}\\[-1pt]{\scriptsize\color{black!60}1 bit}};
+\node[anchor=north west,font=\small\bfseries] at ([yshift=-1mm]nc.south west) {Rank-table entry \normalfont(example: rank 1; no offset)};
+\end{scope}
+\draw[zoom] (t1.south west) -- (nc.north west);
+\draw[zoom] (t1.south east) -- (rc.north east);
+\end{tikzpicture}

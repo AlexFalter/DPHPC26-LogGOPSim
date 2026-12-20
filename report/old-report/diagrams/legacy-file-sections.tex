@@ -1,11 +1,13 @@
-\begin{tikzpicture}[node distance=5mm]
-\node[inputbox,text width=27mm] (h) {Small header\\rank / CPU / NIC\\settings};
-\node[processbox,text width=27mm,right=of h] (t) {Rank table\\start + end\\offsets};
-\node[outputbox,text width=33mm,right=of t] (r) {Node / root counts\\Root indices\\32 bits each};
-\node[outputbox,text width=27mm,right=of r] (n) {Node records\\39 bytes each};
-\node[outputbox,text width=31mm,right=of n] (a) {Dependency appendix\\32-bit indices};
-\foreach \x/\y in {h/t,t/r,r/n,n/a} \draw[arrow] (\x)--(\y);
-\begin{scope}[on background layer]
-\node[draw=orange!75!black,dashed,rounded corners,fit=(r)(n)(a),inner sep=4mm,label={[font=\small]below:One rank payload; repeated for each rank}] {};
-\end{scope}
+% The legacy file in file order, drawn like file-sections: cells side by side.
+\begin{tikzpicture}[
+  cell/.style={draw=black!65,minimum height=13mm,inner sep=2pt,align=center,font=\small},
+  part/.style={decorate,decoration={brace,amplitude=4pt},draw=black!65}]
+\node[cell,fill=black!6,minimum width=26mm,anchor=west] (h) at (0,0) {Header\\{\scriptsize\color{black!60}ranks, CPUs, NICs}};
+\node[cell,fill=black!6,minimum width=26mm,right=0mm of h] (t) {Rank table\\{\scriptsize\color{black!60}start + end offsets}};
+\node[cell,fill=orange!15,minimum width=20mm,right=0mm of t] (c) {Counts\\{\scriptsize\color{black!60}nodes, roots}};
+\node[cell,fill=orange!15,minimum width=20mm,right=0mm of c] (r) {Roots\\{\scriptsize\color{black!60}32 bits each}};
+\node[cell,fill=orange!15,minimum width=24mm,right=0mm of r] (n) {Node records\\{\scriptsize\color{black!60}39 bytes each}};
+\node[cell,fill=orange!15,minimum width=26mm,right=0mm of n] (a) {Dependencies\\{\scriptsize\color{black!60}32 bits each}};
+\node[cell,fill=black!6,minimum width=17mm,right=0mm of a] (next) {Rank 1\\{\scriptsize\color{black!60}\dots}};
+\draw[part] ([yshift=-1.5mm]a.south east) -- node[below=5pt,font=\small] {\textbf{Rank 0}, repeated for each rank} ([yshift=-1.5mm]c.south west);
 \end{tikzpicture}

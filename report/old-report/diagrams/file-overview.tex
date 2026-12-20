@@ -1,0 +1,13 @@
+% The whole self-describing file (format version 4), in file order and without detail: the header,
+% each rank's data, then the rank table, which the header points to. The figures after it zoom in.
+\begin{tikzpicture}[
+  cell/.style={draw=black!65,minimum height=13mm,inner sep=2pt,align=center,font=\small},
+  sub/.style={font=\scriptsize\color{black!60}}]
+\node[cell,fill=blue!12,minimum width=30mm,anchor=west] (h) at (0,0) {\textbf{Header}\\{\scriptsize\color{black!60}schema: every field}};
+\node[cell,fill=orange!15,minimum width=30mm,right=0mm of h] (r0) {Rank 0\\{\scriptsize\color{black!60}records, dependencies, roots}};
+\node[cell,fill=orange!15,minimum width=22mm,right=0mm of r0] (r1) {Rank 1};
+\node[cell,fill=orange!15,minimum width=12mm,right=0mm of r1] (rd) {\dots};
+\node[cell,fill=orange!15,minimum width=22mm,right=0mm of rd] (rr) {Rank $r{-}1$};
+\node[cell,fill=black!8,minimum width=30mm,right=0mm of rr] (t) {\textbf{Rank table}\\{\scriptsize\color{black!60}counts of every rank}};
+\draw[->,black!55,dashed] (h.north) to[bend left=14] node[above,font=\scriptsize] {table offset} (t.north);
+\end{tikzpicture}

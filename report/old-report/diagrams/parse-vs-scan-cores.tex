@@ -8,7 +8,7 @@
   note/.style={font=\footnotesize,anchor=west,align=left}]
 % Time axis shared by both panels: 5 cm per second, to scale. \coresparseonly draws the top one alone.
 % Top: the first pass of parse-once on Llama, 12 threads: one rank per thread.
-\node[head] at (0,13.6) {\ifdefined\coresparseonly Example: Llama, in every pass\else Either \texttt{-\/-read parse-once}: parse one rank per thread, with statistics (2.1\,s)\fi};
+\node[head] at (0,13.6) {\ifdefined\coresparseonly Example: Llama, in every pass\else Either \texttt{-\/-read parse-once}: parse one rank per thread, with statistics\fi};
 \foreach \core in {0,...,11} {
   \node[lane] at (0,12-\core) {core \core};
   \ifnum\core<4
@@ -21,7 +21,7 @@
 \node[note] at (2.15,6) {cores 4--11 idle:\\only four ranks};
 \ifdefined\coresparseonly\else
 % Bottom: the CPU scan, 12 threads: every step split by line, operation or dependency.
-\node[head] at (0,-1.4) {or \texttt{-\/-read scan-cpu}: scan on all cores, then statistics (0.39 + 0.07\,s)};
+\node[head] at (0,-1.4) {or \texttt{-\/-read scan-cpu}: scan on all cores, then statistics};
 \foreach \core in {0,...,11} {
   \node[lane] at (0,-3-\core) {core \core};
   % Steps 1--4: 74 ms on all cores (the prefix sum, step 2, is too short to draw).
@@ -43,10 +43,9 @@
 \draw[decorate,decoration={brace,amplitude=3pt,mirror},black!60] (0.130,-14.6) -- node[below=3pt,font=\scriptsize] {6--8} (0.386,-14.6);
 \node[note] at (0.52,-10) {the scan's steps 1--8, by chunk, line, operation or dependency;\\step 5 takes long on one core};
 \fi
-% Axis, below the lowest panel drawn; the slide (\coresparseonly) shows no times.
+% Axis, below the lowest panel drawn; drawn to scale but without times.
 \ifdefined\coresparseonly\def\axisy{-0.2}\else\def\axisy{-17}\fi
 \draw[->,black!60] (0,\axisy) -- (2.3,\axisy) node[right,font=\scriptsize] {time};
-\ifdefined\coresparseonly\else\foreach \t in {0,0.5,1,1.5,2} \draw[black!60] (\t,\axisy+0.2) -- (\t,\axisy-0.2) node[below,font=\scriptsize] {\t\,s};\fi
 % Legend.
 \ifdefined\coresparseonly
 \draw[busy] (2.15,11.6) rectangle (2.21,12.4); \node[note] at (2.23,12) {working};

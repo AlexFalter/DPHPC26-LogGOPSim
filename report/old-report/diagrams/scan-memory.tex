@@ -23,7 +23,7 @@
 \node[font=\scriptsize,anchor=north] at (dev.north) {GPU memory};
 \node[data,fill=blue!10] (t3) at ([yshift=2mm]dev.center) {GOAL text};
 \node[data,fill=orange!20,below=2mm of t3] (c3) {columns, line ends};
-\draw[copy] (t2) -- node[above,font=\scriptsize] {0.7--1.0\,s} (t3);
+\draw[copy] (t2) -- node[above,font=\scriptsize] {copied} (t3);
 \draw[copy] (c3) -- node[below,font=\scriptsize] {copied back} (c2);
 \node[unit,below=4mm of dev,fill=blue!6] (ngpu) {NVIDIA GPU};
 \draw[arrow,<->] (ngpu) -- (dev);

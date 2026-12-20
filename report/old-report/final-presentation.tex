@@ -21,7 +21,7 @@
  message/.style={arrow,dashed,draw=orange!85!black}}
 \tikzset{card/.style={draw=black!25,fill=#1,rounded corners=4pt,minimum width=44mm,minimum height=30mm,align=center,inner sep=5pt}}
 \newcommand{\compatpick}[2]{#2} % diagrams/backward-compat.tex: compact figure
-\newif\ifranktable % diagrams/header-details.tex: no rank table on the slides
+\newif\ifversionfour % diagrams/header-details.tex: the version-3 prefix on the slides
 \newif\ifencodingcells\encodingcellstrue % diagrams/header-details.tex: version 3 with the encoding byte
 % diagrams/header-details.tex: point at the magic number in the fixed prefix.
 \newcommand{\magicmark}[1]{{\bfseries\color{gold!75!black}#1}}
@@ -276,7 +276,7 @@ after:  l2: send 1024b to 1 tag 0 cpu 0 nic 0 stream_id 0 (*\textcolor{teal!80!b
 \end{frame}
 
 \begin{frame}{Build the decoder once, run it for every node}
-\vfill\centering\resizebox{!}{0.57\textheight}{\input{diagrams/decode-once-slide.tex}}
+\vfill\centering\resizebox{!}{0.57\textheight}{\input{diagrams/decode-once.tex}}
 \vfill\par\raggedright
 \begin{itemize}
 \item \textbf{Once:} the decoder combines the header and the simulator's bindings into a \textbf{decode plan}.
@@ -314,17 +314,7 @@ after:  l2: send 1024b to 1 tag 0 cpu 0 nic 0 stream_id 0 (*\textcolor{teal!80!b
 \vspace{1mm}
 \thento{All give the same output. \texttt{-{}-read auto} always starts with the fastest and falls back only when it must:}
 \vspace{2mm}
-{\centering\resizebox{0.95\linewidth}{!}{\begin{tikzpicture}[node distance=26mm,
-  mode/.style={processbox,text width=21mm,minimum height=8mm},
-  why/.style={font=\footnotesize,align=center,midway,below=1mm}]
-\node[mode,fill=cyan!12,draw=cyan!50!black] (a) {scan in memory};
-\node[mode,right=of a,fill=cyan!12,draw=cyan!50!black] (b) {scan to disk};
-\node[mode,right=of b,fill=red!13,draw=red!55!black] (c) {parse once};
-\node[mode,right=of c,fill=red!13,draw=red!55!black] (d) {parse in every pass};
-\draw[arrow] (a) -- node[why] {columns exceed\\\texttt{-{}-memory-limit}} (b);
-\draw[arrow] (b) -- node[why] {a line the\\scan can't read} (c);
-\draw[arrow] (c) -- node[why] {no space for the\\temporary file} (d);
-\end{tikzpicture}}\par}
+{\centering\resizebox{0.95\linewidth}{!}{\input{diagrams/read-fallback.tex}}\par}
 \end{frame}
 \begin{frame}{Old approach: parse in each pass, one rank per thread}
 \vspace{2mm}

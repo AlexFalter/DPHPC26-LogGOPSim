@@ -1,0 +1,38 @@
+% One rank's data for a three-node example: the node records, then the rank's dependency list
+% (each node's finish list, then its start list, in node order), then its roots. A record's depIx
+% and counts point into the list: matching colours show which entries belong to which node.
+\colorlet{finishlist}{orange!25}
+\colorlet{startlist}{green!22}
+\begin{tikzpicture}[
+  cell/.style={draw=black!65,minimum height=7mm,inner sep=2pt,align=center,font=\small,anchor=north west},
+  head/.style={cell,fill=black!12,font=\small\bfseries},
+  idx/.style={font=\scriptsize\color{black!60},anchor=north},
+  part/.style={font=\small\bfseries,anchor=south west,inner sep=1pt}]
+% Node records: one row per node; columns at x (mm) with width w (mm).
+\foreach \x/\w/\t in {0/12/node,12/30/operation,42/14/depcnt,56/14/depIx,70/14/nDep,84/14/nSDep}
+  \node[head,minimum width=\w mm] at (\x mm,0) {\t};
+\foreach \y/\n/\op/\dc/\di/\nd/\ns/\cdi/\cnd/\cns in {
+    7/0/send 8\,B to 1/0/0/2/0/finishlist/finishlist/black!4,
+    14/1/calc 100/1/2/0/1/startlist/black!4/startlist,
+    21/2/recv 8\,B from 1/2/3/0/0/black!4/black!4/black!4} {
+  \node[cell,fill=black!4,minimum width=12mm] at (0,-\y mm) {\n};
+  \node[cell,fill=black!4,minimum width=30mm] at (12mm,-\y mm) {\op};
+  \node[cell,fill=black!4,minimum width=14mm] at (42mm,-\y mm) {\dc};
+  \node[cell,fill=\cdi,minimum width=14mm] at (56mm,-\y mm) {\di};
+  \node[cell,fill=\cnd,minimum width=14mm] at (70mm,-\y mm) {\nd};
+  \node[cell,fill=\cns,minimum width=14mm] at (84mm,-\y mm) {\ns};
+}
+\node[part] at (0,0.5mm) {Node records};
+% Dependency list and roots: packed node indices of this rank (2 bits each here).
+\foreach \i/\v/\c in {0/1/finishlist,1/2/finishlist,2/2/startlist} {
+  \node[cell,fill=\c,minimum width=22mm] (d\i) at (110mm+22*\i mm,-7mm) {\v};
+  \node[idx] at (d\i.south) {position \i};
+}
+\node[part] at (110mm,0.5mm) {Dependency list};
+\node[cell,fill=blue!10,minimum width=12mm] (r0) at (184mm,-7mm) {0};
+\node[part] at (184mm,0.5mm) {Roots};
+\draw[decorate,decoration={brace,mirror,amplitude=3pt},draw=black!65] ([yshift=-5mm]d0.south west) -- ([yshift=-5mm]d1.south east)
+  node[midway,below=4pt,font=\scriptsize,align=center] {node 0 finishes:\\releases 1 and 2\\(\texttt{depIx} 0, \texttt{nDep} 2)};
+\draw[decorate,decoration={brace,mirror,amplitude=3pt},draw=black!65] ([yshift=-5mm]d2.south west) -- ([yshift=-5mm]d2.south east)
+  node[midway,below=4pt,font=\scriptsize,align=center] {node 1 starts:\\releases 2\\(at \texttt{depIx} + \texttt{nDep} = 2)};
+\end{tikzpicture}

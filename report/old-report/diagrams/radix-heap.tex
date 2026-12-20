@@ -1,0 +1,28 @@
+% The active queue as a radix heap, with 4-bit keys: a pop when bucket 0 is empty moves only the
+% smallest non-empty bucket down, and the keys far in the future stay where they are.
+\begin{tikzpicture}[
+  cell/.style={draw,minimum width=9mm,minimum height=6mm,font=\small\ttfamily,fill=blue!10},
+  moved/.style={cell,fill=orange!20},
+  empty/.style={draw,dashed,black!40,minimum width=9mm,minimum height=6mm},
+  blabel/.style={font=\small,anchor=east},
+  title/.style={font=\small\bfseries,anchor=west}]
+% Left: after 0101 was taken.
+\node[title] at (-1.3,0.9) {Last key taken: 0101};
+\foreach \b/\y in {0/0,1/-0.8,2/-1.6,3/-2.4,4/-3.2} \node[blabel] at (-0.6,\y) {bucket \b};
+\node[empty] at (0,0) {}; \node[empty] at (0,-0.8) {};
+\node[cell] at (0,-1.6) {0111}; \node[cell] at (0.9,-1.6) {0110};
+\node[empty] at (0,-2.4) {};
+\node[cell] at (0,-3.2) {1100}; \node[cell] at (0.9,-3.2) {1001}; \node[cell] at (1.8,-3.2) {1110};
+% Right: bucket 2 was the smallest non-empty one; its smallest key, 0110, becomes the last key.
+\begin{scope}[xshift=7.6cm]
+\node[title] at (-1.3,0.9) {Last key taken: 0110};
+\foreach \b/\y in {0/0,1/-0.8,2/-1.6,3/-2.4,4/-3.2} \node[blabel] at (-0.6,\y) {bucket \b};
+\node[moved] (n0) at (0,0) {0110}; \node[moved] (n1) at (0,-0.8) {0111};
+\node[empty] at (0,-1.6) {}; \node[empty] at (0,-2.4) {};
+\node[cell] at (0,-3.2) {1100}; \node[cell] at (0.9,-3.2) {1001}; \node[cell] at (1.8,-3.2) {1110};
+\node[font=\scriptsize,anchor=west,align=left] at (0.6,0) {next pop};
+\node[font=\scriptsize,anchor=west,align=left] at (2.4,-3.2) {untouched};
+\end{scope}
+\draw[-{Stealth[length=2mm]},thick] (2.0,-1.6) to[bend left=12]
+  node[above,font=\scriptsize,align=center] {bucket 0 empty:\\move bucket 2 down} (5.4,-0.4);
+\end{tikzpicture}

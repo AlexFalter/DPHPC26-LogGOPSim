@@ -1,7 +1,6 @@
-% Header and rank table in file order (middle row), with one field descriptor (top) and one
-% rank-table entry (bottom) zoomed in. Values in the zoomed rows are an example.
-% \ifranktable draws the rank table; the report sets it, the slides leave it out because the
-% rank table works as in the legacy format.
+% The schema header in file order (bottom row), with one field descriptor (top) zoomed in. Values
+% in the zoomed row are an example. \ifversionfour gives the version-4 prefix size (57 bytes); the
+% report sets it, the slides leave it out and show the version-3 prefix (43 bytes).
 % \magicmark{...} formats the word "magic" in the prefix and \headerextra draws on top of the
 % finished figure; both do nothing unless the including document defines them.
 \providecommand{\magicmark}[1]{#1}
@@ -13,21 +12,13 @@
   size/.style={font=\scriptsize\color{black!60}},
   zoom/.style={draw=black!45,dashed},
   part/.style={decorate,decoration={brace,amplitude=4pt},draw=black!65}]
-% Middle row: the start of the file.
-% Without the rank table, centre the header row under the enlarged descriptor.
-\ifranktable\def\headerx{0mm}\else\def\headerx{36mm}\fi
-\node[cell,fill=green!15,minimum width=34mm,anchor=west] (prefix) at (\headerx,0) {Fixed prefix\\{\scriptsize\color{black!60}\magicmark{magic}, version, \dots; 43 B}};
+% Bottom row: the header, centred under the enlarged descriptor.
+\def\headerx{36mm}
+\node[cell,fill=green!15,minimum width=34mm,anchor=west] (prefix) at (\headerx,0) {Fixed prefix\\{\scriptsize\color{black!60}\magicmark{magic}, version, \dots; \ifversionfour 57\else 43\fi\ B}};
 \node[cell,fill=blue!8,minimum width=19mm,right=0mm of prefix] (f1) {Field 1};
 \node[cell,fill=blue!25,line width=1pt,minimum width=19mm,right=0mm of f1] (f2) {Field 2};
 \node[cell,fill=blue!8,minimum width=12mm,right=0mm of f2] (fd) {\dots};
 \node[cell,fill=blue!8,minimum width=19mm,right=0mm of fd] (fn) {Field $n$};
-\ifranktable
-\node[cell,fill=black!6,minimum width=20mm,right=3mm of fn] (t0) {Rank 0};
-\node[cell,fill=black!20,line width=1pt,minimum width=20mm,right=0mm of t0] (t1) {Rank 1};
-\node[cell,fill=black!6,minimum width=12mm,right=0mm of t1] (td) {\dots};
-\node[cell,fill=black!6,minimum width=20mm,right=0mm of td] (tr) {Rank $r{-}1$};
-\draw[part] ([yshift=1.5mm]t0.north west) -- node[above=5pt,font=\small\bfseries] {Rank table} ([yshift=1.5mm]tr.north east);
-\fi
 % Each label sits on the side its zoom does not use.
 \draw[part] ([yshift=-1.5mm]fn.south east) -- node[below=5pt,font=\small\bfseries] {Schema header} ([yshift=-1.5mm]prefix.south west);
 
@@ -58,17 +49,5 @@
 \draw[zoom] (f2.north west) -- (k.south west);
 \draw[zoom] (f2.north east) -- (\lastdescriptorcell.south east);
 
-% Bottom row: one rank-table entry, 20 bytes.
-\ifranktable
-\begin{scope}[yshift=-30mm]
-\node[detail,fill=orange!20,minimum width=60mm,anchor=west] (ro) at (20mm,0) {Start of rank data\\[-1pt]{\footnotesize byte \texttt{4096}}\\[-1pt]{\scriptsize\color{black!60}8 B}};
-\node[detail,fill=black!6,minimum width=36mm,right=0mm of ro] (nc) {Node count\\[-1pt]{\footnotesize\ttfamily 7}\\[-1pt]{\scriptsize\color{black!60}4 B}};
-\node[detail,fill=black!6,minimum width=36mm,right=0mm of nc] (dc) {Dependency count\\[-1pt]{\footnotesize\ttfamily 6}\\[-1pt]{\scriptsize\color{black!60}4 B}};
-\node[detail,fill=black!6,minimum width=36mm,right=0mm of dc] (rc) {Root count\\[-1pt]{\footnotesize\ttfamily 1}\\[-1pt]{\scriptsize\color{black!60}4 B}};
-\node[anchor=north west,font=\small\bfseries] at ([yshift=-1mm]ro.south west) {Rank-table entry \normalfont(example: rank 1)};
-\end{scope}
-\draw[zoom] (t1.south west) -- (ro.north west);
-\draw[zoom] (t1.south east) -- (rc.north east);
-\fi
 \headerextra
 \end{tikzpicture}

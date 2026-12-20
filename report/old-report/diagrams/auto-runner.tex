@@ -1,0 +1,26 @@
+% Timeline of the auto runner: plan first, compile in the background, switch.
+\begin{tikzpicture}[
+  font=\small,
+  phase/.style={box, minimum height=0.8cm, inner sep=3pt},
+  tick/.style={font=\scriptsize, anchor=north},
+]
+% Cache miss: plan, then compiled.
+\node[anchor=east,font=\small\bfseries] at (-0.2,0) {cache miss};
+\node[phase, inputbox, minimum width=5.6cm] (plan) at (2.8,0) {\texttt{plan}};
+\node[phase, outputbox, minimum width=4.8cm] (comp) at (8.0,0) {compiled (\texttt{orc} or \texttt{jit})};
+\node[tick] at (0,-0.45) {0};
+\node[tick] at (2.0,-0.45) {65{,}536};
+\node[font=\scriptsize, anchor=south] at (5.6,0.45) {switch};
+\draw[dashed] (5.6,0.45) -- (5.6,-0.4);
+\node[tick] at (10.4,-0.45) {end};
+% Background compilation, below the plan phase.
+\node[phase, processbox, minimum width=3.2cm, minimum height=0.6cm, align=center, anchor=west, font=\scriptsize] (bg) at (1.2,-1.45)
+  {compile in the background:\\\texttt{orc} thread, else \texttt{cc} child};
+\draw[arrow] (2.0,-0.75) -- (2.0,-1.08);
+\draw[arrow] (bg.east) -| (5.6,-0.4);
+\node[font=\scriptsize, align=left, anchor=west] at (5.9,-1.45)
+  {readiness checked every 4{,}096 records;\\switch between two reads};
+% Cache hit: compiled from the first record.
+\node[anchor=east,font=\small\bfseries] at (-0.2,-2.8) {cached \texttt{jit}};
+\node[phase, outputbox, minimum width=10.4cm] at (5.2,-2.8) {compiled (\texttt{jit}) from record 0};
+\end{tikzpicture}

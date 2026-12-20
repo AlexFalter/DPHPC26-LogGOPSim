@@ -31,14 +31,14 @@
 \end{scope}
 \node[inputbox,text width=18mm] (j) at (12.6,-3.4) {Decoder\secnum{\ref{sec:runtime-specialization}}};
 % The decoder uses one runner: a radio-button list with the default selected.
-\foreach \name [count=\i] in {plan,jit,orc,templated\_node,templated\_schema} {
+\foreach \name [count=\i] in {auto,plan,jit,orc} {
   \node[anchor=west,font=\footnotesize\ttfamily,inner sep=1pt] (run\i) at (14.75,{-2.2-0.4*\i}) {\name};
   \draw[black!65,fill=white] ([xshift=-1.9mm]run\i.west) circle (0.95mm);
 }
 \fill[black!65] ([xshift=-1.9mm]run1.west) circle (0.55mm);
 \coordinate (radioleft) at ([xshift=-3.1mm]run1.west);
 \begin{scope}[on background layer]
-\node[draw=black!30,fill=black!3,rounded corners=3pt,inner sep=1.5mm,fit=(run1)(run5)(radioleft)] (runners) {};
+\node[draw=black!30,fill=black!3,rounded corners=3pt,inner sep=1.5mm,fit=(run1)(run4)(radioleft)] (runners) {};
 \end{scope}
 \draw[black!45] (j.east) -- (runners.west);
 \draw[arrow] (t) -- (rd);

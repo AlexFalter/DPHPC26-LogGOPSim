@@ -1,0 +1,13 @@
+% The fallback chain of --read auto: each mode hands over to the next only when it must.
+% Blue: the scans; red: parsing.
+\begin{tikzpicture}[node distance=26mm,
+  mode/.style={processbox,text width=21mm,minimum height=8mm},
+  why/.style={font=\footnotesize,align=center,midway,below=1mm}]
+\node[mode,fill=cyan!12,draw=cyan!50!black] (a) {scan in memory};
+\node[mode,right=of a,fill=cyan!12,draw=cyan!50!black] (b) {scan to disk};
+\node[mode,right=of b,fill=red!13,draw=red!55!black] (c) {parse once};
+\node[mode,right=of c,fill=red!13,draw=red!55!black] (d) {parse in every pass};
+\draw[arrow] (a) -- node[why] {columns exceed\\\texttt{-{}-memory-limit}} (b);
+\draw[arrow] (b) -- node[why] {a line the\\scan can't read} (c);
+\draw[arrow] (c) -- node[why] {no space for the\\temporary file} (d);
+\end{tikzpicture}

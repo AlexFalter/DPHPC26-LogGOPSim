@@ -21,18 +21,18 @@
 \node[fit=(basehead)(basebody),inner sep=0pt] (base) {};
 \draw[arrow] (decoder) -- node[above,font=\small] {uses one} (base);
 \foreach \x/\cls/\names [count=\k] in {
-    1.7/InterpretedRunner/plan,
-    6.3/CompiledRunner/{jit, orc},
-    10.9/TemplatedNodeRunner/templated\_node,
-    15.5/TemplatedSchemaRunner/templated\_schema} {
+    2.2/InterpretedRunner/plan,
+    8.9/CompiledRunner/{jit, orc},
+    15.6/AdaptiveRunner/auto} {
   \node[runner] (r\k) at (\x,-3.8) {\textbf{\cls}\\\texttt{\names}};
   \draw[thick] (r\k.north) -- (\x,-2.3);
 }
 % One inheritance arrow for all runners, as in UML.
-\draw[thick] (1.7,-2.3) -- (15.5,-2.3);
+\draw[thick] (2.2,-2.3) -- (15.6,-2.3);
+\node[font=\footnotesize,align=center,anchor=north] at (r3.south) {holds a \texttt{plan} runner and,\\once compiled, a \texttt{CompiledRunner}};
 \draw[inherits] (8.9,-2.3) -- node[right,font=\small] {implement the shared interface} (base.south);
-\node[source] (cc) at (4.8,-6.3) {C compiler\\\footnotesize\texttt{jit}, cached};
-\node[source] (llvm) at (7.9,-6.3) {LLVM ORC\\\footnotesize\texttt{orc}, in memory};
+\node[source] (cc) at (7.35,-6.3) {C compiler\\\footnotesize\texttt{jit}, cached};
+\node[source] (llvm) at (10.45,-6.3) {LLVM ORC\\\footnotesize\texttt{orc}, in memory};
 \draw[arrow] (cc.north) -- (cc.north |- r2.south);
 \draw[arrow] (llvm.north) -- (llvm.north |- r2.south);
 \end{tikzpicture}
