@@ -43,9 +43,9 @@ mkdir -p "$traces"
 "$build/schedgen" --ptrn binomialtreebcast --commsize 65536 -o "$traces/bcast_64k.goal" > /dev/null
 python3 bench/traces/vary_fields.py sparse "$traces/bcast_64k.goal" "$traces/sparse_64k.goal"
 echo "sparse_64k:"
-python3 bench/writing/conversion_passes.py "$traces/sparse_64k.goal" --threads "1,$threads" --build-dir "$build"
+python3 bench/conversion/conversion_passes.py "$traces/sparse_64k.goal" --threads "1,$threads" --build-dir "$build"
 if [ -n "${GOAL:-}" ]; then
     echo "$GOAL:"
-    python3 bench/writing/conversion_passes.py "$GOAL" --config tests/data/atlahs_fields.toml \
+    python3 bench/conversion/conversion_passes.py "$GOAL" --config tests/data/atlahs_fields.toml \
         --threads "1,4,$threads" --build-dir "$build"
 fi

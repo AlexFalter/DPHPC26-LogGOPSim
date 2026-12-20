@@ -61,6 +61,7 @@ Schedgen - automatic GOAL schedule generator
 
   * run schedgen to generate schedules for collective operations:
     - e.g., schedgen -p binomialtreebcast -s 32 -o binary_tree_32.goal
+      (doc/examples/binary_tree_32.goal is such a schedule)
       (generates a binomial tree brodacast pattern with 32 processes,
       the GOAL schedule can be converted to the binary simulator input
       with txt2bin)

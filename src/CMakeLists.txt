@@ -31,37 +31,40 @@ if(NOT magic_enum_FOUND)
 endif()
 
 add_library(trace_schema STATIC
-  LogGOPSim/conversion/ConverterConfig.cpp
-  LogGOPSim/trace_format/FieldIdentity.cpp
-  LogGOPSim/trace_format/FieldTypes.cpp
-  LogGOPSim/trace_format/OffsetEncoding.cpp
-  LogGOPSim/trace_format/DictionaryEncoding.cpp
-  LogGOPSim/trace_format/FieldEncoding.cpp
-  LogGOPSim/trace_format/RecordLayout.cpp
-  LogGOPSim/trace_format/BinaryFormat.cpp
-  LogGOPSim/conversion/TraceAnalysis.cpp
-  LogGOPSim/conversion/HyperLogLog.cpp
-  LogGOPSim/binary_writing/RecordPacking.cpp
-  LogGOPSim/binary_writing/RankPacking.cpp
-  LogGOPSim/conversion/TemporaryFile.cpp
-  LogGOPSim/conversion/RankSpool.cpp
-  LogGOPSim/conversion/goal_scan/ScannedTrace.cpp
-  LogGOPSim/binary_writing/TraceWriter.cpp
-  LogGOPSim/binary_writing/LegacyTraceWriter.cpp
-  LogGOPSim/binary_reading/MappedTraceFile.cpp
-  LogGOPSim/binary_reading/TraceFileView.cpp
-  LogGOPSim/binary_reading/SelfDescribingTraceReader.cpp
-  LogGOPSim/binary_reading/TraceReader.cpp
-  LogGOPSim/binary_reading/DependencyGraph.cpp
-  LogGOPSim/binary_reading/decoding/Decoder.cpp
-  LogGOPSim/binary_reading/decoding/DecodePlan.cpp
-  LogGOPSim/simulators/loggopsim/LogGOPSimAdapter.cpp
-  LogGOPSim/simulators/atlahs/AtlahsAdapter.cpp)
-target_include_directories(trace_schema PUBLIC ${PROJECT_SOURCE_DIR}/LogGOPSim)
+  conversion/ConverterConfig.cpp
+  format/FieldIdentity.cpp
+  format/FieldTypes.cpp
+  format/encodings/OffsetEncoding.cpp
+  format/encodings/DictionaryEncoding.cpp
+  format/encodings/FieldEncoding.cpp
+  format/RecordLayout.cpp
+  format/BinaryFormat.cpp
+  conversion/TraceAnalysis.cpp
+  conversion/HyperLogLog.cpp
+  conversion/writing/RecordPacking.cpp
+  conversion/writing/RankPacking.cpp
+  conversion/TemporaryFile.cpp
+  conversion/RankSpool.cpp
+  conversion/goal_scan/ScannedTrace.cpp
+  conversion/writing/TraceWriter.cpp
+  conversion/writing/LegacyTraceWriter.cpp
+  reading/MappedTraceFile.cpp
+  reading/TraceFileView.cpp
+  reading/SelfDescribingTraceReader.cpp
+  reading/TraceReader.cpp
+  reading/DependencyGraph.cpp
+  reading/decoding/Decoder.cpp
+  reading/decoding/DecodePlan.cpp
+  simulators/loggopsim/LogGOPSimAdapter.cpp
+  simulators/atlahs/AtlahsAdapter.cpp)
+target_include_directories(trace_schema PUBLIC ${PROJECT_SOURCE_DIR})
 target_link_libraries(trace_schema PRIVATE tomlplusplus::tomlplusplus magic_enum::magic_enum ${CMAKE_DL_LIBS})
+# The adaptive decoder compiles on a background thread.
+find_package(Threads REQUIRED)
+target_link_libraries(trace_schema PUBLIC Threads::Threads)
 
 # The plan runners add their own sources to trace_schema.
-add_subdirectory(LogGOPSim/binary_reading/decoding/runners ${CMAKE_CURRENT_BINARY_DIR}/runners)
+add_subdirectory(reading/decoding/runners ${CMAKE_CURRENT_BINARY_DIR}/runners)
 
 # Optional integration with ATLAHS's existing packet simulator and GOAL scheduler.
 option(BUILD_ATLAHS "Build and test the optional ATLAHS integration" OFF)
@@ -82,10 +85,10 @@ if(BUILD_ATLAHS)
     USES_TERMINAL VERBATIM)
   add_custom_target(atlahs_htsim ALL
     COMMAND ${Python3_EXECUTABLE}
-      ${PROJECT_SOURCE_DIR}/LogGOPSim/simulators/atlahs/integration/build.py
+      ${PROJECT_SOURCE_DIR}/simulators/atlahs/integration/build.py
       --source ${ATLAHS_SOURCE_DIR}
       --output ${CMAKE_CURRENT_BINARY_DIR}/atlahs-htsim
-      --include ${PROJECT_SOURCE_DIR}/LogGOPSim
+      --include ${PROJECT_SOURCE_DIR}
       --library $<TARGET_FILE:trace_schema>
       --compiler ${CMAKE_CXX_COMPILER}
       --sysroot "${CMAKE_OSX_SYSROOT}"
@@ -93,7 +96,7 @@ if(BUILD_ATLAHS)
     USES_TERMINAL VERBATIM)
   add_custom_target(atlahs_reference
     COMMAND ${Python3_EXECUTABLE}
-      ${PROJECT_SOURCE_DIR}/LogGOPSim/simulators/atlahs/integration/prepare_reference.py
+      ${PROJECT_SOURCE_DIR}/simulators/atlahs/integration/prepare_reference.py
       --upstream ${ATLAHS_SOURCE_DIR}
       --output ${CMAKE_CURRENT_BINARY_DIR}/atlahs-reference
       --compiler ${CMAKE_CXX_COMPILER}
@@ -109,26 +112,26 @@ find_re2c()
 # build loggopsim
 find_package(Graphviz REQUIRED)
 include_directories(${GRAPHVIZ_INCLUDE_DIRS})
-add_gengetopt_files(LogGOPSim/simulators/loggopsim/loggopsim_cmdline)
+add_gengetopt_files(simulators/loggopsim/loggopsim_cmdline)
 add_executable(LogGOPSim
-  LogGOPSim/simulators/loggopsim/loggopsim_cmdline.c
-  LogGOPSim/simulators/loggopsim/LogGOPSim.cpp)
+  simulators/loggopsim/loggopsim_cmdline.c
+  simulators/loggopsim/LogGOPSim.cpp)
 target_link_libraries(LogGOPSim ${GRAPHVIZ_CGRAPH_LIBRARY} trace_schema)
 
 # build txt2bin
-add_gengetopt_files(LogGOPSim/txt2bin_cmdline)
+add_gengetopt_files(conversion/txt2bin_cmdline)
 add_custom_command(
   OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/GoalReader.cpp
-  COMMAND ${RE2C_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/LogGOPSim/goal_parsing/GoalReader.re
+  COMMAND ${RE2C_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/conversion/goal_parsing/GoalReader.re
     -o ${CMAKE_CURRENT_BINARY_DIR}/GoalReader.cpp
-  DEPENDS LogGOPSim/goal_parsing/GoalReader.re
+  DEPENDS conversion/goal_parsing/GoalReader.re
   COMMENT "Generating GOAL reader"
   VERBATIM)
 add_library(goal_reader STATIC ${CMAKE_CURRENT_BINARY_DIR}/GoalReader.cpp
-  LogGOPSim/goal_parsing/ParallelGoalReader.cpp
-  LogGOPSim/conversion/RankTasks.cpp
-  LogGOPSim/conversion/RankSource.cpp)
-target_include_directories(goal_reader PUBLIC ${PROJECT_SOURCE_DIR}/LogGOPSim)
+  conversion/goal_parsing/ParallelGoalReader.cpp
+  conversion/RankTasks.cpp
+  conversion/RankSource.cpp)
+target_include_directories(goal_reader PUBLIC ${PROJECT_SOURCE_DIR})
 target_link_libraries(goal_reader PUBLIC trace_schema)
 # txt2bin can scan GOAL text instead of parsing it (--read=scan-cpu or scan-gpu): on CPU threads,
 # which every build can, or on the GPU, with Metal on macOS or with CUDA. All three compile the
@@ -150,7 +153,7 @@ if(gpu_scan_api STREQUAL "AUTO")
     endif()
   endif()
 endif()
-set(gpu_scan_source_dir ${CMAKE_CURRENT_SOURCE_DIR}/LogGOPSim/conversion/goal_scan)
+set(gpu_scan_source_dir ${CMAKE_CURRENT_SOURCE_DIR}/conversion/goal_scan)
 if(gpu_scan_api STREQUAL "METAL")
   # The kernels are compiled at run time, so the build needs no Metal compiler; their source is
   # embedded: ScanKernels.h, then the Metal entry points.
@@ -190,10 +193,10 @@ else()
   message(FATAL_ERROR "LOGGOPSIM_GPU_SCAN must be AUTO, METAL, CUDA or OFF")
 endif()
 message(STATUS "txt2bin GPU scan: ${gpu_scan_api}")
-target_include_directories(gpu_scan_device PRIVATE ${PROJECT_SOURCE_DIR}/LogGOPSim)
-target_sources(goal_reader PRIVATE LogGOPSim/conversion/goal_scan/GoalScan.cpp
-  LogGOPSim/conversion/goal_scan/ScanInput.cpp LogGOPSim/conversion/goal_scan/DiskScan.cpp
-  LogGOPSim/conversion/goal_scan/cpu/CpuScanDevice.cpp)
+target_include_directories(gpu_scan_device PRIVATE ${PROJECT_SOURCE_DIR})
+target_sources(goal_reader PRIVATE conversion/goal_scan/GoalScan.cpp
+  conversion/goal_scan/ScanInput.cpp conversion/goal_scan/DiskScan.cpp
+  conversion/goal_scan/cpu/CpuScanDevice.cpp)
 target_link_libraries(goal_reader PUBLIC gpu_scan_device)
 # txt2bin runs each pass over the ranks in parallel with OpenMP (txt2bin --threads picks the thread count).
 # Apple's compilers ship without OpenMP and Homebrew installs libomp outside the default search
@@ -218,16 +221,15 @@ if(LOGGOPSIM_OPENMP)
   endif()
   target_link_libraries(goal_reader PUBLIC OpenMP::OpenMP_CXX)
 endif()
-add_executable(txt2bin LogGOPSim/txt2bin.cpp LogGOPSim/txt2bin_cmdline.c)
+add_executable(txt2bin conversion/txt2bin.cpp conversion/txt2bin_cmdline.c)
 target_link_libraries(txt2bin PRIVATE goal_reader)
-add_executable(first_pass_bench LogGOPSim/first_pass_bench.cpp)
-target_link_libraries(first_pass_bench PRIVATE goal_reader)
 target_compile_definitions(txt2bin PRIVATE
   DEFAULT_CONFIG_PATH="${PROJECT_SOURCE_DIR}/../config/txt2bin.toml")
 
 # build Schedgen1 (Schedgen2 is pure python)
-add_gengetopt_files(Schedgen/schedgen_cmdline)
-add_executable(schedgen Schedgen/buffer_element.cpp Schedgen/schedgen.cpp Schedgen/process_trace.cpp Schedgen/schedgen_cmdline.c)
+add_gengetopt_files(generation/Schedgen/schedgen_cmdline)
+add_executable(schedgen generation/Schedgen/buffer_element.cpp generation/Schedgen/schedgen.cpp
+  generation/Schedgen/process_trace.cpp generation/Schedgen/schedgen_cmdline.c)
 
 # build liballprof1
 find_package(MPI)
@@ -235,8 +237,8 @@ include(FortranCInterface)
 FortranCInterface_VERIFY()
 FortranCInterface_HEADER(fc_mangle.h)
 include_directories(SYSTEM ${MPI_INCLUDE_PATH})
-add_custom_command(OUTPUT lap1_mpi_c_wrapper.c COMMAND ${PROJECT_SOURCE_DIR}/liballprof/gencode.py c   > lap1_mpi_c_wrapper.c  DEPENDS ${PROJECT_SOURCE_DIR}/liballprof/mpi_header.h)
-add_custom_command(OUTPUT lap1_mpi_f_wrapper.c COMMAND ${PROJECT_SOURCE_DIR}/liballprof/gencode.py f77 > lap1_mpi_f_wrapper.c  DEPENDS ${PROJECT_SOURCE_DIR}/liballprof/mpi_header.h)
+add_custom_command(OUTPUT lap1_mpi_c_wrapper.c COMMAND ${PROJECT_SOURCE_DIR}/generation/liballprof/gencode.py c   > lap1_mpi_c_wrapper.c  DEPENDS ${PROJECT_SOURCE_DIR}/generation/liballprof/mpi_header.h)
+add_custom_command(OUTPUT lap1_mpi_f_wrapper.c COMMAND ${PROJECT_SOURCE_DIR}/generation/liballprof/gencode.py f77 > lap1_mpi_f_wrapper.c  DEPENDS ${PROJECT_SOURCE_DIR}/generation/liballprof/mpi_header.h)
 #include_directories(liballprof)
 #add_library(mpipclog1 lap1_mpi_c_wrapper.c liballprof/sync.c)
 #add_library(mpipflog1 lap1_mpi_f_wrapper.c liballprof/sync.c)
@@ -245,11 +247,11 @@ add_custom_command(OUTPUT lap1_mpi_f_wrapper.c COMMAND ${PROJECT_SOURCE_DIR}/lib
 # build liballprof2
 find_package(Clang)
 find_package(Unwind)
-add_custom_target(mpi_header_avail         DEPENDS ${PROJECT_SOURCE_DIR}/liballprof2/mpi.h)
+add_custom_target(mpi_header_avail         DEPENDS ${PROJECT_SOURCE_DIR}/generation/liballprof2/mpi.h)
 add_custom_target(mpi_semantics_avail      DEPENDS mpi_sem.yml)
 add_custom_target(mpi_wrapper_generated    DEPENDS mpi_c_wrapper.c mpi_f_wrapper.c )
-add_custom_command(OUTPUT mpi_c_wrapper.c  mpi_f_wrapper.c COMMAND ${PROJECT_SOURCE_DIR}/liballprof2/gencode.py -s mpi_sem.yml                                                           DEPENDS mpi_semantics_avail)
-add_custom_command(OUTPUT mpi_sem.yml                      COMMAND ${PROJECT_SOURCE_DIR}/liballprof2/gensem.py -l ${CLANG_INSTALL_PREFIX}/lib -m ${PROJECT_SOURCE_DIR}/liballprof2/mpi.h DEPENDS mpi_header_avail)
+add_custom_command(OUTPUT mpi_c_wrapper.c  mpi_f_wrapper.c COMMAND ${PROJECT_SOURCE_DIR}/generation/liballprof2/gencode.py -s mpi_sem.yml                                                           DEPENDS mpi_semantics_avail)
+add_custom_command(OUTPUT mpi_sem.yml                      COMMAND ${PROJECT_SOURCE_DIR}/generation/liballprof2/gensem.py -l ${CLANG_INSTALL_PREFIX}/lib -m ${PROJECT_SOURCE_DIR}/generation/liballprof2/mpi.h DEPENDS mpi_header_avail)
 add_library(mpipclog SHARED mpi_c_wrapper.c)
 add_library(mpipflog SHARED mpi_f_wrapper.c)
 add_dependencies(mpipclog mpi_wrapper_generated)
@@ -312,7 +314,8 @@ if(BUILD_TESTING AND TEST_PYTHON)
     add_integration_test(toolchain test_toolchain.py)
     add_integration_test(scan test_scan.py --gpu-scan=${gpu_scan_api})
     set_tests_properties(scan PROPERTIES LABELS "integration;gpu")
-    if(LLVM_FOUND)
+    # LLVM_FOUND is also set by find_package(Clang) above, so ask whether the ORC plugin is built.
+    if(TARGET loggopsim_orc)
       add_integration_test(runner_simulation test_runner_simulation.py --require-orc)
     else()
       add_integration_test(runner_simulation test_runner_simulation.py)

@@ -3,8 +3,8 @@
 //   Setup/<trace>/<runner>        creating the adapter: header, plan and runner, with a warm JIT cache
 //   ColdStart/<trace>/<runner>    a one-shot run: creating the adapter with an empty JIT cache and
 //                                 reading every node once
-//   ReadNodes/<trace>/<runner>    reading every node once, in order
-//   RandomReads/<trace>/<runner>  reading every node once, in a fixed random order
+//   ReadNodes/<trace>/<runner>    reading every node once, in order; also for the legacy format
+//   RandomReads/<trace>/<runner>  reading every node once, in a fixed random order; also for legacy
 //   Replay/<trace>/<runner>       the simulator's accesses without the network model: a full node
 //                                 read when ready, one list per event and a counter update per edge;
 //                                 also for the legacy format (runner "legacy"). LogGOPSim traces only
@@ -13,11 +13,11 @@
 // <name>.legacy.bin next to them; by default those of the bench_traces target, or
 // --traces=a.sd.bin,b.sd.bin.
 
-#include "binary_reading/decoding/runners/RunnerRegistry.hpp"
+#include "reading/decoding/runners/RunnerRegistry.hpp"
 #include "simulators/atlahs/AtlahsAdapter.hpp"
 #include "simulators/loggopsim/LogGOPSimAdapter.hpp"
 #include "simulators/loggopsim/SimulationSchedule.hpp"
-#include "trace_format/BinaryFormat.hpp"
+#include "format/BinaryFormat.hpp"
 
 #include <benchmark/benchmark.h>
 
@@ -49,6 +49,7 @@ struct Trace {
     fs::path packed;              // <name>.sd.bin
     fs::path legacy;              // <name>.legacy.bin, if it exists
     std::vector<std::byte> bytes; // the packed file, read once
+    std::vector<std::byte> legacy_bytes; // the legacy file, read once, if it exists
     bool atlahs = false;          // has ATLAHS message identities
 };
 
@@ -78,7 +79,10 @@ private:
     std::optional<std::string> previous_;
 };
 
-// A runner without an instantiation for the trace, or whose compilation failed, makes the
+// The legacy file has no decoder to select; "legacy" names its reader.
+std::string decoder_for(std::string_view runner) { return runner == "legacy" ? "plan" : std::string(runner); }
+
+// A runner that is unavailable for the trace, for example because its compilation failed, makes the
 // adapter fall back to plan; such a benchmark is skipped rather than measuring plan.
 bool uses_runner(benchmark::State& state, std::string_view actual, std::string_view runner) {
     if (actual == runner) return true;
@@ -109,21 +113,21 @@ void set_time_per_node(benchmark::State& state, std::uint64_t nodes_per_iteratio
 }
 
 template<class Adapter>
-void setup(benchmark::State& state, Trace& trace, const RunnerInfo& runner) {
-    const ScopedEnvironment selected("LOGGOPSIM_DECODER", std::string(runner.name));
-    { const Adapter warm_up(trace.bytes); } // fills the JIT cache, which ColdStart measures without
+void setup(benchmark::State& state, std::vector<std::byte>& bytes, std::string_view runner) {
+    const ScopedEnvironment selected("LOGGOPSIM_DECODER", decoder_for(runner));
+    { const Adapter warm_up(bytes); } // fills the JIT cache, which ColdStart measures without
     for (auto _ : state) {
-        Adapter adapter(trace.bytes);
+        Adapter adapter(bytes);
         benchmark::DoNotOptimize(adapter);
-        if (!uses_runner(state, adapter.get_runner_name(), runner.name)) return;
+        if (!uses_runner(state, adapter.get_runner_name(), runner)) return;
     }
 }
 
 // Each iteration compiles again: jit into a new, empty cache directory, orc without reusing the
 // functions it compiled before.
 template<class Adapter>
-void cold_start(benchmark::State& state, Trace& trace, const RunnerInfo& runner) {
-    const ScopedEnvironment selected("LOGGOPSIM_DECODER", std::string(runner.name));
+void cold_start(benchmark::State& state, std::vector<std::byte>& bytes, std::string_view runner) {
+    const ScopedEnvironment selected("LOGGOPSIM_DECODER", decoder_for(runner));
     const ScopedEnvironment no_reuse("LOGGOPSIM_ORC_REUSE", "0");
     std::uint64_t nodes = 0;
     std::uint64_t run = 0;
@@ -133,8 +137,8 @@ void cold_start(benchmark::State& state, Trace& trace, const RunnerInfo& runner)
         const ScopedEnvironment empty_cache("LOGGOPSIM_JIT_CACHE", cache.string());
         state.ResumeTiming();
         {
-            Adapter adapter(trace.bytes);
-            if (!uses_runner(state, adapter.get_runner_name(), runner.name)) return;
+            Adapter adapter(bytes);
+            if (!uses_runner(state, adapter.get_runner_name(), runner)) return;
             read_all_nodes(adapter);
             nodes = count_nodes(adapter);
         }
@@ -146,19 +150,19 @@ void cold_start(benchmark::State& state, Trace& trace, const RunnerInfo& runner)
 }
 
 template<class Adapter>
-void read_nodes(benchmark::State& state, Trace& trace, const RunnerInfo& runner) {
-    const ScopedEnvironment selected("LOGGOPSIM_DECODER", std::string(runner.name));
-    Adapter adapter(trace.bytes);
-    if (!uses_runner(state, adapter.get_runner_name(), runner.name)) return;
+void read_nodes(benchmark::State& state, std::vector<std::byte>& bytes, std::string_view runner) {
+    const ScopedEnvironment selected("LOGGOPSIM_DECODER", decoder_for(runner));
+    Adapter adapter(bytes);
+    if (!uses_runner(state, adapter.get_runner_name(), runner)) return;
     for (auto _ : state) read_all_nodes(adapter);
     set_time_per_node(state, count_nodes(adapter));
 }
 
 template<class Adapter>
-void random_reads(benchmark::State& state, Trace& trace, const RunnerInfo& runner) {
-    const ScopedEnvironment selected("LOGGOPSIM_DECODER", std::string(runner.name));
-    Adapter adapter(trace.bytes);
-    if (!uses_runner(state, adapter.get_runner_name(), runner.name)) return;
+void random_reads(benchmark::State& state, std::vector<std::byte>& bytes, std::string_view runner) {
+    const ScopedEnvironment selected("LOGGOPSIM_DECODER", decoder_for(runner));
+    Adapter adapter(bytes);
+    if (!uses_runner(state, adapter.get_runner_name(), runner)) return;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> order;
     for (std::uint32_t rank = 0; rank < adapter.get_rank_count(); ++rank)
         for (std::uint32_t index = 0; index < adapter.get_node_count(rank); ++index) order.emplace_back(rank, index);
@@ -174,7 +178,7 @@ void random_reads(benchmark::State& state, Trace& trace, const RunnerInfo& runne
 // Each iteration maps the file privately again, since the replay consumes the dependency counts;
 // only the replay itself is timed. runner is "legacy" for the legacy file.
 void replay(benchmark::State& state, const fs::path& file, std::string_view runner) {
-    const ScopedEnvironment selected("LOGGOPSIM_DECODER", runner == "legacy" ? "plan" : std::string(runner));
+    const ScopedEnvironment selected("LOGGOPSIM_DECODER", decoder_for(runner));
     std::uint64_t nodes = 0;
     double setup_seconds = 0;
     for (auto _ : state) {
@@ -230,7 +234,8 @@ Trace load_trace(const fs::path& path) {
     auto name = path.filename().string();
     name = name.substr(0, name.size() - std::string_view(".sd.bin").size());
     const auto legacy = path.parent_path() / (name + ".legacy.bin");
-    Trace trace{name, path, fs::exists(legacy) ? legacy : fs::path{}, read_file(path)};
+    Trace trace{name, path, fs::exists(legacy) ? legacy : fs::path{}, read_file(path), {}};
+    if (!trace.legacy.empty()) trace.legacy_bytes = read_file(trace.legacy);
     trace.atlahs = traceschema::read_binary_header(trace.bytes).layout.find_field("gpu_id") != nullptr;
     return trace;
 }
@@ -246,7 +251,7 @@ auto if_available(const RunnerInfo& runner, Function function) {
 
 template<class Adapter>
 void register_trace(Trace& trace) {
-    using Benchmark = void (*)(benchmark::State&, Trace&, const RunnerInfo&);
+    using Benchmark = void (*)(benchmark::State&, std::vector<std::byte>&, std::string_view);
     const std::pair<std::string_view, Benchmark> kinds[] = {
         {"Setup", setup<Adapter>}, {"ColdStart", cold_start<Adapter>},
         {"ReadNodes", read_nodes<Adapter>}, {"RandomReads", random_reads<Adapter>}};
@@ -255,12 +260,24 @@ void register_trace(Trace& trace) {
             auto* registered = benchmark::RegisterBenchmark(
                 std::string(kind) + "/" + trace.name + "/" + std::string(runner.name),
                 if_available(runner, [&trace, &runner, function = function](benchmark::State& state) {
-                    function(state, trace, runner);
+                    function(state, trace.bytes, runner.name);
                 }));
             registered->Unit(benchmark::kMillisecond);
             // A cold start may run a compiler process; a few iterations suffice.
             if (kind == "ColdStart") registered->Iterations(5);
         }
+}
+
+// The legacy file read in the same orders, for comparison with the runners.
+void register_legacy_reads(Trace& trace) {
+    if (trace.legacy.empty()) return;
+    for (const auto& [kind, function] : {std::pair{"ReadNodes", &read_nodes<LogGOPSimAdapter>},
+                                         std::pair{"RandomReads", &random_reads<LogGOPSimAdapter>}})
+        benchmark::RegisterBenchmark(std::string(kind) + "/" + trace.name + "/legacy",
+                                     [&trace, function](benchmark::State& state) {
+                                         function(state, trace.legacy_bytes, "legacy");
+                                     })
+            ->Unit(benchmark::kMillisecond);
 }
 
 void register_replays(Trace& trace) {
@@ -292,6 +309,7 @@ int main(int argc, char** argv) {
             register_trace<AtlahsAdapter>(trace);
         } else {
             register_trace<LogGOPSimAdapter>(trace);
+            register_legacy_reads(trace);
             register_replays(trace);
         }
     }

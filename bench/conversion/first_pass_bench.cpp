@@ -5,8 +5,8 @@
 // Prints CSV rows: repetition,threads,milliseconds,report_hash. Equal hashes mean equal
 // statistics; the first repetition warms the page cache.
 #include "conversion/ConverterConfig.hpp"
-#include "goal_parsing/GoalReader.hpp"
-#include "goal_parsing/ParallelGoalReader.hpp"
+#include "conversion/goal_parsing/GoalReader.hpp"
+#include "conversion/goal_parsing/ParallelGoalReader.hpp"
 #include "conversion/TraceAnalysis.hpp"
 
 #include <chrono>

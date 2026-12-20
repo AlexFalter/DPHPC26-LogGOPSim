@@ -51,7 +51,7 @@ for goal in $GOAL; do
         reads=auto,parse-once
         [ "$limit" = 16G ] && reads=auto,scan-disk,parse-once
         echo "--memory-limit $limit:"
-        python3 bench/writing/conversion_passes.py "$goal" "${config[@]}" --threads "$threads" \
+        python3 bench/conversion/conversion_passes.py "$goal" "${config[@]}" --threads "$threads" \
             --read "$reads" --memory-limit "$limit" --temporary-directory "$temporary" --build-dir "$build" || failed=1
     done
 done

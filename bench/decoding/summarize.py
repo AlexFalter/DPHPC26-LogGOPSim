@@ -8,8 +8,7 @@ RESULTS.json is decode_bench's JSON output (--benchmark_out=RESULTS.json --bench
 With repetitions, the medians are used. Setup and ColdStart show the time per run; the other kinds
 show the time per node. A final table lists the fastest runner for every kind and trace; runners
 within 3% of the fastest count as tied (a=b), since smaller differences are within the noise.
---exclude leaves a runner out of the ranking (it is still shown), for example templated_schema,
-which only exists for the benchmark traces themselves.
+--exclude leaves a runner out of the ranking (it is still shown).
 """
 
 import argparse

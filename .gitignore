@@ -2,10 +2,11 @@ __pycache__
 *_cmdline.c
 *_cmdline.h
 # Written into the source tree by the schedgen2_bcast test
-src/Schedgen2/schedule.goal
+src/generation/Schedgen2/schedule.goal
 
 # Local build products, editor settings and state
 /build/
+/build-rel/
 /build-cuda/
 .clangd
 /.vscode/

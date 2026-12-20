@@ -45,21 +45,25 @@ This project uses cmake as its build tool:
 Source organization
 ===================
 
-The trace pipeline lives under `src/LogGOPSim/`:
+`src/` follows the pipeline, from generating a schedule to simulating it:
 
 | Directory | Responsibility |
 |---|---|
-| `goal_parsing/` | Parse GOAL rank graphs, sequentially or in parallel. |
-| `conversion/` | The converter's passes: configuration, the rank interface they share (`RankView`), reading ranks from the text or the temporary file, trace statistics and the encoding choice. |
-| `binary_writing/` | Pack individual records and rank graphs, and write the binary trace. |
-| `binary_reading/` | Access mapped binary traces and decode fields for consumers. |
-| `trace_format/` | Shared types, layouts, encodings, binary metadata, and bit/byte helpers. |
-| `simulators/` | Simulator adapters and simulator-specific execution code. |
+| `generation/` | Produce GOAL schedules: Schedgen and Schedgen2, and the liballprof MPI tracers. |
+| `conversion/` | `txt2bin`: its passes, configuration, the rank interface they share (`RankView`), the trace statistics and the encoding choice. |
+| `conversion/goal_parsing/` | Parse GOAL rank graphs, sequentially or in parallel. |
+| `conversion/goal_scan/` | Scan GOAL text into columns, on CPU threads or the GPU, in memory or to disk. |
+| `conversion/writing/` | Pack individual records and rank graphs, and write the binary trace. |
+| `format/` | Shared types, layouts, binary metadata, and bit/byte helpers, used by both the converter and the readers. |
+| `format/encodings/` | The field encodings (offset, dictionary) and the type that chooses between them; add new encodings here. |
+| `reading/` | Access mapped binary traces and decode fields for consumers; `reading/decoding/runners/` holds the plan runners. |
+| `simulators/` | Simulator adapters and simulator-specific execution code (LogGOPSim, ATLAHS). |
+| `visualization/` | Drawviz, which draws simulation timelines. |
 
-`txt2bin.cpp` coordinates GOAL parsing, layout construction, and binary writing.
+`conversion/txt2bin.cpp` coordinates GOAL parsing, layout construction, and binary writing.
 Its passes see each rank through `conversion/RankView.hpp`, whether parsed from the text
 or read back from the temporary file; simulator adapters use the binary reader. Both sides
-use the definitions in `trace_format/`.
+use the definitions in `format/`.
 
 Each simulator runs as its own program. `simulators/loggopsim/LogGOPSim.cpp`
 contains LogGOPSim's `main`, command-line setup and event loop; its adapter
@@ -91,9 +95,9 @@ Writing the self-describing format
 ```
 
 This takes two passes over the input (three when `auto` may pick a dictionary, see below):
-first to infer field ranges and widths, then to write the header, rank table, packed records,
-dependencies and roots. Only the first pass parses the GOAL text; it keeps the parsed ranks in
-a temporary file, which the later passes read (see [Reading the input](#reading-the-input)).
+first to infer field ranges and widths, then to write the header, packed records,
+dependencies, roots and rank table. Only the first pass parses the GOAL text; it keeps the
+parsed ranks in a temporary file, which the later passes read (see [Reading the input](#reading-the-input)).
 
 `config/txt2bin.toml` configures the conversion (`--config <file>` reads another file; without
 the default file, all defaults apply and no custom fields are declared). Its `[[custom]]`
@@ -129,6 +133,10 @@ The simulator detects both formats automatically:
 ```sh
 ./LogGOPSim -f example.sd.bin
 ```
+
+`--lazy-decoding` keeps ready nodes as indices and dependency counts in memory instead of
+in the mapped schedule: each node is decoded once, when it is executed, and the file is never
+written. It produces the same simulation and cannot be combined with `--save-mem`.
 
 ### Reading the input
 
@@ -182,8 +190,8 @@ ctest --test-dir build -L gpu --output-on-failure
 # Per-pass times of each way to read the input (--read), on a generated or a recorded trace:
 build/schedgen --ptrn binomialtreebcast --commsize 65536 -o /tmp/bcast_64k.goal
 python3 bench/traces/vary_fields.py sparse /tmp/bcast_64k.goal /tmp/sparse_64k.goal
-python3 bench/writing/conversion_passes.py /tmp/sparse_64k.goal --threads 1,8
-python3 bench/writing/conversion_passes.py InterNode_MicroEvents_Dependency.goal \
+python3 bench/conversion/conversion_passes.py /tmp/sparse_64k.goal --threads 1,8
+python3 bench/conversion/conversion_passes.py InterNode_MicroEvents_Dependency.goal \
     --config tests/data/atlahs_fields.toml --threads 1,8
 ```
 
@@ -229,7 +237,7 @@ Tests
 From the build directory, `ctest` runs all tests, `ctest -L unit` only the fast
 unit tests and `ctest -L integration` the end-to-end conversion and simulation
 checks. The optional ATLAHS integration defaults to `OFF`. Enable it with
-`-DBUILD_ATLAHS=ON`; the normal build then includes its backend and tests; see `src/LogGOPSim/simulators/atlahs/README.md`.
+`-DBUILD_ATLAHS=ON`; the normal build then includes its backend and tests; see `src/simulators/atlahs/README.md`.
 
 - `tests/unit/`: GoogleTest tests of the C++ code, which CMake fetches unless version 1.15
   or newer is installed. `ctest` lists each test case, so `ctest -R 'TraceReaderTest\.'`
@@ -268,26 +276,22 @@ build/bench/decode_bench --benchmark_filter='^ReadNodes/'
 Project report
 ==============
 
-Read the [report PDF](report/project_report.pdf). Edit
-[`report/project_report.tex`](report/project_report.tex) directly;
-figures live in `report/diagrams/` and shared styling in `report/plan-style.sty`.
-From the repository root, rebuild with:
+**Final report (work on this one):** [`report/final-report/course_report.tex`](report/final-report/course_report.tex),
+the 8-page report in the course template, with its figures (`fig-*.tex`) and
+bibliography in the same folder. Read the [PDF](report/final-report/course_report.pdf);
+rebuild with `make` in `report/final-report/` (pdfLaTeX, BibTeX, TikZ, pgfplots).
 
-```sh
-./report/build.sh
-```
-
-Requires TeX Live or MacTeX with `latexmk`, pdfLaTeX, TikZ, Latin Modern,
-`geometry`, `microtype`, `longtable`, `booktabs`, `enumitem`, `listings`,
-`graphicx` and `hyperref`. Build auxiliaries stay in `report/build/`;
-the script copies the finished PDF to `report/project_report.pdf`.
+**Old material (reference only):** `report/old-report/` holds the long
+project report ([PDF](report/old-report/project_report.pdf)), both presentations
+with their notes, and the diagrams they share. Rebuild the long report with
+`./report/old-report/build.sh`; its auxiliaries stay in `report/old-report/build/`.
 
 Further documentation
 =====================
 
 * `doc/binary_header.md`: the self-describing binary format.
-* `src/LogGOPSim/simulators/README.md`: connecting a simulator to the binary reader.
-* `src/LogGOPSim/simulators/atlahs/README.md`: the ATLAHS integration.
+* `src/simulators/README.md`: connecting a simulator to the binary reader.
+* `src/simulators/atlahs/README.md`: the ATLAHS integration.
 * `tests/data/reference/README.md`: the saved reference results.
 
 Behaviour changes compared with upstream LogGOPSim

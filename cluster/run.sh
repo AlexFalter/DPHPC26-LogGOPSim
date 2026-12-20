@@ -17,7 +17,7 @@ if [ "${1:-}" = --memory ]; then
 fi
 # Excluded paths survive --delete, so the cluster's build directories (build-cuda and build-cpu,
 # which also hold the jobs' output and logs) are reused between runs.
-rsync -a --delete --exclude /build --exclude /build-cuda --exclude /build-cpu --exclude /report/build --exclude .git \
+rsync -a --delete --exclude /build --exclude /build-cuda --exclude /build-cpu --exclude /report/old-report/build --exclude .git \
     --exclude __pycache__ ./ student-cluster:LogGOPSim/
 ssh student-cluster 'sh LogGOPSim/cluster/setup.sh'
 ssh student-cluster "cd LogGOPSim && mkdir -p $output && { sbatch --wait --output=$output/job.out \

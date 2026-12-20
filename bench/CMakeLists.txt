@@ -70,6 +70,10 @@ add_executable(decode_bench decoding/decode_bench.cpp)
 target_link_libraries(decode_bench PRIVATE trace_schema benchmark::benchmark)
 target_compile_definitions(decode_bench PRIVATE BENCH_TRACE_DIR="${BENCH_TRACE_DIR}")
 
+# Times txt2bin's first pass alone (see bench/README.md).
+add_executable(first_pass_bench conversion/first_pass_bench.cpp)
+target_link_libraries(first_pass_bench PRIVATE goal_reader)
+
 # The original LogGOPSim, the last upstream commit before this project, as the end-to-end
 # baseline. It is exported from the git history and built with its own CMake files and build
 # type (RelWithDebInfo, as ours) into <build>/bench/original/build/{LogGOPSim,txt2bin}. Not part

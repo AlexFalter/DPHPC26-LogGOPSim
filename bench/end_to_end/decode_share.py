@@ -4,7 +4,7 @@
 usage: decode_share.py BUILD_DIR RUNS TRACE...
 Expects BUILD_DIR/bench/traces/TRACE.legacy.bin and TRACE.sd.bin (the bench_traces target, or
 traces copied there); the self-describing file is run with each plan runner
-(LOGGOPSIM_DECODER=plan|jit|orc|templated_node|templated_schema). If the loggopsim_original
+(LOGGOPSIM_DECODER=plan|jit|orc|auto). If the loggopsim_original
 target was built, the original LogGOPSim also simulates the legacy file ("original"); it has no
 replay, so its replay columns are empty. The warm-up run fills the JIT cache, so measured
 runs see a cache hit; setup_ms is the schedule load time. Medians with 95% nonparametric CIs
@@ -31,7 +31,7 @@ def median_ci(samples):
 
 
 CONFIGS = (("legacy", "legacy", "plan"), ("plan", "sd", "plan"),
-           ("jit", "sd", "jit"), ("orc", "sd", "orc"), ("templated_node", "sd", "templated_node"), ("templated_schema", "sd", "templated_schema"))
+           ("jit", "sd", "jit"), ("orc", "sd", "orc"), ("auto", "sd", "auto"))
 
 
 def simulate(simulator, schedule, env):

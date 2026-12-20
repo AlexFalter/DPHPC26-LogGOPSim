@@ -39,15 +39,13 @@ that favours a different runner:
 | `sparse_64k` | `bcast_64k`, `vary_fields.py sparse` | 131,070 | few distinct but widely spread sizes, tags, CPUs and NICs, as in recorded MPI traces: what dictionaries are for |
 | `atlahs_64k` | `bcast_64k`, `vary_fields.py atlahs` | 131,070 | ATLAHS message identities: 19 fields per node instead of 11, read with the ATLAHS adapter; no legacy file |
 
-A new scenario is one `add_bench_trace` line in `CMakeLists.txt`. Their plans are compiled into
-the `templated_schema` runner
-(`src/LogGOPSim/binary_reading/decoding/runners/templated_schema/KnownSchemas.hpp`); new traces without a compiled-in schema are skipped by that runner. Other traces can be passed with `--traces=a.sd.bin,b.sd.bin`;
+A new scenario is one `add_bench_trace` line in `CMakeLists.txt`. Other traces can be passed with `--traces=a.sd.bin,b.sd.bin`;
 a `.legacy.bin` file next to one adds the legacy replay.
 
 ## decode_bench
 
 For every trace and every runner of the registry
-(`src/LogGOPSim/binary_reading/decoding/runners/RunnerRegistry.cpp`):
+(`src/reading/decoding/runners/RunnerRegistry.cpp`):
 
 | Benchmark | Measures |
 |---|---|
@@ -57,10 +55,8 @@ For every trace and every runner of the registry
 | `RandomReads/<trace>/<runner>` | Reading every node once, in a fixed random order |
 | `Replay/<trace>/<runner>` | The simulator's accesses without the network model: one full read per node (roots are loaded during setup), one event-specific list read at start and finish, and one counter decrement per dependency edge; also `legacy` for the legacy format. LogGOPSim traces only. Reports `time_per_node` and the mean `setup` time |
 
-A runner that is unavailable in the build or for a trace, such as `orc` without LLVM or
-`templated_schema` for a trace without an instantiation, is reported as skipped instead of
-silently measuring `plan`. Earlier result files call the two templated runners `shape` and
-`layout`.
+A runner that is unavailable in the build or for a trace, such as `orc` without LLVM, is reported
+as skipped instead of silently measuring `plan`.
 
 ```sh
 build/bench/decode_bench --benchmark_filter='^ReadNodes/bcast_64k/'
@@ -71,13 +67,12 @@ build/bench/decode_bench --benchmark_filter='^Replay/.*/(plan|jit)/' --benchmark
 
 `decoding/summarize.py` turns a JSON result into one table per benchmark kind (traces × runners,
 fastest marked) and a final table of the fastest runner per kind and trace. Runners within 3% of
-the fastest count as tied. `--exclude templated_schema` leaves that runner out of the ranking,
-since it only exists for the benchmark traces themselves.
+the fastest count as tied. `--exclude RUNNER` leaves a runner out of the ranking.
 
 ```sh
 build/bench/decode_bench --benchmark_repetitions=3 --benchmark_report_aggregates_only=true \
   --benchmark_min_time=0.1s --benchmark_out=results.json --benchmark_out_format=json
-python3 bench/decoding/summarize.py --exclude templated_schema results.json
+python3 bench/decoding/summarize.py results.json
 ```
 
 All scenarios take about three minutes this way.
@@ -167,7 +162,7 @@ root nodes are already loaded before its timer starts.
 ## Writing / conversion
 
 ```sh
-python3 bench/writing/conversion_bench.py --build-dir build --repetitions 5
+python3 bench/conversion/conversion_bench.py --build-dir build --repetitions 5
 ```
 
 Generates broadcast and dissemination GOAL inputs with schedgen, warms both conversion
