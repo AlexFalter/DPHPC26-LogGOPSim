@@ -1,4 +1,4 @@
-#include "binary_reading/decoding/runners/compiled/orc/OrcLoader.hpp"
+#include "reading/decoding/runners/compiled/orc/OrcLoader.hpp"
 
 #include <cstdlib>
 #include <dlfcn.h>
@@ -46,6 +46,11 @@ CompiledCode compile_with_orc(const DecodePlan& plan) {
     (void)plan;
     return {};
 #endif
+}
+
+std::unique_ptr<BackgroundCompilation> start_orc_compilation(const DecodePlan& plan) {
+    if (!has_orc_compiler()) return nullptr;
+    return std::make_unique<ThreadCompilation>([plan] { return compile_with_orc(plan); }, "orc");
 }
 
 bool has_orc_compiler() {

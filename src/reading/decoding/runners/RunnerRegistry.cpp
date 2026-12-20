@@ -1,10 +1,9 @@
-#include "binary_reading/decoding/runners/RunnerRegistry.hpp"
-#include "binary_reading/decoding/runners/compiled/CompiledRunner.hpp"
-#include "binary_reading/decoding/runners/compiled/c/CCompiler.hpp"
-#include "binary_reading/decoding/runners/compiled/orc/OrcLoader.hpp"
-#include "binary_reading/decoding/runners/interpreted/InterpretedRunner.hpp"
-#include "binary_reading/decoding/runners/templated_node/TemplatedNodeRunner.hpp"
-#include "binary_reading/decoding/runners/templated_schema/TemplatedSchemaRunner.hpp"
+#include "reading/decoding/runners/RunnerRegistry.hpp"
+#include "reading/decoding/runners/adaptive/AdaptiveRunner.hpp"
+#include "reading/decoding/runners/compiled/CompiledRunner.hpp"
+#include "reading/decoding/runners/compiled/c/CCompiler.hpp"
+#include "reading/decoding/runners/compiled/orc/OrcLoader.hpp"
+#include "reading/decoding/runners/interpreted/InterpretedRunner.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -17,9 +16,14 @@ bool always() { return true; }
 
 const RunnerInfo runners[] = {
     {
+        .name = "auto",
+        .description = "starts with plan and switches to a compiled decoder built in the background",
+        .is_available = always,
+        .create = AdaptiveRunner::create,
+    },
+    {
         .name = "plan",
         .description = "interprets the decode plan's steps in a loop",
-        .handles_any_plan = true,
         .is_available = always,
         .create = [](const DecodePlan& plan) -> std::unique_ptr<const PlanRunner> {
             return std::make_unique<InterpretedRunner>(plan);
@@ -28,7 +32,6 @@ const RunnerInfo runners[] = {
     {
         .name = "jit",
         .description = "compiles the plan with the system C compiler and caches the library",
-        .handles_any_plan = true,
         .is_available = has_c_compiler,
         .create = [](const DecodePlan& plan) -> std::unique_ptr<const PlanRunner> {
             return CompiledRunner::create(plan, compile_with_c(plan), "jit");
@@ -37,25 +40,10 @@ const RunnerInfo runners[] = {
     {
         .name = "orc",
         .description = "compiles the plan in-process with LLVM ORC",
-        .handles_any_plan = true,
         .is_available = has_orc_compiler,
         .create = [](const DecodePlan& plan) -> std::unique_ptr<const PlanRunner> {
             return CompiledRunner::create(plan, compile_with_orc(plan), "orc");
         },
-    },
-    {
-        .name = "templated_node",
-        .description = "a template per simulator node type, with each member's size fixed",
-        .handles_any_plan = false,
-        .is_available = always,
-        .create = create_templated_node_runner,
-    },
-    {
-        .name = "templated_schema",
-        .description = "a template per known trace schema, with every step constant",
-        .handles_any_plan = false,
-        .is_available = always,
-        .create = create_templated_schema_runner,
     },
 };
 
@@ -71,8 +59,14 @@ const RunnerInfo* find_runner(std::string_view name) {
 }
 
 const RunnerInfo& get_default_runner() {
+    const auto* runner = find_runner("auto");
+    assert(runner && "The default auto runner must be registered");
+    return *runner;
+}
+
+const RunnerInfo& get_fallback_runner() {
     const auto* runner = find_runner("plan");
-    assert(runner && "The default plan runner must be registered");
+    assert(runner && "The fallback plan runner must be registered");
     return *runner;
 }
 

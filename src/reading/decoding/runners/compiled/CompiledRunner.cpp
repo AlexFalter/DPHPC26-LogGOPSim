@@ -1,4 +1,4 @@
-#include "binary_reading/decoding/runners/compiled/CompiledRunner.hpp"
+#include "reading/decoding/runners/compiled/CompiledRunner.hpp"
 
 namespace traceschema {
 

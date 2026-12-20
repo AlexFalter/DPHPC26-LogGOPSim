@@ -18,7 +18,7 @@ if(LLVM_FOUND)
   endif()
   # A plugin opened on first use, so that runs without orc do not pay LLVM's load time.
   add_library(loggopsim_orc MODULE OrcCompiler.cpp)
-  target_include_directories(loggopsim_orc PRIVATE ${PROJECT_SOURCE_DIR}/LogGOPSim)
+  target_include_directories(loggopsim_orc PRIVATE ${PROJECT_SOURCE_DIR})
   target_include_directories(loggopsim_orc SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
   target_link_directories(loggopsim_orc PRIVATE ${LLVM_LIBRARY_DIRS})
   target_link_libraries(loggopsim_orc PRIVATE ${LOGGOPSIM_LLVM_LIBRARIES})

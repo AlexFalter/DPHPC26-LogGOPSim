@@ -1,17 +1,22 @@
 // Differential tests: every plan runner must accept exactly the records the exact decoder
-// accepts and write the same bytes, on random layouts and records.
-#include "binary_reading/decoding/Decoder.hpp"
-#include "binary_reading/decoding/runners/RunnerRegistry.hpp"
-#include "binary_reading/decoding/runners/interpreted/InterpretedRunner.hpp"
-#include "binary_reading/decoding/runners/templated_schema/TemplatedSchemaRunner.hpp"
-#include "binary_reading/decoding/runners/templated_node/TemplatedNodeRunner.hpp"
-#include "trace_format/BinaryIO.hpp"
+// accepts and write the same bytes, on random layouts and records, also across the adaptive
+// runner's switch from the interpreter to a compiled decoder.
+#include "reading/decoding/Decoder.hpp"
+#include "reading/decoding/runners/RunnerRegistry.hpp"
+#include "reading/decoding/runners/adaptive/AdaptiveRunner.hpp"
+#include "reading/decoding/runners/compiled/c/CCompiler.hpp"
+#include "reading/decoding/runners/compiled/orc/OrcLoader.hpp"
+#include "reading/decoding/runners/interpreted/InterpretedRunner.hpp"
+#include "format/BinaryIO.hpp"
 
 #include "TestHelpers.hpp"
 
 #include <gtest/gtest.h>
 
 #include <array>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <cstdlib>
 #include <limits>
 #include <memory>
@@ -20,6 +25,7 @@
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 using namespace traceschema;
@@ -154,14 +160,13 @@ void expect_same_as_exact(const PlanRunner& runner, const Decoder& decoder, cons
     if (expected) ASSERT_EQ(output, *expected) << "values differ";
 }
 
-std::vector<const RunnerInfo*> runners_for_any_plan() {
+std::vector<const RunnerInfo*> all_runners() {
     std::vector<const RunnerInfo*> runners;
-    for (const auto& runner : get_runners())
-        if (runner.handles_any_plan) runners.push_back(&runner);
+    for (const auto& runner : get_runners()) runners.push_back(&runner);
     return runners;
 }
 
-// Every registered runner for any plan, compared on many random layouts.
+// Every registered runner, compared on many random layouts.
 class AnyPlanRunner : public testing::TestWithParam<const RunnerInfo*> {
 protected:
     test_helpers::TemporaryDirectory cache_;
@@ -191,7 +196,7 @@ TEST_P(AnyPlanRunner, MatchesExactDecoderOnRandomLayouts) {
     }
 }
 
-INSTANTIATE_TEST_SUITE_P(DecodePlan, AnyPlanRunner, testing::ValuesIn(runners_for_any_plan()),
+INSTANTIATE_TEST_SUITE_P(DecodePlan, AnyPlanRunner, testing::ValuesIn(all_runners()),
                          [](const testing::TestParamInfo<const RunnerInfo*>& info) { return std::string(info.param->name); });
 
 TEST(Decoder, SeparatesBoundedReadsFromRunnerRejections) {
@@ -248,39 +253,6 @@ TEST(Decoder, MatchesIndependentReferenceValues) {
 
 namespace {
 
-constexpr StepShape word{OutputStruct::Node, 8};
-using EightWordRunner = TemplatedNodeRunner<word, word, word, word, word, word, word, word>;
-
-} // namespace
-
-// Type and Peer plus six fields, each into an 8-byte member: positions and ranges vary.
-TEST(TemplatedNodeRunner, MatchesExactDecoderOnRandomLayoutsOfItsShape) {
-    RandomTraces random(20261106);
-    for (int index = 0; index < 300; ++index) {
-        SCOPED_TRACE("layout " + std::to_string(index));
-        const auto layout = random.layout(true, 6);
-        const auto destinations = word_destinations(layout.fields.size(), random);
-        const Decoder decoder(layout, require_all(layout), destinations);
-        const auto plan = DecodePlan::create(decoder.get_selected_fields(), destinations);
-        ASSERT_TRUE(EightWordRunner::matches(plan));
-        const EightWordRunner runner(plan);
-        for (std::size_t sample = 0; sample < records_per_layout; ++sample)
-            ASSERT_NO_FATAL_FAILURE(expect_same_as_exact(runner, decoder, layout, random.record(layout)))
-                << "record " << sample;
-    }
-}
-
-TEST(TemplatedNodeRunner, RejectsPlansOfOtherShapes) {
-    RandomTraces random(20261107);
-    const auto layout = random.layout(true, 5);
-    auto destinations = word_destinations(layout.fields.size(), random);
-    const Decoder decoder(layout, require_all(layout), destinations);
-    EXPECT_FALSE(EightWordRunner::matches(DecodePlan::create(decoder.get_selected_fields(), destinations)))
-        << "one step too few";
-}
-
-namespace {
-
 // Type, a wildcard Peer, a field spilling into a ninth byte, a signed field and a constant, into
 // members of 1, 4, 8, 2 and 4 bytes.
 const RecordLayout fixed_layout{{
@@ -293,16 +265,6 @@ const RecordLayout fixed_layout{{
 const std::vector<FieldDestination> fixed_destinations{
     {OutputStruct::Node, 0, 1, 0xffffffff}, {OutputStruct::Node, 8, 4, 0xffffffff}, {OutputStruct::Node, 16, 8, 0xffffffff},
     {OutputStruct::Node, 24, 2, 0xffffffff}, {OutputStruct::Node, 32, 4, 0xffffffff}};
-
-// The specialization for the fixed test layout.
-using FixedTemplatedSchemaRunner = TemplatedSchemaRunner<0, 1,
-    DecodePlan::Step{FieldSource{0, 0, false, false, 3u, 1u, 2u}, FieldDestination{OutputStruct::Node, 0, 1, 4294967295u}},
-    DecodePlan::Step{FieldSource{0, 2, false, true, 31u, 0u, 30u}, FieldDestination{OutputStruct::Node, 8, 4, 4294967295u}},
-    DecodePlan::Step{FieldSource{0, 7, true, false, 1152921504606846975u, 1000u, 1152921504606846971u},
-                     FieldDestination{OutputStruct::Node, 16, 8, 4294967295u}},
-    DecodePlan::Step{FieldSource{8, 3, false, false, 127u, 18446744073709551566u, 100u},
-                     FieldDestination{OutputStruct::Node, 24, 2, 4294967295u}},
-    DecodePlan::Step{FieldSource{0, 0, false, false, 0u, 42u, 0u}, FieldDestination{OutputStruct::Node, 32, 4, 4294967295u}}>;
 
 } // namespace
 
@@ -323,11 +285,6 @@ void expect_mixed_stores(const PlanRunner& runner, const Decoder& decoder, const
     ASSERT_EQ(runner.run(record.data(), actual_targets), valid);
     if (valid) EXPECT_EQ(actual, expected) << "wrong destination or neighbouring byte overwritten";
 }
-
-constexpr StepShape mixed_node1{OutputStruct::Node, 1}, mixed_node4{OutputStruct::Node, 4};
-constexpr StepShape mixed_node2{OutputStruct::Node, 2};
-constexpr StepShape mixed_list8{OutputStruct::DependencyLists, 8}, mixed_list4{OutputStruct::DependencyLists, 4};
-using MixedTemplatedNodeRunner = TemplatedNodeRunner<mixed_node1, mixed_node4, mixed_list8, mixed_node2, mixed_list4>;
 
 std::vector<FieldDestination> mixed_destinations(RandomTraces& random) {
     auto destinations = fixed_destinations;
@@ -352,38 +309,6 @@ TEST_P(AnyPlanRunner, MixedDestinationSizesPreserveNeighbouringBytes) {
         for (int sample = 0; sample < 2000; ++sample)
             ASSERT_NO_FATAL_FAILURE(expect_mixed_stores(*runner, decoder, fixed_layout, random.record(fixed_layout)));
     }
-}
-
-TEST(TemplatedNodeRunner, MixedDestinationSizesPreserveNeighbouringBytes) {
-    RandomTraces random(20261111);
-    for (int index = 0; index < 100; ++index) {
-        const auto destinations = mixed_destinations(random);
-        const Decoder decoder(fixed_layout, require_all(fixed_layout), destinations);
-        const auto plan = DecodePlan::create(decoder.get_selected_fields(), destinations);
-        ASSERT_TRUE(MixedTemplatedNodeRunner::matches(plan));
-        const MixedTemplatedNodeRunner runner(plan);
-        for (int sample = 0; sample < 200; ++sample)
-            ASSERT_NO_FATAL_FAILURE(expect_mixed_stores(runner, decoder, fixed_layout, random.record(fixed_layout)));
-    }
-}
-
-TEST(TemplatedSchemaRunner, MatchesItsLayoutOnly) {
-    const Decoder decoder(fixed_layout, require_all(fixed_layout), fixed_destinations);
-    const auto plan = DecodePlan::create(decoder.get_selected_fields(), fixed_destinations);
-    EXPECT_TRUE(FixedTemplatedSchemaRunner::matches(plan));
-    auto shifted = fixed_layout;
-    shifted.fields[3].bit_offset += 1;
-    const Decoder shifted_decoder(shifted, require_all(shifted), fixed_destinations);
-    EXPECT_FALSE(FixedTemplatedSchemaRunner::matches(DecodePlan::create(shifted_decoder.get_selected_fields(), fixed_destinations)));
-}
-
-TEST(TemplatedSchemaRunner, MatchesExactDecoderOnRandomRecords) {
-    RandomTraces random(20261108);
-    const Decoder decoder(fixed_layout, require_all(fixed_layout), fixed_destinations);
-    const FixedTemplatedSchemaRunner runner(DecodePlan::create(decoder.get_selected_fields(), fixed_destinations));
-    for (std::size_t sample = 0; sample < 20 * records_per_layout; ++sample)
-        ASSERT_NO_FATAL_FAILURE(expect_mixed_stores(runner, decoder, fixed_layout, random.record(fixed_layout)))
-            << "record " << sample;
 }
 
 // try_decrement_bits must change only the field, and only for a code in 1..maximum, also when
@@ -414,4 +339,154 @@ TEST(TryDecrementBits, MatchesBitwiseReference) {
             ASSERT_EQ(record, valid ? expected : original) << "other bits changed";
         }
     }
+}
+
+namespace {
+
+// A compilation that is ready after a few polls, so that a test decides when the adaptive runner
+// switches. It compiles at once, with ORC if this build has it, otherwise the C compiler.
+class DelayedCompilation final : public BackgroundCompilation {
+public:
+    static constexpr int polls_before_ready = 3;
+    static inline bool fail = false; // deliver an empty result, as a failed compilation does
+
+    explicit DelayedCompilation(const DecodePlan& plan)
+        : name_(has_orc_compiler() ? "orc" : "jit"),
+          code_(fail ? CompiledCode{} : has_orc_compiler() ? compile_with_orc(plan) : compile_with_c(plan)) {}
+
+    std::optional<CompiledCode> poll() override {
+        if (polls_left_-- > 0) return std::nullopt;
+        return code_;
+    }
+    std::string_view get_name() const override { return name_; }
+
+    static std::unique_ptr<BackgroundCompilation> start(const DecodePlan& plan) {
+        return std::make_unique<DelayedCompilation>(plan);
+    }
+
+private:
+    std::string_view name_;
+    CompiledCode code_;
+    int polls_left_ = polls_before_ready;
+};
+
+class AdaptiveRunnerTest : public testing::Test {
+protected:
+    void SetUp() override {
+        if (!has_orc_compiler() && !has_c_compiler()) GTEST_SKIP() << "no compiler in this build";
+        DelayedCompilation::fail = false;
+    }
+
+    test_helpers::TemporaryDirectory cache_;
+    test_helpers::ScopedEnvironment cache_environment_{"LOGGOPSIM_JIT_CACHE", cache_.path().string()};
+};
+
+constexpr AdaptiveRunner::Schedule test_schedule{.start_after = 50, .poll_interval = 7};
+// The record from which the compiled decoder decodes: compiling starts after start_after records,
+// and the compilation is ready at the poll after polls_before_ready unsuccessful ones.
+constexpr std::size_t switch_record =
+    test_schedule.start_after + (DelayedCompilation::polls_before_ready + 1) * test_schedule.poll_interval;
+
+} // namespace
+
+// Every record decodes as with the exact decoder, before, at and after the switch.
+TEST_F(AdaptiveRunnerTest, SwitchesBetweenTwoReadsWithoutChangingValues) {
+    RandomTraces random(20261220);
+    for (int index = 0; index < 20; ++index) {
+        SCOPED_TRACE("layout " + std::to_string(index));
+        const auto layout = random.layout();
+        const auto destinations = word_destinations(layout.fields.size(), random);
+        const Decoder decoder(layout, require_all(layout), destinations);
+        const AdaptiveRunner runner(DecodePlan::create(decoder.get_selected_fields(), destinations),
+                                    DelayedCompilation::start, test_schedule);
+        for (std::size_t sample = 0; sample < 3 * switch_record; ++sample) {
+            ASSERT_EQ(runner.get_active_name(), sample < switch_record ? "plan" : (has_orc_compiler() ? "orc" : "jit"))
+                << "record " << sample;
+            ASSERT_NO_FATAL_FAILURE(expect_same_as_exact(runner, decoder, layout, random.record(layout)))
+                << "record " << sample;
+        }
+        EXPECT_EQ(runner.get_name(), "auto");
+    }
+}
+
+TEST_F(AdaptiveRunnerTest, KeepsTheInterpreterWhenCompilationFails) {
+    DelayedCompilation::fail = true;
+    RandomTraces random(20261221);
+    const auto layout = random.layout();
+    const auto destinations = word_destinations(layout.fields.size(), random);
+    const Decoder decoder(layout, require_all(layout), destinations);
+    const AdaptiveRunner runner(DecodePlan::create(decoder.get_selected_fields(), destinations),
+                                DelayedCompilation::start, test_schedule);
+    for (std::size_t sample = 0; sample < 3 * switch_record; ++sample)
+        ASSERT_NO_FATAL_FAILURE(expect_same_as_exact(runner, decoder, layout, random.record(layout)));
+    EXPECT_EQ(runner.get_active_name(), "plan");
+}
+
+TEST_F(AdaptiveRunnerTest, UsesACachedJitDecoderFromTheFirstRecord) {
+    if (!has_c_compiler()) GTEST_SKIP() << "no C compiler";
+    RandomTraces random(20261222);
+    const auto layout = random.layout();
+    const auto destinations = word_destinations(layout.fields.size(), random);
+    const Decoder decoder(layout, require_all(layout), destinations);
+    const auto plan = DecodePlan::create(decoder.get_selected_fields(), destinations);
+    const auto uncached = AdaptiveRunner::create(plan);
+    EXPECT_EQ(dynamic_cast<const AdaptiveRunner&>(*uncached).get_active_name(), "plan");
+    ASSERT_TRUE(compile_with_c(plan)); // fills the cache
+    const auto cached = AdaptiveRunner::create(plan);
+    EXPECT_EQ(dynamic_cast<const AdaptiveRunner&>(*cached).get_active_name(), "jit");
+    for (std::size_t sample = 0; sample < 200; ++sample)
+        ASSERT_NO_FATAL_FAILURE(expect_same_as_exact(*cached, decoder, layout, random.record(layout)));
+}
+
+// A run that ends while the C compiler is still running neither waits for it nor leaves files.
+TEST(CCompilation, StoppingEarlyKillsTheCompilerAndLeavesTheCacheEmpty) {
+    test_helpers::TemporaryDirectory directory;
+    const auto cache = directory.path() / "cache";
+    const auto compiler = directory.path() / "slow-cc";
+    std::ofstream(compiler) << "#!/bin/sh\nsleep 30\n";
+    std::filesystem::permissions(compiler, std::filesystem::perms::owner_all);
+    test_helpers::ScopedEnvironment cache_environment("LOGGOPSIM_JIT_CACHE", cache.string());
+    test_helpers::ScopedEnvironment compiler_environment("LOGGOPSIM_JIT_CC", compiler.string());
+    RandomTraces random(20261223);
+    const auto layout = random.layout();
+    const auto destinations = word_destinations(layout.fields.size(), random);
+    const Decoder decoder(layout, require_all(layout), destinations);
+    const auto started = std::chrono::steady_clock::now();
+    {
+        auto compilation = start_c_compilation(DecodePlan::create(decoder.get_selected_fields(), destinations));
+        ASSERT_NE(compilation, nullptr);
+        EXPECT_FALSE(compilation->poll().has_value());
+    }
+    EXPECT_LT(std::chrono::steady_clock::now() - started, std::chrono::seconds(5));
+    EXPECT_TRUE(std::filesystem::is_empty(cache)) << "a source or partial library was left behind";
+}
+
+// The background C compilation finishes while the caller polls, and fills the cache.
+TEST(CCompilation, FinishesInTheBackgroundAndFillsTheCache) {
+    if (!has_c_compiler()) GTEST_SKIP() << "no C compiler";
+    test_helpers::TemporaryDirectory cache;
+    test_helpers::ScopedEnvironment cache_environment("LOGGOPSIM_JIT_CACHE", cache.path().string());
+    RandomTraces random(20261224);
+    const auto layout = random.layout();
+    const auto destinations = word_destinations(layout.fields.size(), random);
+    const Decoder decoder(layout, require_all(layout), destinations);
+    const auto plan = DecodePlan::create(decoder.get_selected_fields(), destinations);
+    auto compilation = start_c_compilation(plan);
+    ASSERT_NE(compilation, nullptr);
+    std::optional<CompiledCode> code;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+    while (!(code = compilation->poll()) && std::chrono::steady_clock::now() < deadline)
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    ASSERT_TRUE(code.has_value()) << "the compiler did not finish";
+    const auto runner = CompiledRunner::create(plan, *code, "jit");
+    ASSERT_NE(runner, nullptr);
+    for (std::size_t sample = 0; sample < 200; ++sample)
+        ASSERT_NO_FATAL_FAILURE(expect_same_as_exact(*runner, decoder, layout, random.record(layout)));
+    std::size_t files = 0;
+    for (const auto& entry : std::filesystem::directory_iterator(cache.path())) {
+        EXPECT_EQ(entry.path().extension(), ".so") << "left behind: " << entry.path();
+        ++files;
+    }
+    EXPECT_EQ(files, 1u);
+    EXPECT_TRUE(load_cached_c(plan));
 }

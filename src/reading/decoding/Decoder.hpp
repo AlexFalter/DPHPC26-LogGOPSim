@@ -1,9 +1,9 @@
 #ifndef LOGGOPSIM_DECODER_HPP
 #define LOGGOPSIM_DECODER_HPP
 
-#include "binary_reading/decoding/DecodePlan.hpp"
-#include "binary_reading/decoding/runners/PlanRunner.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "reading/decoding/DecodePlan.hpp"
+#include "reading/decoding/runners/PlanRunner.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <cstddef>
 #include <memory>

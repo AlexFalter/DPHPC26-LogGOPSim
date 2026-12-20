@@ -1,4 +1,4 @@
-#include "binary_reading/decoding/DecodePlan.hpp"
+#include "reading/decoding/DecodePlan.hpp"
 
 #include <algorithm>
 #include <stdexcept>

@@ -1,5 +1,5 @@
-#include "binary_reading/decoding/Decoder.hpp"
-#include "binary_reading/decoding/runners/RunnerRegistry.hpp"
+#include "reading/decoding/Decoder.hpp"
+#include "reading/decoding/runners/RunnerRegistry.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -29,13 +29,13 @@ static std::vector<FieldStorageInfo> resolve_required_fields(
     return fields;
 }
 
-// LOGGOPSIM_DECODER names a runner of the registry. A runner that is
-// unavailable for the plan (no compiler, no instantiation) falls back to the default, with a
-// message once per run.
+// LOGGOPSIM_DECODER names a runner of the registry; unset, the default (auto) is used. A runner
+// that is unavailable (no compiler, or compiling failed) falls back to the interpreter,
+// with a message once per run.
 static std::unique_ptr<const PlanRunner> create_runner(const DecodePlan& plan) {
-    const auto& fallback = get_default_runner();
+    const auto& fallback = get_fallback_runner();
     const char* const variable = std::getenv("LOGGOPSIM_DECODER");
-    const auto* requested = variable ? find_runner(variable) : &fallback;
+    const auto* requested = variable ? find_runner(variable) : &get_default_runner();
     if (!requested) {
         std::string names;
         for (const auto& runner : get_runners()) names += (names.empty() ? "" : ", ") + std::string(runner.name);

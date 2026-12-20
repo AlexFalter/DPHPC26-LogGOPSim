@@ -1,8 +1,8 @@
 #ifndef LOGGOPSIM_INTERPRETEDRUNNER_HPP
 #define LOGGOPSIM_INTERPRETEDRUNNER_HPP
 
-#include "binary_reading/decoding/DecodePlan.hpp"
-#include "binary_reading/decoding/runners/PlanRunner.hpp"
+#include "reading/decoding/DecodePlan.hpp"
+#include "reading/decoding/runners/PlanRunner.hpp"
 
 #include <cstdint>
 #include <utility>

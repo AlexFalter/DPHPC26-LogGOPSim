@@ -1,8 +1,8 @@
-#include "binary_reading/decoding/Decoder.hpp"
+#include "reading/decoding/Decoder.hpp"
 #include "TestHelpers.hpp"
-#include "binary_reading/decoding/runners/compiled/CompiledRunner.hpp"
-#include "binary_reading/decoding/runners/compiled/c/CCompiler.hpp"
-#include "binary_reading/decoding/runners/compiled/orc/OrcLoader.hpp"
+#include "reading/decoding/runners/compiled/CompiledRunner.hpp"
+#include "reading/decoding/runners/compiled/c/CCompiler.hpp"
+#include "reading/decoding/runners/compiled/orc/OrcLoader.hpp"
 
 #include <gtest/gtest.h>
 

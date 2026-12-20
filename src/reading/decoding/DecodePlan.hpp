@@ -1,8 +1,8 @@
 #ifndef LOGGOPSIM_DECODEPLAN_HPP
 #define LOGGOPSIM_DECODEPLAN_HPP
 
-#include "trace_format/BinaryIO.hpp"
-#include "trace_format/RecordLayout.hpp"
+#include "format/BinaryIO.hpp"
+#include "format/RecordLayout.hpp"
 
 #include <bit>
 #include <cstddef>

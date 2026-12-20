@@ -1,8 +1,8 @@
 #ifndef LOGGOPSIM_RUNNERREGISTRY_HPP
 #define LOGGOPSIM_RUNNERREGISTRY_HPP
 
-#include "binary_reading/decoding/DecodePlan.hpp"
-#include "binary_reading/decoding/runners/PlanRunner.hpp"
+#include "reading/decoding/DecodePlan.hpp"
+#include "reading/decoding/runners/PlanRunner.hpp"
 
 #include <memory>
 #include <span>
@@ -16,19 +16,18 @@ namespace traceschema {
 struct RunnerInfo {
     std::string_view name;        // the LOGGOPSIM_DECODER value, and the runner's get_name()
     std::string_view description; // one line, for messages and documentation
-    // Whether create works for every plan when the runner is available, or only for the plans it
-    // was instantiated for (templated runners).
-    bool handles_any_plan;
     // Whether this build and system have what create needs, such as a compiler.
     bool (*is_available)();
-    // The runner for the plan; nothing if it is unavailable or has no instantiation for the plan.
+    // The runner for the plan; nothing if it is unavailable, for example if compiling failed.
     std::unique_ptr<const PlanRunner> (*create)(const DecodePlan& plan);
 };
 
 // Every registered runner; list order does not determine the default.
 [[nodiscard]] std::span<const RunnerInfo> get_runners();
-// The interpreted runner used by default and when another runner is unavailable.
+// The runner used when LOGGOPSIM_DECODER is unset: auto.
 [[nodiscard]] const RunnerInfo& get_default_runner();
+// The interpreted runner used when the requested one is unavailable for a plan: plan.
+[[nodiscard]] const RunnerInfo& get_fallback_runner();
 // The runner with this name; nothing for an unknown name.
 [[nodiscard]] const RunnerInfo* find_runner(std::string_view name);
 

@@ -3,5 +3,4 @@
 target_sources(trace_schema PRIVATE PlanRunner.cpp RunnerRegistry.cpp)
 add_subdirectory(interpreted)
 add_subdirectory(compiled)
-add_subdirectory(templated_node)
-add_subdirectory(templated_schema)
+add_subdirectory(adaptive)

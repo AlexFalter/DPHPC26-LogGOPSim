@@ -1,7 +1,7 @@
 // The loggopsim_orc plugin: builds the decode plan as LLVM IR and compiles it in-process with
 // LLVM ORC. It is a separate library so that only runs selecting orc load LLVM; OrcLoader.cpp
 // opens it and calls loggopsim_compile_with_orc_v3, versioned with the DecodePlan it reads.
-#include "binary_reading/decoding/runners/compiled/CompiledRunner.hpp"
+#include "reading/decoding/runners/compiled/CompiledRunner.hpp"
 
 #include <llvm/Config/llvm-config.h>
 #include <llvm/ExecutionEngine/Orc/LLJIT.h>

@@ -1,7 +1,5 @@
-#include "binary_reading/decoding/runners/compiled/c/CCompiler.hpp"
-
-#include <mutex>
-#include <unordered_map>
+#include "reading/decoding/runners/compiled/c/CCompiler.hpp"
+#include "reading/decoding/runners/compiled/BackgroundCompilation.hpp"
 
 #include <atomic>
 #include <bit>
@@ -10,11 +8,15 @@
 #include <dlfcn.h>
 #include <filesystem>
 #include <fstream>
+#include <mutex>
+#include <optional>
+#include <signal.h>
 #include <spawn.h>
 #include <sstream>
 #include <string>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <unordered_map>
 
 extern char** environ;
 
@@ -94,15 +96,6 @@ static std::filesystem::path get_cache_directory() {
 
 static const char* const compiler_flags[] = {"-O2", "-shared", "-fPIC", "-x", "c"};
 
-static bool run_compiler(const char* compiler, const std::string& source, const std::string& library) {
-    const char* argv[] = {compiler, compiler_flags[0], compiler_flags[1], compiler_flags[2], compiler_flags[3],
-                          compiler_flags[4], "-o", library.c_str(), source.c_str(), nullptr};
-    pid_t pid;
-    if (posix_spawnp(&pid, compiler, nullptr, nullptr, const_cast<char**>(argv), environ) != 0) return false;
-    int status;
-    return waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0;
-}
-
 static const char* get_compiler() {
     const char* const compiler = std::getenv("LOGGOPSIM_JIT_CC");
     return compiler ? compiler : "cc";
@@ -121,56 +114,145 @@ bool has_c_compiler() {
     return false;
 }
 
-CompiledCode compile_with_c(const DecodePlan& plan) {
-    const char* const compiler = get_compiler();
-    const auto source = generate_decoder_source(plan);
-    auto key = source + compiler;
+namespace {
+
+// Where a plan's library is cached: the key hashes the source, compiler and flags.
+struct CacheEntry {
+    const char* compiler;
+    std::string source;
+    std::string name;
+    std::filesystem::path directory;
+    std::filesystem::path library;
+};
+
+// Nothing if there is no usable cache directory.
+std::optional<CacheEntry> locate(const DecodePlan& plan) {
+    CacheEntry entry{get_compiler(), generate_decoder_source(plan), {}, get_cache_directory(), {}};
+    if (entry.directory.empty()) return std::nullopt;
+    auto key = entry.source + entry.compiler;
     for (const char* flag : compiler_flags) key += flag;
     char name[17];
     std::snprintf(name, sizeof(name), "%016llx", static_cast<unsigned long long>(fnv1a(key)));
+    entry.name = name;
     std::error_code error;
-    const auto directory = get_cache_directory();
-    if (directory.empty()) return {};
-    std::filesystem::create_directories(directory, error);
-    const auto library = directory / (std::string(name) + ".so");
-    const auto load = [&]() -> CompiledCode {
-        static std::mutex mutex;
-        static std::unordered_map<std::string, std::weak_ptr<void>> loaded;
-        const std::lock_guard lock(mutex);
-        auto& cached = loaded[library.string()];
-        auto owner = cached.lock();
-        if (!owner) {
-            void* handle = dlopen(library.c_str(), RTLD_NOW | RTLD_LOCAL);
-            if (!handle) return {};
-            owner = std::shared_ptr<void>(handle, [](void* library) { dlclose(library); });
-            cached = owner;
-        }
-        const auto function = reinterpret_cast<CompiledRunner::Function>(dlsym(owner.get(), "decode"));
-        if (!function) return {};
-        return {function, std::move(owner)};
-    };
-    if (std::filesystem::exists(library, error))
-        if (const auto cached = load()) return cached;
+    std::filesystem::create_directories(entry.directory, error);
+    entry.library = entry.directory / (entry.name + ".so");
+    return entry;
+}
 
-    // A stale, truncated or incompatible entry must not permanently disable JIT.
-    // Build beside it and replace it atomically only after successful compilation.
-    static std::atomic<unsigned> sequence{0};
-    const auto unique = std::string(name) + "." + std::to_string(getpid()) + "." + std::to_string(sequence++);
-    const auto source_path = directory / (unique + ".c");
-    const auto temporary = directory / (unique + ".so");
-    std::ofstream(source_path) << source;
-    const bool compiled = run_compiler(compiler, source_path.string(), temporary.string());
-    std::filesystem::remove(source_path, error);
-    if (!compiled) {
-        std::filesystem::remove(temporary, error);
-        return {};
+// Loads a cached library, at most once per process; empty if it cannot be loaded.
+CompiledCode load(const std::filesystem::path& library) {
+    static std::mutex mutex;
+    static std::unordered_map<std::string, std::weak_ptr<void>> loaded;
+    const std::lock_guard lock(mutex);
+    auto& cached = loaded[library.string()];
+    auto owner = cached.lock();
+    if (!owner) {
+        void* handle = dlopen(library.c_str(), RTLD_NOW | RTLD_LOCAL);
+        if (!handle) return {};
+        owner = std::shared_ptr<void>(handle, [](void* library) { dlclose(library); });
+        cached = owner;
     }
-    std::filesystem::rename(temporary, library, error);
-    if (error) {
-        std::filesystem::remove(temporary, error);
-        return {};
+    const auto function = reinterpret_cast<CompiledRunner::Function>(dlsym(owner.get(), "decode"));
+    if (!function) return {};
+    return {function, std::move(owner)};
+}
+
+CompiledCode load_if_cached(const CacheEntry& entry) {
+    std::error_code error;
+    return std::filesystem::exists(entry.library, error) ? load(entry.library) : CompiledCode{};
+}
+
+// One run of the compiler, as a child process that the reader does not wait for. It builds beside
+// the cache entry and replaces it atomically only after successful compilation, so a stale,
+// truncated or incompatible entry never permanently disables the compiler, and an interrupted
+// compilation never leaves a half-written entry.
+class CCompilation final : public BackgroundCompilation {
+public:
+    explicit CCompilation(CacheEntry entry) : entry_(std::move(entry)) {
+        static std::atomic<unsigned> sequence{0};
+        const auto unique = entry_.name + "." + std::to_string(getpid()) + "." + std::to_string(sequence++);
+        source_path_ = entry_.directory / (unique + ".c");
+        temporary_ = entry_.directory / (unique + ".so");
+        std::ofstream(source_path_) << entry_.source;
+        const std::string source = source_path_.string(), output = temporary_.string();
+        const char* argv[] = {entry_.compiler, compiler_flags[0], compiler_flags[1], compiler_flags[2],
+                              compiler_flags[3], compiler_flags[4], "-o", output.c_str(), source.c_str(), nullptr};
+        // The compiler runs in its own process group, so that stopping it also stops the processes it
+        // starts (cc1, as, ld), which would otherwise go on reading the deleted source.
+        posix_spawnattr_t attributes;
+        posix_spawnattr_init(&attributes);
+        posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETPGROUP);
+        posix_spawnattr_setpgroup(&attributes, 0);
+        const int spawned =
+            posix_spawnp(&child_, entry_.compiler, nullptr, &attributes, const_cast<char**>(argv), environ);
+        posix_spawnattr_destroy(&attributes);
+        if (spawned != 0) finish(false);
     }
-    return load();
+    CCompilation(const CCompilation&) = delete;
+    CCompilation& operator=(const CCompilation&) = delete;
+    // A compilation still running when the run ends is not needed any more.
+    ~CCompilation() override {
+        if (!result_) {
+            kill(-child_, SIGKILL); // the whole process group, see the constructor
+            int status;
+            waitpid(child_, &status, 0);
+            finish(false);
+        }
+    }
+
+    [[nodiscard]] std::optional<CompiledCode> poll() override { return wait_for_child(WNOHANG); }
+    [[nodiscard]] std::string_view get_name() const override { return "jit"; }
+
+    // Waits until the compiler has finished.
+    [[nodiscard]] CompiledCode wait() { return *wait_for_child(0); }
+
+private:
+    std::optional<CompiledCode> wait_for_child(int options) {
+        if (result_) return result_;
+        int status;
+        const pid_t waited = waitpid(child_, &status, options);
+        if (waited == 0) return std::nullopt; // still compiling
+        finish(waited == child_ && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+        return result_;
+    }
+
+    void finish(bool compiled) {
+        std::error_code error;
+        std::filesystem::remove(source_path_, error);
+        if (compiled) std::filesystem::rename(temporary_, entry_.library, error);
+        if (!compiled || error) {
+            std::filesystem::remove(temporary_, error);
+            result_ = CompiledCode{};
+            return;
+        }
+        result_ = load(entry_.library);
+    }
+
+    CacheEntry entry_;
+    std::filesystem::path source_path_, temporary_;
+    pid_t child_ = 0;
+    std::optional<CompiledCode> result_; // set once the compiler has finished
+};
+
+} // namespace
+
+CompiledCode load_cached_c(const DecodePlan& plan) {
+    const auto entry = locate(plan);
+    return entry ? load_if_cached(*entry) : CompiledCode{};
+}
+
+std::unique_ptr<BackgroundCompilation> start_c_compilation(const DecodePlan& plan) {
+    auto entry = locate(plan);
+    if (!entry) return nullptr;
+    return std::make_unique<CCompilation>(std::move(*entry));
+}
+
+CompiledCode compile_with_c(const DecodePlan& plan) {
+    auto entry = locate(plan);
+    if (!entry) return {};
+    if (auto cached = load_if_cached(*entry)) return cached;
+    return CCompilation(std::move(*entry)).wait();
 }
 
 } // namespace traceschema

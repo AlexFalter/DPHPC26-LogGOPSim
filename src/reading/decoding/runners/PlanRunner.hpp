@@ -1,14 +1,13 @@
 #ifndef LOGGOPSIM_PLANRUNNER_HPP
 #define LOGGOPSIM_PLANRUNNER_HPP
 
-#include "binary_reading/decoding/DecodePlan.hpp"
+#include "reading/decoding/DecodePlan.hpp"
 
 #include <cstddef>
 #include <memory>
 #include <span>
 #include <stdexcept>
 #include <string_view>
-#include <tuple>
 #include <utility>
 
 namespace traceschema {
@@ -45,20 +44,6 @@ protected:
 private:
     void decode_bounded(std::span<const std::byte> record, std::byte* const* targets) const;
 };
-
-// The first of the compiled-in runner types (a std::tuple of them) whose static matches accepts
-// the plan, constructed from it; nothing if none does.
-template<class Runners>
-[[nodiscard]] std::unique_ptr<PlanRunner> create_first_matching(const DecodePlan& plan) {
-    std::unique_ptr<PlanRunner> runner;
-    const auto try_type = [&]<class Runner>() {
-        if (!runner && Runner::matches(plan)) runner = std::make_unique<Runner>(plan);
-    };
-    [&]<class... Types>(std::tuple<Types...>*) {
-        (try_type.template operator()<Types>(), ...);
-    }(static_cast<Runners*>(nullptr));
-    return runner;
-}
 
 } // namespace traceschema
 #endif
