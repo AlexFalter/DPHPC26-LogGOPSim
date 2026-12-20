@@ -33,6 +33,8 @@
 #include <sys/time.h>
 
 #include "SimulationEvents.hpp"
+#include "ActiveQueue.hpp"
+#include "WaitingOperations.hpp"
 #include "Network.hpp"
 #include "TimelineVisualization.hpp"
 #include "Noise.hpp"
@@ -140,12 +142,13 @@ int main(int argc, char **argv) try {
   print=args_info.verbose_given;
   const uint32_t S=args_info.LogGOPS_S_arg;
 
-  SimulationSchedule schedule(args_info.filename_arg, args_info.save_mem_given);
+  SimulationSchedule schedule(args_info.filename_arg, args_info.save_mem_given,
+                              args_info.lazy_decoding_flag ? ScheduleMode::Lazy : ScheduleMode::Eager);
   if (std::getenv("LOGGOPSIM_TRACE_DECODER"))
     std::cerr << "Trace decoder: " << schedule.get_runner_name() << '\n';
   Network net(&args_info);
 
-  const uint p = schedule.schedules.size();
+  const uint p = schedule.GetNumRanks();
   const int ncpus = schedule.GetNumCPU();
   const int nnics = schedule.GetNumNIC();
 
@@ -189,7 +192,14 @@ int main(int argc, char **argv) try {
   }
 
   // the active queue 
-  std::priority_queue<graph_node_properties,std::vector<graph_node_properties>,aqcompare_func> aq;
+  ActiveQueue aq;
+  // Operations waiting for the same busy CPU or NIC are retried together (see WaitingOperations).
+  // A failed attempt must have no effect for this: printing every attempt or the progress (which
+  // counts attempts), or the simple network backend, whose queries change its state, keep the
+  // original retries.
+  WaitingOperations waiting;
+  const bool group_waiting = !print && !args_info.progress_given &&
+                             strcmp(args_info.network_type_arg, "simple") != 0;
   // the queues for each host 
   std::vector<ruq_t> rq(p), uq(p); // receive queue, unexpected queue
   // next available time for o, g(receive) and g(send)
@@ -214,7 +224,7 @@ int main(int argc, char **argv) try {
   int host=0; 
   uint64_t num_events=0;
   RankSchedule::nodelist_t free_ops;
-  for(SimulationSchedule::schedules_t::iterator sched=schedule.schedules.begin(); sched!=schedule.schedules.end(); ++sched, ++host) {
+  for(host=0; host<(int)p; ++host) {
     // initialize free operations (only once per run!)
     //sched->init_free_operations();
 
@@ -222,11 +232,11 @@ int main(int argc, char **argv) try {
     //typedef std::vector<std::string> freeops_t;
     //freeops_t free_ops = sched->get_free_operations();
     free_ops.clear();
-    sched->GetExecutableNodes(&free_ops);
+    schedule.GetExecutableNodes(host, &free_ops);
     // ensure that the free ops are ordered by type
     std::sort(free_ops.begin(), free_ops.end(), gnp_op_comp_func());
 
-    num_events += sched->GetNumNodes();
+    num_events += schedule.GetNumNodes(host);
 
     // walk all new free operations and throw them in the queue 
     for(RankSchedule::nodelist_t::iterator freeop=free_ops.begin(); freeop != free_ops.end(); ++freeop) {
@@ -256,17 +266,46 @@ int main(int argc, char **argv) try {
       //std::cout << "AQ size after push: " << aq.size() << "\n";
     }
   }
+  schedule.end_round();
 
   uint lastperc=0;
+  // the hosts that finished something in this round -- a host is added whenever an irequires or
+  // requires is satisfied. Kept across rounds so that its buffer is not allocated for every event.
+  std::vector<int> check_hosts;
   while(!aq.empty()) {
 
     graph_node_properties elem = aq.top();
     aq.pop();
+    // Start loading the next event's trace record while this event is processed. A message is
+    // queued at its receiver but carries the sender's node, so its record is in the sender's rank.
+    if(!aq.empty()) {
+      const graph_node_properties& next = aq.top();
+      schedule.prefetch_node(next.type == OP_MSG ? next.target : next.host, next.node_index);
+    }
     //std::cout << "AQ size after pop: " << aq.size() << "\n";
-    
-    // the lists of hosts that actually finished someting -- a host is
-    // added whenever an irequires or requires is satisfied
-    std::vector<int> check_hosts;
+    check_hosts.clear();
+    // Whether this was an active member of a group of waiting operations, and the attempt as taken.
+    const bool waiting_member = group_waiting && waiting.take(elem);
+    const graph_node_properties attempt = elem;
+    bool attempt_failed = false;
+    // When the resources that op checks are next free: its CPU, and the NIC it sends or receives on.
+    auto free_time = [&](const graph_node_properties& op) {
+      const btime_t cpu = nexto[op.host][op.proc];
+      if(op.type == OP_SEND) return std::max(cpu, nextgs[op.host][op.nic]);
+      if(op.type == OP_MSG) return std::max(cpu, nextgr[op.host][op.nic]);
+      return cpu;
+    };
+    // Retries a failed attempt at retry_time, the latest free time of its resources, as the
+    // original did by pushing it back into aq.
+    auto retry = [&](graph_node_properties& op, btime_t retry_time) {
+      attempt_failed = true;
+      if(group_waiting) {
+        waiting.failed(op, retry_time, aq);
+        return;
+      }
+      op.time = retry_time;
+      aq.push(op);
+    };
 
     /*if(elem.host == 0) print = 1;
     else print = 0;*/
@@ -283,15 +322,14 @@ int main(int argc, char **argv) try {
           //schedule.schedules[elem.host].issue_node(elem.node);
           // satisfy requires+irequires
           //schedule.schedules[elem.host].remove_node(elem.node);
-          schedule.schedules[elem.host].MarkNodeAsStarted(elem.node_index);
-          schedule.schedules[elem.host].MarkNodeAsDone(elem.node_index);
+          schedule.MarkNodeAsStarted(elem.host, elem.node_index);
+          schedule.MarkNodeAsDone(elem.host, elem.node_index);
           check_hosts.push_back(elem.host);
           // add to timeline
           tlviz.add_loclop(elem.host, elem.time, elem.time+elem.size, elem.proc);
         } else {
           if(print) printf("-- locop local o not available -- reinserting\n");
-          elem.time=nexto[elem.host][elem.proc];
-          aq.push(elem);
+          retry(elem, nexto[elem.host][elem.proc]);
         } } break;
 
 
@@ -301,7 +339,7 @@ int main(int argc, char **argv) try {
 
         if(std::max(nexto[elem.host][elem.proc],nextgs[elem.host][elem.nic]) <= elem.time) { // local o,g available!
           if(print) printf("-- satisfy local irequires\n");
-          schedule.schedules[elem.host].MarkNodeAsStarted(elem.node_index);
+          schedule.MarkNodeAsStarted(elem.host, elem.node_index);
           check_hosts.push_back(elem.host);
           
           // check if OS Noise occurred
@@ -330,7 +368,7 @@ int main(int argc, char **argv) try {
           if(elem.size <= S) { // eager message
             if(print) printf("-- [%i] eager -- satisfy local requires at t: %lu\n", h, (long unsigned int) elem.starttime+o);
             // satisfy local requires (host and target swapped!) 
-            schedule.schedules[h].MarkNodeAsDone(elem.node_index);
+            schedule.MarkNodeAsDone(h, elem.node_index);
             //tlviz.add_transmission(elem.target, elem.host, elem.starttime+o, elem.time-o, elem.size, G);
           } else {
             if(print) printf("-- [%i] start rendezvous message to: %i (node_index: %i)\n", h, elem.host, elem.node_index);
@@ -338,15 +376,14 @@ int main(int argc, char **argv) try {
 
         } else { // local o,g unavailable - retry later
           if(print) printf("-- send local o,g not available -- reinserting\n");
-          elem.time = std::max(nexto[elem.host][elem.proc],nextgs[elem.host][elem.nic]);
-          aq.push(elem);
+          retry(elem, std::max(nexto[elem.host][elem.proc],nextgs[elem.host][elem.nic]));
         }
                                         
         } break;
       case OP_RECV: {
         if(print) printf("[%i] found recv from %i - t: %lu (CPU: %i)\n", elem.host, elem.target, (ulint)elem.time, elem.proc);
 
-        schedule.schedules[elem.host].MarkNodeAsStarted(elem.node_index);
+        schedule.MarkNodeAsStarted(elem.host, elem.node_index);
         check_hosts.push_back(elem.host);
         if(print) printf("-- satisfy local irequires\n");
         
@@ -373,7 +410,7 @@ int main(int argc, char **argv) try {
           // buffer must not turn an eager message into a rendezvous one (double completion).
           if(matched_elem.size > S) { // rendezvous - free remote request
             // satisfy remote requires 
-            schedule.schedules[matched_elem.src].MarkNodeAsDone(matched_elem.node_index); // this must be the node_index of the remote packet!
+            schedule.MarkNodeAsDone(matched_elem.src, matched_elem.node_index); // this must be the node_index of the remote packet!
             check_hosts.push_back(matched_elem.src);
 
             // TODO: uh, this is ugly ... we actually need to set the
@@ -395,7 +432,7 @@ int main(int argc, char **argv) try {
           tlviz.add_orecv(elem.host, elem.time, elem.time+o, elem.proc);
 
           // satisfy local requires
-          schedule.schedules[elem.host].MarkNodeAsDone(elem.node_index);
+          schedule.MarkNodeAsDone(elem.host, elem.node_index);
           check_hosts.push_back(elem.host);
           if(print) printf("-- satisfy local requires\n");
         } else { // not found in local UQ - add to RQ
@@ -450,7 +487,7 @@ int main(int argc, char **argv) try {
             if(print) printf("-- found in RQ\n");
             if(elem.size > S) { // rendezvous - free remote request
               // satisfy remote requires
-              schedule.schedules[elem.target].MarkNodeAsDone(elem.node_index);
+              schedule.MarkNodeAsDone(elem.target, elem.node_index);
               check_hosts.push_back(elem.target);
               // TODO: uh, this is ugly ... we actually need to set the
               // time of the remote freed elements to elem.time now :-/
@@ -471,7 +508,7 @@ int main(int argc, char **argv) try {
             tlviz.add_orecv(elem.host, elem.time+(elem.size-1)*G-(elem.size-1)*O, elem.time+o+std::max((elem.size-1)*O,(elem.size-1)*G), elem.proc);
             tlviz.add_noise(elem.host, elem.time+o+std::max((elem.size-1)*O,(elem.size-1)*G), elem.time+o+noise+std::max((elem.size-1)*O,(elem.size-1)*G), elem.proc);
             // satisfy local requires
-            schedule.schedules[elem.host].MarkNodeAsDone(matched_elem.node_index);
+            schedule.MarkNodeAsDone(elem.host, matched_elem.node_index);
             check_hosts.push_back(elem.host);
 
 
@@ -496,9 +533,8 @@ int main(int argc, char **argv) try {
 #endif
           }
         } else {
-          elem.time=std::max(std::max(nexto[elem.host][elem.proc],nextgr[elem.host][elem.nic]), earliestfinish);
           if(print) printf("-- msg o,g not available -- reinserting\n");
-          aq.push(elem);
+          retry(elem, std::max(std::max(nexto[elem.host][elem.proc],nextgr[elem.host][elem.nic]), earliestfinish));
         }
         
       } break;
@@ -508,6 +544,9 @@ int main(int argc, char **argv) try {
         break;
     }
     
+    // An active member got its resources: the next one follows (WaitingOperations).
+    if(waiting_member && !attempt_failed) waiting.succeeded(attempt, free_time(attempt), aq);
+
     // do only ask hosts that actually completed something in this round!
     std::sort(check_hosts.begin(), check_hosts.end());
     check_hosts.erase(unique(check_hosts.begin(), check_hosts.end()), check_hosts.end());
@@ -516,11 +555,9 @@ int main(int argc, char **argv) try {
     for(std::vector<int>::iterator iter=check_hosts.begin(); iter!=check_hosts.end(); ++iter) {
       host = *iter;
     //for(host = 0; host < p; host++) 
-      RankSchedule *sched=&schedule.schedules[host];
-
       // retrieve all free operations
       free_ops.clear();
-      sched->GetExecutableNodes(&free_ops);
+      schedule.GetExecutableNodes(host, &free_ops);
       // ensure that the free ops are ordered by type
       std::sort(free_ops.begin(), free_ops.end(), gnp_op_comp_func());
       
@@ -556,6 +593,7 @@ int main(int argc, char **argv) try {
         aq.push(*freeop);
       }
     }
+    schedule.end_round();
     if(args_info.progress_given) {
       if(num_events/100*lastperc < aqtime) {
         printf("progress: %u %% (%llu) ", lastperc, (unsigned long long)aqtime);
