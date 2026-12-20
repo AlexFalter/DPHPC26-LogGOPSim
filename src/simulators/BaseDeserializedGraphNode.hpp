@@ -2,7 +2,7 @@
 #define LOGGOPSIM_BASEDESERIALIZEDGRAPHNODE_HPP
 
 #include <cstdint>
-#include "binary_reading/DependencyListView.hpp"
+#include "reading/DependencyListView.hpp"
 
 namespace traceschema {
 

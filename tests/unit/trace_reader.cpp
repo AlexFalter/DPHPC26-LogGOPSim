@@ -1,16 +1,16 @@
-#include "binary_reading/TraceFileView.hpp"
-#include "binary_reading/SelfDescribingTraceReader.hpp"
-#include "binary_reading/TraceReader.hpp"
-#include "binary_reading/decoding/Decoder.hpp"
-#include "binary_reading/decoding/runners/RunnerRegistry.hpp"
-#include "binary_writing/TraceWriter.hpp"
-#include "goal_parsing/Goal.hpp"
+#include "reading/TraceFileView.hpp"
+#include "reading/SelfDescribingTraceReader.hpp"
+#include "reading/TraceReader.hpp"
+#include "reading/decoding/Decoder.hpp"
+#include "reading/decoding/runners/RunnerRegistry.hpp"
+#include "conversion/writing/TraceWriter.hpp"
+#include "conversion/goal_parsing/Goal.hpp"
 #ifdef LOGGOPSIM_TEST_ATLAHS
 #include "simulators/atlahs/AtlahsAdapter.hpp"
 #endif
 #include "simulators/loggopsim/LogGOPSimAdapter.hpp"
 #include "simulators/loggopsim/SimulationSchedule.hpp"
-#include "trace_format/BinaryIO.hpp"
+#include "format/BinaryIO.hpp"
 
 #include "TestHelpers.hpp"
 
@@ -46,6 +46,8 @@ void* operator new[](std::size_t size) { return ::operator new(size); }
 void operator delete[](void* memory) noexcept { ::operator delete(memory); }
 
 using namespace traceschema;
+using test_helpers::change_rank_counts;
+using test_helpers::write_as_version3;
 
 namespace {
 
@@ -119,13 +121,13 @@ protected:
         }
         original = make_file(layout);
         header = read_binary_header(original);
-        rank0 = read_rank_table_entry(std::span(original).subspan(header.rank_table_offset_bytes, rank_table_entry_size_bytes));
+        rank0 = read_rank_table(original, header).front();
         record_size = layout.get_record_size_bytes();
     }
 
-    std::vector<std::byte> make_file(const RecordLayout& schema, std::uint32_t index_bits = 2) {
+    std::vector<std::byte> make_file(const RecordLayout& schema) {
         std::ostringstream output;
-        TraceWriter writer(output, schema, 2, index_bits, custom);
+        TraceWriter writer(output, schema, 2, custom);
         writer.write_rank(graph);
         writer.write_rank(Goal{});
         writer.finish();
@@ -179,19 +181,7 @@ static_assert(std::same_as<AtlahsAdapter::Node, AtlahsNode>);
 #endif
 static_assert(std::derived_from<LogGOPSimNode, BaseDeserializedGraphNode>);
 
-// TemplatedNodeRunner.cpp lists the adapter's node shape by hand; catch a binding change.
-TEST_F(LogGOPSimAdapterTest, HasCompiledInTemplatedNodeRunner) {
-    test_helpers::ScopedEnvironment runner("LOGGOPSIM_DECODER", "templated_node");
-    EXPECT_EQ(LogGOPSimAdapter(original).get_runner_name(), "templated_node");
-}
-
 #ifdef LOGGOPSIM_TEST_ATLAHS
-TEST_F(AtlahsAdapterTest, HasCompiledInTemplatedNodeRunner) {
-    test_helpers::ScopedEnvironment runner("LOGGOPSIM_DECODER", "templated_node");
-    auto bytes = make_atlahs_file(layout);
-    EXPECT_EQ(AtlahsAdapter(bytes).get_runner_name(), "templated_node");
-}
-
 TEST_F(AtlahsAdapterTest, ReadsGraphFieldsAndMessageIdentity) {
     auto bytes = make_atlahs_file(layout);
     AtlahsAdapter atlahs(bytes);
@@ -512,6 +502,39 @@ TEST_F(LogGOPSimAdapterTest, ReadsDependencyListsWithoutTheNode) {
     EXPECT_THROW((void)reader.read_dependents(1, 0, DependencyEvent::Finish), std::invalid_argument) << "a node of the empty rank";
 }
 
+// The converter no longer stores sDepIx; the start list then begins where the finish list ends.
+// Files with and without the field must give the same lists, and the derived position is checked
+// against the rank's dependency array like a stored one.
+TEST_F(LogGOPSimAdapterTest, DerivesTheStartListPositionWhenItIsNotStored) {
+    std::vector<FieldValueInfo> stored_inputs;
+    for (const auto& input : inputs)
+        if (input.field != FieldIdentity{FieldId::StartDependentsIndex}) stored_inputs.push_back(input);
+    const auto stored_layout = build_record_layout(stored_inputs, 2);
+    ASSERT_EQ(stored_layout.find_field(FieldId::StartDependentsIndex), nullptr);
+    auto derived_bytes = make_file(stored_layout);
+    auto stored_bytes = original;
+    LogGOPSimAdapter derived(derived_bytes), stored(stored_bytes);
+    for (std::uint32_t index = 0; index < stored.get_node_count(0); ++index) {
+        const auto expected = stored.read_node(0, index);
+        const auto node = derived.read_node(0, index);
+        EXPECT_TRUE(std::ranges::equal(node.finish_dependents, expected.finish_dependents)) << "node " << index;
+        EXPECT_TRUE(std::ranges::equal(node.start_dependents, expected.start_dependents)) << "node " << index;
+        EXPECT_TRUE(std::ranges::equal(derived.read_dependents(0, index, DependencyEvent::Start),
+                                       expected.start_dependents)) << "node " << index;
+    }
+
+    // A finish count that runs past the array moves the derived start list out of it too.
+    const auto rank = read_rank_table(derived_bytes, read_binary_header(derived_bytes)).front();
+    const auto& count = *stored_layout.find_field(FieldId::FinishDependentsCount);
+    const auto& begin = *stored_layout.find_field(FieldId::FinishDependentsIndex);
+    const auto record = std::span(derived_bytes).subspan(rank.data_offset_bytes, stored_layout.get_record_size_bytes());
+    bit_packing::write_bits(record, begin.bit_offset, begin.bit_width, rank.dependency_count);
+    bit_packing::write_bits(record, count.bit_offset, count.bit_width, 0);
+    EXPECT_TRUE(derived.read_dependents(0, 0, DependencyEvent::Finish).empty()) << "an empty slice at the end";
+    EXPECT_THROW((void)derived.read_dependents(0, 0, DependencyEvent::Start), std::invalid_argument);
+    EXPECT_THROW((void)derived.read_node(0, 0), std::invalid_argument);
+}
+
 TEST_F(LogGOPSimAdapterTest, ChecksOnlyTheRequestedDependencyList) {
     auto bytes = original;
     write_field(bytes, 0, FieldId::StartDependentsIndex, rank0.dependency_count + 1);
@@ -537,7 +560,8 @@ TEST_F(LogGOPSimAdapterTest, ValidatesConstantEmptyDependencySlices) {
             field.encoding = OffsetEncoding{base, 0};
         }
     }
-    const auto updated_header = write_binary_header(constant_layout, header.rank_count, header.node_index_bits);
+    const auto updated_header = write_binary_header(constant_layout, header.rank_count, *header.rank_count_encodings,
+                                                    header.rank_table_offset_bytes);
     ASSERT_EQ(updated_header.size(), header.header_size_bytes);
     std::ranges::copy(updated_header, bytes.begin());
     LogGOPSimAdapter reader(bytes);
@@ -562,18 +586,34 @@ TEST_F(LogGOPSimAdapterTest, ReadsSpillingDependencyFieldsAndRejectsInvalidCodes
         EXPECT_TRUE(std::ranges::equal(reader.read_dependents(0, index, DependencyEvent::Finish), node.finish_dependents));
         EXPECT_TRUE(std::ranges::equal(reader.read_dependents(0, index, DependencyEvent::Start), node.start_dependents));
     }
-    const auto wide_header = read_binary_header(bytes);
-    const auto rank = read_rank_table_entry(std::span(bytes).subspan(wide_header.rank_table_offset_bytes, rank_table_entry_size_bytes));
+    const auto rank = read_rank_table(bytes, read_binary_header(bytes)).front();
     bit_packing::write_bits(std::span(bytes).subspan(rank.data_offset_bytes, wide.get_record_size_bytes()),
                             position.bit_offset, position.bit_width, UINT64_MAX);
     EXPECT_THROW((void)reader.read_dependents(0, 0, DependencyEvent::Finish), std::invalid_argument);
 }
 
-TEST_F(LogGOPSimAdapterTest, ReadsWideIndexArrays) {
-    auto bytes = make_file(layout, 64);
-    LogGOPSimAdapter reader(bytes);
-    EXPECT_EQ(reader.read_root(0, 0), 0u);
-    EXPECT_TRUE(std::ranges::equal(reader.read_node(0, 0).finish_dependents, std::array{std::uint32_t{1}}));
+// Version 3 files store one index width for all ranks, up to 64 bits; they read as before.
+TEST_F(LogGOPSimAdapterTest, ReadsVersionThreeFiles) {
+    LogGOPSimAdapter current(original);
+    for (const auto index_bits : {2u, 5u, 64u}) {
+        auto bytes = write_as_version3(original, index_bits);
+        ASSERT_FALSE(read_binary_header(bytes).rank_count_encodings) << index_bits;
+        LogGOPSimAdapter reader(bytes);
+        ASSERT_EQ(reader.get_rank_count(), current.get_rank_count());
+        for (std::uint32_t rank = 0; rank < reader.get_rank_count(); ++rank) {
+            ASSERT_EQ(reader.get_root_count(rank), current.get_root_count(rank));
+            for (std::uint32_t root = 0; root < reader.get_root_count(rank); ++root)
+                EXPECT_EQ(reader.read_root(rank, root), current.read_root(rank, root)) << index_bits;
+            for (std::uint32_t index = 0; index < reader.get_node_count(rank); ++index) {
+                const auto node = reader.read_node(rank, index);
+                const auto expected = current.read_node(rank, index);
+                EXPECT_TRUE(std::ranges::equal(node.finish_dependents, expected.finish_dependents)) << index_bits;
+                EXPECT_TRUE(std::ranges::equal(node.start_dependents, expected.start_dependents)) << index_bits;
+            }
+        }
+    }
+    auto narrow = write_as_version3(original, 1);
+    EXPECT_THROW(LogGOPSimAdapter{narrow}, std::invalid_argument) << "a width that cannot index three nodes";
 }
 
 TEST_F(LogGOPSimAdapterTest, ReadsStandardOnlyLayouts) {
@@ -692,26 +732,116 @@ TEST_F(TraceReaderTest, DecoderWritesSelectedFieldsAndWildcards) {
     EXPECT_THROW(decoder.decode_into(record.first(record_size - 1), 0, targets), std::invalid_argument);
 }
 
-// Both trace formats use the same dependency-release and readiness methods.
+// The node indices a lazy schedule's single rank has ready this round; closes the round.
+static std::vector<std::uint32_t> take_ready(LazySchedule& schedule) {
+    LazySchedule::nodelist_t events;
+    schedule.GetExecutableNodes(0, &events);
+    schedule.end_round();
+    std::vector<std::uint32_t> indices;
+    for (const auto& event : events) indices.push_back(event.node_index);
+    return indices;
+}
+
+// Both schedule modes release the same nodes; only eager mode writes counters to the file.
 TEST_F(TraceReaderTest, ScheduleReleasesDependents) {
+    {
+        SCOPED_TRACE("eager");
+        auto bytes = original;
+        LogGOPSimAdapter reader(bytes);
+        RankSchedule schedule(reader, 0);
+        std::vector<LogGOPSimNode> ready;
+        schedule.GetExecutableNodes_DSN(ready);
+        ASSERT_EQ(ready.size(), 1u);
+        EXPECT_EQ(ready.front().node_index, 0u);
+        schedule.MarkNodeAsStarted(0);
+        schedule.GetExecutableNodes_DSN(ready);
+        EXPECT_TRUE(ready.empty()) << "the start dependency released the receive early";
+        schedule.MarkNodeAsDone(0);
+        schedule.GetExecutableNodes_DSN(ready);
+        ASSERT_EQ(ready.size(), 1u);
+        EXPECT_EQ(ready.front().node_index, 1u) << "finishing the calc releases the send";
+        schedule.MarkNodeAsDone(1);
+        schedule.GetExecutableNodes_DSN(ready);
+        ASSERT_EQ(ready.size(), 1u);
+        EXPECT_EQ(ready.front().node_index, 2u) << "both dependencies release the receive";
+        EXPECT_NE(bytes, original) << "eager mode writes counters";
+    }
+    {
+        SCOPED_TRACE("lazy");
+        auto bytes = original;
+        LogGOPSimAdapter reader(bytes);
+        LazySchedule schedule(reader);
+        EXPECT_EQ(take_ready(schedule), (std::vector<std::uint32_t>{0}));
+        schedule.MarkNodeAsStarted(0, 0);
+        EXPECT_TRUE(take_ready(schedule).empty()) << "the start dependency released the receive early";
+        schedule.MarkNodeAsDone(0, 0);
+        EXPECT_EQ(take_ready(schedule), (std::vector<std::uint32_t>{1})) << "finishing the calc releases the send";
+        schedule.MarkNodeAsDone(0, 1);
+        EXPECT_EQ(take_ready(schedule), (std::vector<std::uint32_t>{2})) << "both dependencies release the receive";
+        EXPECT_EQ(bytes, original) << "lazy mode never writes the file";
+    }
+}
+
+// Lazy mode keeps counts in memory: the file is read-only and counts start from the stored value.
+TEST_F(TraceReaderTest, LazyScheduleKeepsCountsInMemory) {
     auto bytes = original;
     LogGOPSimAdapter reader(bytes);
-    RankSchedule schedule(reader, 0);
-    std::vector<LogGOPSimNode> ready;
-    schedule.GetExecutableNodes_DSN(ready);
-    ASSERT_EQ(ready.size(), 1u);
-    EXPECT_EQ(ready.front().node_index, 0u);
-    schedule.MarkNodeAsStarted(0);
-    schedule.GetExecutableNodes_DSN(ready);
-    EXPECT_TRUE(ready.empty()) << "the start dependency released the receive early";
-    schedule.MarkNodeAsDone(0);
-    schedule.GetExecutableNodes_DSN(ready);
-    ASSERT_EQ(ready.size(), 1u);
-    EXPECT_EQ(ready.front().node_index, 1u) << "finishing the calc releases the send";
-    schedule.MarkNodeAsDone(1);
-    schedule.GetExecutableNodes_DSN(ready);
-    ASSERT_EQ(ready.size(), 1u);
-    EXPECT_EQ(ready.front().node_index, 2u) << "both dependencies release the receive";
+    EXPECT_EQ(reader.read_dependency_count(0, 2), 2u);
+    LazySchedule schedule(reader);
+    LazySchedule::nodelist_t events;
+    schedule.GetExecutableNodes(0, &events);
+    schedule.end_round();
+    ASSERT_EQ(events.size(), 1u);
+    EXPECT_EQ(events.front().type, OP_LOCOP);
+    schedule.MarkNodeAsStarted(0, 0);
+    schedule.MarkNodeAsDone(0, 0);
+    schedule.MarkNodeAsDone(0, 1);
+    EXPECT_EQ(reader.read_dependency_count(0, 2), 2u) << "the stored count was changed";
+    EXPECT_THROW(schedule.MarkNodeAsDone(0, 1), std::invalid_argument) << "a released node was released again";
+    EXPECT_EQ(bytes, original);
+}
+
+// A round must take every released node: a host left out is an error, not a lost node.
+TEST_F(TraceReaderTest, LazyScheduleRejectsAnUnaskedHost) {
+    auto bytes = original;
+    LogGOPSimAdapter reader(bytes);
+    LazySchedule schedule(reader);
+    take_ready(schedule);
+    schedule.MarkNodeAsStarted(0, 0);
+    schedule.MarkNodeAsDone(0, 0);
+    EXPECT_THROW(schedule.end_round(), std::logic_error);
+}
+
+// Lazy counters are the narrowest width that holds the header's largest dependency count + 1.
+TEST_F(TraceReaderTest, LazyCountersFollowTheLargestDependencyCount) {
+    for (const auto& [largest_count, expected_width] :
+         std::vector<std::pair<std::uint64_t, std::size_t>>{{2, 0}, {254, 0}, {255, 1}, {300, 1}, {70000, 2}}) {
+        auto wide_inputs = inputs;
+        std::ranges::find(wide_inputs, FieldIdentity{FieldId::DependencyCount}, &FieldValueInfo::field)->value_range =
+            UnsignedRange{0, largest_count};
+        auto bytes = make_file(build_record_layout(wide_inputs, 2));
+        LogGOPSimAdapter reader(bytes);
+        EXPECT_EQ(narrowest_lazy_counters(reader).index(), expected_width) << "largest count " << largest_count;
+    }
+}
+
+// Every counter width releases the same nodes in the same order.
+TEST_F(TraceReaderTest, LazyCounterWidthsReleaseTheSameNodes) {
+    for (auto counters : {LazyCounters{std::vector<std::uint8_t>{}}, LazyCounters{std::vector<std::uint16_t>{}},
+                          LazyCounters{std::vector<std::uint32_t>{}}}) {
+        auto bytes = original;
+        LogGOPSimAdapter reader(bytes);
+        LazySchedule schedule(reader, std::move(counters));
+        std::vector<std::uint32_t> order;
+        for (auto ready = take_ready(schedule); !ready.empty(); ready = take_ready(schedule))
+            for (const auto index : ready) {
+                order.push_back(index);
+                schedule.MarkNodeAsStarted(0, index);
+                schedule.MarkNodeAsDone(0, index);
+            }
+        EXPECT_EQ(order, (std::vector<std::uint32_t>{0, 1, 2}));
+        EXPECT_EQ(bytes, original);
+    }
 }
 
 // Both scheduler interfaces can drain ready nodes without allocating each batch.
@@ -759,7 +889,7 @@ TEST_F(LogGOPSimAdapterTest, ChecksDependencyIndicesOnceWhenOpeningAGraph) {
     auto bytes = original;
     const auto appendix = rank0.data_offset_bytes + rank0.node_count * record_size;
     ASSERT_EQ(rank0.dependency_count, 3u);
-    write_little_endian(std::uint32_t{4}, std::span(bytes).subspan(header.rank_table_offset_bytes + 12, 4));
+    change_rank_counts(bytes, [](auto& ranks) { ranks[0].dependency_count = 4; }); // still one byte of indices
     bytes[appendix] |= std::byte{0xc0}; // fourth 2-bit index = 3, outside this three-node rank
     TraceReader values(bytes, {bind_field(FieldId::Size, &AnalysisNode::bytes)});
     EXPECT_EQ(values.read_node<AnalysisNode>(0, 0).bytes, 1000u);
@@ -783,19 +913,45 @@ TEST_F(LogGOPSimAdapterTest, RejectsCorruptFiles) {
     };
     rejects("truncated after the header", [&](auto& file) { file.resize(header.header_size_bytes + 1); });
     rejects("one byte short", [](auto& file) { file.pop_back(); });
-    rejects("rank data inside the header", [&](auto& file) {
-        write_little_endian(std::uint64_t{0}, std::span(file).subspan(header.rank_table_offset_bytes, 8));
+    // The header's table offset at byte 34, which the rank data must end at exactly.
+    rejects("rank table inside the rank data", [&](auto& file) {
+        write_little_endian(header.rank_table_offset_bytes - 1, std::span(file).subspan(34, 8));
+    });
+    rejects("rank table after the end of the file", [&](auto& file) {
+        write_little_endian(header.rank_table_offset_bytes + 1, std::span(file).subspan(34, 8));
+    });
+    rejects("bytes between the rank data and the table", [&](auto& file) {
+        file.insert(file.begin() + static_cast<std::ptrdiff_t>(header.rank_table_offset_bytes), std::byte{0});
+        write_little_endian(header.rank_table_offset_bytes + 1, std::span(file).subspan(34, 8));
+    });
+    rejects("bytes after the table", [](auto& file) { file.push_back(std::byte{0}); });
+    rejects("nonzero table padding", [](auto& file) { file.back() |= std::byte{0x80}; });
+    rejects("more nodes than stored", [](auto& file) {
+        change_rank_counts(file, [](auto& ranks) { ++ranks[1].node_count; });
     });
     rejects("root index beyond the nodes", [&](auto& file) { file[roots_offset] = std::byte{3}; });
     rejects("root with dependencies", [&](auto& file) { file[roots_offset] = std::byte{1}; });
-    rejects("more roots than stored", [&](auto& file) {
-        write_little_endian(std::uint32_t{2}, std::span(file).subspan(header.rank_table_offset_bytes + 16, 4));
+    rejects("more roots than stored", [](auto& file) {
+        change_rank_counts(file, [](auto& ranks) { ranks[0].root_count = 2; }); // still one byte of roots
+    });
+    rejects("more roots than nodes", [](auto& file) {
+        change_rank_counts(file, [](auto& ranks) { ranks[1].root_count = 3; ranks[1].dependency_count = 0; });
     });
     rejects("dependent index beyond the nodes", [&](auto& file) { file[appendix_offset] |= std::byte{3}; }, true);
     rejects("dependency list beyond the appendix", [&](auto& file) { write_field(file, 0, FieldId::FinishDependentsCount, 4); }, true);
-    rejects("second rank inside the first", [&](auto& file) {
-        write_little_endian(std::uint64_t{0}, std::span(file).subspan(header.rank_table_offset_bytes + rank_table_entry_size_bytes, 8));
+    // Version 3 stores each rank's offset.
+    const auto rejects_version3 = [&](const char* corruption, auto change) {
+        auto file = write_as_version3(original, 2);
+        change(file, read_binary_header(file).rank_table_offset_bytes);
+        EXPECT_THROW(LogGOPSimAdapter{file}, std::invalid_argument) << corruption;
+    };
+    rejects_version3("rank data inside the header", [](auto& file, std::uint64_t table) {
+        write_little_endian(std::uint64_t{0}, std::span(file).subspan(table, 8));
     });
+    rejects_version3("second rank inside the first", [](auto& file, std::uint64_t table) {
+        write_little_endian(std::uint64_t{0}, std::span(file).subspan(table + rank_table_entry_size_bytes, 8));
+    });
+    rejects_version3("one byte short", [](auto& file, std::uint64_t) { file.pop_back(); });
 }
 
 TEST_F(LogGOPSimAdapterTest, RejectsUnsupportedLayouts) {
@@ -921,7 +1077,7 @@ TEST(DependencyLists, ReadsVariableFieldsBeforeProtectedPage) {
     auto* last = graph.Calc(42, 0, 0);
     graph.Dependency(last, first);
     std::ostringstream output;
-    TraceWriter writer(output, layout, 1, 1);
+    TraceWriter writer(output, layout, 1);
     writer.write_rank(graph);
     writer.finish();
     const auto text = output.str();
@@ -954,7 +1110,7 @@ TEST_P(TraceReaderBoundary, ReadsLastRecordBeforeProtectedPage) {
     Goal graph;
     for (int i = 0; i < 10; ++i) graph.Calc(42, 0, 0);
     std::ostringstream output;
-    TraceWriter writer(output, layout, 1, 4);
+    TraceWriter writer(output, layout, 1); // 4-bit roots for ten nodes
     writer.write_rank(graph);
     writer.finish();
     const auto text = output.str();
@@ -963,8 +1119,6 @@ TEST_P(TraceReaderBoundary, ReadsLastRecordBeforeProtectedPage) {
     ASSERT_EQ(view.get_readable_bytes(view.get_node_record_bytes(0, 9)), 6u);
     ASSERT_GE(view.get_readable_bytes(view.get_node_record_bytes(0, 0)), 8u);
     LogGOPSimAdapter adapter(bytes.file());
-    if (!info.handles_any_plan && adapter.get_runner_name() != info.name)
-        GTEST_SKIP() << info.name << " has no instantiation for this trace";
     ASSERT_EQ(adapter.get_runner_name(), info.name) << "the requested runner silently fell back";
     for (int repeat = 0; repeat < 2; ++repeat) {
         const auto roots = adapter.read_root_nodes(0);

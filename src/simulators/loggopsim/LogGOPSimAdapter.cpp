@@ -1,6 +1,6 @@
 #include "simulators/loggopsim/LogGOPSimAdapter.hpp"
 #include "SimulationEvents.hpp"
-#include "trace_format/BinaryFormat.hpp"
+#include "format/BinaryFormat.hpp"
 
 #include <algorithm>
 

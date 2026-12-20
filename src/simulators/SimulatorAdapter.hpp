@@ -1,8 +1,8 @@
 #ifndef LOGGOPSIM_SIMULATORADAPTER_HPP
 #define LOGGOPSIM_SIMULATORADAPTER_HPP
 
-#include "binary_reading/TraceReader.hpp"
-#include "binary_reading/MappedTraceFile.hpp"
+#include "reading/TraceReader.hpp"
+#include "reading/MappedTraceFile.hpp"
 
 #include <concepts>
 #include <cstddef>
@@ -40,6 +40,9 @@ public:
         return reader_.read_node<Node>(rank, index);
     }
 
+    // A hint that the node will be read soon; it changes no result.
+    void prefetch_node(std::uint32_t rank, std::uint32_t index) const { reader_.prefetch_node(rank, index); }
+
     // Only the dependency list released when the node starts or finishes.
     [[nodiscard]] DependencyListView read_dependents(
         std::uint32_t rank, std::uint32_t index, DependencyEvent event) const {
@@ -65,6 +68,9 @@ public:
     }
     std::uint64_t decrement_dependency_count(std::uint32_t rank, std::uint32_t index) {
         return reader_.decrement_dependency_count(rank, index);
+    }
+    [[nodiscard]] std::uint64_t read_dependency_count(std::uint32_t rank, std::uint32_t index) const {
+        return reader_.read_dependency_count(rank, index);
     }
     // Mark destructive shared input as consumed before simulation mutates its counters.
     // Borrowed buffers and private mappings must never be invalidated through this operation.
