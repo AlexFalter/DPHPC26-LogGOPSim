@@ -73,3 +73,28 @@ therefore exclude the four custom fields, and so does the legacy size, which can
   decodes a window per rank, or a conversion from Parquet, would be possible; neither was tried.
 * **OTF2 takes 10–13 B per operation**, about as much as our format, without any dependency. This is a lower bound: one event per message,
   without the Enter and Leave of the MPI call.
+
+## Where the bytes go, and how compressible the files are
+
+Three scripts over the traces of the benchmark manifest; each docstring has the definitions. They read the
+legacy file and, unless the generator's `<id>.final.bin` is of the build's commit, convert the kept GOAL text
+with that build's txt2bin into a temporary directory that the script removes. Results go to a new campaign
+directory under `$BENCH_RESULTS` (or `--out`). MB = 10^6 bytes.
+
+```sh
+export BENCH_WORK=~/lgs-bench-verify BENCH_TRACES=~/lgs-bench/traces    # python needs numpy
+python3 bench/formats/size_breakdown.py --config bench/configs/dsc.json   # bytes per part and per cause
+python3 bench/formats/entropy.py        --config bench/configs/dsc.json   # bits per field against H0
+python3 bench/formats/compressibility.py --config bench/configs/dsc.json --jobs 4   # lz4, zstd -3/-19, xz -6
+# Speeds: a timed run, so only on a quiet machine.
+python3 bench/formats/compressibility.py --throughput TRACE_ID ...
+```
+
+`--max-legacy-bytes 500e6` leaves out the traces with larger legacy files (and says so in the output);
+`--files NAME=LEGACY,V4[,GOAL]` takes files made elsewhere.
+
+* Both size formulas must give the file size to the byte, the causes must add up to legacy minus version 4,
+  and `entropy.py` compares every decoded standard value and index with the legacy file.
+* H0 codes each value on its own with one distribution per field and trace. It is not a lower limit for
+  compressors that use repetition.
+* The throughput times include process start-up, so speeds on inputs of a few MB or less mostly measure that.
