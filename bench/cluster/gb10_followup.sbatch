@@ -78,7 +78,9 @@ print(','.join(sorted(set(grid.builds_needed(benchlib.load_config('../configs/ds
   log "build $BUILDS (dsc with the GPU scan), as the campaign does"
   bash bench/build.sh --builds "$BUILDS" --jobs "$JOBS"
   log "build the marked copy of dsc with the GPU passes (bench/gpu/gpu_write) for the scan profile"
-  rm -rf "$BENCH_WORK/src/dsc-prof" "$BENCH_WORK/build/dsc-prof"
+  for d in "$BENCH_WORK/src/dsc-prof" "$BENCH_WORK/build/dsc-prof"; do
+    [ ! -e "$d" ] || { echo "ERROR: $d exists from an earlier job: use a new BENCH_WORK (nothing is removed)" >&2; exit 1; }
+  done
   mkdir -p "$BENCH_WORK/src/dsc-prof"
   (cd "$BENCH_WORK/src/dsc" && tar --exclude=./build --exclude=./report --exclude=./.git -cf - .) | (cd "$BENCH_WORK/src/dsc-prof" && tar -xf -)
   python3 bench/gpu/gpu_write/apply.py "$BENCH_WORK/src/dsc-prof"  # also applies scan_marks.py

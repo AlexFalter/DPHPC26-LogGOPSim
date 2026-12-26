@@ -36,7 +36,9 @@ if [ ! -x "$MAMBA" ]; then
 fi
 export MAMBA_ROOT_PREFIX="$PREFIX/mamba-root"
 if [ "$TOOLS_ONLY" = 1 ]; then
-  rm -rf "${PREFIX:?}/tools-$ARCH"  # an interrupted installation leaves a broken environment
+  if [ -e "$PREFIX/tools-$ARCH" ]; then  # an interrupted installation leaves a broken environment
+    echo "ERROR: $PREFIX/tools-$ARCH exists: remove it yourself or set another prefix (nothing is removed)" >&2; exit 1
+  fi
   "$MAMBA" create -y -p "$PREFIX/tools-$ARCH" -c conda-forge --override-channels "cmake>=3.24" ninja gengetopt re2c graphviz
   touch "$PREFIX/tools-$ARCH/.complete"
   echo "tools ready in $PREFIX/tools-$ARCH"

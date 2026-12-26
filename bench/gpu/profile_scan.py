@@ -96,7 +96,7 @@ def run_once(txt2bin, trace, read, threads, work):
     the GPU (TXT2BIN_GPU_WRITE=resident), "+gb" for that in batches of whole ranks
     (TXT2BIN_GPU_WRITE=batched; "+gb512" with 512 MiB of text per batch). A last "+t" maps the text's
     pages on the CPU before the copy (TXT2BIN_GPU_TOUCH=1)."""
-    out = work / f"profile-{os.getpid()}.bin"
+    out = work / f"profile-{os.getpid()}-{uuid.uuid4().hex[:12]}.bin"  # new: removed below
     touch = read.endswith("+t")
     mode, gpu_write, window, batch = read.removesuffix("+t"), None, None, None
     if "+w" in mode:

@@ -161,16 +161,21 @@ if has traces; then
   fi
   if [ ! -s "$C/moe8x8b_64_rt.goal" ] || [ ! -s "$C/llama7b_16_rt.goal" ]; then
     log "fetch the ATLAHS Llama and MoE traces (1.2 GB)"
+    had=""; for n in llama7b_16 moe8x8b_64; do [ -e "$C/$n.goal" ] && had="$had $n"; done
     BENCH_ATLAHS="$C" bash bench/atlahs/fetch.sh --only llama7b_16,moe8x8b_64
-    rm -f "$C/llama7b_16.goal" "$C/moe8x8b_64.goal"
+    for n in llama7b_16 moe8x8b_64; do case " $had " in *" $n "*) ;; *) rm -f "$C/$n.goal" ;; esac; done  # only what was fetched now
   fi
   for n in "${NAMES[@]}"; do  # reference files: the branch's and main's CPU output
     [ -s "$C/$n.dsc.bin" ] && [ -s "$C/$n.sd.bin" ] && continue
     log "reference files of $n"
-    "$LOCAL/bin/txt2bin-dsc" -i "$C/$n.goal" -o "$LOCAL/tmp/r" --read scan-cpu --threads "$CPUS" > /dev/null
-    mv "$LOCAL/tmp/r" "$C/$n.dsc.bin"
-    "$LOCAL/bin/txt2bin-main" -i "$C/$n.goal" -o "$LOCAL/tmp/r" --format self-describing --threads "$CPUS" > /dev/null
-    mv "$LOCAL/tmp/r" "$C/$n.sd.bin"
+    if [ ! -e "$C/$n.dsc.bin" ]; then
+      "$LOCAL/bin/txt2bin-dsc" -i "$C/$n.goal" -o "$LOCAL/tmp/r" --read scan-cpu --threads "$CPUS" > /dev/null
+      mv "$LOCAL/tmp/r" "$C/$n.dsc.bin"
+    fi
+    if [ ! -e "$C/$n.sd.bin" ]; then
+      "$LOCAL/bin/txt2bin-main" -i "$C/$n.goal" -o "$LOCAL/tmp/r" --format self-describing --threads "$CPUS" > /dev/null
+      mv "$LOCAL/tmp/r" "$C/$n.sd.bin"
+    fi
   done
   # The same bytes on every machine (x86 and aarch64, every GPU): compare with the local campaign.
   (cd "$C" && sha256sum -c "$REPO/bench/cluster/gpu_compare.sha256") > "$OUT/traces-sha256.txt" 2>&1 || \

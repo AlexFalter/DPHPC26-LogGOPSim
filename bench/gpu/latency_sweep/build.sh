@@ -35,7 +35,9 @@ echo "built $OUT/latency_sweep"
 
 if [ -n "$RECORDER" ]; then
   S="$OUT/recorder-src"
-  rm -rf "$S" "$OUT/recorder-build"
+  if [ -e "$S" ] || [ -e "$OUT/recorder-build" ]; then
+    echo "ERROR: $S or $OUT/recorder-build exists: use another output directory (nothing is deleted)" >&2; exit 1
+  fi
   mkdir -p "$S"
   (cd "$RECORDER" && tar --exclude=./build --exclude=./report --exclude=./.git --exclude=./bench/results -cf - .) | (cd "$S" && tar -xf -)
   python3 "$HERE/apply_recorder.py" "$S"

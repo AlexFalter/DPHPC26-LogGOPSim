@@ -29,6 +29,7 @@ import time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from adaptive_sweep import curve, interpolate  # noqa: E402
 from evaluate import DEFAULT, read_finish, simulate, sweep  # noqa: E402
+import benchlib as bl  # noqa: E402  (on the path through evaluate)
 
 AXES = ("L", "o", "g", "G")
 BOX = {"L": (0, 2500, 10_000), "o": (0, 1500, 3000), "g": (100, 1000, 2000), "G": (1, 6, 12)}
@@ -108,7 +109,7 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     rows = []
-    with open(args.out / "methods.jsonl", "w", encoding="utf-8", newline="\n") as out:
+    with open(bl.new_path(args.out / "methods.jsonl"), "w", encoding="utf-8", newline="\n") as out:
         for trace in args.traces:
             start = time.perf_counter()
             for row in compare(trace, args):
@@ -127,7 +128,7 @@ def main():
     for t in dict.fromkeys(r["trace"] for r in rows):
         lines.append(f"| {t} | " + " | ".join(cell(t, *qm) for qm in (("latency curve", "replay"), ("latency curve", "interpolation"),
                                                                      ("box", "replay"), ("box", "corners"), ("box", "grid"))) + " |")
-    (args.out / "methods.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    bl.new_path(args.out / "methods.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

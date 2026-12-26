@@ -63,8 +63,9 @@ while read -r name path _; do
   if [ -n "$ONLY" ]; then case ",$ONLY," in *",$name,"*) ;; *) continue ;; esac; fi
   if [ -s "$name.goal" ]; then echo "have $name"; continue; fi
   echo "fetching $name"
-  curl --fail --retry 3 -s -o "$name.goal.part" "$BASE_URL/$path"
-  mv "$name.goal.part" "$name.goal"
+  [ ! -e "$name.goal" ] || { echo "ERROR: $name.goal exists but is empty: not replacing it" >&2; exit 1; }
+  curl --fail --retry 3 -s -o "$name.goal.$$.part" "$BASE_URL/$path"
+  mv "$name.goal.$$.part" "$name.goal"
 done <<< "$LIST"
 
 # Tags beyond 32 bits (NCCL-derived tags of the AI traces; grok and the HPC traces fit): neither
@@ -75,8 +76,11 @@ for name in dlrm_4 llama7b_16 mmada_8 vllm_8 moe8x8b_64 grok_128 llama13b_64 gro
   [ -s "$name.goal" ] || continue
   [ -s "${name}_rt.goal" ] && continue
   echo "renumbering tags of $name"
-  python3 "$HERE/renumber_tags.py" "$name.goal" "${name}_rt.goal.part" --report "${name}_rt.json"
-  mv "${name}_rt.goal.part" "${name}_rt.goal"
+  [ ! -e "${name}_rt.goal" ] && [ ! -e "${name}_rt.json" ] \
+    || { echo "ERROR: ${name}_rt.goal (empty) or ${name}_rt.json exists: not replacing it" >&2; exit 1; }
+  python3 "$HERE/renumber_tags.py" "$name.goal" "${name}_rt.goal.$$.part" --report "${name}_rt.json"
+  mv "${name}_rt.goal.$$.part" "${name}_rt.goal"
 done
-sha256sum ./*.goal > SHA256SUMS
+sums=SHA256SUMS; [ ! -e "$sums" ] || sums="SHA256SUMS.$(date +%Y%m%d-%H%M%S)"
+sha256sum ./*.goal > "$sums"
 du -sh "$DEST"

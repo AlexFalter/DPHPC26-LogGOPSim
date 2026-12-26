@@ -142,7 +142,7 @@ def main():
     total_bytes = total_nodes = ranks = 0
     for rank, ops, finish, start in read_goal(a.input):
         ranks += 1
-        with open(f"{a.prefix}.{rank}.et", "wb") as out:
+        with open(f"{a.prefix}.{rank}.et", "xb") as out:
             out.write(varint(len(metadata)) + metadata)
             for i, (label, kind, values) in enumerate(ops):
                 message = node(i, kind, values, finish[i], start[i], label, a.names)

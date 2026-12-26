@@ -32,6 +32,8 @@ def main():
     build = args.build_dir.resolve()
     output = (args.output or build / "bench/results/writing/conversion.json").resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
+    if output.exists():
+        parser.error(f"{output} exists: not overwriting it (give another --output)")
     fields = REPOSITORY / "tests/data/empty_fields.toml"
     results = {name: {kind: {"samples_ms": []} for kind in FORMATS} for name in SCENARIOS}
     with tempfile.TemporaryDirectory(prefix="conversion-", dir=output.parent) as directory:

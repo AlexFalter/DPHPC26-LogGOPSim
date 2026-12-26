@@ -15,6 +15,9 @@ import pathlib
 import statistics
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "lib"))
+import benchlib as bl  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "results" / "gpu-compare"
 ORDER = ["1080ti", "2080", "2080ti", "5060ti", "gb10"]
 TOOLS = [("main-sd", "main"), ("dsc-auto", "branch, CPU scan"), ("dsc-scan-gpu", "branch, GPU scan"),
@@ -167,6 +170,7 @@ def main():
                       "can read pageable host memory: the GB10, and PCIe GPUs with a recent driver. pinned and mapped leave out locking the pages once.", "", decoder(runs),
                       "## One simulation replayed for many latencies (bench/gpu/latency_sweep)", "", sweep(runs)])
     if a.out:
+        a.out = bl.new_path(a.out)
         a.out.write_text(text, encoding="utf-8", newline="\n")
     sys.stdout.reconfigure(encoding="utf-8")
     print(text)

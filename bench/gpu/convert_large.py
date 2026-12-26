@@ -62,6 +62,7 @@ def main():
                     help="keep main's self-describing file as <trace>.sd.bin (for gpu_decode_bench)")
     a = ap.parse_args()
     a.tmp.mkdir(parents=True, exist_ok=True)
+    a.tmp = pathlib.Path(tempfile.mkdtemp(prefix="convert-large-", dir=a.tmp))  # only files of this run are removed
     sink = a.out.open("a", encoding="utf-8") if a.out else None
     binaries = {"main": a.main, "dsc": a.dsc, "dsc-gpu": a.dsc_gpu}
     tools = a.tools.split(",") if a.tools else [t for t, (build, _, _) in TOOLS.items() if binaries[build]]
@@ -110,7 +111,7 @@ def main():
                     out.unlink(missing_ok=True)
                     if identical is False:
                         raise SystemExit(f"{tool} wrote a different file for {trace}")
-        if a.keep_main_sd and "main" in references:
+        if a.keep_main_sd and "main" in references and not trace.with_suffix(".sd.bin").exists():
             references["main"].rename(trace.with_suffix(".sd.bin"))
         for ref in references.values():
             ref.unlink(missing_ok=True)

@@ -20,6 +20,7 @@ OUTPUT_PREFIX.small-pages.parquet, and 1 MB, pyarrow's default, in the others.
   OUTPUT_PREFIX.columns               for goal_to_otf2: per rank int64 count, then the columns kind (uint8),
                                       size (uint64), peer (int32), tag (int64)
 """
+import os
 import sys
 
 import numpy as np
@@ -55,7 +56,7 @@ def main():
         sys.exit(__doc__)
     source, prefix = sys.argv[1:]
     tables = []
-    with open(prefix + ".columns", "wb") as out:
+    with open(prefix + ".columns", "xb") as out:
         for rank, ops, finish, start in read_goal(source):
             columns, t = table(rank, ops, finish, start)
             tables.append(t)
@@ -66,6 +67,8 @@ def main():
     lists = {f"{name}.list.element": "DELTA_BINARY_PACKED" for name in LISTS}
     for variant, options in VARIANTS.items():
         path = f"{prefix}.{variant}.parquet"
+        if os.path.exists(path):
+            sys.exit(f"{path} exists: not overwriting it")
         pq.write_table(whole, path, use_dictionary=["rank", "type", *FIELDS], column_encoding=lists, **options)
         assert pq.read_table(path).equals(whole), f"{path} reads back differently"
 

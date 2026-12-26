@@ -46,12 +46,12 @@ def main():
     def sub(m):
         return m.group(1) + str(index[int(m.group(2))]).encode()
 
-    with open(a.input, "rb") as f, open(a.output, "wb") as out:
+    with open(a.input, "rb") as f, open(a.output, "xb") as out:
         for line in f:
             out.write(TAG.sub(sub, line) if b"tag" in line else line)
     text = json.dumps(report, indent=2)
     if a.report:
-        with open(a.report, "w") as r:
+        with open(a.report, "x") as r:
             r.write(text + "\n")
     print(text, file=sys.stderr)
 

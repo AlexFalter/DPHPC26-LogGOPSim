@@ -78,7 +78,10 @@ def main():
             print(f"{trace},{label},{nodes},{sm/1e6:.1f},[{sl/1e6:.1f};{sh/1e6:.1f}],"
                   f"{rm/1e6:.1f},[{rl/1e6:.1f};{rh/1e6:.1f}],{rm/nodes:.1f},{rm/sm:.2f},"
                   f"{median_ci(setup)[0]/1e6:.1f}", flush=True)
-    with open(build / "bench" / "decode_share.csv", "w", newline="") as f:
+    target, number = build / "bench" / "decode_share.csv", 2
+    while target.exists():  # an earlier run's samples are not overwritten
+        target, number = build / "bench" / f"decode_share-{number}.csv", number + 1
+    with open(target, "x", newline="") as f:
         csv.writer(f).writerows([("trace", "decoder", "kind", "run", "ns")] + raw)
 
 

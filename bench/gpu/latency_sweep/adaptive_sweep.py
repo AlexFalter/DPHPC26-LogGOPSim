@@ -88,7 +88,7 @@ def main():
             report.update(check_median_percent=statistics.median(map(abs, errors)), check_worst_percent=max(map(abs, errors)),
                           checks=list(zip(points, truth, errors)))
     if args.csv:
-        with open(args.csv, "w", newline="") as out:
+        with open(args.csv, "x", newline="") as out:
             writer = csv.writer(out)
             writer.writerow(("L", "finish"))
             for i in range(count):

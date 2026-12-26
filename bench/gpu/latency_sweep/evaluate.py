@@ -27,6 +27,9 @@ import sys
 import tempfile
 import time
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "lib"))
+import benchlib as bl  # noqa: E402
+
 DEFAULT = {"L": 2500, "o": 1500, "g": 1000, "G": 6, "O": 0}
 FAR = {**DEFAULT, "L": 100_000}
 SWEEPS = {"L": [0, 500, 1000, 2500, 5000, 10_000, 25_000, 50_000, 100_000, 250_000, 1_000_000],
@@ -240,16 +243,17 @@ def main():
     args.simulator = args.simulator or str(args.bin / "LogGOPSim-record")
     args.out.mkdir(parents=True, exist_ok=True)
     failed = 0
-    with open(args.out / "runs.jsonl", "a" if args.append else "w", encoding="utf-8", newline="\n") as out:
+    runs_file = args.out / "runs.jsonl" if args.append else bl.new_path(args.out / "runs.jsonl")
+    with open(runs_file, "a", encoding="utf-8", newline="\n") as out:
         for trace in args.traces:
             try:
                 failed += evaluate(trace, args, out)
             except RuntimeError as problem:
                 failed += 1
                 print(f"{trace}: {problem}", file=sys.stderr, flush=True)
-    runs = [json.loads(line) for line in open(args.out / "runs.jsonl", encoding="utf-8")]
+    runs = [json.loads(line) for line in open(runs_file, encoding="utf-8")]
     complete = {r["trace"] for r in runs if r["kind"] == "tolerance"}
-    write_tables([r for r in runs if r["trace"] in complete], args.out / "tables.md", args)
+    write_tables([r for r in runs if r["trace"] in complete], bl.new_path(args.out / "tables.md"), args)
     return 1 if failed else 0
 
 

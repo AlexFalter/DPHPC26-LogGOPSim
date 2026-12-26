@@ -56,7 +56,7 @@ def plot(path, times, traces):
     ax.grid(axis="x", visible=False)
     fig.tight_layout(pad=0.4)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path)
+    fig.savefig(bl.new_path(path))
     plt.close(fig)
 
 
@@ -95,7 +95,7 @@ def main():
     body.append(["**geometric mean**"] + [f"**{ad.geomean(speedup[p]):.2f}×**" for p in PAIRS])
     body.append(["range"] + [f"{min(speedup[p]):.2f}–{max(speedup[p]):.2f}×" for p in PAIRS])
     out.append(ad.table(["trace"] + [f"{NAMES[x]} / {NAMES[y]}" for x, y in PAIRS], body))
-    (a.out / "upstream-convert.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+    bl.new_path(a.out / "upstream-convert.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     plot(a.out / "plots" / "upstream_convert.png", times, traces)
     print("\n".join(out[-1].splitlines()[-2:]))
 
