@@ -176,17 +176,105 @@ def sha256_file(path, block=1 << 24) -> str:
     return h.hexdigest()
 
 
+SD_MAGIC = b"GOALSD01"
+SD_VERSIONS = (2, 3, 4)
+# FieldId in src/format/FieldIdentity.hpp (doc/binary_header.md); these codes are part of the format.
+STANDARD_FIELDS = {1: "type", 2: "peer", 3: "size", 4: "tag", 5: "cpu", 6: "nic", 7: "depcnt", 8: "nDep", 9: "depIx",
+                   10: "nSDep", 11: "sDepIx"}
+
+
+def _le(data, offset, size):
+    if offset + size > len(data):
+        raise ValueError("truncated self-describing header")
+    return int.from_bytes(data[offset:offset + size], "little")
+
+
+def parse_self_describing(path) -> dict | None:
+    """The header and rank table of a self-describing trace (doc/binary_header.md, versions 2, 3
+    and 4), or None for a file without its magic. Raises ValueError for unknown versions and
+    inconsistent files. ranks holds (nodes, dependencies, roots); expected_bytes is the size that
+    follows from the header and the rank table, which the writers' files have to the byte."""
+    with open(path, "rb") as f:
+        start = f.read(18)
+        if start[:8] != SD_MAGIC:
+            return None
+        version, header_len = _le(start, 8, 2), _le(start, 10, 8)
+        if version not in SD_VERSIONS:
+            raise ValueError(f"{path}: unknown self-describing format version {version}")
+        size = os.fstat(f.fileno()).st_size
+        prefix_len = 57 if version == 4 else 43
+        if not prefix_len <= header_len <= size:
+            raise ValueError(f"{path}: invalid header length {header_len}")
+        f.seek(0)
+        header = f.read(header_len)
+        record_bits, field_count, rank_count = _le(header, 18, 8), _le(header, 26, 4), _le(header, 30, 4)
+        if version == 4:
+            table_offset = _le(header, 34, 8)
+            counts = [(_le(header, 42 + 5 * k, 4), _le(header, 46 + 5 * k, 1)) for k in range(3)]  # min, bits
+            shared_index_bits = None
+        else:
+            shared_index_bits, table_offset = _le(header, 34, 1), _le(header, 35, 8)
+        fields, pos = [], prefix_len
+        for _ in range(field_count):
+            start = pos
+            kind, _type, width, _wildcard = header[pos:pos + 4]
+            identity = _le(header, pos + 28, 4)
+            encoding, pos = (0, pos + 32) if version == 2 else (_le(header, pos + 32, 1), pos + 33)
+            if kind == 1:
+                name, pos = header[pos:pos + identity].decode(), pos + identity
+            elif kind == 0 and identity in STANDARD_FIELDS:
+                name = STANDARD_FIELDS[identity]
+            else:
+                raise ValueError(f"{path}: unknown field identity {kind}/{identity}")
+            maximum = _le(header, start + 20, 8)
+            dictionary_bytes = 0
+            if encoding == 1:
+                entry_bits = _le(header, pos, 1)
+                dictionary_bytes = 1 + ((maximum + 1) * entry_bits + 7) // 8
+                pos += dictionary_bytes
+            elif encoding != 0:
+                raise ValueError(f"{path}: unknown field encoding {encoding}")
+            fields.append({"name": name, "bits": width, "encoding": "dictionary" if encoding else "offset",
+                           "maximum_code": maximum, "dictionary_bytes": dictionary_bytes})
+        if pos != header_len:
+            raise ValueError(f"{path}: field descriptors end at {pos}, header at {header_len}")
+        if record_bits % 8:
+            raise ValueError(f"{path}: record of {record_bits} bits is not whole bytes")
+        ranks = []
+        f.seek(table_offset)
+        if version == 4:
+            entry_bits = sum(bits for _, bits in counts)
+            table_bytes = (rank_count * entry_bits + 7) // 8
+            table = f.read()
+            if len(table) != table_bytes:
+                raise ValueError(f"{path}: rank table has {len(table)} bytes, expected {table_bytes}")
+            packed, bit = int.from_bytes(table, "little"), 0
+            for _ in range(rank_count):
+                entry = []
+                for minimum, bits in counts:
+                    entry.append(minimum + (packed >> bit & (1 << bits) - 1))
+                    bit += bits
+                ranks.append(tuple(entry))
+        else:
+            entry_bits, table_bytes = 160, 20 * rank_count
+            table = f.read(table_bytes)
+            ranks = [tuple(_le(table, 20 * r + 8 + 4 * k, 4) for k in range(3)) for r in range(rank_count)]
+        index_bits = [max(1, (n - 1).bit_length()) if version == 4 else shared_index_bits for n, _, _ in ranks]
+        node_bytes = sum(n for n, _, _ in ranks) * record_bits // 8
+        dependency_bytes = sum((e * w + 7) // 8 for (_, e, _), w in zip(ranks, index_bits))
+        root_bytes = sum((r * w + 7) // 8 for (_, _, r), w in zip(ranks, index_bits))
+        return {"version": version, "header": header, "header_bytes": header_len, "record_bits": record_bits,
+                "rank_count": rank_count, "fields": fields, "ranks": ranks, "index_bits": index_bits,
+                "rank_entry_bits": entry_bits, "node_bytes": node_bytes, "dependency_bytes": dependency_bytes,
+                "root_bytes": root_bytes, "rank_table_bytes": table_bytes, "file_bytes": size,
+                "expected_bytes": header_len + node_bytes + dependency_bytes + root_bytes + table_bytes}
+
+
 def self_describing_header(path):
     """(header_bytes, record_bits) of a self-describing trace, or None for other files.
     The format has no schema hash; the harness uses SHA-256 of the header as one."""
-    with open(path, "rb") as f:
-        prefix = f.read(43)
-        if len(prefix) < 43 or prefix[:8] != b"GOALSD01":
-            return None
-        header_len = int.from_bytes(prefix[10:18], "little")
-        record_bits = int.from_bytes(prefix[18:26], "little")
-        f.seek(0)
-        return f.read(header_len), record_bits
+    info = parse_self_describing(path)
+    return (info["header"], info["record_bits"]) if info else None
 
 
 # ------------------------------------------------------------------ machine metadata
@@ -393,6 +481,8 @@ def _sample_status(pid, peaks, stop, interval):
             text = Path(path).read_text()
         except OSError:
             break
+        if "VmRSS:" in text:  # an exiting process has no memory lines left
+            peaks["samples"] = peaks.get("samples", 0) + 1
         for key in _STATUS_KEYS:
             m = re.search(rf"^{key}:\s+(\d+) kB", text, flags=re.M)
             if m:
@@ -475,6 +565,7 @@ def run_measured(cmd, env=None, cwd=None, cpus=None, membind=None, timeout=None,
         "peak_rss_file_kb": peaks.get("RssFile"),
         "peak_vmrss_kb": peaks.get("VmRSS"),
         "peak_swap_kb": peaks.get("VmSwap"),
+        "rss_samples": peaks.get("samples", 0),  # the peaks above are of samples this far apart
     }
 
 
@@ -483,6 +574,7 @@ def run_measured(cmd, env=None, cwd=None, cpus=None, membind=None, timeout=None,
 _SIZE_RE = re.compile(r"size: (\d+) \((\d+) CPUs, (\d+) NICs\); L=(-?\d+), o=(-?\d+) g=(-?\d+), G=(-?\d+), "
                       r"O=(-?\d+), P=(\d+), S=(\d+)")
 _PERF_RE = re.compile(r"PERFORMANCE: Processes: (\d+)\s+Events: (\d+)\s+Time: (\d+) s\s+Speed: (\S+) ev/s")
+_SWITCH_RE = re.compile(r"^Trace decoder: auto uses (\S+) after (\d+) records$")
 _HOST_RE = re.compile(r"^Host (\d+): (\d+)$", re.M)
 _MAX_RE = re.compile(r"^Maximum finishing time at host (\d+): (\d+) ", re.M)
 
@@ -525,6 +617,11 @@ def parse_loggopsim(stdout: str, stderr: str = "") -> dict:
                 res["phases"] = json.loads(line[7:])
             except json.JSONDecodeError:
                 res["phases_error"] = line
+        elif line.startswith("Trace decoder: auto uses "):  # auto switched (or failed to: "uses plan")
+            m = _SWITCH_RE.match(line)
+            if not m:
+                raise ValueError(f"unknown decoder switch line: {line}")
+            res["decoder_switch"] = {"to": m.group(1), "after_records": int(m.group(2))}
         elif line.startswith("Trace decoder: "):
             res["decoder_actual"] = line[len("Trace decoder: "):].strip()
         elif "is unavailable for this trace" in line:
@@ -558,6 +655,19 @@ def new_campaign_dir(root: Path, name: str) -> Path:
     return path
 
 
+def new_path(path) -> Path:
+    """path, or path-2, path-3, ... (before the suffix) if it exists: nothing that an earlier run has
+    written is overwritten."""
+    path = Path(path)
+    candidate, number = path, 2
+    while candidate.exists():
+        candidate = path.with_name(f"{path.stem}-{number}{path.suffix}")
+        number += 1
+    if candidate != path:
+        print(f"note: {path} exists, writing {candidate.name} instead")
+    return candidate
+
+
 def load_build_manifest(name: str) -> dict:
     path = build_dir(name) / "bench-build.json"
     if not path.exists():
@@ -574,6 +684,6 @@ def load_trace_manifest(directory: Path | None = None) -> dict:
 
 
 def write_json(path, data):
-    tmp = Path(str(path) + ".tmp")
+    tmp = Path(f"{path}.{os.getpid()}-{threading.get_ident()}.tmp")
     tmp.write_text(json.dumps(data, indent=2, sort_keys=True, default=str) + "\n")
     tmp.replace(path)

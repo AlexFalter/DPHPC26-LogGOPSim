@@ -1,9 +1,11 @@
 // Phase-timing instrumentation for the benchmark harness (bench/README.md, "Phase timing").
-// Copied into a NEW worktree as src/LogGOPSim/trace_format/PhaseTiming.hpp by
-// bench/instrumentation/apply_phase_timing.py; never part of the baseline.
+// Copied into a NEW worktree by bench/instrumentation/apply_phase_timing.py, as
+// src/LogGOPSim/trace_format/PhaseTiming.hpp (older builds) or src/format/PhaseTiming.hpp
+// (final); never part of the baseline.
 //
 // Enabled at run time by GOAL_PHASE_TIMING=1 (any value except empty or "0"). Then each phase's
-// accumulated CLOCK_MONOTONIC time is written to stderr at exit as one line:
+// accumulated CLOCK_MONOTONIC_RAW time (time services slew the other clocks, under WSL by up to
+// 10%) is written to stderr at exit as one line:
 //   PHASES {"version":1,"unit":"ns","phases":{"total":123,...},"calls":{...},"notes":{...}}
 // Disabled, every hook costs one predictable branch on a cached flag and no clock read.
 #pragma once
@@ -29,9 +31,28 @@ inline bool enabled() {
 
 inline std::uint64_t now_ns() {
     timespec ts{};
-    clock_gettime(CLOCK_MONOTONIC, &ts);
+    clock_gettime(CLOCK_MONOTONIC_RAW, &ts);
     return static_cast<std::uint64_t>(ts.tv_sec) * 1000000000ull + static_cast<std::uint64_t>(ts.tv_nsec);
 }
+
+// The first clock read of the process (main's "total" scope), for mark().
+inline std::uint64_t origin_ns() {
+    static const std::uint64_t origin = now_ns();
+    return origin;
+}
+
+// Put in front of every phase name recorded by this thread: "bg_" on a background compiler thread,
+// "auto_" while the adaptive runner starts or polls a compilation inside the event loop. Both keep
+// such time apart from the foreground phases of the same name.
+inline thread_local const char* prefix = "";
+
+struct Prefix {
+    explicit Prefix(const char* value) : previous(prefix) { prefix = value; }
+    ~Prefix() { prefix = previous; }
+    Prefix(const Prefix&) = delete;
+    Prefix& operator=(const Prefix&) = delete;
+    const char* previous;
+};
 
 class Registry {
 public:
@@ -80,15 +101,24 @@ inline Registry& registry() {
 }
 
 // 0 when disabled, so that add() can ignore it.
-inline std::uint64_t start() { return enabled() ? now_ns() : 0; }
+inline std::uint64_t start() {
+    if (!enabled()) return 0;
+    origin_ns();
+    return now_ns();
+}
 
 inline void add(const char* name, std::uint64_t started) {
     if (!enabled() || started == 0) return;
-    registry().add(name, now_ns() - started);
+    registry().add((std::string(prefix) + name).c_str(), now_ns() - started);
 }
 
 inline void note(const char* key, std::string value) {
     if (enabled()) registry().note(key, std::move(value));
+}
+
+// Records, as a note, how many ns after the process's first clock read this point was reached.
+inline void mark(const char* key) {
+    if (enabled()) registry().note(key, std::to_string(now_ns() - origin_ns()));
 }
 
 // Adds the time from construction to destruction to the named phase.

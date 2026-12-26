@@ -14,6 +14,12 @@ For each trace a campaign uses and each runtime config used with it:
     the config is "unavailable" for that trace (e.g. templated_schema without a compiled-in schema,
     orc without LLVM) and gets no numbers;
   * phase timing must print exactly when requested.
+LogGOPSim exits with 0 even when messages stay unmatched and then prints "queue on host" lines. A
+config that prints them fails. A trace on which BASE itself prints them is invalid for simulation:
+every config, BASE included, gets the status invalid_workload (no timings), and the report lists it
+with the reason.
+Also: a jit cache that was meant to be empty or filled must have been (jit_cache note of the phase
+timing), and the --read/--threads byte identity of the manifest must hold.
 Plus the validation-failure tests (missing required field, values too wide for their field,
 corrupt and invalidated traces, --save-mem destroying its input) and the byte identity of the
 legacy files written by BASE, master and omp (from the trace manifest).
@@ -54,7 +60,11 @@ def simulate(ctx, config, tid, workdir, viz):
                "result_sha256": parsed["result_sha256"], "events": parsed.get("events"),
                "max_time": parsed.get("max_time"), "decoder_actual": parsed.get("decoder_actual"),
                "fallback": parsed.get("decoder_fallback"), "has_phases": "phases" in parsed,
-               "incomplete": parsed.get("incomplete"),
+               "incomplete": parsed.get("incomplete"), "queue_lines": sum("queue on host" in l for l in parsed["result_lines"]),
+               "jit_cache_note": (parsed.get("phases") or {}).get("notes", {}).get("jit_cache"),
+               "jit_cache_wanted": {"prefilled": "hit", "cold": "miss"}.get(ctx.catalog[config].get("jit_cache"))
+                                   if run["decoder"] == "auto" and run["file_kind"] != "legacy" else None,
+               "decoder_switch": rn.decoder_switch(run, parsed),
                "error": parsed.get("error") or (p.stderr.strip()[-500:] if p.returncode else None),
                "viz_sha256": sha_file(workdir / f"{config}.viz") if viz else None,
                "expected_decoder": rn.expected_decoder(run), "phase_timing": run["phase_timing"],
@@ -75,6 +85,10 @@ def judge(res, ref):
         return "fail", f"phase timing requested={res['phase_timing']} printed={res['has_phases']}"
     if ref is not None and ref.get("incomplete"):
         return "invalid_workload", "BASE ends with unmatched messages (deadlock): the trace is not a valid benchmark"
+    if res.get("incomplete"):
+        return "fail", "ends with unmatched messages ('queue on host') while BASE does not"
+    if res.get("jit_cache_wanted") and res["phase_timing"] and res.get("jit_cache_note") != res["jit_cache_wanted"]:
+        return "fail", f"jit cache: wanted a {res['jit_cache_wanted']}, got {res.get('jit_cache_note')}"
     if ref is None or ref["exit_code"] != 0:
         return "no_reference", "BASE did not produce a reference"
     if res["result_sha256"] != ref["result_sha256"] or res["events"] != ref["events"]:
@@ -97,7 +111,10 @@ def write(path, text):
 
 
 def validation_tests(ctx, tmp: Path, sd_plain: Path | None, sd_custom: Path | None, legacy: Path | None):
-    master, base = ctx.build("master"), ctx.build("base")
+    build = "final" if "final" in grid.builds_needed(ctx.cfg) else "master"
+    master, base = ctx.build(build), ctx.build("base")  # "master": the NEW build the tests use
+    # The final build declares custom fields with --config, master with --custom-fields.
+    style, fields_flag = ("config", "--config") if build == "final" else ("fields", "--custom-fields")
     tests = []
 
     def expect(name, cmd, should_fail, must_contain=None, informational=False, env=None):
@@ -117,8 +134,8 @@ def validation_tests(ctx, tmp: Path, sd_plain: Path | None, sd_custom: Path | No
     if micro and sd_custom:
         expect("present custom field gpu_id is accepted", [micro, "--trace", sd_custom, "--require", "gpu_id"], False)
 
-    toml = bl.BENCH / "workloads" / "custom_fields.toml"
-    none = bl.BENCH / "workloads" / "no_custom_fields.toml"
+    toml = bl.fields_toml("custom", style)
+    none = bl.fields_toml("inferred", style)
     t2b = master["binaries"]["txt2bin"]
     two = "num_ranks 2\n\nrank 0 {\n%s\n}\n\nrank 1 {\n%s\n}\n"
     custom = " comm_id 1 gpu_id %s stream_id 0 channel 0"
@@ -140,13 +157,22 @@ def validation_tests(ctx, tmp: Path, sd_plain: Path | None, sd_custom: Path | No
             if fields == toml and fmt == "legacy":
                 continue
             expect(f"txt2bin --format {fmt} rejects: {name}",
-                   [t2b, "-i", goal, "-o", tmp / f"invalid{i}.{fmt}.bin", "--format", fmt, "--custom-fields", fields],
+                   [t2b, "-i", goal, "-o", tmp / f"invalid{i}.{fmt}.bin", "--format", fmt, fields_flag, fields],
                    True, word)
         if fields == none:  # what upstream does with the same input (informational: it has no checks)
             expect(f"(upstream txt2bin, informational) {name}", [base["binaries"]["txt2bin"], "-i", goal, "-o",
                    tmp / f"invalid{i}.base.bin"], False, informational=True)
 
     sim_new, sim_base = master["binaries"]["LogGOPSim"], base["binaries"]["LogGOPSim"]
+    # The check for unmatched messages must see one: rank 1 posts a receive that nothing matches.
+    goal = write(tmp / "unmatched.goal", two % ("l1: calc 10", "l1: recv 8b from 0 tag 0"))
+    for label, sim, writer, fmt in (("BASE", sim_base, base["binaries"]["txt2bin"], None),
+                                    ("NEW", sim_new, t2b, "legacy"), ("NEW", sim_new, t2b, "self-describing")):
+        out = tmp / f"unmatched.{label}.{fmt}.bin"
+        extra = [] if fmt is None else ["--format", fmt, fields_flag, none]
+        run_cmd([writer, "-i", goal, "-o", out] + extra)
+        expect(f"{label} {fmt or 'legacy'}: an unmatched receive prints 'queue on host' (exit status 0)",
+               [sim, "-f", out], False, "queue on host")
     if sd_plain:
         cut = tmp / "truncated.sd.bin"
         data = sd_plain.read_bytes()
@@ -162,6 +188,9 @@ def validation_tests(ctx, tmp: Path, sd_plain: Path | None, sd_custom: Path | No
             expect(f"{label}: a trace consumed by --save-mem is rejected afterwards", [sim, "-f", copy], True,
                    "invalid")
             copy.unlink()
+    if build == "final" and legacy:
+        expect("final rejects --lazy-decoding together with --save-mem", [sim_new, "-f", legacy, "--lazy-decoding",
+               "--save-mem"], True, "cannot be combined")
     return tests
 
 
@@ -181,6 +210,8 @@ def main():
 
 def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
     out.mkdir(parents=True, exist_ok=True)
+    if (out / "correctness.json").exists():
+        raise SystemExit(f"{out} holds a finished report: not overwriting it (give another --out)")
     tmp = Path(tempfile.mkdtemp(prefix="correctness-", dir=out))
     cache = out / "per-trace"
     cache.mkdir(exist_ok=True)
@@ -198,31 +229,36 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
         if not configs:
             return tid, {"status": "no_simulator_configs"}
         viz = t["records"] <= viz_max
-        # Per-trace cache, so that a gate that was interrupted continues where it stopped. Reused only
-        # for the same trace files (manifest hashes) and the same viz setting; configs not yet checked
-        # are run against the cached BASE reference.
-        cache_file = cache / f"{tid}.json"
+        # Per-trace cache, so that a gate that was interrupted continues where it stopped: one directory
+        # per trace files (manifest hashes) and viz setting, one file per checked config, written once.
         files_key = {k: v.get("sha256") for k, v in (entry.get("files") or {}).items()}
-        cached = json.loads(cache_file.read_text()) if cache_file.exists() else None
-        if not cached or cached.get("files_key") != files_key or cached.get("viz_compared") != viz:
-            cached = None
-        per = dict(cached["configs"]) if cached else {}
+        key = hashlib.sha256(json.dumps([files_key, viz], sort_keys=True).encode()).hexdigest()[:12]
+        cdir = cache / f"{tid}-{key}"
+        cdir.mkdir(exist_ok=True)
+        stored = {p.stem: json.loads(p.read_text()) for p in cdir.glob("*.json")}
+        reference = stored.pop("reference", None)
+        per = stored if reference else {}
         todo = [c for c in configs if c not in per]
         if todo or "BASE" not in per:
             work = tmp / tid
             work.mkdir(exist_ok=True)
-            ref = cached["reference"] if cached else simulate(ctx, "BASE", tid, work, viz)
-            per["BASE"] = {"status": "pass" if ref["exit_code"] == 0 else "error", "detail": "reference",
+            ref = reference or simulate(ctx, "BASE", tid, work, viz)
+            status = "error" if ref["exit_code"] != 0 else "invalid_workload" if ref.get("incomplete") else "pass"
+            per["BASE"] = {"status": status, "queue_lines": ref.get("queue_lines"),
+                           "detail": f"reference; {ref['queue_lines']} 'queue on host' lines: messages stay unmatched"
+                           if ref.get("incomplete") else "reference",
                            **{k: ref.get(k) for k in ("events", "max_time", "result_sha256", "viz_sha256",
                                                       "exit_code", "wall_s")}}
+            if not reference:
+                bl.write_json(cdir / "BASE.json", per["BASE"])
+                bl.write_json(cdir / "reference.json", {k: v for k, v in ref.items() if k != "result_lines"})
             for config in todo:
                 res = simulate(ctx, config, tid, work, viz)
                 status, detail = judge(res, ref)
                 per[config] = {"status": status, "detail": detail,
                                **{k: res.get(k) for k in ("events", "max_time", "result_sha256", "viz_sha256",
-                                                          "decoder_actual", "exit_code", "wall_s")}}
-                bl.write_json(cache_file, {"files_key": files_key, "viz_compared": viz, "configs": per,
-                                           "reference": {k: v for k, v in ref.items() if k != "result_lines"}})
+                                                          "decoder_actual", "decoder_switch", "exit_code", "wall_s")}}
+                bl.write_json(cdir / f"{config}.json", per[config])
             shutil.rmtree(work, ignore_errors=True)
         per = {c: v for c, v in per.items() if c == "BASE" or c in configs}
         return tid, {"status": "checked", "records": t["records"], "viz_compared": viz, "configs": per,
@@ -239,14 +275,21 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
         cands = [tid for tid, t in traces.items() if t["schema"] == schema and ctx.trace_entry(tid)]
         if not cands:
             return None
+        cands = [tid for tid in cands if kind in ctx.trace_entry(tid)["files"]]
+        if not cands:
+            return None
         return ctx.trace_file(min(cands, key=lambda tid: ctx.trace_entry(tid)["files"][kind]["bytes"]), kind)
 
-    tests = validation_tests(ctx, tmp, pick("inferred", "sd"), pick("custom", "sd"), pick("inferred", "legacy"))
+    new_kind = "final" if "final" in grid.builds_needed(cfg) else "sd"
+    tests = validation_tests(ctx, tmp, pick("inferred", new_kind), pick("custom", new_kind), pick("inferred", "legacy"))
     failed_pairs = [(tid, c) for tid, r in results.items() for c, v in r.get("configs", {}).items()
                     if v["status"] in ("fail", "error")]
     identity = [(tid, k) for tid, r in results.items() for k, v in (r.get("byte_identity") or {}).items()
                 if not v["identical"]]
-    report = {"ok": not failed_pairs and all(t["passed"] for t in tests), "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    invalid = [{"trace": tid, "reason": r["configs"]["BASE"]["detail"]} for tid, r in results.items()
+               if r.get("configs", {}).get("BASE", {}).get("status") == "invalid_workload"]
+    report = {"ok": not failed_pairs and not identity and all(t["passed"] for t in tests), "excluded_traces": invalid,
+              "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
               "duration_s": time.time() - started, "traces": results, "validation_tests": tests,
               "failed_pairs": failed_pairs, "byte_identity_differences": identity,
               "machine": bl.machine_info()["hostname"]}
@@ -259,7 +302,9 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
 
 def write_markdown(path, report):
     lines = ["# Correctness report", "", f"Created {report['created']} on {report['machine']}; "
-             f"overall: **{'pass' if report['ok'] else 'FAIL'}**.", "", "## Simulator results vs BASE", "",
+             f"overall: **{'pass' if report['ok'] else 'FAIL'}**.", "", "## Traces excluded from simulation", "",
+             *([f"* {t['trace']}: {t['reason']}" for t in report.get("excluded_traces", [])] or ["none"]), "",
+             "## Simulator results vs BASE", "",
              "| trace | config | status | detail |", "|---|---|---|---|"]
     for tid, r in sorted(report["traces"].items()):
         for c, v in sorted(r.get("configs", {}).items()):

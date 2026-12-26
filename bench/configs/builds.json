@@ -55,6 +55,23 @@
       "instrument": true,
       "targets": ["LogGOPSim", "txt2bin", "first_pass_bench"],
       "description": "--lazy-decoding (ready nodes as indices, dependency counters in memory, trace never written); includes omp-first-pass"
+    },
+    "final": {
+      "ref": "294e689816e89cf1578779902760192cce3794a6",
+      "branch": "final-submission",
+      "kind": "new",
+      "instrument": true,
+      "gpu_scan": true,
+      "targets": ["LogGOPSim", "txt2bin", "schedgen", "bench_decode_micro"],
+      "description": "Submitted code, a CANDIDATE until the freeze: format version 4, auto decoder (plan, then ORC/C in the background), --lazy-decoding in the same binary, txt2bin --read/--encoding/--memory-limit"
+    },
+    "final-plain": {
+      "ref": "294e689816e89cf1578779902760192cce3794a6",
+      "kind": "new",
+      "instrument": false,
+      "gpu_scan": true,
+      "targets": ["LogGOPSim", "txt2bin"],
+      "description": "final without phase-timing hooks (candidate until the freeze): checks that the instrumentation changes nothing"
     }
   }
 }

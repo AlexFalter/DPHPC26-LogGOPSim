@@ -21,6 +21,7 @@ import argparse
 import csv
 import json
 import math
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -35,10 +36,12 @@ RESULTS = bl.results_dir()
 INK = "#0b0b0b"
 SLOT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 FAMILY_COLOR = {"base": INK, "legacy": SLOT[0], "plan": SLOT[1], "jit-cold": SLOT[2], "jit-warm": SLOT[3],
-                "orc": SLOT[4], "tnode": SLOT[6], "tschema": SLOT[7], "upstream": INK, "jit": SLOT[3]}
-BUILD_STYLE = {"base": "-", "master": "-", "master-plain": ":", "lazy": "--", "omp": "-."}
+                "orc": SLOT[4], "tnode": SLOT[6], "tschema": SLOT[7], "upstream": INK, "jit": SLOT[3],
+                "auto": SLOT[5], "auto-cached": SLOT[6]}
+BUILD_STYLE = {"base": "-", "master": "-", "master-plain": ":", "lazy": "--", "omp": "-.", "final": "-",
+               "final-plain": ":"}
 MARKERS = {"base": "s", "legacy": "o", "plan": "^", "jit-cold": "v", "jit-warm": "D", "orc": "P", "tnode": "X",
-           "tschema": "*", "upstream": "s", "jit": "D"}
+           "tschema": "*", "upstream": "s", "jit": "D", "auto": "h", "auto-cached": "<"}
 
 
 def family(config, catalog):
@@ -50,6 +53,8 @@ def family(config, catalog):
     d = c.get("decoder") or "plan"
     if d == "jit":
         return "jit-cold" if c.get("jit_cache") == "cold" else "jit-warm"
+    if d == "auto":
+        return "auto-cached" if c.get("jit_cache") == "prefilled" else "auto"
     return {"templated_node": "tnode", "templated_schema": "tschema"}.get(d, d)
 
 
@@ -57,6 +62,8 @@ def style(config, catalog):
     fam = family(config, catalog)
     build = catalog.get(config, {}).get("build", "master")
     ls = BUILD_STYLE.get(build, "-")
+    if "--lazy-decoding" in catalog.get(config, {}).get("args", []):
+        ls = "--"  # the final build has lazy decoding as an option, not as a build of its own
     if "notiming" in config:
         ls = (0, (1, 1))
     if "savemem" in config:
@@ -138,6 +145,26 @@ def group(runs, keys):
     return g
 
 
+def switch_text(switches):
+    """What the runs of the "auto" decoder did, e.g. "orc after 106496 records; never switched"."""
+    seen = set()
+    for s in switches:
+        if not s:
+            continue
+        if s.get("cached_from_start"):
+            seen.add(f"cached {s['cached_from_start']} from the first record")
+        elif s.get("switched"):
+            seen.add(f"{s['to']} after {s['after_records']} records")
+        else:
+            seen.add("never switched")
+    return "; ".join(sorted(seen))
+
+
+def present(rows, columns):
+    """Optional columns: only those that some row has, so that tables of older campaigns stay as they were."""
+    return [c for c in columns if any(c in r for r in rows)]
+
+
 def e2e_summary(runs, catalog, correctness):
     e2e = measured(runs, "e2e")
     keys = ("host", "experiment", "trace", "workload", "records", "ranks", "schema", "cache", "config")
@@ -162,6 +189,11 @@ def e2e_summary(runs, catalog, correctness):
                "majflt": bl.median([r.get("majflt") or 0 for r in rs]),
                "noisy_runs": sum(1 for r in rs if r.get("noisy")),
                "matches_reference": all(r.get("matches_reference") is not False for r in rs)}
+        if any("rss_samples" in r for r in rs):  # absent in campaigns of older harness versions
+            row["peak_file_mb"] = bl.median([(r.get("peak_rss_file_kb") or 0) / 1024 for r in rs])
+            row["rss_samples"] = bl.median([r.get("rss_samples") or 0 for r in rs])
+        if any(r.get("decoder_switch") for r in rs):
+            row["decoder_switch"] = switch_text(r.get("decoder_switch") for r in rs)
         sims = [r["phases"]["phases"].get("simulate") for r in rs if r.get("phases")]
         events = rs[0].get("events")
         if events:  # events/s of the whole process (comparable with BASE) and of the event loop alone
@@ -190,6 +222,10 @@ def phase_rows(runs):
         row["process_overhead_ms"] = row["wall_ms"] - row.get("total_ms", row["wall_ms"])
         caches = {r["phases"].get("notes", {}).get("jit_cache") for r in rs} - {None}
         row["jit_cache"] = ",".join(sorted(caches)) if caches else ""
+        for note in ("auto_active", "auto_switch_records"):
+            seen = {r["phases"].get("notes", {}).get(note) for r in rs} - {None}
+            if seen:
+                row[note] = ",".join(sorted(seen))
         rows.append(row)
     return rows
 
@@ -215,6 +251,9 @@ def micro_rows(runs):
                "resident_before": bl.median([r["resident_before"] for r in rs if r.get("resident_before") is not None])
                if any(r.get("resident_before") is not None for r in rs) else None,
                "checksum": rs[0]["checksum"]}
+        switches = [s for r in rs for s in (r.get("decoder_switch") or [])]
+        if switches:
+            row["decoder_switch"] = switch_text(switches)
         rows.append(row)
         checks[(host, tid.rsplit("-", 1)[0], fields if fields != "all" else "sim")].add(rs[0]["checksum"])
     agree = {f"{h}|{t}|{f}": len(v) == 1 for (h, t, f), v in checks.items()}
@@ -222,6 +261,16 @@ def micro_rows(runs):
 
 
 # ------------------------------------------------------------------ break-even
+
+# The configurations of the break-even model, per generation of the harness.
+BREAKEVEN = ({"interp": "NEW-interp", "cold": "NEW-spec-cold", "warm": "NEW-spec-warm", "legacy": "NEW-legacyfile"},
+             {"interp": "FINAL-new-plan", "cold": "FINAL-new-jit-cold", "warm": "FINAL-new-jit-warm",
+              "legacy": "FINAL-legacy"})
+
+
+def breakeven_names(rows):
+    """The configuration names that the given phase or summary rows use."""
+    return next((g for g in BREAKEVEN if any(r["config"] == g["cold"] for r in rows)), BREAKEVEN[0])
 
 def breakeven(micro, phases, summary):
     """N* = T_jit_cold / (t_interp - t_spec), per host and access order (TASK.md section 2)."""
@@ -231,8 +280,9 @@ def breakeven(micro, phases, summary):
         if r["experiment"].startswith("decode_micro") and not r["jit_cold"] and r["fields"] == "sim"                 and r["cache"] == "warm" and r.get("core_class", "fast") == "fast":
             by_host[r["host"]].append(r)
     jit_cost = defaultdict(list)
+    names = breakeven_names(phases)
     for r in phases:
-        if r["config"] == "NEW-spec-cold" and r.get("jit_compile_ms"):
+        if r["config"] == names["cold"] and r.get("jit_compile_ms"):
             jit_cost[r["host"]].append(sum(r.get(p + "_ms", 0) or 0 for p in
                                            ("jit_generate", "jit_compile", "jit_load", "decoder_lookup")))
     for host, rs in by_host.items():
@@ -250,7 +300,7 @@ def breakeven(micro, phases, summary):
                    "T_jit_cold_ms": T, "t_interp_ns": t_interp, "t_spec_ns": t_spec,
                    "t_legacy_ns": sel.get("legacy", {}).get("ns_per_record"),
                    "t_upstream_ns": sel.get("upstream", {}).get("ns_per_record"),
-                   "t_tnode_ns": sel.get("templated_node", {}).get("ns_per_record")}
+                   "t_tnode_ns": sel.get("templated_node", {}).get("ns_per_record"), "configs": names}
             for ref, t_ref in (("interp", t_interp), ("legacy", row["t_legacy_ns"]), ("upstream", row["t_upstream_ns"])):
                 if T is None or t_ref is None:
                     row[f"N_star_vs_{ref}"] = None
@@ -263,14 +313,16 @@ def breakeven(micro, phases, summary):
                 row["N_star_bytes_legacy_equiv"] = ns * 39
                 row["N_star_bytes_sd"] = ns * sel["jit"]["record_bytes"]
             out.append(row)
-    # End-to-end check: where does NEW-spec-cold overtake NEW-interp?
+    # End-to-end check: where does the cold JIT overtake the interpreter?
+    names = breakeven_names(summary)
+    interp, cold = names["interp"], names["cold"]
     for host in sorted({r["host"] for r in summary}):
         pts = defaultdict(dict)
         for r in summary:
             if r["host"] == host and r["cache"] == "warm" and r["schema"] == "inferred" and r["workload"] == "stencil3d" \
-                    and r["experiment"] in ("size_sweep", "breakeven") and r["config"] in ("NEW-interp", "NEW-spec-cold"):
+                    and r["experiment"] in ("size_sweep", "breakeven") and r["config"] in (interp, cold):
                 pts[r["records"]][r["config"]] = r["median_ms"]
-        series = sorted((n, v["NEW-interp"] / v["NEW-spec-cold"]) for n, v in pts.items() if len(v) == 2)
+        series = sorted((n, v[interp] / v[cold]) for n, v in pts.items() if len(v) == 2)
         crossing = None
         for (n0, r0), (n1, r1) in zip(series, series[1:]):
             if (r0 - 1) * (r1 - 1) <= 0 and r0 != r1:
@@ -294,14 +346,22 @@ def file_size_rows(meta):
             seen.add(tid)
             g, f = t.get("generation", {}), t["files"]
             n = g.get("records") or 0
-            rows.append({"trace": tid, "workload": t["spec"]["workload"], "ranks": t["spec"]["ranks"],
-                         "schema": t["spec"]["schema"], "records": n, "edges": g.get("edges"),
-                         "legacy_bytes": f["legacy"]["bytes"], "sd_bytes": f["sd"]["bytes"],
-                         "sd_over_legacy": f["sd"]["bytes"] / f["legacy"]["bytes"],
-                         "legacy_bytes_per_record": f["legacy"]["bytes"] / n if n else None,
-                         "sd_bytes_per_record": f["sd"]["bytes"] / n if n else None,
-                         "sd_record_bits": t.get("record_bits"), "goal_bytes": t.get("goal_bytes"),
-                         "header_sha256": (t.get("header_sha256") or "")[:16]})
+            row = {"trace": tid, "workload": t["spec"]["workload"], "ranks": t["spec"]["ranks"],
+                   "schema": t["spec"]["schema"], "records": n, "edges": g.get("edges"),
+                   "legacy_bytes": f["legacy"]["bytes"],
+                   "legacy_bytes_per_record": f["legacy"]["bytes"] / n if n else None,
+                   "goal_bytes": t.get("goal_bytes")}
+            for kind in ("sd", "final"):
+                if kind in f:
+                    row[kind + "_bytes"] = f[kind]["bytes"]
+                    row[kind + "_over_legacy"] = f[kind]["bytes"] / f["legacy"]["bytes"]
+                    row[kind + "_bytes_per_record"] = f[kind]["bytes"] / n if n else None
+            if "sd" in f:
+                row.update(sd_record_bits=t.get("record_bits"), header_sha256=(t.get("header_sha256") or "")[:16])
+            if "final" in f:
+                row.update(final_record_bits=t.get("final_layout", {}).get("record_bits"),
+                           final_header_sha256=(t.get("final_header_sha256") or "")[:16])
+            rows.append(row)
     return sorted(rows, key=lambda r: (r["schema"], r["workload"], r["records"]))
 
 
@@ -333,6 +393,8 @@ def concurrency_rows(runs):
                      "ci_lo_ms": lo, "ci_hi_ms": hi, "simulations_per_s": k[3] / (m / 1e3) if m else None,
                      "sum_peak_anon_mb": bl.median([r["sum_peak_rss_anon_kb"] / 1024 for r in rs]),
                      "sum_maxrss_mb": bl.median([r["sum_maxrss_kb"] / 1024 for r in rs])})
+        if any("sum_peak_rss_file_kb" in r for r in rs):
+            rows[-1]["sum_peak_file_mb"] = bl.median([r.get("sum_peak_rss_file_kb", 0) / 1024 for r in rs])
     single = {(r["host"], r["trace"], r["config"]): r["makespan_ms"] for r in rows if r["k"] == 1}
     for r in rows:
         s = single.get((r["host"], r["trace"], r["config"]))
@@ -363,12 +425,12 @@ def overhead_rows(summary):
     rows = []
     idx = {(r["host"], r["trace"], r["config"]): r for r in summary if r["experiment"] == "instrumentation_overhead"}
     for (host, tid, cfg), r in sorted(idx.items()):
-        if cfg != "NEW-interp":
-            continue
-        for other in ("NEW-interp-notiming", "PLAIN-interp"):
+        others = {"NEW-interp": ("NEW-interp-notiming", "PLAIN-interp"),
+                  "FINAL-new": ("FINAL-new-notiming", "FINAL-plain-new")}.get(cfg, ())
+        for other in others:
             o = idx.get((host, tid, other))
             if o:
-                rows.append({"host": host, "trace": tid, "timing_on": "NEW-interp", "compared_with": other,
+                rows.append({"host": host, "trace": tid, "timing_on": cfg, "compared_with": other,
                              "on_median_ms": r["median_ms"], "on_ci": f"[{fmt(r['ci_lo_ms'])}, {fmt(r['ci_hi_ms'])}]",
                              "other_median_ms": o["median_ms"], "other_ci": f"[{fmt(o['ci_lo_ms'])}, {fmt(o['ci_hi_ms'])}]",
                              "ratio_on_over_other": r["median_ms"] / o["median_ms"],
@@ -505,7 +567,8 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
             ltid = max((r for r in hs if r["variant"] == "plan"), key=lambda r: r["records"], default=hs[0])["trace"]
             hs = [r for r in hs if r["trace"] == ltid]
             orders = sorted({r["order"] for r in hs})
-            variants = [v for v in ("upstream", "legacy", "plan", "jit", "orc", "templated_node", "templated_schema")
+            variants = [v for v in ("upstream", "legacy", "auto", "plan", "jit", "orc", "templated_node",
+                                    "templated_schema")
                         if any(r["variant"] == v for r in hs)]
             fig, axes = plt.subplots(1, len(orders), figsize=(3.6 * len(orders), 3.4), squeeze=False, sharey=True)
             for ax, o in zip(axes[0], orders):
@@ -534,11 +597,12 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
         for ax, r in zip(axes[0], rows):
             n = [10 ** (k / 10) for k in range(30, 95)]
             T = r["T_jit_cold_ms"]
-            models = [("NEW-interp (plan)", 0.0, r["t_interp_ns"], "NEW-interp"),
-                      ("NEW-spec-cold (jit, empty cache)", T, r["t_spec_ns"], "NEW-spec-cold"),
-                      ("NEW-spec-warm (jit, cached)", 0.0, r["t_spec_ns"], "NEW-spec-warm")]
+            names = r["configs"]
+            models = [(f"{names['interp']} (plan)", 0.0, r["t_interp_ns"], names["interp"]),
+                      (f"{names['cold']} (jit, empty cache)", T, r["t_spec_ns"], names["cold"]),
+                      (f"{names['warm']} (jit, cached)", 0.0, r["t_spec_ns"], names["warm"])]
             if r.get("t_legacy_ns"):
-                models.append(("legacy reader (NEW-legacyfile)", 0.0, r["t_legacy_ns"], "NEW-legacyfile"))
+                models.append((f"legacy reader ({names['legacy']})", 0.0, r["t_legacy_ns"], names["legacy"]))
             if r.get("t_upstream_ns"):
                 models.append(("upstream reader (BASE)", 0.0, r["t_upstream_ns"], "BASE"))
             for label, setup, t, cfg in models:
@@ -561,7 +625,14 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
         sel = sel or sizes
         labels = [f"{r['schema']}\n{r['records']:.0e}" for r in sel]
         fig, ax = plt.subplots(figsize=(max(4, 0.55 * len(sel) + 1.5), 3.2))
-        ax.bar(range(len(sel)), [r["sd_over_legacy"] for r in sel], color=SLOT[0], edgecolor="#fcfcfb")
+        kinds = [k for k in ("sd", "final") if any(k + "_over_legacy" in r for r in sel)]
+        width = 0.8 / len(kinds)
+        for i, kind in enumerate(kinds):
+            pts = [(x, r[kind + "_over_legacy"]) for x, r in enumerate(sel) if kind + "_over_legacy" in r]
+            ax.bar([x + (i - (len(kinds) - 1) / 2) * width for x, _ in pts], [y for _, y in pts], width=width,
+                   color=SLOT[i], edgecolor="#fcfcfb", label={"sd": "self-describing", "final": "version 4"}[kind])
+        if len(kinds) > 1:
+            ax.legend(fontsize=7)
         ax.axhline(1, color=INK, linewidth=0.8)
         ax.set_xticks(range(len(sel)), labels, fontsize=7)
         ax.set_ylabel("self-describing / legacy file size")
@@ -578,6 +649,15 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
                 ax.errorbar([r["threads"] for r in p], [r["median_ms"] for r in p],
                             yerr=[[r["median_ms"] - r["ci_lo_ms"] for r in p], [r["ci_hi_ms"] - r["median_ms"] for r in p]],
                             color=color, marker="o", label=f"omp {fmt_} ({tr})", capsize=2)
+        # The final build takes --threads in one binary: its two default tools, one line per trace.
+        final = [r for r in conv if re.fullmatch(r"final-(legacy|auto)-t\d+", r["tool"])]
+        for tool, color in (("legacy", SLOT[0]), ("auto", SLOT[1])):
+            pts = sorted((r for r in final if r["tool"].startswith(f"final-{tool}-")), key=lambda r: r["threads"])
+            for tr in sorted({r["trace"] for r in pts}):
+                p = [r for r in pts if r["trace"] == tr]
+                ax.errorbar([r["threads"] for r in p], [r["median_ms"] for r in p],
+                            yerr=[[r["median_ms"] - r["ci_lo_ms"] for r in p], [r["ci_hi_ms"] - r["median_ms"] for r in p]],
+                            color=color, marker="s", label=f"final-{tool} ({tr})", capsize=2)
         for r in conv:
             if r["tool"] in ("base-legacy", "master-legacy", "master-sd"):
                 ax.axhline(r["median_ms"], color={"base-legacy": INK, "master-legacy": SLOT[0], "master-sd": SLOT[1]}[r["tool"]],
@@ -675,6 +755,9 @@ def main():
     catalog = {}
     for m in meta.values():
         catalog.update((m.get("config") or {}).get("configs", {}))
+    first, number = name, 2  # tables and plots of an earlier analysis stay as they are
+    while (RESULTS / "tables" / name).exists() or (RESULTS / "plots" / name).exists():
+        name, number = f"{first}-{number}", number + 1
     tables, plot_dir = RESULTS / "tables" / name, RESULTS / "plots" / name
 
     summary = e2e_summary(runs, catalog, correctness)
@@ -682,7 +765,7 @@ def main():
                 ["host", "experiment", "workload", "records", "ranks", "schema", "cache", "config", "n", "median_ms",
                  "ci_lo_ms", "ci_hi_ms", "ci_halfwidth_pct", "base_median_ms", "speedup_vs_base", "speedup_ci_lo",
                  "speedup_ci_hi", "events_per_s", "loop_events_per_s", "peak_rss_mb", "peak_anon_mb", "majflt", "noisy_runs", "correctness",
-                 "matches_reference"],
+                 "matches_reference"] + present(summary, ["peak_file_mb", "rss_samples", "decoder_switch"]),
                 "End-to-end summary (TASK.md 7, table 7)",
                 "Wall time of the whole LogGOPSim process. speedup_vs_base = median(BASE) / median(config) on the same "
                 "trace (BASE reads the equivalent legacy file), CI by percentile bootstrap. correctness = gate result "
@@ -692,6 +775,8 @@ def main():
             "header_parse_ms", "rank_table_ms", "legacy_open_ms", "validate_ms", "validate_deps_ms", "plan_build_ms",
             "decoder_select_ms", "decoder_lookup_ms", "jit_generate_ms", "jit_compile_ms", "jit_compile_ci", "jit_load_ms",
             "load_roots_ms", "simulate_ms", "simulate_ci", "jit_cache"]
+    # auto_*: foreground work of the "auto" decoder (inside simulate); bg_*: its background thread.
+    cols += sorted({k for r in ph for k in r if k.startswith(("auto_", "bg_")) and not k.endswith("_ci")})
     write_table(tables, "phases", ph, cols, "Phase times (GOAL_PHASE_TIMING, medians)",
                 "BASE has no instrumentation: only wall time, ev/s and RSS (see summary). JIT cost is never averaged "
                 "into other phases.")
@@ -699,7 +784,7 @@ def main():
     write_table(tables, "decode", mic, ["host", "experiment", "trace", "records", "variant", "runner", "order", "fields",
                                          "cache", "jit_cold", "core_class", "n", "processes", "ns_per_record", "ci_lo",
                                          "ci_hi", "mrecords_per_s", "gb_per_s", "record_bytes", "setup_ms",
-                                         "resident_before", "checksum"],
+                                         "resident_before", "checksum"] + present(mic, ["decoder_switch"]),
                 "Decode microbenchmark (bench/micro/decode_bench.cpp)",
                 "ns_per_record: median over repetitions and processes; GB/s counts node-record bytes touched. "
                 "Checksums agree across variants per trace: " + json.dumps(agree))
@@ -713,13 +798,17 @@ def main():
                 "median decode ns/record (warm cache, simulator fields) on the largest micro trace. 'end-to-end' rows: "
                 "median(NEW-interp)/median(NEW-spec-cold) per size, crossing 1 at the measured N*.")
     sizes = file_size_rows(meta)
-    write_table(tables, "file_sizes", sizes, ["trace", "workload", "ranks", "schema", "records", "edges", "legacy_bytes",
-                                              "sd_bytes", "sd_over_legacy", "legacy_bytes_per_record",
-                                              "sd_bytes_per_record", "sd_record_bits", "goal_bytes", "header_sha256"],
+    write_table(tables, "file_sizes", sizes,
+                ["trace", "workload", "ranks", "schema", "records", "edges", "legacy_bytes"]
+                + present(sizes, ["sd_bytes", "sd_over_legacy"]) + present(sizes, ["final_bytes", "final_over_legacy"])
+                + ["legacy_bytes_per_record"] + present(sizes, ["sd_bytes_per_record", "sd_record_bits"])
+                + present(sizes, ["final_bytes_per_record", "final_record_bits"]) + ["goal_bytes"]
+                + present(sizes, ["header_sha256", "final_header_sha256"]),
                 "Trace file size per schema")
     mem = [r for r in summary if r["experiment"] in ("size_sweep", "save_mem", "xl")]
     write_table(tables, "memory", mem, ["host", "experiment", "records", "config", "peak_rss_mb", "peak_anon_mb", "majflt",
-                                        "median_ms"], "Peak memory (ru_maxrss of the simulator; peak RssAnon sampled from /proc)")
+                                        "median_ms"] + present(mem, ["peak_file_mb", "rss_samples"]),
+                "Peak memory (ru_maxrss of the simulator; peak RssAnon sampled from /proc)")
     write_table(tables, "memory_budget", memcap_rows(runs),
                 ["host", "experiment", "trace", "config", "cache", "limit_gb", "runs", "completed", "oom_killed", "median_ms",
                  "peak_anon_mb", "majflt", "method", "cgroup_limit_gb"], "Runs under an enforced memory limit",
@@ -731,7 +820,8 @@ def main():
     conc = concurrency_rows(runs)
     write_table(tables, "concurrency", conc, ["host", "trace", "config", "k", "n", "makespan_ms", "ci_lo_ms", "ci_hi_ms",
                                               "simulations_per_s", "parallel_efficiency", "sum_peak_anon_mb",
-                                              "sum_maxrss_mb"], "Concurrent simulations of one trace")
+                                              "sum_maxrss_mb"] + present(conc, ["sum_peak_file_mb"]),
+                "Concurrent simulations of one trace")
     write_table(tables, "overhead", overhead_rows(summary), ["host", "trace", "timing_on", "compared_with", "on_median_ms",
                                                              "on_ci", "other_median_ms", "other_ci",
                                                              "ratio_on_over_other", "cis_overlap"],

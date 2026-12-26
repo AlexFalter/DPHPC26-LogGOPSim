@@ -72,8 +72,10 @@ def builds_needed(cfg: dict, only=None) -> list[str]:
         if exp["kind"] == "convert":
             names.update(tools[t]["build"] for t in exp["tools"])
         if exp["kind"] == "micro":
-            names.add("master")
-    names.update({"base", "master"})  # trace generation and the correctness reference
+            names.add(exp.get("build", "master"))
+    names.add("base")  # legacy files and the correctness reference
+    if "final" not in names:  # a campaign of the final code needs none of the older builds
+        names.add("master")
     return sorted(names)
 
 

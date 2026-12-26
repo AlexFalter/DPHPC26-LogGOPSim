@@ -17,7 +17,11 @@
 # get the phase-timing hooks (bench/instrumentation) when instrument=true. Afterwards the compile
 # command of LogGOPSim.cpp of every build is compared: all optimization/code-generation flags must
 # be identical (only -std differs: upstream sets C++11, NEW needs C++23); the result goes to
-# $BENCH_WORK/build/flags-check.json and a mismatch fails the script.
+# $BENCH_WORK/build/flags-check.json (flags-check-<time>.json if that exists) and a mismatch fails.
+#
+# Nothing from an earlier run is changed or removed. A build that exists is left as it is if it was made
+# from the same commit, with the same arguments, compiler and hooks; otherwise the script stops: use
+# another BENCH_WORK (or remove the old worktree and build directory yourself).
 set -euo pipefail
 
 BENCH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -117,19 +121,6 @@ for name in "${NAMES[@]}"; do
   bdir="$WORK/build/$name"
   echo "=== $name: $ref = $commit ($kind${instrument:+, instrument=$instrument})"
 
-  # A clean worktree at exactly this commit (instrumentation from an earlier build is discarded).
-  if [ -e "$wt/.git" ]; then
-    git -C "$wt" checkout --quiet --detach --force "$commit"
-    git -C "$wt" reset --quiet --hard "$commit"
-    git -C "$wt" clean -fdxq
-  else
-    git -C "$GIT_REPO" worktree prune
-    git -C "$GIT_REPO" worktree add --detach --force "$wt" "$commit" >/dev/null
-  fi
-  if [ "$kind" = "new" ] && [ "$instrument" = "True" ]; then
-    python3 "$BENCH/instrumentation/apply_phase_timing.py" "$wt"
-  fi
-
   args=(-S "$wt/src" -B "$bdir" ${GENERATOR[@]+"${GENERATOR[@]}"}
         "-DCMAKE_C_COMPILER=$CC" "-DCMAKE_CXX_COMPILER=$CXX" "-DCMAKE_Fortran_COMPILER=$FC"
         -DCMAKE_EXPORT_COMPILE_COMMANDS=ON "-DCMAKE_C_FLAGS=${BENCH_CFLAGS:-}" "-DCMAKE_CXX_FLAGS=${BENCH_CXXFLAGS:-}"
@@ -154,7 +145,29 @@ for name in "${NAMES[@]}"; do
       fi
     fi
   fi
-  rm -f "$bdir/CMakeCache.txt"
+  # What this build is made of: an existing one is only accepted if nothing of it has changed.
+  key="$( { printf '%s\n' "$commit" "$kind" "$instrument" "$targets" "${args[*]}"; "$CXX" --version | head -1
+            if [ "$kind" = "new" ]; then cat "$BENCH"/instrumentation/*.py "$BENCH"/instrumentation/*.hpp \
+              "$BENCH"/micro/*.cpp "$BENCH"/micro/*.cmake; fi; } | sha256sum | cut -d' ' -f1 )"
+  if [ -e "$wt" ] || [ -e "$bdir" ] || [ -e "$WORK/build-$name.configure.log" ]; then
+    if python3 - "$bdir/bench-build.json" "$key" <<'EOF'
+import json, os, sys
+try:
+    m = json.load(open(sys.argv[1]))
+except (OSError, ValueError):
+    sys.exit(1)
+ok = m.get("harness_key") == sys.argv[2] and all(os.path.exists(p) for p in m["binaries"].values() if p)
+sys.exit(0 if ok else 1)
+EOF
+    then echo "    $name: built already from the same sources and arguments, left as it is"; continue; fi
+    echo "ERROR: build '$name' exists in $WORK (other commit, arguments, compiler or hooks, or unfinished)." >&2
+    echo "  Nothing is overwritten: run with a new BENCH_WORK, or remove $wt and $bdir yourself." >&2
+    exit 1
+  fi
+  git -C "$GIT_REPO" worktree add --detach --force "$wt" "$commit" >/dev/null
+  if [ "$kind" = "new" ] && [ "$instrument" = "True" ]; then
+    python3 "$BENCH/instrumentation/apply_phase_timing.py" "$wt"
+  fi
   cmake "${args[@]}" > "$WORK/build-$name.configure.log" 2>&1 || {
     tail -30 "$WORK/build-$name.configure.log" >&2; echo "ERROR: configure of $name failed (log: $WORK/build-$name.configure.log)" >&2; exit 1; }
   build_targets=()
@@ -169,10 +182,10 @@ for name in "${NAMES[@]}"; do
     tail -40 "$WORK/build-$name.build.log" >&2; echo "ERROR: build of $name failed (log: $WORK/build-$name.build.log)" >&2; exit 1; }
 
   python3 - "$name" "$ref" "$commit" "$kind" "$instrument" "$wt" "$bdir" "$CC" "$CXX" "$FC" "$CMAKE_VERSION" \
-           "${GENERATOR[*]:-Unix Makefiles}" "${build_targets[*]}" "${args[*]}" <<'EOF'
+           "${GENERATOR[*]:-Unix Makefiles}" "${build_targets[*]}" "${args[*]}" "$key" <<'EOF'
 import json, os, shlex, subprocess, sys, time
 from pathlib import Path
-name, ref, commit, kind, instrument, wt, bdir, cc, cxx, fc, cmake_version, generator, targets, args = sys.argv[1:]
+name, ref, commit, kind, instrument, wt, bdir, cc, cxx, fc, cmake_version, generator, targets, args, key = sys.argv[1:]
 bdir, wt = Path(bdir), Path(wt)
 
 def version(tool):
@@ -211,7 +224,7 @@ for line in (bdir / "CMakeCache.txt").read_text().splitlines():
         k, _, v = line.partition("=")
         cache[k.split(":")[0]] = v
 manifest = {
-    "name": name, "ref": ref, "commit": commit, "kind": kind, "instrumented": instrument == "True",
+    "harness_key": key, "name": name, "ref": ref, "commit": commit, "kind": kind, "instrumented": instrument == "True",
     "instrumentation": json.loads(stamp.read_text()) if stamp.exists() else None,
     "worktree": str(wt), "build_dir": str(bdir),
     "worktree_status": subprocess.run(["git", "-C", str(wt), "status", "--porcelain"], capture_output=True,
@@ -241,13 +254,17 @@ done
 
 # ------------------------------------------------------------------ identical flags
 python3 - "$WORK" "$ALLOW_MISMATCH" "${NAMES[@]}" <<'EOF'
-import json, sys
+import json, sys, time
 from pathlib import Path
 work, allow, names = Path(sys.argv[1]), sys.argv[2] == "1", sys.argv[3:]
 builds = {}
 for d in sorted((work / "build").glob("*/bench-build.json")):
     m = json.loads(d.read_text())
     builds[m["name"]] = m
+# Builds left over from earlier invocations may come from an older compiler package: only the builds of this
+# invocation must agree (run.py checks the builds a campaign uses), the others are listed.
+others = {n: m for n, m in builds.items() if n not in names}
+builds = {n: m for n, m in builds.items() if n in names}
 flags = {n: m["flags_normalized"] for n, m in builds.items()}
 compilers = {n: m["compiler"]["cxx_version"] for n, m in builds.items()}
 same_flags = len({tuple(v) for v in flags.values()}) == 1
@@ -255,8 +272,16 @@ same_compiler = len(set(compilers.values())) == 1
 result = {"identical_flags": same_flags, "identical_compiler": same_compiler, "flags": flags,
           "compilers": compilers, "std": {n: m["cxx_std"] for n, m in builds.items()},
           "note": "Only -std may differ: upstream's CMakeLists sets CMAKE_CXX_STANDARD 11, NEW requires 23."}
-(work / "build" / "flags-check.json").write_text(json.dumps(result, indent=2) + "\n")
+target, text = work / "build" / "flags-check.json", json.dumps(result, indent=2) + "\n"
+if target.exists() and target.read_text() != text:
+    target = target.with_name(f"flags-check-{time.strftime('%Y%m%d-%H%M%S')}.json")
+if not target.exists():
+    target.write_text(text)
 print(f"flags identical across {sorted(builds)}: {same_flags}; compiler identical: {same_compiler}")
+stale = sorted(n for n, m in others.items() if m["compiler"]["cxx_version"] not in compilers.values()
+               or m["flags_normalized"] not in flags.values())
+if stale:
+    print(f"NOTE: not rebuilt now and built differently: {', '.join(stale)} (rebuild them before comparing)")
 if not (same_flags and same_compiler):
     for n in builds:
         print(f"  {n}: {compilers[n]} | {' '.join(flags[n])} {builds[n]['cxx_std']}")

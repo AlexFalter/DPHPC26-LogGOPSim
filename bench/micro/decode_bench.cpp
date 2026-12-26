@@ -4,24 +4,42 @@
 //   upstream          the legacy reader copied verbatim from upstream LogGOPSim
 //                     (Parser.hpp, SerializedGraph::get_node_by_offset at 76451de), logic unchanged
 //   legacy            NEW's LegacyTraceReader (the backward-compatible 39-byte path)
-//   plan|jit|orc|templated_node|templated_schema
+//   auto|plan|jit|orc|templated_node|templated_schema
 //                     NEW's SelfDescribingTraceReader with LOGGOPSIM_DECODER set to that runner
+//                     (auto: final build only; templated_*: builds before final)
 // Both NEW paths go through LogGOPSimAdapter::read_node, the call the simulator makes.
 //
 // The work is kept alive by an order-independent checksum over every decoded field (including
 // the dependency lists unless --fields scalar), so equivalent legacy and self-describing traces
 // give the same checksum for every variant and order. Prints one JSON object on stdout.
 //
+// "checksum" counts only the fields an operation has: a calc has no peer, tag or NIC, and the
+// formats disagree on what they return for them (legacy stores 0, a self-describing file decodes
+// an absent field to the field's smallest value), which LogGOPSim ignores. "checksum_raw" covers
+// every decoded value and may differ between a legacy and a self-describing file for that reason.
+//
+// auto starts interpreting and compiles in the background after 65,536 records, so every
+// repetition opens a new reader with a new, empty jit cache and LOGGOPSIM_ORC_REUSE=0: what a
+// run of the simulator does. Times are CLOCK_MONOTONIC_RAW.
+//
+// Builds against both source layouts (src/LogGOPSim/... before the final build, src/{reading,format}/).
+//
 // usage: decode_bench_micro --trace FILE --variant V [--order seq|random|topo]
 //          [--fields sim|scalar|all] [--cache warm|cold] [--reps N] [--warmup W] [--seed S]
 //          [--jit-cache DIR] [--jit-cold]
 //        decode_bench_micro --trace FILE --require FIELD     (validation test, exit 3 on error)
 
+#if __has_include("reading/TraceReader.hpp")
+#include "reading/MappedTraceFile.hpp"
+#include "reading/TraceReader.hpp"
+#include "format/BinaryFormat.hpp"
+#else
 #include "binary_reading/MappedTraceFile.hpp"
 #include "binary_reading/TraceReader.hpp"
+#include "trace_format/BinaryFormat.hpp"
+#endif
 #include "simulators/loggopsim/LogGOPSimAdapter.hpp"
 #include "simulators/loggopsim/SimulationEvents.hpp"
-#include "trace_format/BinaryFormat.hpp"
 
 #include <fcntl.h>
 #include <sys/mman.h>
@@ -30,12 +48,12 @@
 
 #include <algorithm>
 #include <cassert>
-#include <chrono>
 #include <cinttypes>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <deque>
 #include <exception>
 #include <filesystem>
@@ -143,11 +161,16 @@ public:
 
 namespace {
 
-using Clock = std::chrono::steady_clock;
+// steady_clock is CLOCK_MONOTONIC, which time services slew.
+std::uint64_t now_ns() {
+    timespec ts{};
+    clock_gettime(CLOCK_MONOTONIC_RAW, &ts);
+    return static_cast<std::uint64_t>(ts.tv_sec) * 1000000000ull + static_cast<std::uint64_t>(ts.tv_nsec);
+}
 
 [[noreturn]] void usage(const char* message) {
     std::fprintf(stderr, "decode_bench_micro: %s\n"
-                 "usage: decode_bench_micro --trace FILE --variant upstream|legacy|plan|jit|orc|templated_node|"
+                 "usage: decode_bench_micro --trace FILE --variant upstream|legacy|auto|plan|jit|orc|templated_node|"
                  "templated_schema [--order seq|random|topo] [--fields sim|scalar|all] [--cache warm|cold] "
                  "[--reps N] [--warmup W] [--seed S] [--jit-cache DIR] [--jit-cold]\n"
                  "       decode_bench_micro --trace FILE --require FIELD\n", message);
@@ -216,10 +239,12 @@ struct Fields {
 // and every field (and list entry) influences the sum, so the work cannot be removed.
 template<class List>
 std::uint64_t node_hash(std::uint32_t rank, std::uint32_t index, const Fields& f, const List& finish,
-                        const List& start, bool lists) {
+                        const List& start, bool lists, bool raw) {
     std::uint64_t acc = (std::uint64_t{rank} << 32 | index) * 0x9e3779b97f4a7c15ull;
-    acc += f.type * 0xc2b2ae3d27d4eb4full + f.peer * 0x165667b19e3779f9ull + f.size * 0xd6e8feb86659fd93ull +
-           f.tag * 0xff51afd7ed558ccdull + f.proc * 0xc4ceb9fe1a85ec53ull + f.nic * 0x87c37b91114253d5ull +
+    const std::uint64_t has_message = raw || f.type != OP_LOCOP ? 1 : 0; // a calc has no peer, tag or NIC
+    acc += f.type * 0xc2b2ae3d27d4eb4full + has_message * f.peer * 0x165667b19e3779f9ull + f.size * 0xd6e8feb86659fd93ull +
+           has_message * f.tag * 0xff51afd7ed558ccdull + f.proc * 0xc4ceb9fe1a85ec53ull +
+           has_message * f.nic * 0x87c37b91114253d5ull +
            f.depcnt * 0x4cf5ad432745937full + finish.size() * 0x52dce729da3ed4c5ull +
            start.size() * 0x38495ab5c1b5e5a7ull;
     if (lists) {
@@ -292,6 +317,7 @@ public:
     virtual void graph(std::uint32_t rank, std::uint32_t index, std::uint32_t& count,
                        std::vector<std::uint32_t>& out) = 0;
     virtual std::uint64_t custom_checksum() const { return 0; }
+    bool raw = false; // set for the untimed checksum_raw pass
 };
 
 class UpstreamReader final : public Reader {
@@ -320,7 +346,7 @@ public:
     std::uint64_t decode(std::uint32_t rank, std::uint32_t index, bool lists) override {
         const auto n = graphs_[rank].get_node_by_offset(index);
         const Fields f{static_cast<std::uint8_t>(n.Type), n.Peer, n.Size, n.Tag, n.Proc, n.Nic, n.DependenciesCnt};
-        return node_hash(rank, index, f, n.DependOnMe, n.StartDependOnMe, lists);
+        return node_hash(rank, index, f, n.DependOnMe, n.StartDependOnMe, lists, raw);
     }
     void graph(std::uint32_t rank, std::uint32_t index, std::uint32_t& count, std::vector<std::uint32_t>& out) override {
         const auto n = graphs_[rank].get_node_by_offset(index);
@@ -351,7 +377,7 @@ public:
     std::uint64_t decode(std::uint32_t rank, std::uint32_t index, bool lists) override {
         const auto n = adapter_.read_node(rank, index);
         const Fields f{n.Type, n.Peer, n.Size, n.Tag, n.Proc, n.Nic, n.dependency_count};
-        return node_hash(rank, index, f, n.finish_dependents, n.start_dependents, lists);
+        return node_hash(rank, index, f, n.finish_dependents, n.start_dependents, lists, raw);
     }
     void graph(std::uint32_t rank, std::uint32_t index, std::uint32_t& count, std::vector<std::uint32_t>& out) override {
         const auto n = adapter_.read_node(rank, index);
@@ -414,7 +440,7 @@ public:
         std::uint64_t custom = 0;
         for (std::size_t i = 0; i < custom_count_; ++i) custom = mix(custom ^ n.custom[i]);
         custom_sum_ += custom;
-        return node_hash(rank, index, f, n.finish_dependents, n.start_dependents, lists);
+        return node_hash(rank, index, f, n.finish_dependents, n.start_dependents, lists, raw);
     }
     void graph(std::uint32_t rank, std::uint32_t index, std::uint32_t& count, std::vector<std::uint32_t>& out) override {
         const auto n = reader_.read_node<AllNode>(rank, index);
@@ -552,19 +578,26 @@ int main(int argc, char** argv) try {
     std::uint32_t ranks = 0;
     unsigned jit_dir_counter = 0;
 
+    const bool adaptive = options.variant == "auto";
+    fs::path cold_cache; // the decoder cache of the current reader, removed once it is done with
     const auto make_reader = [&]() -> std::uint64_t {
-        if (options.jit_cold) { // a fresh, empty decoder cache for every setup
-            const auto dir = fs::temp_directory_path() /
-                ("decode_bench_jit_" + std::to_string(getpid()) + "_" + std::to_string(jit_dir_counter++));
-            fs::remove_all(dir);
+        if (!cold_cache.empty()) { // auto compiling with cc writes into it while decoding
+            reader.reset();
+            fs::remove_all(cold_cache);
+        }
+        if (options.jit_cold || adaptive) { // a fresh, empty decoder cache for every setup
+            fs::path dir; // a new directory: what is removed later cannot be an earlier run's
+            do {
+                dir = fs::temp_directory_path() /
+                    ("decode_bench_jit_" + std::to_string(getpid()) + "_" + std::to_string(jit_dir_counter++));
+            } while (!fs::create_directory(dir));
+            cold_cache = dir;
             setenv("LOGGOPSIM_JIT_CACHE", dir.c_str(), 1);
             setenv("LOGGOPSIM_ORC_REUSE", "0", 1);
         }
-        const auto start = Clock::now();
+        const auto start = now_ns();
         reader = open_reader(options);
-        const auto end = Clock::now();
-        if (options.jit_cold) fs::remove_all(std::getenv("LOGGOPSIM_JIT_CACHE"));
-        return std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
+        return now_ns() - start;
     };
 
     std::uint64_t first_setup = make_reader();
@@ -583,21 +616,25 @@ int main(int argc, char** argv) try {
 
     for (int rep = 0; rep < total_reps; ++rep) {
         std::uint64_t setup_ns = rep == 0 ? first_setup : 0;
-        if (cold || options.jit_cold) {
+        const bool fresh = cold || options.jit_cold || adaptive;
+        if (fresh) {
             reader.reset();
             if (cold) evict(options.trace);
         }
         const double resident = resident_fraction(options.trace);
-        if (cold || options.jit_cold) setup_ns = make_reader();
+        if (fresh) setup_ns = make_reader();
         std::uint64_t checksum = 0;
-        const auto start = Clock::now();
+        const auto start = now_ns();
         for (const auto& [r, i] : order) checksum += reader->decode(r, i, lists);
-        const auto end = Clock::now();
-        reps.push_back({rep < options.warmup, resident, setup_ns,
-                        static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count()),
-                        checksum});
+        const auto end = now_ns();
+        reps.push_back({rep < options.warmup, resident, setup_ns, end - start, checksum});
     }
     custom_checksum = reader->custom_checksum();
+    std::uint64_t checksum_raw = 0;
+    reader->raw = true;
+    for (const auto& [r, i] : order) checksum_raw += reader->decode(r, i, lists);
+    reader.reset();
+    if (!cold_cache.empty()) fs::remove_all(cold_cache);
     for (const auto& rep : reps)
         if (rep.checksum != reps.front().checksum) throw std::runtime_error("checksum differs between repetitions");
 
@@ -613,6 +650,8 @@ int main(int argc, char** argv) try {
     char hex[32];
     std::snprintf(hex, sizeof hex, "%016" PRIx64, reps.front().checksum);
     out << ",\"checksum\":\"" << hex << "\"";
+    std::snprintf(hex, sizeof hex, "%016" PRIx64, checksum_raw);
+    out << ",\"checksum_raw\":\"" << hex << "\"";
     std::snprintf(hex, sizeof hex, "%016" PRIx64, custom_checksum);
     out << ",\"custom_checksum\":\"" << hex << "\",\"reps\":[";
     for (std::size_t i = 0; i < reps.size(); ++i) {

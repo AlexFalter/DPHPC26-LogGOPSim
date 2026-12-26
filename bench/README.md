@@ -20,6 +20,64 @@ bash bench/cluster/submit.sh <course-tag> gb10   # and/or: ... 2080ti
 
 ---
 
+## The submitted code: builds `final` and `final-plain`
+
+`final` is commit `294e689` with the phase-timing hooks, `final-plain` the same commit without them (both a
+candidate until the code freeze). Its sources are in `src/{conversion,format,reading,simulators}`, its
+format is version 4, its default decoder is `auto`, and `--lazy-decoding` works in the same binary for
+both formats. `quick.json` is its smoke test; `quick-prefinal.json` is the old one. The sections from
+[System under test](#system-under-test) on describe the **older builds** (`master`, `omp`, `lazy`, ...),
+which the same scripts still build.
+
+```sh
+export BENCH_WORK=~/lgs-bench
+bash bench/build.sh --builds base,final,final-plain
+python3 bench/gen_traces.py --config bench/configs/quick.json
+python3 bench/check_correctness.py --config bench/configs/quick.json
+python3 bench/run.py --config bench/configs/quick.json --dry-run
+```
+
+| Config | Binary, file | Decoder, JIT cache |
+|---|---|---|
+| `BASE` | upstream, legacy | |
+| `FINAL-legacy`, `FINAL-legacy-lazy` | final, legacy | (legacy reader); `-lazy`: `--lazy-decoding` |
+| `FINAL-new`, `FINAL-new-lazy` | final, version 4 | `auto`, **empty cache for every run** |
+| `FINAL-new-auto-cached` | | `auto`, cache filled by an untimed `jit` run |
+| `FINAL-new-plan`, `-orc` | | `plan`, `orc` |
+| `FINAL-new-jit-cold`, `-jit-warm` | | `jit`, empty / filled cache |
+| `FINAL-new-notiming`, `FINAL-plain-new` | | instrumentation overhead |
+
+**`auto` and the cache.** `auto` uses a cached `jit` library from the first record if there is one. Otherwise it
+starts with `plan` and compiles in the background, with ORC if the build has LLVM; ORC writes nothing to disk, so
+repeating a default run never makes it "warm". `FINAL-new` therefore has its own empty cache and measures what a
+user gets by default with LLVM. Without LLVM `auto` compiles with the C compiler, which does fill the cache: there a
+user's later runs behave like `FINAL-new-auto-cached`. `FINAL-new-auto-cached` belongs to the decoder comparison
+only. Every run records `decoder_switch` (to what, after how many records; "never switched" for short runs).
+
+**Cores.** `sim_cpus` in a config is the number of physical cores a simulation is pinned to (`quick.json`: 2, for
+all configs), because `auto`'s compiler thread would otherwise take turns with the simulator on one core.
+
+**Phases.** Times use `CLOCK_MONOTONIC_RAW`. For `auto`, `auto_start` and `auto_poll` (and other `auto_*`) are
+foreground time inside `simulate`; `bg_*` is the background thread, not part of any foreground phase; notes
+`auto_active`, `auto_switch_records`, `auto_switch_ns` record the switch.
+
+**Decode checksums** (`micro/decode_bench.cpp`) ignore peer, tag and nic of `calc` operations: a field that an
+operation does not have decodes to the field's base in our format and to 0 in legacy. The unnormalised value is
+recorded as `checksum_raw`.
+
+**Lazy counters** are 1, 2 or 4 bytes with our format (the header gives the largest count) and 4 with a legacy file.
+Peak `RssAnon`/`RssFile` are sampled every 20 ms: for runs of a few samples they are lower bounds, and `auto`'s LLVM
+memory hides differences of a few bytes per operation (compare those with the same decoder on both sides).
+
+**Unmatched messages.** LogGOPSim exits with 0 and prints `queue on host` lines. The gate fails such a
+configuration; if upstream does the same, the trace is excluded from simulation and listed with the reason.
+
+**Nothing from an earlier run is overwritten or removed.** `build.sh` leaves an unchanged build as it is and stops
+for a changed one (use another `BENCH_WORK`). `gen_traces.py` refuses to replace files (use another
+`--traces-dir`) and to generate if less than 20 GB would remain on the real drive (`--min-free-gb`). Analysis
+scripts write `name-2`, `name-3`, ... if their output exists. Scripts remove only temporary files of the same run;
+`manifest.json` is updated, with the previous version copied to the run's log directory.
+
 ## System under test
 
 As found in the code on 2026-11-12. Commits are those of the branch heads at that time;
@@ -112,7 +170,7 @@ host h: t`.
 `instrumentation/apply_phase_timing.py` copies `PhaseTiming.hpp` into each NEW worktree at build
 time and inserts hooks at fixed anchors. Branches are never edited; the baseline is never
 touched. If any anchor does not match exactly once, the build fails. With `GOAL_PHASE_TIMING=1`
-the simulator prints one line `PHASES {json}` to stderr at exit (CLOCK_MONOTONIC, ns). Without it,
+the simulator prints one line `PHASES {json}` to stderr at exit (CLOCK_MONOTONIC_RAW, ns). Without it,
 each hook is one branch on a cached flag.
 
 | Phase | Covers |
@@ -330,7 +388,8 @@ sampling until it converges or hits the cap; both outcomes are recorded in `stat
 
 | Config | Use | Largest trace |
 |---|---|---|
-| `configs/quick.json` | smoke test of the whole harness (minutes) | 1e5 |
+| `configs/quick.json` | smoke test of the final code (minutes) | 2e5 |
+| `configs/quick-prefinal.json` | smoke test of the older builds | 1e5 |
 | `configs/standard.json` | reportable local campaign (~2-3 h) | 2e7 |
 | `configs/full.json` | full local campaign (TASK.md's `full`) incl. memory budget, ~8-9 h | 1e8 |
 | `configs/upstream-convert.json` | upstream's converter against main and the scan branch (~1 h); tables and plot: `analyze_upstream_convert.py` | 1e7 |

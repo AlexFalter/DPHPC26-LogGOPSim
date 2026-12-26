@@ -34,6 +34,7 @@ import math
 import os
 import shutil
 import sys
+import uuid
 from concurrent.futures import ProcessPoolExecutor
 
 # Bump when generated output changes: gen_traces.py regenerates traces from an older version.
@@ -444,7 +445,7 @@ def _write_ranks(job):
     gen = WORKLOADS[workload][0]
     records = edges = 0
     targets = [(out, schema)] + ([(plain_out, "inferred")] if plain_out else [])
-    files = [open(path, "w", buffering=1 << 22) for path, _ in targets]
+    files = [open(path, "x", buffering=1 << 22) for path, _ in targets]
     try:
         for r in range(lo, hi):
             for index, (f, (_, sch)) in enumerate(zip(files, targets)):
@@ -469,9 +470,10 @@ def generate(workload, P, records, out, schema="inferred", jobs=1, plain_out=Non
     jobs = max(1, min(jobs, P))
     bounds = [P * j // jobs for j in range(jobs + 1)]
     parts = []
+    tag = uuid.uuid4().hex[:12]  # new names: removing the parts cannot hit an existing file
     for j in range(jobs):
-        part = f"{out}.part{j}"
-        plain_part = f"{plain_out}.part{j}" if plain_out else None
+        part = f"{out}.{tag}.part{j}"
+        plain_part = f"{plain_out}.{tag}.part{j}" if plain_out else None
         parts.append((workload, P, iters, p, schema, seed, bounds[j], bounds[j + 1], part, plain_part))
     if jobs == 1:
         results = [_write_ranks(parts[0])]
@@ -479,7 +481,7 @@ def generate(workload, P, records, out, schema="inferred", jobs=1, plain_out=Non
         with ProcessPoolExecutor(jobs) as pool:
             results = list(pool.map(_write_ranks, parts))
     for target, index in [(out, 8)] + ([(plain_out, 9)] if plain_out else []):
-        with open(target, "w") as f:
+        with open(target, "x") as f:
             f.write(f"num_ranks {P}\n\n")
             for job in parts:
                 part = job[index]

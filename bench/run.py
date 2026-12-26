@@ -56,8 +56,9 @@ class Campaign:
         self.only = a.experiments.split(",") if a.experiments else None
         self.dir = Path(a.resume) if a.resume else bl.new_campaign_dir(RESULTS, cfg["name"])
         scratch_root = Path(os.environ.get("BENCH_SCRATCH", bl.work_dir() / "scratch"))
-        self.scratch = scratch_root / self.dir.name
-        self.scratch.mkdir(parents=True, exist_ok=True)
+        scratch_root.mkdir(parents=True, exist_ok=True)
+        # A new directory every time (also with --resume): it is removed at the end.
+        self.scratch = Path(tempfile.mkdtemp(prefix=f"{self.dir.name}-", dir=scratch_root))
         self.ctx = rn.Context(cfg, self.scratch, a.traces_dir)
         self.env_cfg = cfg.get("environment", {})
         self.reps = cfg.get("repetitions", {})
@@ -66,6 +67,9 @@ class Campaign:
         self.machine = bl.machine_info()
         self.numa = len(self.machine["numa_nodes"]) > 1
         self.pin = self.env_cfg.get("pin", True)
+        # Physical cores per simulation: auto compiles on a second thread, which on one core would take
+        # turns with the simulator. Every config of a campaign gets the same number. Older configs: 1.
+        self.sim_cpus = self.env_cfg.get("sim_cpus", 1)
         self.fixed_cpus = [int(c) for c in a.cpus.split(",")] if a.cpus else None
         self.runs_path = self.dir / "runs.jsonl"
         self.samples, self.started_cells, self.status = {}, set(), {}
@@ -110,7 +114,12 @@ class Campaign:
                 builds[name] = bl.load_build_manifest(name)
             except SystemExit as e:
                 builds[name] = {"missing": str(e)}
-        flags = bl.work_dir() / "build" / "flags-check.json"
+        for key in (lambda m: m["compiler"]["cxx_version"], lambda m: tuple(m["flags_normalized"])):
+            if len({key(m) for m in builds.values() if "missing" not in m}) > 1:
+                sys.exit("the builds of this campaign differ in compiler or flags: rebuild them with one "
+                         f"bench/build.sh --builds {','.join(sorted(builds))}")
+        checks = sorted((bl.work_dir() / "build").glob("flags-check*.json"), key=lambda p: p.stat().st_mtime)
+        flags = checks[-1] if checks else bl.work_dir() / "build" / "flags-check.json"
         used = grid.all_traces(self.cfg, self.only)
         meta = {
             "argv": sys.argv, "config": self.cfg, "machine": self.machine, "builds": builds,
@@ -245,7 +254,7 @@ class Campaign:
         if self.limit_method is None:
             self.limit_method, tests = memlimit.detect(self.scratch)
             self.limit_method = self.limit_method or "none"
-            bl.write_json(self.dir / "memory-limits.json", {"method": self.limit_method, "tests": tests})
+            bl.write_json(bl.new_path(self.dir / "memory-limits.json"), {"method": self.limit_method, "tests": tests})
             print(f"memory limits: {self.limit_method} ({'; '.join(f'{k}: {v}' for k, v in tests.items())})")
         if self.limit_method == "none":
             print(f"[{exp['name']}] skipped: no memory limit can be enforced here")
@@ -260,7 +269,7 @@ class Campaign:
     def simulate_once(self, exp, cell, rep, warmup, rnd, cpus=None, record=True):
         ctx = self.ctx
         run = ctx.sim_run(cell["config"], cell["trace"])
-        cpus = cpus if cpus is not None else self.cpus(1)
+        cpus = cpus if cpus is not None else self.cpus(self.sim_cpus)
         snap = self.env_snapshot(cpus)
         cache = self.cache_state([run["run_trace"]], cell.get("cache", "warm"))
         out = self.scratch / f"run-{os.getpid()}-{threading.get_ident()}.out"
@@ -273,14 +282,16 @@ class Campaign:
         finally:
             ctx.cleanup(run)
         expected = rn.expected_decoder(run)
-        ok = res["exit_code"] == 0 and (expected is None or parsed.get("decoder_actual") == expected)
+        ok = res["exit_code"] == 0 and (expected is None or parsed.get("decoder_actual") == expected) \
+            and not parsed.get("incomplete")
         oom = bool(res.get("oom_killed"))
         ref = self.reference.get(cell["trace"])
         rec = {
             "key": cell["key"], "experiment": exp["name"], "kind": exp["kind"], "config": cell["config"],
             "trace": cell["trace"], "records": cell["records"], "ranks": cell["ranks"], "workload": cell["workload"],
             "schema": cell["schema"], "rep": rep, "warmup": warmup, "round": rnd,
-            "status": "ok" if ok else "oom" if oom else ("decoder_mismatch" if res["exit_code"] == 0 else "error"),
+            "status": "ok" if ok else "oom" if oom else "error" if res["exit_code"] else
+            "unmatched_messages" if parsed.get("incomplete") else "decoder_mismatch",
             "metric": res["wall_ns"] if ok and not warmup else None, "limit_gb": cell.get("limit_gb"),
             **res, **snap, **cache, "cmd": cmd, "env": {k: v for k, v in run["env"].items() if k != "BENCH_ENV_PAD"},
             "env_pad": run["env_pad"], "build": run["build"], "commit": run["commit"], "decoder": run["decoder"],
@@ -290,6 +301,7 @@ class Campaign:
             "max_time": parsed.get("max_time"), "result_sha256": parsed.get("result_sha256"),
             "matches_reference": (parsed.get("result_sha256") == ref) if ref else None,
             "decoder_actual": parsed.get("decoder_actual"), "phases": parsed.get("phases"),
+            "decoder_switch": rn.decoder_switch(run, parsed), "lazy": run["lazy"],
             "error": parsed.get("error") if res["exit_code"] else None,
             "correctness": self.allowed(cell["trace"], cell["config"])[1],
         }
@@ -349,7 +361,7 @@ class Campaign:
         cells = []
         for c in self.cells_e2e({**exp, "cache": ["warm"]}):
             for k in exp["k"]:
-                if self.pin and self.cpus(k) is None:
+                if self.pin and self.cpus(k * self.sim_cpus) is None:
                     self.status[c["key"] + f"|k{k}"] = {"state": "skipped", "reason": f"fewer than {k} cpus"}
                     continue
                 cells.append({**c, "key": c["key"] + f"|k{k}", "k": k})
@@ -358,14 +370,15 @@ class Campaign:
             return
 
         def once(c, rep, w, r):
-            cpus = self.cpus(c["k"]) or [None] * c["k"]
+            n = self.sim_cpus
+            chosen = self.cpus(c["k"] * n)
+            cpus = [chosen[i * n:(i + 1) * n] if chosen else None for i in range(c["k"])]
             results = [None] * c["k"]
             barrier = threading.Barrier(c["k"])
 
             def worker(i):
                 barrier.wait()
-                results[i] = self.simulate_once(exp, c, rep, True, r, cpus=[cpus[i]] if cpus[i] is not None else None,
-                                                record=False)
+                results[i] = self.simulate_once(exp, c, rep, True, r, cpus=cpus[i], record=False)
             t0 = time.perf_counter_ns()
             threads = [threading.Thread(target=worker, args=(i,)) for i in range(c["k"])]
             for t in threads:
@@ -381,9 +394,11 @@ class Campaign:
                    "makespan_ns": makespan, "cpus": cpus,
                    "sum_peak_rss_anon_kb": sum((x or {}).get("peak_rss_anon_kb") or 0 for x in results),
                    "sum_maxrss_kb": sum((x or {}).get("maxrss_kb") or 0 for x in results),
+                   "sum_peak_rss_file_kb": sum((x or {}).get("peak_rss_file_kb") or 0 for x in results),
                    "processes": [{k: (x or {}).get(k) for k in ("wall_ns", "maxrss_kb", "peak_rss_anon_kb",
-                                                                "peak_rss_file_kb", "majflt", "minflt", "status",
-                                                                "result_sha256", "phases")} for x in results],
+                                                                "peak_rss_file_kb", "rss_samples", "majflt", "minflt",
+                                                                "status", "result_sha256", "phases", "decoder_switch")}
+                                 for x in results],
                    "loadavg": os.getloadavg(), "build": results[0]["build"] if results[0] else None}
             self.record(rec)
             if not w:
@@ -419,6 +434,7 @@ class Campaign:
         if self.a.dry_run:
             return
         warm_jit = self.ctx.warm_jit_dir("micro" if mbuild == "master" else f"micro-{mbuild}")
+        adaptive_env = {"LOGGOPSIM_TRACE_DECODER": "1"}  # auto reports on stderr when it switched
         for proc_index in range(exp.get("processes", 3)):
             for c in self.rng.sample(cells, len(cells)):
                 if self.budget.exceeded():
@@ -427,7 +443,8 @@ class Campaign:
                     continue
                 kind = "legacy" if c["variant"] in ("upstream", "legacy") else sd_kind
                 trace = self.ctx.trace_file(c["trace"], kind)
-                cpus = self.cpus(1, exp.get("core_class", "fast"))
+                adaptive = c["variant"] == "auto"  # compiles on a second thread
+                cpus = self.cpus(self.sim_cpus if adaptive else 1, exp.get("core_class", "fast"))
                 snap = self.env_snapshot(cpus)
                 cmd = [micro, "--trace", str(trace), "--variant", c["variant"], "--order", c["order"], "--fields",
                        c["fields"], "--cache", c["cache"], "--reps", str(exp.get("reps", 10)), "--warmup", "1",
@@ -436,6 +453,8 @@ class Campaign:
                     cmd.append("--jit-cold")
                 env = self.ctx.base_env()
                 env["LOGGOPSIM_JIT_CC"] = self.ctx.build(mbuild)["jit_cc"]
+                if adaptive:
+                    env.update(adaptive_env)
                 out = self.scratch / "micro.out"
                 res = bl.run_measured(cmd, env=env, cpus=cpus, membind=snap.get("membind"),
                                       timeout=self.env_cfg.get("timeout_s"), stdout_path=out,
@@ -445,6 +464,11 @@ class Campaign:
                     "jit_cold": bool(exp.get("jit_cold")), "process": proc_index, "core_class": exp.get("core_class", "fast"),
                     **snap, "cmd": cmd, "process_wall_ns": res["wall_ns"], "process_maxrss_kb": res["maxrss_kb"],
                     "trace_file": trace.name, "trace_bytes": trace.stat().st_size, "build": mbuild, "file_kind": kind}
+                if adaptive:  # one entry per reader that switched, in order; empty: none did
+                    switches = [bl.parse_loggopsim("", line).get("decoder_switch") for line in
+                                out.with_suffix(".err").read_text(errors="replace").splitlines()
+                                if line.startswith("Trace decoder: auto uses ")]
+                    base["decoder_switch"] = switches
                 try:
                     data = json.loads(out.read_text())
                 except (json.JSONDecodeError, OSError):
@@ -454,6 +478,7 @@ class Campaign:
                 summary = {k: data[k] for k in ("runner_actual", "ranks", "records", "edges", "record_bytes",
                                                 "node_bytes", "file_bytes", "checksum", "custom_checksum", "eviction")}
                 ok = c["variant"] in ("upstream", "legacy") or data["runner_actual"] == c["variant"]
+                summary.update({k: data[k] for k in ("checksum_raw",) if k in data})
                 for rep in data["reps"]:
                     self.record({**base, **summary, "rep": rep["rep"], "warmup": rep["warmup"],
                                  "status": "ok" if ok else "decoder_mismatch",
@@ -579,6 +604,7 @@ def main():
     if a.traces_dir:
         os.environ["BENCH_TRACES"] = str(a.traces_dir.resolve())
     camp = Campaign(a, cfg)
+    status = bl.new_path(camp.dir / "status.json")  # --resume keeps the earlier run's
     print(f"campaign {camp.dir}")
     camp.write_metadata()
     if not a.dry_run:
@@ -591,8 +617,8 @@ def main():
             print(f"[{exp['name']}] skipped: time budget exhausted")
             continue
         kinds[exp["kind"]](exp)
-        bl.write_json(camp.dir / "status.json", camp.status)
-    bl.write_json(camp.dir / "status.json", camp.status)
+        bl.write_json(status, camp.status)
+    bl.write_json(status, camp.status)
     shutil.rmtree(camp.scratch, ignore_errors=True)
     print(f"done: {camp.dir}\nanalyze with: python3 bench/analyze.py {camp.dir}")
 
