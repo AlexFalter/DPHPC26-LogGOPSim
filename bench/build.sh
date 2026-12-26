@@ -14,7 +14,8 @@
 #   LLVM_DIR            LLVM CMake package directory for the orc runner (default: from llvm-config)
 #
 # BASE (kind "upstream") is built with upstream's own CMake files and is never modified. NEW builds
-# get the phase-timing hooks (bench/instrumentation) when instrument=true. Afterwards the compile
+# get the phase-timing hooks (bench/instrumentation) when instrument=true; builds with "ablate" also have
+# those simulator changes switched off (instrumentation/apply_ablation.py). Afterwards the compile
 # command of LogGOPSim.cpp of every build is compared: all optimization/code-generation flags must
 # be identical (only -std differs: upstream sets C++11, NEW needs C++23); the result goes to
 # $BENCH_WORK/build/flags-check.json (flags-check-<time>.json if that exists) and a mismatch fails.
@@ -47,7 +48,7 @@ while [ $# -gt 0 ]; do
     --fetch) FETCH=1; shift ;;
     --allow-flag-mismatch) ALLOW_MISMATCH=1; shift ;;
     --list) python3 -c "import json;[print(k, '-', v['ref'], '-', v['description']) for k, v in json.load(open('$BUILDS_JSON'))['builds'].items()]"; exit 0 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -115,11 +116,13 @@ for name in "${NAMES[@]}"; do
   kind="$(build_field "$name" kind)"
   instrument="$(build_field "$name" instrument)"
   targets="$(build_field "$name" targets)"
+  ablate="$(build_field "$name" ablate)"
+  if [ -n "$ablate" ] && [ "$kind" != "new" ]; then echo "ERROR: build '$name': only kind=new can be ablated" >&2; exit 2; fi
   commit="$(git -C "$GIT_REPO" rev-parse --verify "$ref^{commit}")" || {
     echo "ERROR: cannot resolve '$ref' for build '$name' (try --fetch)" >&2; exit 1; }
   wt="$WORK/src/$name"
   bdir="$WORK/build/$name"
-  echo "=== $name: $ref = $commit ($kind${instrument:+, instrument=$instrument})"
+  echo "=== $name: $ref = $commit ($kind${instrument:+, instrument=$instrument}${ablate:+, off: $ablate})"
 
   args=(-S "$wt/src" -B "$bdir" ${GENERATOR[@]+"${GENERATOR[@]}"}
         "-DCMAKE_C_COMPILER=$CC" "-DCMAKE_CXX_COMPILER=$CXX" "-DCMAKE_Fortran_COMPILER=$FC"
@@ -147,8 +150,11 @@ for name in "${NAMES[@]}"; do
   fi
   # What this build is made of: an existing one is only accepted if nothing of it has changed.
   key="$( { printf '%s\n' "$commit" "$kind" "$instrument" "$targets" "${args[*]}"; "$CXX" --version | head -1
-            if [ "$kind" = "new" ]; then cat "$BENCH"/instrumentation/*.py "$BENCH"/instrumentation/*.hpp \
-              "$BENCH"/micro/*.cpp "$BENCH"/micro/*.cmake; fi; } | sha256sum | cut -d' ' -f1 )"
+            if [ "$kind" = "new" ]; then
+              for f in "$BENCH"/instrumentation/*.py; do [ "${f##*/}" = apply_ablation.py ] || cat "$f"; done
+              cat "$BENCH"/instrumentation/*.hpp "$BENCH"/micro/*.cpp "$BENCH"/micro/*.cmake; fi
+            if [ -n "$ablate" ]; then echo "$ablate"; cat "$BENCH/instrumentation/apply_ablation.py"; fi
+          } | sha256sum | cut -d' ' -f1 )"
   if [ -e "$wt" ] || [ -e "$bdir" ] || [ -e "$WORK/build-$name.configure.log" ]; then
     if python3 - "$bdir/bench-build.json" "$key" <<'EOF'
 import json, os, sys
@@ -167,6 +173,9 @@ EOF
   git -C "$GIT_REPO" worktree add --detach --force "$wt" "$commit" >/dev/null
   if [ "$kind" = "new" ] && [ "$instrument" = "True" ]; then
     python3 "$BENCH/instrumentation/apply_phase_timing.py" "$wt"
+  fi
+  if [ -n "$ablate" ]; then
+    python3 "$BENCH/instrumentation/apply_ablation.py" "$wt" --off $ablate
   fi
   cmake "${args[@]}" > "$WORK/build-$name.configure.log" 2>&1 || {
     tail -30 "$WORK/build-$name.configure.log" >&2; echo "ERROR: configure of $name failed (log: $WORK/build-$name.configure.log)" >&2; exit 1; }
@@ -218,6 +227,7 @@ for tok in argv[1:]:
     elif tok.startswith(("-O", "-g", "-f", "-m", "-pthread")) or tok == "-DNDEBUG":
         keep.append(tok)
 stamp = wt / ".bench-phase-timing.json"
+ablation = wt / ".bench-ablation.json"
 cache = {}
 for line in (bdir / "CMakeCache.txt").read_text().splitlines():
     if "=" in line and not line.startswith(("#", "//")):
@@ -226,6 +236,7 @@ for line in (bdir / "CMakeCache.txt").read_text().splitlines():
 manifest = {
     "harness_key": key, "name": name, "ref": ref, "commit": commit, "kind": kind, "instrumented": instrument == "True",
     "instrumentation": json.loads(stamp.read_text()) if stamp.exists() else None,
+    "ablation": json.loads(ablation.read_text()) if ablation.exists() else None,
     "worktree": str(wt), "build_dir": str(bdir),
     "worktree_status": subprocess.run(["git", "-C", str(wt), "status", "--porcelain"], capture_output=True,
                                       text=True).stdout.splitlines(),
@@ -253,14 +264,23 @@ EOF
 done
 
 # ------------------------------------------------------------------ identical flags
-python3 - "$WORK" "$ALLOW_MISMATCH" "${NAMES[@]}" <<'EOF'
+python3 - "$WORK" "$ALLOW_MISMATCH" "$BUILDS_JSON" "${NAMES[@]}" <<'EOF'
 import json, sys, time
 from pathlib import Path
-work, allow, names = Path(sys.argv[1]), sys.argv[2] == "1", sys.argv[3:]
+work, allow, names = Path(sys.argv[1]), sys.argv[2] == "1", sys.argv[4:]
+spec = json.loads(Path(sys.argv[3]).read_text())["builds"]
 builds = {}
 for d in sorted((work / "build").glob("*/bench-build.json")):
     m = json.loads(d.read_text())
     builds[m["name"]] = m
+# An ablated build is only worth something next to the build it was cut from: compare with that one too.
+for n in list(names):
+    full = spec[n].get("ablation_of")
+    if full and full not in names:
+        if full not in builds or builds[full]["commit"] != builds[n]["commit"]:
+            sys.exit(f"ERROR: {n} is an ablation of {full}, which is not built here from the same commit: "
+                     f"run bench/build.sh --builds {full},{n}")
+        names.append(full)
 # Builds left over from earlier invocations may come from an older compiler package: only the builds of this
 # invocation must agree (run.py checks the builds a campaign uses), the others are listed.
 others = {n: m for n, m in builds.items() if n not in names}

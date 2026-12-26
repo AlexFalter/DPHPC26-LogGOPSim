@@ -1,5 +1,5 @@
 {
-  "_doc": "Runtime configurations. file: which trace file (legacy = written by BASE's txt2bin, sd = self-describing, written by master's txt2bin, final = version 4, written by final's txt2bin). decoder: LOGGOPSIM_DECODER (null for legacy files). jit_cache: cold = a fresh empty LOGGOPSIM_JIT_CACHE per run, warm = one per campaign, filled by the warm-up run. phase_timing: GOAL_PHASE_TIMING=1 (instrumented builds only). copy_trace: the trace is copied before each run, outside the timed region (required for --save-mem, which destroys its input). Names follow TASK.md section 3. FINAL-*: the submitted code; FINAL-new runs its default decoder auto with an empty jit cache (what every run of a user with an LLVM build does: auto writes nothing to the cache), jit_cache prefilled = the cache holds this trace's jit decoder (runner.prefilled_jit_dir).",
+  "_doc": "Runtime configurations. file: which trace file (legacy = written by BASE's txt2bin, sd = self-describing, written by master's txt2bin, final = version 4, written by final's txt2bin). decoder: LOGGOPSIM_DECODER (null for legacy files). jit_cache: cold = a fresh empty LOGGOPSIM_JIT_CACHE per run, warm = one per campaign, filled by the warm-up run. phase_timing: GOAL_PHASE_TIMING=1 (instrumented builds only). copy_trace: the trace is copied before each run, outside the timed region (required for --save-mem, which destroys its input). Names follow TASK.md section 3. FINAL-*: the submitted code; FINAL-new runs its default decoder auto with an empty jit cache (what every run of a user with an LLVM build does: auto writes nothing to the cache), jit_cache prefilled = the cache holds this trace's jit decoder (runner.prefilled_jit_dir). ABL-<change>-*: final with that change switched off (builds final-no*), compared with FINAL-legacy and FINAL-new-plan (decoder plan, so that no background compilation disturbs the comparison).",
   "params": {"L": 2500, "o": 1500, "g": 1000, "G": 6, "O": 0, "S": 65535},
   "configs": {
     "BASE":                {"build": "base",   "file": "legacy"},
@@ -9,6 +9,15 @@
     "FINAL-new-lazy":          {"build": "final", "file": "final", "decoder": "auto", "jit_cache": "cold", "args": ["--lazy-decoding"], "phase_timing": true},
     "FINAL-new-auto-cached":   {"build": "final", "file": "final", "decoder": "auto", "jit_cache": "prefilled", "phase_timing": true},
     "FINAL-new-plan":          {"build": "final", "file": "final", "decoder": "plan", "phase_timing": true},
+    "FINAL-new-plan-lazy":     {"build": "final", "file": "final", "decoder": "plan", "args": ["--lazy-decoding"], "phase_timing": true},
+    "ABL-noheap-legacy":       {"build": "final-noheap", "file": "legacy", "phase_timing": true},
+    "ABL-noheap-new":          {"build": "final-noheap", "file": "final", "decoder": "plan", "phase_timing": true},
+    "ABL-nogroup-legacy":      {"build": "final-nogroup", "file": "legacy", "phase_timing": true},
+    "ABL-nogroup-new":         {"build": "final-nogroup", "file": "final", "decoder": "plan", "phase_timing": true},
+    "ABL-noprefetch-legacy":   {"build": "final-noprefetch", "file": "legacy", "phase_timing": true},
+    "ABL-noprefetch-new":      {"build": "final-noprefetch", "file": "final", "decoder": "plan", "phase_timing": true},
+    "ABL-noall-legacy":        {"build": "final-noall", "file": "legacy", "phase_timing": true},
+    "ABL-noall-new":           {"build": "final-noall", "file": "final", "decoder": "plan", "phase_timing": true},
     "FINAL-new-jit-cold":      {"build": "final", "file": "final", "decoder": "jit", "jit_cache": "cold", "phase_timing": true},
     "FINAL-new-jit-warm":      {"build": "final", "file": "final", "decoder": "jit", "jit_cache": "warm", "phase_timing": true},
     "FINAL-new-orc":           {"build": "final", "file": "final", "decoder": "orc", "phase_timing": true},

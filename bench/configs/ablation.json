@@ -1,0 +1,31 @@
+{
+  "_doc": "Which simulator change makes the simulation faster: final (FINAL-legacy, FINAL-new-plan) against copies with the radix heap, the grouping of waiting operations, the prefetch of the next record, or all three switched off (ABL-*, builds final-no*), and BASE. Traces: those of dsc.json's dsc_e2e (not MoE 8x8B). One experiment, so all runs are interleaved. Table: ablation.md of analyze.py.",
+  "include": ["builds.json", "configs.json"],
+  "repetitions": {"warmup": 1, "min": 6, "max": 15, "ci_rel": 0.05, "confidence": 0.95,
+                  "caps": [{"min_records": 5000000, "min": 6, "max": 8}]},
+  "environment": {"pin": true, "membind": true, "env_padding": true, "noisy_loadavg_per_cpu": 0.25, "timeout_s": 3600, "cache_method": "auto"},
+  "check": {"viz_max_records": 1000000, "byte_identity_max_records": 1100000},
+  "trace_defaults": {"workload": "stencil3d", "ranks": 64, "records": 1000000.0, "schema": "inferred"},
+  "experiments": [
+    {"name": "ablation", "kind": "e2e",
+     "traces": [
+        {"records": [1000000.0, 10000000.0]},
+        {"ranks": 32768, "records": 10000000.0},
+        {"schema": ["custom", "wide"]},
+        {"workload": "alltoall"},
+        {"workload": "dp_nccl", "records": 10000000.0},
+        {"workload": "atlahs:dlrm_4_rt", "ranks": 4, "records": 16676},
+        {"workload": "atlahs:cloverleaf_8", "ranks": 8, "records": 132846},
+        {"workload": "atlahs:lammps_64", "ranks": 64, "records": 1018528},
+        {"workload": "atlahs:openmx_32", "ranks": 32, "records": 1388220},
+        {"workload": "atlahs:icon_64", "ranks": 64, "records": 3098152},
+        {"workload": "atlahs:lulesh_27", "ranks": 27, "records": 3882181},
+        {"workload": "atlahs:grok_32", "ranks": 32, "records": 4061600},
+        {"workload": "atlahs:hpcg_32", "ranks": 32, "records": 4094816},
+        {"workload": "atlahs:llama7b_16_rt", "ranks": 4, "records": 5324230},
+        {"workload": "atlahs:milc_32", "ranks": 32, "records": 10553878}
+     ],
+     "configs": ["BASE", "FINAL-legacy", "FINAL-new-plan", "ABL-noheap-legacy", "ABL-noheap-new", "ABL-nogroup-legacy", "ABL-nogroup-new", "ABL-noprefetch-legacy", "ABL-noprefetch-new", "ABL-noall-legacy", "ABL-noall-new"],
+     "cache": ["warm"]}
+  ]
+}

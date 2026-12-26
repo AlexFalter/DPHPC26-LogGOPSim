@@ -78,6 +78,26 @@ for a changed one (use another `BENCH_WORK`). `gen_traces.py` refuses to replace
 scripts write `name-2`, `name-3`, ... if their output exists. Scripts remove only temporary files of the same run;
 `manifest.json` is updated, with the previous version copied to the run's log directory.
 
+## Ablation: which simulator change makes it faster
+
+Builds `final-noheap`, `final-nogroup`, `final-noprefetch` and `final-noall` are copies of `final` (same commit,
+flags and phase timing) with the radix heap, the grouping of waiting operations, the prefetch of the next record,
+or all three switched off by `instrumentation/apply_ablation.py`. Build them together with `final` (the flag
+check compares them with it). `configs/ablation.json` times them on the traces of `dsc_e2e`, legacy and new file,
+decoder `plan`; `analyze.py` writes `ablation.md`/`.csv` (time per variant and time added, per trace and total).
+
+```sh
+bash bench/build.sh --builds base,final,final-noheap,final-nogroup,final-noprefetch,final-noall
+python3 bench/gen_traces.py --config bench/configs/ablation.json   # adds the version-4 files
+python3 bench/run.py --config bench/configs/ablation.json
+```
+
+With the radix heap, looking at the next event (`top()`) belongs to the prefetch and is removed with it. The
+harness does not count the events taken from the queue: `events` (the `Events:` line of LogGOPSim) counts
+operations and messages, not retries, and is the same with grouping off.
+
+---
+
 ## System under test
 
 As found in the code on 2026-11-12. Commits are those of the branch heads at that time;

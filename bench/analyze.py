@@ -7,10 +7,11 @@ Default: the newest campaign in bench/results/raw/. Several campaigns (e.g. loca
 analysed together; each row keeps its host. Everything is computed from runs.jsonl (and the
 campaign's metadata.json / correctness report) only. Outputs:
   bench/results/tables/<name>/  summary, phases, decode, breakeven, file_sizes, memory, convert,
-                                concurrency, overhead, ranks, workloads, environment (.csv + .md)
+                                concurrency, overhead, ranks, workloads, environment (.csv + .md),
+                                ablation (only for campaigns with the experiment "ablation")
   bench/results/plots/<name>/   e2e_vs_size, phases, decode_throughput, breakeven, file_size,
                                 rss_vs_size, distributions, convert_scaling, concurrency,
-                                rank_sweep, workloads (.pdf + .png; needs matplotlib)
+                                rank_sweep, workloads_<cache state> (.pdf + .png; needs matplotlib)
 Every number is a median with a 95% nonparametric CI (order statistics); speedups are ratios of
 medians with a percentile-bootstrap CI, always reported with both absolute times and the exact
 pair of configs and trace.
@@ -21,6 +22,7 @@ import argparse
 import csv
 import json
 import math
+import random
 import re
 import sys
 from collections import defaultdict
@@ -62,13 +64,17 @@ def style(config, catalog):
     fam = family(config, catalog)
     build = catalog.get(config, {}).get("build", "master")
     ls = BUILD_STYLE.get(build, "-")
-    if "--lazy-decoding" in catalog.get(config, {}).get("args", []):
+    if is_lazy(config, catalog):
         ls = "--"  # the final build has lazy decoding as an option, not as a build of its own
     if "notiming" in config:
         ls = (0, (1, 1))
     if "savemem" in config:
         ls = (0, (5, 1, 1, 1))
     return {"color": FAMILY_COLOR.get(fam, SLOT[5]), "linestyle": ls, "marker": MARKERS.get(fam, "o")}
+
+
+def is_lazy(config, catalog):
+    return "--lazy-decoding" in catalog.get(config, {}).get("args", [])
 
 
 # ------------------------------------------------------------------ loading
@@ -335,6 +341,68 @@ def breakeven(micro, phases, summary):
     return out
 
 
+# ------------------------------------------------------------------ ablation
+
+def ablation_rows(runs, catalog, reps=2000, confidence=0.95):
+    """Time of every variant of the experiment "ablation" and the time added compared with the full final
+    build reading the same file, per trace and as totals over the traces (sums of the per-trace medians).
+    Returns (rows, excluded): a trace that lacks a configuration is left out of the totals of its host."""
+    sel = [r for r in measured(runs, "e2e") if r["experiment"] == "ablation"]
+    bad = sorted({(r["trace"], r["config"]) for r in sel
+                  if r.get("cache") != "warm" or r.get("matches_reference") is False})
+    if bad:
+        raise SystemExit(f"ablation: runs that are not warm or differ from BASE: {bad}")
+    rows, excluded = [], []
+    for host in sorted({r["host"] for r in sel}):
+        cells = {k: [r["wall_ns"] / 1e6 for r in rs] for k, rs in
+                 group([r for r in sel if r["host"] == host], ("trace", "config")).items()}
+        # (file, variant) -> config. The variant is the build; BASE reads the legacy file.
+        variants = {}
+        for config in sorted({c for _, c in cells}):
+            c = catalog[config]
+            key = ("legacy" if c["file"] == "legacy" else "new", c["build"])
+            if key in variants:
+                raise SystemExit(f"ablation: {variants[key]} and {config} are both {key}")
+            variants[key] = config
+        for file in {f for f, b in variants if b != "base"}:
+            if (file, "final") not in variants:
+                raise SystemExit(f"ablation: no run of the full final build for the {file} file")
+        order = sorted(variants, key=lambda k: (k[0], k[1] != "base", k[1] != "final", k[1] == "final-noall", k[1]))
+        traces = sorted({t for t, _ in cells})
+        complete = [t for t in traces if all((t, c) in cells for c in variants.values())]
+        excluded += [f"{host}, {t}: no successful runs of {', '.join(sorted(c for c in variants.values() if (t, c) not in cells))}"
+                     for t in traces if t not in complete]
+        rng = random.Random(1)
+        boot = {k: [bl.median(rng.choices(xs, k=len(xs))) for _ in range(reps)] for k, xs in sorted(cells.items())}
+
+        def interval(values):
+            s = sorted(values)
+            return s[int((1 - confidence) / 2 * len(s))], s[min(len(s) - 1, int((1 + confidence) / 2 * len(s)))]
+
+        for trace in traces + (["total"] if complete else []):
+            over = complete if trace == "total" else [trace]
+            for file, build in order:
+                config = variants[(file, build)]
+                if any((t, config) not in cells for t in over):
+                    continue
+                full = variants.get((file, "final"))
+                time = sum(bl.median(cells[(t, config)]) for t in over)
+                row = {"host": host, "trace": trace, "traces": len(over), "file": file, "variant": build,
+                       "config": config, "n": min(len(cells[(t, config)]) for t in over), "time_ms": time}
+                if trace == "total":
+                    row["ci_lo_ms"], row["ci_hi_ms"] = interval(map(sum, zip(*(boot[(t, config)] for t in over))))
+                    row["ci_method"] = "bootstrap"
+                else:
+                    _, row["ci_lo_ms"], row["ci_hi_ms"], exact = ci(cells[(trace, config)])
+                    row["ci_method"] = "order statistics" if exact else "min..max"
+                if build != "final" and all((t, full) in cells for t in over):
+                    row["added_ms"] = time - sum(bl.median(cells[(t, full)]) for t in over)
+                    row["added_ci_lo_ms"], row["added_ci_hi_ms"] = interval(
+                        sum(boot[(t, config)][i] - boot[(t, full)][i] for t in over) for i in range(reps))
+                rows.append(row)
+    return rows, excluded
+
+
 # ------------------------------------------------------------------ other tables
 
 def file_size_rows(meta):
@@ -476,7 +544,7 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
     plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
                          "axes.edgecolor": "#52514e", "axes.labelcolor": INK, "xtick.color": "#52514e",
                          "ytick.color": "#52514e", "axes.grid": True, "grid.color": "#e4e3df", "grid.linewidth": 0.6,
-                         "legend.frameon": False, "lines.linewidth": 1.5, "lines.markersize": 5,
+                         "legend.frameon": False, "legend.handlelength": 3.5, "lines.linewidth": 1.5, "lines.markersize": 5,
                          "figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb", "savefig.facecolor": "#fcfcfb"})
 
     def save(fig, name):
@@ -681,9 +749,11 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
             ax.set_xlabel("concurrent simulations k")
         axes[1].legend(fontsize=7)
         save(fig, "concurrency")
-    # Workloads: speedup vs BASE.
-    sel = [r for r in summary if r["experiment"] == "workloads" and r.get("speedup_vs_base")]
-    if sel:
+    # Workloads: speedup vs BASE, one figure per page-cache state.
+    for cache in sorted({r["cache"] for r in summary if r["experiment"] == "workloads"}):
+        sel = [r for r in summary if r["experiment"] == "workloads" and r["cache"] == cache and r.get("speedup_vs_base")]
+        if not sel:
+            continue
         wls = sorted({r["workload"] for r in sel})
         cfgs = sorted({r["config"] for r in sel})
         fig, ax = plt.subplots(figsize=(1.2 * len(wls) + 2, 3.4))
@@ -694,13 +764,14 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
             ys = [p["speedup_vs_base"] for p in pts if p]
             err = [[p["speedup_vs_base"] - p["speedup_ci_lo"] for p in pts if p], [p["speedup_ci_hi"] - p["speedup_vs_base"] for p in pts if p]]
             ax.bar(xs, ys, width=w * 0.95, color=style(cfg, catalog)["color"], edgecolor="#fcfcfb", label=cfg, yerr=err,
-                   error_kw={"elinewidth": 0.8, "ecolor": INK, "capsize": 2})
+                   error_kw={"elinewidth": 0.8, "ecolor": INK, "capsize": 2},
+                   hatch="////" if is_lazy(cfg, catalog) else None)
         ax.axhline(1, color=INK, linewidth=0.8)
         ax.set_xticks(range(len(wls)), wls, rotation=25, ha="right")
-        ax.set_ylabel("speedup vs BASE (median ratio, 95% CI)")
+        ax.set_ylabel(f"speedup vs BASE, {cache} cache\n(median ratio, 95% CI)")
         ax.legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.01, 1))
         ax.grid(axis="x", visible=False)
-        save(fig, "workloads")
+        save(fig, f"workloads_{cache}")
 
 
 def distributions(out, runs, catalog):
@@ -770,6 +841,19 @@ def main():
                 "Wall time of the whole LogGOPSim process. speedup_vs_base = median(BASE) / median(config) on the same "
                 "trace (BASE reads the equivalent legacy file), CI by percentile bootstrap. correctness = gate result "
                 "for this (trace, config).")
+    abl, excluded = ablation_rows(runs, catalog)
+    if abl:
+        write_table(tables, "ablation", abl, ["host", "trace", "traces", "file", "variant", "config", "n", "time_ms",
+                                              "ci_lo_ms", "ci_hi_ms", "ci_method", "added_ms", "added_ci_lo_ms",
+                                              "added_ci_hi_ms"],
+                    "Ablation: time added by switching a simulator change off",
+                    "Wall time of the whole LogGOPSim process, warm cache; 95% CIs. variant = build; added_ms = "
+                    "time of the variant minus time of final reading the same file (BASE: minus final on the legacy "
+                    "file), CI by percentile bootstrap. n = repetitions (totals: the fewest of any trace). total = "
+                    "sum of the per-trace medians over the traces that have every configuration. Excluded from the "
+                    "totals: " + ("; ".join(excluded) or "none") + ".")
+        for reason in excluded:
+            print(f"WARNING: ablation totals leave out {reason}", file=sys.stderr)
     ph = phase_rows(runs)
     cols = ["host", "experiment", "trace", "cache", "config", "n", "wall_ms", "total_ms", "process_overhead_ms", "load_ms",
             "header_parse_ms", "rank_table_ms", "legacy_open_ms", "validate_ms", "validate_deps_ms", "plan_build_ms",
