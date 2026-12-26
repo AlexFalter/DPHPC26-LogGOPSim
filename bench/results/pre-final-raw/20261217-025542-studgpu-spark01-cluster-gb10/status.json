@@ -1,0 +1,2068 @@
+{
+  "breakeven|e2e|BASE|stencil3d-p64-n2e6-inferred|warm": {
+    "ci": [
+      571234784,
+      575788688
+    ],
+    "median": 572756472.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|BASE|stencil3d-p64-n2e7-inferred|warm": {
+    "ci": [
+      5690243840,
+      5763696992
+    ],
+    "median": 5717843712.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|BASE|stencil3d-p64-n5e6-inferred|warm": {
+    "ci": [
+      1431876656,
+      1441838512
+    ],
+    "median": 1434742464.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|BASE|stencil3d-p64-n5e7-inferred|warm": {
+    "ci": [
+      13389146048,
+      14337534256
+    ],
+    "median": 14203906136.0,
+    "metric": "wall_ns",
+    "n": 8,
+    "state": "max_reps"
+  },
+  "breakeven|e2e|NEW-interp|stencil3d-p64-n2e6-inferred|warm": {
+    "ci": [
+      539697040,
+      555179776
+    ],
+    "median": 549168272.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-interp|stencil3d-p64-n2e7-inferred|warm": {
+    "ci": [
+      5391688992,
+      5546162720
+    ],
+    "median": 5517994920.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-interp|stencil3d-p64-n5e6-inferred|warm": {
+    "ci": [
+      1348671984,
+      1387635840
+    ],
+    "median": 1385688136.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-interp|stencil3d-p64-n5e7-inferred|warm": {
+    "ci": [
+      13308953680,
+      13836919296
+    ],
+    "median": 13402143328.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-spec-cold|stencil3d-p64-n2e6-inferred|warm": {
+    "ci": [
+      531673280,
+      533280912
+    ],
+    "median": 532478264.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-spec-cold|stencil3d-p64-n2e7-inferred|warm": {
+    "ci": [
+      5196895776,
+      5221788784
+    ],
+    "median": 5206782368.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-spec-cold|stencil3d-p64-n5e6-inferred|warm": {
+    "ci": [
+      1311962816,
+      1329732752
+    ],
+    "median": 1314395672.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-spec-cold|stencil3d-p64-n5e7-inferred|warm": {
+    "ci": [
+      12924917200,
+      13090803296
+    ],
+    "median": 12960064960.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-spec-warm|stencil3d-p64-n2e6-inferred|warm": {
+    "ci": [
+      517277216,
+      519902352
+    ],
+    "median": 518361176.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-spec-warm|stencil3d-p64-n2e7-inferred|warm": {
+    "ci": [
+      5194406384,
+      5219516080
+    ],
+    "median": 5205423936.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-spec-warm|stencil3d-p64-n5e6-inferred|warm": {
+    "ci": [
+      1300496960,
+      1302651184
+    ],
+    "median": 1301708680.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "breakeven|e2e|NEW-spec-warm|stencil3d-p64-n5e7-inferred|warm": {
+    "ci": [
+      12892553904,
+      12972012928
+    ],
+    "median": 12932474232.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "cold_cache|e2e|BASE|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      312003760,
+      321309488
+    ],
+    "median": 318623688.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|BASE|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      2961545040,
+      2997975760
+    ],
+    "median": 2983359472.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|LAZY-interp|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      264539520,
+      270677936
+    ],
+    "median": 267553616.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      2639237152,
+      2698395264
+    ],
+    "median": 2689280048.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|NEW-interp|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      276757616,
+      285743776
+    ],
+    "median": 283670304.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      2779124304,
+      2863160016
+    ],
+    "median": 2855086928.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|NEW-legacyfile|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      272758336,
+      283669296
+    ],
+    "median": 280697696.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|NEW-legacyfile|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      2592884864,
+      2641782448
+    ],
+    "median": 2629876888.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|NEW-spec-cold|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      280224800,
+      282178576
+    ],
+    "median": 281186584.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|NEW-spec-cold|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      2685067568,
+      2697367120
+    ],
+    "median": 2690524752.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|NEW-spec-warm|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      266294992,
+      268271232
+    ],
+    "median": 266986824.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "cold_cache|e2e|NEW-spec-warm|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      2671818480,
+      2683720656
+    ],
+    "median": 2676963552.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|BASE|stencil3d-p64-n1e7-inferred|warm|k1": {
+    "ci": [
+      2836083843,
+      2903645892
+    ],
+    "median": 2852520930.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|BASE|stencil3d-p64-n1e7-inferred|warm|k10": {
+    "ci": [
+      4912709438,
+      4982224168
+    ],
+    "median": 4958266625.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|BASE|stencil3d-p64-n1e7-inferred|warm|k2": {
+    "ci": [
+      4978871479,
+      5002826957
+    ],
+    "median": 4988647470.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|BASE|stencil3d-p64-n1e7-inferred|warm|k20": {
+    "ci": [
+      5108130927,
+      5211185857
+    ],
+    "median": 5135909895.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|BASE|stencil3d-p64-n1e7-inferred|warm|k4": {
+    "ci": [
+      4848357368,
+      4916603205
+    ],
+    "median": 4862756229.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|BASE|stencil3d-p64-n1e7-inferred|warm|k8": {
+    "ci": [
+      4900250369,
+      4938152404
+    ],
+    "median": 4920893004.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|warm|k1": {
+    "ci": [
+      2571412885,
+      2638217985
+    ],
+    "median": 2629908334.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|warm|k10": {
+    "ci": [
+      4658058821,
+      4796357692
+    ],
+    "median": 4706271870.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|warm|k2": {
+    "ci": [
+      4532210795,
+      4690260460
+    ],
+    "median": 4544584338.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|warm|k20": {
+    "ci": [
+      4749665927,
+      4865542151
+    ],
+    "median": 4774221209.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|warm|k4": {
+    "ci": [
+      4593538502,
+      4677174943
+    ],
+    "median": 4668189144.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|warm|k8": {
+    "ci": [
+      4559453925,
+      4729829621
+    ],
+    "median": 4673961271.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm|k1": {
+    "ci": [
+      2707706326,
+      2792628396
+    ],
+    "median": 2785794134.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm|k10": {
+    "ci": [
+      4807333210,
+      4902911466
+    ],
+    "median": 4821117543.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm|k2": {
+    "ci": [
+      4828248005,
+      4848386838
+    ],
+    "median": 4834737454.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm|k20": {
+    "ci": [
+      4884640730,
+      4931106266
+    ],
+    "median": 4907961089.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm|k4": {
+    "ci": [
+      4819868846,
+      4900749075
+    ],
+    "median": 4830254404.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm|k8": {
+    "ci": [
+      4797440165,
+      4823782183
+    ],
+    "median": 4806280575.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-spec-warm|stencil3d-p64-n1e7-inferred|warm|k1": {
+    "ci": [
+      2604076188,
+      2623385907
+    ],
+    "median": 2609773343.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-spec-warm|stencil3d-p64-n1e7-inferred|warm|k10": {
+    "ci": [
+      4506795512,
+      4534727790
+    ],
+    "median": 4522279609.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-spec-warm|stencil3d-p64-n1e7-inferred|warm|k2": {
+    "ci": [
+      4543470502,
+      4567233465
+    ],
+    "median": 4555873265.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-spec-warm|stencil3d-p64-n1e7-inferred|warm|k20": {
+    "ci": [
+      4594879706,
+      4662623961
+    ],
+    "median": 4604658257.5,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-spec-warm|stencil3d-p64-n1e7-inferred|warm|k4": {
+    "ci": [
+      4532845341,
+      4546384906
+    ],
+    "median": 4540178873.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "concurrency|e2e|NEW-spec-warm|stencil3d-p64-n1e7-inferred|warm|k8": {
+    "ci": [
+      4510407248,
+      4525134741
+    ],
+    "median": 4518076184.0,
+    "metric": "makespan_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      5400399856,
+      5449669344
+    ],
+    "median": 5421158808.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|master-legacy|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      6214422336,
+      6298705536
+    ],
+    "median": 6249315600.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|master-sd|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      12181061120,
+      12291007536
+    ],
+    "median": 12224287528.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|omp-legacy-t16|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      1098967248,
+      1135960912
+    ],
+    "median": 1123921104.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|omp-legacy-t1|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      6219730912,
+      6292512320
+    ],
+    "median": 6253332312.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|omp-legacy-t2|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      5572450064,
+      5749233136
+    ],
+    "median": 5628300936.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|omp-legacy-t4|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      3137314288,
+      3182073056
+    ],
+    "median": 3152007880.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|omp-legacy-t8|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      1611075680,
+      1706621760
+    ],
+    "median": 1649171768.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|omp-sd-t16|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      9110547952,
+      9328553280
+    ],
+    "median": 9261244536.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|omp-sd-t1|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      12198433312,
+      12328081776
+    ],
+    "median": 12242594592.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|omp-sd-t20|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      8632591088,
+      9231100704
+    ],
+    "median": 8830539360.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|omp-sd-t2|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      12684918000,
+      16153482608
+    ],
+    "median": 13627724152.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "convert|convert|omp-sd-t4|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      13802671488,
+      14284130432
+    ],
+    "median": 14189075224.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|omp-sd-t8|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      9460355808,
+      9781575504
+    ],
+    "median": 9706627272.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "decode_micro|orc|stencil3d-p64-n1e5-inferred": {
+    "reason": "no LLVM",
+    "state": "unavailable"
+  },
+  "decode_micro|orc|stencil3d-p64-n1e6-inferred": {
+    "reason": "no LLVM",
+    "state": "unavailable"
+  },
+  "decode_micro|orc|stencil3d-p64-n1e7-inferred": {
+    "reason": "no LLVM",
+    "state": "unavailable"
+  },
+  "instrumentation_overhead|e2e|NEW-interp-notiming|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      268717520,
+      279352480
+    ],
+    "median": 277573104.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "instrumentation_overhead|e2e|NEW-interp-notiming|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2687404992,
+      2785706640
+    ],
+    "median": 2699571816.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "instrumentation_overhead|e2e|NEW-interp|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      267845248,
+      276763856
+    ],
+    "median": 273048152.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "instrumentation_overhead|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2696022864,
+      2779603920
+    ],
+    "median": 2770712832.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "instrumentation_overhead|e2e|PLAIN-interp|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      270810064,
+      278535200
+    ],
+    "median": 271819848.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "instrumentation_overhead|e2e|PLAIN-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2699891680,
+      2789882160
+    ],
+    "median": 2781152208.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "jit_cold_micro|orc|stencil3d-p64-n1e4-custom": {
+    "reason": "no LLVM",
+    "state": "unavailable"
+  },
+  "jit_cold_micro|orc|stencil3d-p64-n1e4-inferred": {
+    "reason": "no LLVM",
+    "state": "unavailable"
+  },
+  "jit_cold_micro|orc|stencil3d-p64-n1e4-wide": {
+    "reason": "no LLVM",
+    "state": "unavailable"
+  },
+  "rank_sweep|e2e|BASE|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6660675200,
+      6792059024
+    ],
+    "median": 6692860472.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|BASE|stencil3d-p4096-n1e7-inferred|warm": {
+    "ci": [
+      4237187712,
+      4273021776
+    ],
+    "median": 4249857408.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|BASE|stencil3d-p512-n1e7-inferred|warm": {
+    "ci": [
+      3476613280,
+      3518937984
+    ],
+    "median": 3493743008.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|BASE|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2854281328,
+      2877988112
+    ],
+    "median": 2867717816.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|BASE|stencil3d-p8-n1e7-inferred|warm": {
+    "ci": [
+      2152794416,
+      2200721776
+    ],
+    "median": 2176078632.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|LAZY-interp|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6415807040,
+      6514681328
+    ],
+    "median": 6450081040.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|LAZY-interp|stencil3d-p4096-n1e7-inferred|warm": {
+    "ci": [
+      4130345312,
+      4181908208
+    ],
+    "median": 4151236880.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|LAZY-interp|stencil3d-p512-n1e7-inferred|warm": {
+    "ci": [
+      3246054208,
+      3279755056
+    ],
+    "median": 3261469184.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2552432592,
+      2613180752
+    ],
+    "median": 2569002944.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|LAZY-interp|stencil3d-p8-n1e7-inferred|warm": {
+    "ci": [
+      1923254976,
+      1995276672
+    ],
+    "median": 1985748064.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-interp|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6358030704,
+      6461913360
+    ],
+    "median": 6404744936.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-interp|stencil3d-p4096-n1e7-inferred|warm": {
+    "ci": [
+      4144643360,
+      4242742976
+    ],
+    "median": 4211232760.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-interp|stencil3d-p512-n1e7-inferred|warm": {
+    "ci": [
+      3303629584,
+      3391749520
+    ],
+    "median": 3359309312.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2771083616,
+      2781125312
+    ],
+    "median": 2777791656.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-interp|stencil3d-p8-n1e7-inferred|warm": {
+    "ci": [
+      2091639488,
+      2165825136
+    ],
+    "median": 2102108456.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-legacyfile|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6372570944,
+      6471726112
+    ],
+    "median": 6414764088.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-legacyfile|stencil3d-p4096-n1e7-inferred|warm": {
+    "ci": [
+      3891621392,
+      3915806528
+    ],
+    "median": 3904781688.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-legacyfile|stencil3d-p512-n1e7-inferred|warm": {
+    "ci": [
+      3137600672,
+      3152162848
+    ],
+    "median": 3146930248.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-legacyfile|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2468286720,
+      2486782960
+    ],
+    "median": 2477380520.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-legacyfile|stencil3d-p8-n1e7-inferred|warm": {
+    "ci": [
+      1657077344,
+      1667760976
+    ],
+    "median": 1660941312.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-spec-warm|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6274499088,
+      6372493248
+    ],
+    "median": 6316165192.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-spec-warm|stencil3d-p4096-n1e7-inferred|warm": {
+    "ci": [
+      4033496224,
+      4071218256
+    ],
+    "median": 4054022696.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-spec-warm|stencil3d-p512-n1e7-inferred|warm": {
+    "ci": [
+      3194321760,
+      3240210896
+    ],
+    "median": 3198523912.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2593105984,
+      2598683776
+    ],
+    "median": 2595540792.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "rank_sweep|e2e|NEW-spec-warm|stencil3d-p8-n1e7-inferred|warm": {
+    "ci": [
+      1990188704,
+      2002261184
+    ],
+    "median": 1992472408.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "save_mem|e2e|BASE-savemem|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2557725200,
+      2584878496
+    ],
+    "median": 2568285768.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "save_mem|e2e|BASE|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2817579600,
+      2843076864
+    ],
+    "median": 2830748824.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "save_mem|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2559946816,
+      2621665808
+    ],
+    "median": 2616395032.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "save_mem|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2695671040,
+      2782474288
+    ],
+    "median": 2700562024.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "save_mem|e2e|NEW-savemem-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2588958144,
+      2691777920
+    ],
+    "median": 2609987312.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|BASE|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      284760688,
+      286877328
+    ],
+    "median": 285977040.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|BASE|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      284148848,
+      288097440
+    ],
+    "median": 286081600.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|BASE|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      218950416,
+      225897936
+    ],
+    "median": 222889128.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|BASE|stencil3d-p64-n1e7-custom|warm": {
+    "ci": [
+      2852274784,
+      2884023728
+    ],
+    "median": 2870287400.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|BASE|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2861764976,
+      2881007328
+    ],
+    "median": 2876104104.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|BASE|stencil3d-p64-n1e7-wide|warm": {
+    "ci": [
+      2139068464,
+      2171288672
+    ],
+    "median": 2154202744.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|LAZY-interp|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      260518912,
+      265530944
+    ],
+    "median": 264513904.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|LAZY-interp|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      257656816,
+      264294496
+    ],
+    "median": 259015344.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|LAZY-interp|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      203059392,
+      211769088
+    ],
+    "median": 207099632.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|LAZY-interp|stencil3d-p64-n1e7-custom|warm": {
+    "ci": [
+      2560758240,
+      2624954704
+    ],
+    "median": 2578604240.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2553197872,
+      2616787216
+    ],
+    "median": 2582863744.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|LAZY-interp|stencil3d-p64-n1e7-wide|warm": {
+    "ci": [
+      2011758752,
+      2079312048
+    ],
+    "median": 2028993256.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-interp|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      280251904,
+      291170048
+    ],
+    "median": 285587544.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-interp|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      269692768,
+      280217248
+    ],
+    "median": 270574616.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-interp|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      226423920,
+      234155536
+    ],
+    "median": 232482480.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-interp|stencil3d-p64-n1e7-custom|warm": {
+    "ci": [
+      2810456960,
+      2899198496
+    ],
+    "median": 2817699584.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2694119936,
+      2782252400
+    ],
+    "median": 2772871640.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-interp|stencil3d-p64-n1e7-wide|warm": {
+    "ci": [
+      2249511184,
+      2261340544
+    ],
+    "median": 2254603600.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      270047248,
+      272822816
+    ],
+    "median": 272349576.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      259487312,
+      261937456
+    ],
+    "median": 261068408.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      215026720,
+      217713648
+    ],
+    "median": 216127448.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e7-custom|warm": {
+    "ci": [
+      2710713568,
+      2728379808
+    ],
+    "median": 2718720768.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2590924960,
+      2604539056
+    ],
+    "median": 2594984696.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e7-wide|warm": {
+    "ci": [
+      2147899568,
+      2153112352
+    ],
+    "median": 2149602720.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-tnode|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      275141008,
+      278047328
+    ],
+    "median": 276470512.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-tnode|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      264346816,
+      266184944
+    ],
+    "median": 265411728.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-tnode|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      218469728,
+      222732864
+    ],
+    "median": 221839304.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-tnode|stencil3d-p64-n1e7-custom|warm": {
+    "ci": [
+      2767908288,
+      2785007200
+    ],
+    "median": 2779074344.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-tnode|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2640675424,
+      2655286000
+    ],
+    "median": 2652056920.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "schema_sweep|e2e|NEW-tnode|stencil3d-p64-n1e7-wide|warm": {
+    "ci": [
+      2195861472,
+      2220575408
+    ],
+    "median": 2213780584.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|NEW-orc|stencil3d-p64-n1e4-inferred": {
+    "state": "excluded:unavailable"
+  },
+  "size_sweep|NEW-orc|stencil3d-p64-n1e5-inferred": {
+    "state": "excluded:unavailable"
+  },
+  "size_sweep|NEW-orc|stencil3d-p64-n1e6-inferred": {
+    "state": "excluded:unavailable"
+  },
+  "size_sweep|NEW-orc|stencil3d-p64-n1e7-inferred": {
+    "state": "excluded:unavailable"
+  },
+  "size_sweep|e2e|BASE|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      5244240,
+      5493872
+    ],
+    "median": 5317272.0,
+    "metric": "wall_ns",
+    "n": 28,
+    "state": "converged"
+  },
+  "size_sweep|e2e|BASE|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      30361024,
+      31336336
+    ],
+    "median": 30874288.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|BASE|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      279573440,
+      291075392
+    ],
+    "median": 286258608.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|BASE|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2856166304,
+      2886331744
+    ],
+    "median": 2869458944.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-interp|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      5090192,
+      5390144
+    ],
+    "median": 5177184,
+    "metric": "wall_ns",
+    "n": 25,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-interp|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      27882208,
+      29141744
+    ],
+    "median": 28486864.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-interp|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      257904560,
+      264862816
+    ],
+    "median": 262163120.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2551567312,
+      2613813920
+    ],
+    "median": 2555260288.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-legacyfile|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      4681456,
+      5006848
+    ],
+    "median": 4786976,
+    "metric": "wall_ns",
+    "n": 25,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-legacyfile|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      24216448,
+      25424944
+    ],
+    "median": 24690696.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-legacyfile|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      216666720,
+      221017280
+    ],
+    "median": 219205424.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-legacyfile|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2136128512,
+      2152075744
+    ],
+    "median": 2146153824.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-spec-warm|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      5065104,
+      5548768
+    ],
+    "median": 5307648,
+    "metric": "wall_ns",
+    "n": 17,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-spec-warm|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      26399216,
+      27589120
+    ],
+    "median": 27174400.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-spec-warm|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      248555856,
+      252214960
+    ],
+    "median": 249705424.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|LAZY-spec-warm|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2450591600,
+      2470107888
+    ],
+    "median": 2458039720.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-interp|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      5181792,
+      5647200
+    ],
+    "median": 5409504.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-interp|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      29033504,
+      30186448
+    ],
+    "median": 29594184.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-interp|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      267983088,
+      278331088
+    ],
+    "median": 270679448.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-interp|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2693420208,
+      2779013680
+    ],
+    "median": 2755988176.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-legacyfile|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      4864752,
+      5105696
+    ],
+    "median": 4995840.0,
+    "metric": "wall_ns",
+    "n": 30,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-legacyfile|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      26098608,
+      27523040
+    ],
+    "median": 27142832.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-legacyfile|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      238814768,
+      244080528
+    ],
+    "median": 239869528.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-legacyfile|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2468893472,
+      2489733328
+    ],
+    "median": 2471445440.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-spec-cold|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      19951616,
+      20578576
+    ],
+    "median": 20045504,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-spec-cold|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      42534720,
+      43633600
+    ],
+    "median": 42852216.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-spec-cold|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      271792608,
+      274117472
+    ],
+    "median": 272735536.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-spec-cold|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2608589936,
+      2634127248
+    ],
+    "median": 2611892224.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      5082640,
+      5482784
+    ],
+    "median": 5280744.0,
+    "metric": "wall_ns",
+    "n": 28,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      27456496,
+      28367616
+    ],
+    "median": 27940624.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      257972336,
+      259681712
+    ],
+    "median": 258658552.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-spec-warm|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2591816960,
+      2601520080
+    ],
+    "median": 2594688808.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-tnode|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      5301344,
+      5735472
+    ],
+    "median": 5543568,
+    "metric": "wall_ns",
+    "n": 17,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-tnode|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      28111856,
+      29741984
+    ],
+    "median": 28734816.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-tnode|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      262824672,
+      267602336
+    ],
+    "median": 264183296.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "size_sweep|e2e|NEW-tnode|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2642902112,
+      2664397568
+    ],
+    "median": 2656968560.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|BASE|allreduce_rd-p64-n1e6-inferred|warm": {
+    "ci": [
+      153640736,
+      154976096
+    ],
+    "median": 154136360.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|BASE|allreduce_ring-p64-n1e6-inferred|warm": {
+    "ci": [
+      160916464,
+      161784960
+    ],
+    "median": 161160328.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|BASE|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      1642830192,
+      1705725792
+    ],
+    "median": 1648056552.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|BASE|dp_nccl-p16-n1e6-inferred|warm": {
+    "ci": [
+      319240272,
+      321338192
+    ],
+    "median": 320287880.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|BASE|moe_alltoall-p32-n1e6-inferred|warm": {
+    "ci": [
+      840616192,
+      854416128
+    ],
+    "median": 843544912.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|BASE|pipeline_1f1b-p16-n1e6-inferred|warm": {
+    "ci": [
+      138888608,
+      141498400
+    ],
+    "median": 139553456.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|BASE|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      284739520,
+      289336944
+    ],
+    "median": 286852600.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|LAZY-interp|allreduce_rd-p64-n1e6-inferred|warm": {
+    "ci": [
+      146668816,
+      151966720
+    ],
+    "median": 147250440.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|LAZY-interp|allreduce_ring-p64-n1e6-inferred|warm": {
+    "ci": [
+      155117440,
+      159813968
+    ],
+    "median": 159208400.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|LAZY-interp|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      1695684544,
+      1746266080
+    ],
+    "median": 1700412456.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|LAZY-interp|dp_nccl-p16-n1e6-inferred|warm": {
+    "ci": [
+      299842096,
+      304966288
+    ],
+    "median": 304601752.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|LAZY-interp|moe_alltoall-p32-n1e6-inferred|warm": {
+    "ci": [
+      813087856,
+      818432304
+    ],
+    "median": 814817672.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|LAZY-interp|pipeline_1f1b-p16-n1e6-inferred|warm": {
+    "ci": [
+      131625376,
+      137040432
+    ],
+    "median": 136472968.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|LAZY-interp|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      258177104,
+      265009312
+    ],
+    "median": 259511152.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-interp|allreduce_rd-p64-n1e6-inferred|warm": {
+    "ci": [
+      154308944,
+      162663696
+    ],
+    "median": 155293064.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-interp|allreduce_ring-p64-n1e6-inferred|warm": {
+    "ci": [
+      163798016,
+      171705072
+    ],
+    "median": 170895744.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-interp|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      1678775952,
+      1747809712
+    ],
+    "median": 1685574752.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-interp|dp_nccl-p16-n1e6-inferred|warm": {
+    "ci": [
+      309129888,
+      319385696
+    ],
+    "median": 313015392.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-interp|moe_alltoall-p32-n1e6-inferred|warm": {
+    "ci": [
+      818216000,
+      827449648
+    ],
+    "median": 824686064.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-interp|pipeline_1f1b-p16-n1e6-inferred|warm": {
+    "ci": [
+      140353200,
+      148208464
+    ],
+    "median": 141307488.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-interp|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      268673520,
+      278608752
+    ],
+    "median": 274935776.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-legacyfile|allreduce_rd-p64-n1e6-inferred|warm": {
+    "ci": [
+      126008560,
+      128785248
+    ],
+    "median": 126560744.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-legacyfile|allreduce_ring-p64-n1e6-inferred|warm": {
+    "ci": [
+      133885280,
+      134861696
+    ],
+    "median": 134072080.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-legacyfile|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      1652316768,
+      1665649312
+    ],
+    "median": 1660906568.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-legacyfile|dp_nccl-p16-n1e6-inferred|warm": {
+    "ci": [
+      296469584,
+      298762848
+    ],
+    "median": 297665512.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-legacyfile|moe_alltoall-p32-n1e6-inferred|warm": {
+    "ci": [
+      805730400,
+      808903120
+    ],
+    "median": 807064280.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-legacyfile|pipeline_1f1b-p16-n1e6-inferred|warm": {
+    "ci": [
+      112383984,
+      115237520
+    ],
+    "median": 112905872.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-legacyfile|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      242515392,
+      248637472
+    ],
+    "median": 245168592.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-spec-warm|allreduce_rd-p64-n1e6-inferred|warm": {
+    "ci": [
+      144542336,
+      146922144
+    ],
+    "median": 145369280.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-spec-warm|allreduce_ring-p64-n1e6-inferred|warm": {
+    "ci": [
+      152278800,
+      154233104
+    ],
+    "median": 153971112.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-spec-warm|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      1659417760,
+      1686965520
+    ],
+    "median": 1662804000.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-spec-warm|dp_nccl-p16-n1e6-inferred|warm": {
+    "ci": [
+      298984464,
+      310184224
+    ],
+    "median": 301061856.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-spec-warm|moe_alltoall-p32-n1e6-inferred|warm": {
+    "ci": [
+      806581520,
+      820323392
+    ],
+    "median": 807897192.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-spec-warm|pipeline_1f1b-p16-n1e6-inferred|warm": {
+    "ci": [
+      128795760,
+      131152608
+    ],
+    "median": 129346992.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "workloads|e2e|NEW-spec-warm|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      258113584,
+      260376336
+    ],
+    "median": 259341944.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  }
+}

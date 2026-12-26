@@ -1,0 +1,78 @@
+{
+  "configs": {
+    "BASE": {
+      "detail": "reference",
+      "events": 14319616,
+      "exit_code": 0,
+      "max_time": 56171980,
+      "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 8.19
+    },
+    "LAZY-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 14319616,
+      "exit_code": 0,
+      "max_time": 56171980,
+      "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 7.72
+    },
+    "NEW-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 14319616,
+      "exit_code": 0,
+      "max_time": 56171980,
+      "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 7.87
+    },
+    "NEW-legacyfile": {
+      "decoder_actual": "legacy",
+      "detail": "identical to BASE",
+      "events": 14319616,
+      "exit_code": 0,
+      "max_time": 56171980,
+      "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 7.57
+    },
+    "NEW-spec-warm": {
+      "decoder_actual": "jit",
+      "detail": "identical to BASE",
+      "events": 14319616,
+      "exit_code": 0,
+      "max_time": 56171980,
+      "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 9.75
+    }
+  },
+  "files_key": {
+    "legacy": "5ea176af5dea7786467448064a4a9baac9196d62c07ab95c44898fc4badedf5c",
+    "sd": "b5ef6e8a67ad314678635b5202db02c2a83e501f2526fe230c6431e2213ea92f"
+  },
+  "reference": {
+    "decoder_actual": null,
+    "error": null,
+    "events": 14319616,
+    "exit_code": 0,
+    "expected_decoder": null,
+    "fallback": null,
+    "has_phases": false,
+    "incomplete": false,
+    "max_time": 56171980,
+    "phase_timing": false,
+    "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+    "viz_sha256": null,
+    "wall_s": 8.19
+  },
+  "viz_compared": false
+}

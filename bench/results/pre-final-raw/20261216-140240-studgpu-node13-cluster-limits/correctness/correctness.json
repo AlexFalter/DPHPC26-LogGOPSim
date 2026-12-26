@@ -1,0 +1,319 @@
+{
+  "byte_identity_differences": [],
+  "created": "2026-12-16T13:03:14Z",
+  "duration_s": 34.49592351913452,
+  "failed_pairs": [],
+  "machine": "studgpu-node13.inf.ethz.ch",
+  "ok": true,
+  "traces": {
+    "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 5769970,
+          "exit_code": 0,
+          "max_time": 117061878784,
+          "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.84
+        },
+        "DSC-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 5769970,
+          "exit_code": 0,
+          "max_time": 117061878784,
+          "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 3.2
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 5769970,
+          "exit_code": 0,
+          "max_time": 117061878784,
+          "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 3.38
+        },
+        "MAIN-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 5769970,
+          "exit_code": 0,
+          "max_time": 117061878784,
+          "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 3.18
+        },
+        "MAIN-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 5769970,
+          "exit_code": 0,
+          "max_time": 117061878784,
+          "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 3.02
+        }
+      },
+      "records": 5324230,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p64-n1e7-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 5.72
+        },
+        "DSC-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 5.9
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 5.76
+        },
+        "MAIN-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 5.71
+        },
+        "MAIN-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 5.28
+        }
+      },
+      "records": 10000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p64-n5e7-inferred": {
+      "status": "missing_trace"
+    }
+  },
+  "validation_tests": [
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/bench_decode_micro --trace /tmp/lgs-bench-16131/work/traces/atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.sd.bin --require gpu_id",
+      "exit_code": 3,
+      "expected": "failure",
+      "informational": false,
+      "name": "missing required custom field gpu_id is rejected at load time",
+      "output": "{\"tool\":\"decode_bench_micro\",\"mode\":\"require\",\"trace\":\"/tmp/lgs-bench-16131/work/traces/atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.sd.bin\",\"field\":\"gpu_id\",\"accepted\":false,\"error\":\"Trace lacks required field 'custom:gpu_id'\"}",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/bench_decode_micro --trace /tmp/lgs-bench-16131/work/traces/atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.legacy.bin --require gpu_id",
+      "exit_code": 3,
+      "expected": "failure",
+      "informational": false,
+      "name": "legacy trace has no custom fields: gpu_id rejected",
+      "output": "{\"tool\":\"decode_bench_micro\",\"mode\":\"require\",\"trace\":\"/tmp/lgs-bench-16131/work/traces/atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.legacy.bin\",\"field\":\"gpu_id\",\"accepted\":false,\"error\":\"Legacy traces have no field 'custom:gpu_id'\"}",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid0.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid0.legacy.bin --format legacy --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format legacy rejects: cpu 256 exceeds the 8-bit cpu field",
+      "output": "txt2bin: Legacy cpu exceeds 255",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid0.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid0.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: cpu 256 exceeds the 8-bit cpu field",
+      "output": "txt2bin: Legacy cpu exceeds 255",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/base/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid0.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid0.base.bin",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": true,
+      "name": "(upstream txt2bin, informational) cpu 256 exceeds the 8-bit cpu field",
+      "output": "",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid1.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid1.legacy.bin --format legacy --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format legacy rejects: tag 2^32 exceeds the 32-bit tag field",
+      "output": "txt2bin: Legacy tag exceeds uint32_t",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid1.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid1.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: tag 2^32 exceeds the 32-bit tag field",
+      "output": "txt2bin: Legacy tag exceeds uint32_t",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/base/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid1.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid1.base.bin",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": true,
+      "name": "(upstream txt2bin, informational) tag 2^32 exceeds the 32-bit tag field",
+      "output": "",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid2.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid2.legacy.bin --format legacy --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format legacy rejects: peer outside num_ranks",
+      "output": "txt2bin: Peer is outside num_ranks",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid2.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid2.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: peer outside num_ranks",
+      "output": "txt2bin: Peer is outside num_ranks",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/base/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid2.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid2.base.bin",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": true,
+      "name": "(upstream txt2bin, informational) peer outside num_ranks",
+      "output": "",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid3.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid3.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: custom unsigned value 2^64 exceeds uint64",
+      "output": "txt2bin: Invalid unsigned value for 'gpu_id'",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid4.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid4.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: negative value for an unsigned custom field",
+      "output": "txt2bin: Invalid unsigned value for 'gpu_id'",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid5.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/invalid5.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: declared custom field missing on an operation",
+      "output": "txt2bin: Missing custom field 'gpu_id' on operation 'l1'",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/truncated.sd.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "NEW rejects a truncated self-describing trace",
+      "output": "LogGOPSim: Truncated byte buffer",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/garbage.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "NEW rejects an unknown format",
+      "output": "LogGOPSim: Unrecognized schedule format",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/base/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/savemem-BASE.bin --save-mem",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": false,
+      "name": "BASE --save-mem run on a copy succeeds",
+      "output": "The schedule will be invalid after this simulation!\nLogGP network backend; size: 4 (41 CPUs, 4 NICs); L=2500, o=1500 g=1000, G=6, O=0, P=4, S=65535\nPERFORMANCE: Processes: 4 \t Events: 5769970 \t Time: 3 s \t Speed: 1923323.38 ev/s\nTimes: \nHost 0: 117061878784\nHost 1: 117032592370\nHost 2: 117042424676\nHost 3: 117060575937",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/base/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/savemem-BASE.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "BASE: a trace consumed by --save-mem is rejected afterwards",
+      "output": "This is serialized goal schedule was invalidated by a prior simulation run!",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/savemem-NEW.bin --save-mem",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": false,
+      "name": "NEW --save-mem run on a copy succeeds",
+      "output": "The schedule will be invalid after this simulation!\nLogGP network backend; size: 4 (41 CPUs, 4 NICs); L=2500, o=1500 g=1000, G=6, O=0, P=4, S=65535\nPERFORMANCE: Processes: 4 \t Events: 5769970 \t Time: 2 s \t Speed: 2884985.00 ev/s\nTimes: \nHost 0: 117061878784\nHost 1: 117032592370\nHost 2: 117042424676\nHost 3: 117060575937",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16131/work/build/master/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-140240-studgpu-node13-cluster-limits/correctness/correctness-byr813s4/savemem-NEW.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "NEW: a trace consumed by --save-mem is rejected afterwards",
+      "output": "LogGOPSim: Schedule was invalidated by a prior simulation run",
+      "passed": true
+    }
+  ]
+}

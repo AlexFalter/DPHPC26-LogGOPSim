@@ -1,0 +1,63 @@
+[1/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/trace_format/FieldIdentity.cpp.o
+[2/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/trace_format/OffsetEncoding.cpp.o
+[3/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/trace_format/FieldTypes.cpp.o
+[4/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/trace_format/FieldEncoding.cpp.o
+[5/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/trace_format/DictionaryEncoding.cpp.o
+[6/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/trace_format/RecordLayout.cpp.o
+[7/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/trace_format/BinaryFormat.cpp.o
+[8/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/conversion/HyperLogLog.cpp.o
+[9/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_writing/RecordPacking.cpp.o
+[10/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/conversion/TraceAnalysis.cpp.o
+[11/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/conversion/TemporaryFile.cpp.o
+[12/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/conversion/ConverterConfig.cpp.o
+[13/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_writing/RankPacking.cpp.o
+[14/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_writing/TraceWriter.cpp.o
+[15/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/conversion/goal_scan/ScannedTrace.cpp.o
+[16/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/MappedTraceFile.cpp.o
+[17/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_writing/LegacyTraceWriter.cpp.o
+[18/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/conversion/RankSpool.cpp.o
+[19/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/TraceReader.cpp.o
+[20/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/SelfDescribingTraceReader.cpp.o
+[21/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/DependencyGraph.cpp.o
+[22/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/TraceFileView.cpp.o
+[23/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/decoding/DecodePlan.cpp.o
+[24/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/decoding/runners/PlanRunner.cpp.o
+[25/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/decoding/Decoder.cpp.o
+[26/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/decoding/runners/RunnerRegistry.cpp.o
+[27/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/simulators/loggopsim/LogGOPSimAdapter.cpp.o
+[28/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/decoding/runners/interpreted/InterpretedRunner.cpp.o
+[29/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/decoding/runners/compiled/CompiledRunner.cpp.o
+[30/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/simulators/atlahs/AtlahsAdapter.cpp.o
+[31/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp.o
+[32/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/decoding/runners/templated_node/TemplatedNodeRunner.cpp.o
+[33/63] Generating getopt parser code ...
+[34/63] Building CXX object CMakeFiles/schedgen.dir/Schedgen/buffer_element.cpp.o
+[35/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/decoding/runners/templated_schema/TemplatedSchemaRunner.cpp.o
+[36/63] Building CXX object CMakeFiles/trace_schema.dir/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp.o
+[37/63] Linking CXX static library libtrace_schema.a
+[38/63] Generating getopt parser code ...
+[39/63] Building C object CMakeFiles/LogGOPSim.dir/LogGOPSim/simulators/loggopsim/loggopsim_cmdline.c.o
+[40/63] Building CUDA object CMakeFiles/gpu_scan_device.dir/LogGOPSim/conversion/goal_scan/cuda/CudaScanDevice.cu.o
+[41/63] Linking CUDA static library libgpu_scan_device.a
+[42/63] Generating GOAL reader
+[43/63] Building CXX object CMakeFiles/schedgen.dir/Schedgen/schedgen.cpp.o
+[44/63] Building CXX object CMakeFiles/goal_reader.dir/GoalReader.cpp.o
+[45/63] Building CXX object CMakeFiles/schedgen.dir/Schedgen/process_trace.cpp.o
+[46/63] Building CXX object CMakeFiles/goal_reader.dir/LogGOPSim/goal_parsing/ParallelGoalReader.cpp.o
+[47/63] Building CXX object CMakeFiles/goal_reader.dir/LogGOPSim/conversion/RankTasks.cpp.o
+[48/63] Building CXX object CMakeFiles/goal_reader.dir/LogGOPSim/conversion/goal_scan/GoalScan.cpp.o
+[49/63] Building CXX object CMakeFiles/goal_reader.dir/LogGOPSim/conversion/goal_scan/ScanInput.cpp.o
+[50/63] Building CXX object CMakeFiles/goal_reader.dir/LogGOPSim/conversion/goal_scan/cpu/CpuScanDevice.cpp.o
+[51/63] Building CXX object CMakeFiles/LogGOPSim.dir/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp.o
+[52/63] Building C object CMakeFiles/schedgen.dir/Schedgen/schedgen_cmdline.c.o
+[53/63] Building CXX object CMakeFiles/goal_reader.dir/LogGOPSim/conversion/RankSource.cpp.o
+[54/63] Linking CXX executable schedgen
+[55/63] Linking CXX executable LogGOPSim
+[56/63] Building CXX object CMakeFiles/goal_reader.dir/LogGOPSim/conversion/goal_scan/DiskScan.cpp.o
+[57/63] Linking CXX static library libgoal_reader.a
+[58/63] Generating getopt parser code ...
+[59/63] Building C object CMakeFiles/txt2bin.dir/LogGOPSim/txt2bin_cmdline.c.o
+[60/63] Building CXX object CMakeFiles/txt2bin.dir/LogGOPSim/txt2bin.cpp.o
+[61/63] Linking CXX executable txt2bin
+[62/63] Building CXX object CMakeFiles/bench_decode_micro.dir/home/jdurrant/DPHPC26-LogGOPSim/bench/micro/decode_bench.cpp.o
+[63/63] Linking CXX executable bench_decode_micro
