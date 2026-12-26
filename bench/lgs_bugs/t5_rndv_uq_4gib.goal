@@ -1,0 +1,11 @@
+num_ranks 2
+rank 0 {
+l1: send 4294967297b to 1 tag 0
+l2: calc 100
+l2 requires l1
+}
+rank 1 {
+l1: calc 1000000
+l2: recv 4294967297b from 0 tag 0
+l2 requires l1
+}

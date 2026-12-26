@@ -1,0 +1,425 @@
+config /home/jdurrant/DPHPC26-LogGOPSim/bench/configs/quick.json; builds: base,lazy,master,master-plain,omp; BENCH_WORK=/tmp/lgs-bench-16130/work
+NOTE: LLVM not found: the orc runner is unavailable (NEW-orc is reported as unavailable).
+=== base: 76451de16546c7ea39651c183cbc532f4a3457c0 = 76451de16546c7ea39651c183cbc532f4a3457c0 (upstream, instrument=False)
+Preparing worktree (detached HEAD 76451de)
+    base: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++11
+=== lazy: 81436e9f1e78ca3b2b606d802159206ef20201ca = 81436e9f1e78ca3b2b606d802159206ef20201ca (new, instrument=True)
+Preparing worktree (detached HEAD 81436e9)
+phase timing applied to /tmp/lgs-bench-16130/work/src/lazy (19 edits in 8 files)
+    lazy: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++23
+=== master: d7b342d7517ccadf5e2eb350faeda191d10a9927 = d7b342d7517ccadf5e2eb350faeda191d10a9927 (new, instrument=True)
+Preparing worktree (detached HEAD d7b342d)
+phase timing applied to /tmp/lgs-bench-16130/work/src/master (19 edits in 8 files)
+    master: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++23
+=== master-plain: d7b342d7517ccadf5e2eb350faeda191d10a9927 = d7b342d7517ccadf5e2eb350faeda191d10a9927 (new, instrument=False)
+Preparing worktree (detached HEAD d7b342d)
+    master-plain: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++23
+=== omp: 34cd5fc6492a80172b0d6e4b009973a6dded217c = 34cd5fc6492a80172b0d6e4b009973a6dded217c (new, instrument=True)
+Preparing worktree (detached HEAD 34cd5fc)
+phase timing applied to /tmp/lgs-bench-16130/work/src/omp (19 edits in 8 files)
+    omp: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++23
+flags identical across ['base', 'lazy', 'master', 'master-plain', 'omp']: True; compiler identical: True
+builds ready in /tmp/lgs-bench-16130/work/build
+8 traces in /tmp/lgs-bench-16130/work/traces (fs ext2/ext3), rough upper bound 0.0 GB while converting
++ allreduce_rd-p16-n1e4-inferred
+  records=9984 edges=13040 legacy=0.4 MB sd=0.1 MB record_bits=56 identity={'master-legacy': True, 'omp-legacy-t4': True, 'omp-sd-t4': True}
++ pipeline_1f1b-p8-n1e4-inferred
+  records=9152 edges=9144 legacy=0.4 MB sd=0.1 MB record_bits=64 identity={'master-legacy': True, 'omp-legacy-t4': True, 'omp-sd-t4': True}
++ stencil3d-p16-n1e4-custom
+  records=9984 edges=18240 legacy=0.5 MB sd=0.2 MB record_bits=136 identity={'master-legacy': True, 'omp-legacy-t4': True, 'omp-sd-t4': True}
++ stencil3d-p16-n1e4-inferred
+  records=9984 edges=18240 legacy=0.5 MB sd=0.1 MB record_bits=64 identity={'master-legacy': True, 'omp-legacy-t4': True, 'omp-sd-t4': True}
++ stencil3d-p16-n1e4-wide
+  records=9984 edges=18240 legacy=0.5 MB sd=0.2 MB record_bits=128 identity={'master-legacy': True, 'omp-legacy-t4': True, 'omp-sd-t4': True}
++ dp_nccl-p8-n2e4-inferred
+  records=21056 edges=25144 legacy=0.9 MB sd=0.2 MB record_bits=72 identity={'master-legacy': True, 'omp-legacy-t4': True, 'omp-sd-t4': True}
++ stencil3d-p16-n1e5-custom
+  records=100048 edges=184512 legacy=4.6 MB sd=2.0 MB record_bits=136 identity={'master-legacy': True, 'omp-legacy-t4': True, 'omp-sd-t4': True}
++ stencil3d-p16-n1e5-inferred
+  records=100048 edges=184512 legacy=4.6 MB sd=1.1 MB record_bits=64 identity={'master-legacy': True, 'omp-legacy-t4': True, 'omp-sd-t4': True}
+manifest: /tmp/lgs-bench-16130/work/traces/manifest.json (0 failed/skipped)
+campaign /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-135334-studgpu-node13-quick
+stencil3d-p16-n1e4-inferred: {'BASE': 'pass', 'LAZY-interp': 'pass', 'LAZY-legacyfile': 'pass', 'NEW-interp': 'pass', 'NEW-legacyfile': 'pass', 'NEW-orc': 'unavailable', 'NEW-spec-cold': 'pass', 'NEW-spec-warm': 'pass', 'NEW-tnode': 'pass'}
+stencil3d-p16-n1e4-custom: {'BASE': 'pass', 'NEW-interp': 'pass', 'NEW-spec-warm': 'pass'}
+stencil3d-p16-n1e4-wide: {'BASE': 'pass', 'NEW-interp': 'pass', 'NEW-spec-warm': 'pass'}
+allreduce_rd-p16-n1e4-inferred: {'BASE': 'pass', 'LAZY-interp': 'pass', 'NEW-interp': 'pass'}
+pipeline_1f1b-p8-n1e4-inferred: {'BASE': 'pass', 'LAZY-interp': 'pass', 'NEW-interp': 'pass'}
+dp_nccl-p8-n2e4-inferred: {'BASE': 'pass', 'LAZY-interp': 'pass', 'NEW-interp': 'pass'}
+stencil3d-p16-n1e5-inferred: {'BASE': 'pass', 'BASE-savemem': 'pass', 'LAZY-interp': 'pass', 'LAZY-legacyfile': 'pass', 'NEW-interp': 'pass', 'NEW-interp-notiming': 'pass', 'NEW-legacyfile': 'pass', 'NEW-orc': 'unavailable', 'NEW-savemem-interp': 'pass', 'NEW-spec-cold': 'pass', 'NEW-spec-warm': 'pass', 'NEW-tnode': 'pass', 'PLAIN-interp': 'pass'}
+correctness: OK -> /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-135334-studgpu-node13-quick/correctness/correctness.md
+correctness: 2 (trace, config) pairs are excluded from timing (see /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-135334-studgpu-node13-quick/correctness/correctness.json)
+[size_sweep] 16 cells
+    NEW-tnode            stencil3d-p16-n1e4-inferred            warm        9.7 ms  rss     27.2 MB  sim 4.9 ms
+    NEW-interp           stencil3d-p16-n1e4-inferred            warm        9.9 ms  rss     27.2 MB  sim 5.2 ms
+    NEW-legacyfile       stencil3d-p16-n1e4-inferred            warm        9.3 ms  rss     27.2 MB  sim 4.2 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-inferred            warm       10.0 ms  rss     27.2 MB  sim 4.6 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            warm       54.7 ms  rss     27.2 MB  sim 48.2 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            warm       55.7 ms  rss     27.2 MB  sim 49.3 ms
+    LAZY-legacyfile      stencil3d-p16-n1e5-inferred            warm       50.9 ms  rss     27.2 MB  sim 45.3 ms
+    NEW-legacyfile       stencil3d-p16-n1e5-inferred            warm       51.4 ms  rss     27.2 MB  sim 45.8 ms
+    NEW-spec-cold        stencil3d-p16-n1e4-inferred            warm       36.1 ms  rss     27.2 MB  sim 4.4 ms
+    NEW-spec-cold        stencil3d-p16-n1e5-inferred            warm       75.9 ms  rss     27.2 MB  sim 44.3 ms
+    BASE                 stencil3d-p16-n1e5-inferred            warm       61.3 ms  rss     27.2 MB
+    NEW-spec-warm        stencil3d-p16-n1e5-inferred            warm       58.9 ms  rss     27.2 MB  sim 50.6 ms
+    BASE                 stencil3d-p16-n1e4-inferred            warm       11.9 ms  rss     27.2 MB
+    NEW-tnode            stencil3d-p16-n1e5-inferred            warm       59.6 ms  rss     27.2 MB  sim 52.3 ms
+    LAZY-interp          stencil3d-p16-n1e4-inferred            warm       13.3 ms  rss     27.2 MB  sim 7.0 ms
+    LAZY-legacyfile      stencil3d-p16-n1e4-inferred            warm       10.5 ms  rss     27.2 MB  sim 5.3 ms
+  [size_sweep] round 1: 16 cells still sampling
+    LAZY-legacyfile      stencil3d-p16-n1e4-inferred            warm       10.9 ms  rss     27.2 MB  sim 5.5 ms
+    NEW-interp           stencil3d-p16-n1e4-inferred            warm       12.2 ms  rss     27.2 MB  sim 6.7 ms
+    BASE                 stencil3d-p16-n1e5-inferred            warm       59.1 ms  rss     27.2 MB
+    LAZY-legacyfile      stencil3d-p16-n1e5-inferred            warm       44.4 ms  rss     27.2 MB  sim 39.1 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            warm       55.3 ms  rss     27.2 MB  sim 48.7 ms
+    NEW-legacyfile       stencil3d-p16-n1e5-inferred            warm       44.2 ms  rss     27.2 MB  sim 39.4 ms
+    NEW-tnode            stencil3d-p16-n1e4-inferred            warm       10.8 ms  rss     27.2 MB  sim 5.0 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-inferred            warm        9.7 ms  rss     27.2 MB  sim 4.7 ms
+    BASE                 stencil3d-p16-n1e4-inferred            warm        9.6 ms  rss     27.2 MB
+    NEW-spec-cold        stencil3d-p16-n1e5-inferred            warm       77.0 ms  rss     27.2 MB  sim 44.2 ms
+    NEW-spec-cold        stencil3d-p16-n1e4-inferred            warm       37.5 ms  rss     27.2 MB  sim 4.5 ms
+    NEW-spec-warm        stencil3d-p16-n1e5-inferred            warm       52.5 ms  rss     27.2 MB  sim 44.9 ms
+    LAZY-interp          stencil3d-p16-n1e4-inferred            warm       13.4 ms  rss     27.2 MB  sim 7.1 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            warm       62.7 ms  rss     27.2 MB  sim 55.5 ms
+    NEW-legacyfile       stencil3d-p16-n1e4-inferred            warm       10.5 ms  rss     27.2 MB  sim 5.7 ms
+    NEW-tnode            stencil3d-p16-n1e5-inferred            warm       61.4 ms  rss     27.2 MB  sim 53.0 ms
+  [size_sweep] round 2: 16 cells still sampling
+    NEW-spec-cold        stencil3d-p16-n1e4-inferred            warm       35.2 ms  rss     27.2 MB  sim 4.5 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            warm       55.3 ms  rss     27.2 MB  sim 48.5 ms
+    NEW-legacyfile       stencil3d-p16-n1e5-inferred            warm       51.8 ms  rss     27.2 MB  sim 45.3 ms
+    NEW-legacyfile       stencil3d-p16-n1e4-inferred            warm        9.5 ms  rss     27.2 MB  sim 4.2 ms
+    BASE                 stencil3d-p16-n1e5-inferred            warm       53.5 ms  rss     27.2 MB
+    LAZY-interp          stencil3d-p16-n1e4-inferred            warm       12.9 ms  rss     27.2 MB  sim 6.9 ms
+    NEW-spec-cold        stencil3d-p16-n1e5-inferred            warm       76.6 ms  rss     27.2 MB  sim 44.3 ms
+    LAZY-legacyfile      stencil3d-p16-n1e4-inferred            warm       11.9 ms  rss     27.2 MB  sim 5.5 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            warm       62.7 ms  rss     27.2 MB  sim 54.9 ms
+    LAZY-legacyfile      stencil3d-p16-n1e5-inferred            warm       44.6 ms  rss     27.2 MB  sim 39.1 ms
+    NEW-tnode            stencil3d-p16-n1e4-inferred            warm       10.7 ms  rss     27.2 MB  sim 4.9 ms
+    NEW-tnode            stencil3d-p16-n1e5-inferred            warm       54.3 ms  rss     27.2 MB  sim 48.0 ms
+    NEW-spec-warm        stencil3d-p16-n1e5-inferred            warm       58.4 ms  rss     27.2 MB  sim 50.8 ms
+    NEW-interp           stencil3d-p16-n1e4-inferred            warm       13.2 ms  rss     27.2 MB  sim 7.0 ms
+    BASE                 stencil3d-p16-n1e4-inferred            warm       13.1 ms  rss     27.2 MB
+    NEW-spec-warm        stencil3d-p16-n1e4-inferred            warm       10.8 ms  rss     27.2 MB  sim 5.6 ms
+  [size_sweep] round 3: 16 cells still sampling
+    NEW-legacyfile       stencil3d-p16-n1e4-inferred            warm        9.9 ms  rss     27.2 MB  sim 4.9 ms
+    LAZY-interp          stencil3d-p16-n1e4-inferred            warm       11.7 ms  rss     27.2 MB  sim 6.0 ms
+    NEW-tnode            stencil3d-p16-n1e4-inferred            warm       11.0 ms  rss     27.2 MB  sim 5.9 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-inferred            warm       10.6 ms  rss     27.2 MB  sim 5.6 ms
+    LAZY-legacyfile      stencil3d-p16-n1e4-inferred            warm       10.6 ms  rss     27.2 MB  sim 5.3 ms
+    BASE                 stencil3d-p16-n1e5-inferred            warm       61.1 ms  rss     27.2 MB
+    NEW-spec-warm        stencil3d-p16-n1e5-inferred            warm       57.6 ms  rss     27.2 MB  sim 50.0 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            warm       62.5 ms  rss     27.2 MB  sim 55.3 ms
+    NEW-spec-cold        stencil3d-p16-n1e4-inferred            warm       35.4 ms  rss     27.2 MB  sim 4.4 ms
+    NEW-legacyfile       stencil3d-p16-n1e5-inferred            warm       45.5 ms  rss     27.2 MB  sim 39.3 ms
+    NEW-interp           stencil3d-p16-n1e4-inferred            warm       13.2 ms  rss     27.2 MB  sim 7.0 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            warm       62.0 ms  rss     27.2 MB  sim 54.2 ms
+    NEW-tnode            stencil3d-p16-n1e5-inferred            warm       61.4 ms  rss     27.2 MB  sim 53.2 ms
+    LAZY-legacyfile      stencil3d-p16-n1e5-inferred            warm       51.6 ms  rss     27.2 MB  sim 45.2 ms
+    NEW-spec-cold        stencil3d-p16-n1e5-inferred            warm       77.1 ms  rss     27.2 MB  sim 44.4 ms
+    BASE                 stencil3d-p16-n1e4-inferred            warm       12.4 ms  rss     27.2 MB
+  [size_sweep] round 4: 16 cells still sampling
+    NEW-interp           stencil3d-p16-n1e5-inferred            warm       61.8 ms  rss     27.2 MB  sim 54.8 ms
+    NEW-spec-warm        stencil3d-p16-n1e5-inferred            warm       59.2 ms  rss     27.2 MB  sim 50.7 ms
+    BASE                 stencil3d-p16-n1e5-inferred            warm       61.6 ms  rss     27.2 MB
+    BASE                 stencil3d-p16-n1e4-inferred            warm       13.1 ms  rss     27.2 MB
+    NEW-spec-warm        stencil3d-p16-n1e4-inferred            warm       11.5 ms  rss     27.2 MB  sim 6.2 ms
+    NEW-legacyfile       stencil3d-p16-n1e4-inferred            warm       11.1 ms  rss     27.2 MB  sim 5.4 ms
+    NEW-tnode            stencil3d-p16-n1e5-inferred            warm       59.5 ms  rss     27.2 MB  sim 52.3 ms
+    NEW-tnode            stencil3d-p16-n1e4-inferred            warm       11.8 ms  rss     27.2 MB  sim 6.7 ms
+    LAZY-legacyfile      stencil3d-p16-n1e4-inferred            warm       10.8 ms  rss     27.2 MB  sim 5.1 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            warm       61.2 ms  rss     27.2 MB  sim 53.6 ms
+    LAZY-interp          stencil3d-p16-n1e4-inferred            warm       12.4 ms  rss     27.2 MB  sim 6.9 ms
+    LAZY-legacyfile      stencil3d-p16-n1e5-inferred            warm       48.4 ms  rss     27.2 MB  sim 43.0 ms
+    NEW-spec-cold        stencil3d-p16-n1e4-inferred            warm       38.1 ms  rss     27.2 MB  sim 4.4 ms
+    NEW-interp           stencil3d-p16-n1e4-inferred            warm       10.3 ms  rss     27.2 MB  sim 5.2 ms
+    NEW-spec-cold        stencil3d-p16-n1e5-inferred            warm       76.5 ms  rss     27.2 MB  sim 44.4 ms
+    NEW-legacyfile       stencil3d-p16-n1e5-inferred            warm       49.2 ms  rss     27.2 MB  sim 43.8 ms
+[schema_sweep] 9 cells
+    NEW-spec-warm        stencil3d-p16-n1e4-wide                warm        9.2 ms  rss     27.2 MB  sim 3.7 ms
+    BASE                 stencil3d-p16-n1e4-inferred            warm       11.7 ms  rss     27.2 MB
+    NEW-interp           stencil3d-p16-n1e4-wide                warm       11.8 ms  rss     27.2 MB  sim 5.5 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-custom              warm       11.5 ms  rss     27.2 MB  sim 6.0 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-inferred            warm       11.4 ms  rss     27.2 MB  sim 5.9 ms
+    NEW-interp           stencil3d-p16-n1e4-custom              warm       11.9 ms  rss     27.2 MB  sim 6.6 ms
+    BASE                 stencil3d-p16-n1e4-wide                warm       10.8 ms  rss     27.2 MB
+    BASE                 stencil3d-p16-n1e4-custom              warm       12.3 ms  rss     27.2 MB
+    NEW-interp           stencil3d-p16-n1e4-inferred            warm       11.9 ms  rss     27.2 MB  sim 6.5 ms
+  [schema_sweep] round 1: 9 cells still sampling
+    BASE                 stencil3d-p16-n1e4-wide                warm       10.1 ms  rss     27.2 MB
+    NEW-interp           stencil3d-p16-n1e4-custom              warm       13.5 ms  rss     27.2 MB  sim 7.1 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-custom              warm       11.8 ms  rss     27.2 MB  sim 6.2 ms
+    BASE                 stencil3d-p16-n1e4-inferred            warm       12.4 ms  rss     27.2 MB
+    NEW-spec-warm        stencil3d-p16-n1e4-inferred            warm       11.3 ms  rss     27.2 MB  sim 6.0 ms
+    BASE                 stencil3d-p16-n1e4-custom              warm       11.3 ms  rss     27.2 MB
+    NEW-interp           stencil3d-p16-n1e4-inferred            warm       11.3 ms  rss     27.2 MB  sim 6.3 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-wide                warm       10.2 ms  rss     27.2 MB  sim 4.7 ms
+    NEW-interp           stencil3d-p16-n1e4-wide                warm       10.1 ms  rss     27.2 MB  sim 5.0 ms
+  [schema_sweep] round 2: 9 cells still sampling
+    NEW-interp           stencil3d-p16-n1e4-wide                warm       10.7 ms  rss     27.2 MB  sim 5.4 ms
+    NEW-interp           stencil3d-p16-n1e4-inferred            warm       11.6 ms  rss     27.2 MB  sim 6.3 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-inferred            warm       10.8 ms  rss     27.2 MB  sim 5.6 ms
+    BASE                 stencil3d-p16-n1e4-custom              warm       11.9 ms  rss     27.2 MB
+    NEW-spec-warm        stencil3d-p16-n1e4-custom              warm       11.9 ms  rss     27.2 MB  sim 6.2 ms
+    BASE                 stencil3d-p16-n1e4-inferred            warm       11.1 ms  rss     27.2 MB
+    NEW-interp           stencil3d-p16-n1e4-custom              warm       11.3 ms  rss     27.2 MB  sim 6.1 ms
+    BASE                 stencil3d-p16-n1e4-wide                warm        9.9 ms  rss     27.2 MB
+    NEW-spec-warm        stencil3d-p16-n1e4-wide                warm        9.5 ms  rss     27.2 MB  sim 4.3 ms
+  [schema_sweep] round 3: 9 cells still sampling
+    BASE                 stencil3d-p16-n1e4-custom              warm       11.2 ms  rss     27.2 MB
+    BASE                 stencil3d-p16-n1e4-inferred            warm       11.0 ms  rss     27.2 MB
+    BASE                 stencil3d-p16-n1e4-wide                warm        9.9 ms  rss     27.2 MB
+    NEW-interp           stencil3d-p16-n1e4-inferred            warm       11.3 ms  rss     27.2 MB  sim 6.1 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-inferred            warm       10.8 ms  rss     27.2 MB  sim 5.6 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-custom              warm       10.8 ms  rss     27.2 MB  sim 5.6 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-wide                warm        9.7 ms  rss     27.2 MB  sim 4.4 ms
+    NEW-interp           stencil3d-p16-n1e4-custom              warm       11.3 ms  rss     27.2 MB  sim 6.1 ms
+    NEW-interp           stencil3d-p16-n1e4-wide                warm       10.1 ms  rss     27.2 MB  sim 4.9 ms
+  [schema_sweep] round 4: 9 cells still sampling
+    BASE                 stencil3d-p16-n1e4-custom              warm       12.1 ms  rss     27.2 MB
+    BASE                 stencil3d-p16-n1e4-wide                warm       10.9 ms  rss     27.2 MB
+    NEW-spec-warm        stencil3d-p16-n1e4-custom              warm       11.7 ms  rss     27.2 MB  sim 6.2 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-inferred            warm       11.7 ms  rss     27.2 MB  sim 6.2 ms
+    NEW-interp           stencil3d-p16-n1e4-inferred            warm       11.8 ms  rss     27.2 MB  sim 6.5 ms
+    NEW-spec-warm        stencil3d-p16-n1e4-wide                warm       10.0 ms  rss     27.2 MB  sim 4.7 ms
+    NEW-interp           stencil3d-p16-n1e4-custom              warm       11.5 ms  rss     27.2 MB  sim 6.5 ms
+    BASE                 stencil3d-p16-n1e4-inferred            warm       11.1 ms  rss     27.2 MB
+    NEW-interp           stencil3d-p16-n1e4-wide                warm       10.0 ms  rss     27.2 MB  sim 4.9 ms
+[workloads] 18 cells
+    BASE                 allreduce_rd-p16-n1e4-inferred         warm        9.8 ms  rss     27.2 MB
+    NEW-interp           dp_nccl-p8-n2e4-inferred               cold       22.9 ms  rss     27.2 MB  sim 16.2 ms
+    BASE                 dp_nccl-p8-n2e4-inferred               warm       20.2 ms  rss     27.2 MB
+    NEW-interp           pipeline_1f1b-p8-n1e4-inferred         cold        8.9 ms  rss     27.2 MB  sim 3.5 ms
+    NEW-interp           dp_nccl-p8-n2e4-inferred               warm       19.8 ms  rss     27.2 MB  sim 14.8 ms
+    BASE                 pipeline_1f1b-p8-n1e4-inferred         cold       10.6 ms  rss     27.2 MB
+    BASE                 pipeline_1f1b-p8-n1e4-inferred         warm        7.8 ms  rss     27.2 MB
+    NEW-interp           pipeline_1f1b-p8-n1e4-inferred         warm        8.4 ms  rss     27.2 MB  sim 3.5 ms
+    NEW-interp           allreduce_rd-p16-n1e4-inferred         cold        8.7 ms  rss     27.2 MB  sim 3.3 ms
+    LAZY-interp          pipeline_1f1b-p8-n1e4-inferred         warm        8.4 ms  rss     27.2 MB  sim 3.4 ms
+    BASE                 allreduce_rd-p16-n1e4-inferred         cold       10.3 ms  rss     27.2 MB
+    BASE                 dp_nccl-p8-n2e4-inferred               cold       21.0 ms  rss     27.2 MB
+    NEW-interp           allreduce_rd-p16-n1e4-inferred         warm        8.1 ms  rss     27.2 MB  sim 2.9 ms
+    LAZY-interp          allreduce_rd-p16-n1e4-inferred         warm        8.4 ms  rss     27.2 MB  sim 2.8 ms
+    LAZY-interp          allreduce_rd-p16-n1e4-inferred         cold        8.0 ms  rss     27.2 MB  sim 2.8 ms
+    LAZY-interp          pipeline_1f1b-p8-n1e4-inferred         cold        8.4 ms  rss     27.2 MB  sim 3.0 ms
+    LAZY-interp          dp_nccl-p8-n2e4-inferred               cold       19.6 ms  rss     27.2 MB  sim 12.8 ms
+    LAZY-interp          dp_nccl-p8-n2e4-inferred               warm       18.1 ms  rss     27.2 MB  sim 13.1 ms
+  [workloads] round 1: 18 cells still sampling
+    LAZY-interp          allreduce_rd-p16-n1e4-inferred         cold        8.0 ms  rss     27.2 MB  sim 2.8 ms
+    LAZY-interp          allreduce_rd-p16-n1e4-inferred         warm        7.3 ms  rss     27.2 MB  sim 2.9 ms
+    LAZY-interp          dp_nccl-p8-n2e4-inferred               cold       19.0 ms  rss     27.2 MB  sim 13.0 ms
+    NEW-interp           pipeline_1f1b-p8-n1e4-inferred         warm        7.5 ms  rss     27.2 MB  sim 3.1 ms
+    BASE                 dp_nccl-p8-n2e4-inferred               warm       17.5 ms  rss     27.2 MB
+    BASE                 allreduce_rd-p16-n1e4-inferred         warm       11.4 ms  rss     27.2 MB
+    NEW-interp           dp_nccl-p8-n2e4-inferred               cold       23.4 ms  rss     27.2 MB  sim 16.7 ms
+    LAZY-interp          pipeline_1f1b-p8-n1e4-inferred         cold        9.0 ms  rss     27.2 MB  sim 3.5 ms
+    NEW-interp           allreduce_rd-p16-n1e4-inferred         warm        8.7 ms  rss     27.2 MB  sim 3.4 ms
+    BASE                 allreduce_rd-p16-n1e4-inferred         cold       10.7 ms  rss     27.2 MB
+    NEW-interp           pipeline_1f1b-p8-n1e4-inferred         cold        9.6 ms  rss     27.2 MB  sim 3.6 ms
+    BASE                 pipeline_1f1b-p8-n1e4-inferred         warm        8.2 ms  rss     27.2 MB
+    LAZY-interp          dp_nccl-p8-n2e4-inferred               warm       20.3 ms  rss     27.2 MB  sim 15.3 ms
+    NEW-interp           dp_nccl-p8-n2e4-inferred               warm       20.1 ms  rss     27.2 MB  sim 14.8 ms
+    LAZY-interp          pipeline_1f1b-p8-n1e4-inferred         warm        8.2 ms  rss     27.2 MB  sim 3.5 ms
+    BASE                 pipeline_1f1b-p8-n1e4-inferred         cold        9.7 ms  rss     27.2 MB
+    BASE                 dp_nccl-p8-n2e4-inferred               cold       23.2 ms  rss     27.2 MB
+    NEW-interp           allreduce_rd-p16-n1e4-inferred         cold        8.7 ms  rss     27.2 MB  sim 3.3 ms
+  [workloads] round 2: 18 cells still sampling
+    BASE                 pipeline_1f1b-p8-n1e4-inferred         warm        7.8 ms  rss     27.2 MB
+    NEW-interp           allreduce_rd-p16-n1e4-inferred         cold        8.7 ms  rss     27.2 MB  sim 3.3 ms
+    LAZY-interp          allreduce_rd-p16-n1e4-inferred         warm        8.3 ms  rss     27.2 MB  sim 3.3 ms
+    NEW-interp           pipeline_1f1b-p8-n1e4-inferred         warm        8.5 ms  rss     27.2 MB  sim 3.5 ms
+    LAZY-interp          dp_nccl-p8-n2e4-inferred               warm       19.8 ms  rss     27.2 MB  sim 14.8 ms
+    BASE                 dp_nccl-p8-n2e4-inferred               cold       26.3 ms  rss     27.2 MB
+    BASE                 dp_nccl-p8-n2e4-inferred               warm       21.7 ms  rss     27.2 MB
+    LAZY-interp          pipeline_1f1b-p8-n1e4-inferred         warm        9.4 ms  rss     27.2 MB  sim 3.8 ms
+    BASE                 allreduce_rd-p16-n1e4-inferred         cold        9.5 ms  rss     27.2 MB
+    LAZY-interp          dp_nccl-p8-n2e4-inferred               cold       19.0 ms  rss     27.2 MB  sim 13.0 ms
+    NEW-interp           dp_nccl-p8-n2e4-inferred               cold       23.9 ms  rss     27.2 MB  sim 17.1 ms
+    BASE                 pipeline_1f1b-p8-n1e4-inferred         cold       11.3 ms  rss     27.2 MB
+    NEW-interp           allreduce_rd-p16-n1e4-inferred         warm        9.3 ms  rss     27.2 MB  sim 3.9 ms
+    NEW-interp           dp_nccl-p8-n2e4-inferred               warm       22.8 ms  rss     27.2 MB  sim 16.3 ms
+    NEW-interp           pipeline_1f1b-p8-n1e4-inferred         cold       10.0 ms  rss     27.2 MB  sim 4.2 ms
+    BASE                 allreduce_rd-p16-n1e4-inferred         warm        9.0 ms  rss     27.2 MB
+    LAZY-interp          allreduce_rd-p16-n1e4-inferred         cold        9.6 ms  rss     27.2 MB  sim 3.6 ms
+    LAZY-interp          pipeline_1f1b-p8-n1e4-inferred         cold        9.7 ms  rss     27.2 MB  sim 3.8 ms
+  [workloads] round 3: 18 cells still sampling
+    BASE                 pipeline_1f1b-p8-n1e4-inferred         cold       10.9 ms  rss     27.2 MB
+    BASE                 allreduce_rd-p16-n1e4-inferred         cold       11.3 ms  rss     27.2 MB
+    BASE                 allreduce_rd-p16-n1e4-inferred         warm        9.0 ms  rss     27.2 MB
+    BASE                 dp_nccl-p8-n2e4-inferred               warm       20.7 ms  rss     27.2 MB
+    LAZY-interp          pipeline_1f1b-p8-n1e4-inferred         cold       10.0 ms  rss     27.2 MB  sim 4.1 ms
+    NEW-interp           allreduce_rd-p16-n1e4-inferred         cold       10.0 ms  rss     27.2 MB  sim 4.0 ms
+    NEW-interp           pipeline_1f1b-p8-n1e4-inferred         warm        9.2 ms  rss     27.2 MB  sim 4.0 ms
+    LAZY-interp          dp_nccl-p8-n2e4-inferred               warm       21.5 ms  rss     27.2 MB  sim 15.9 ms
+    NEW-interp           allreduce_rd-p16-n1e4-inferred         warm        9.4 ms  rss     27.2 MB  sim 3.9 ms
+    LAZY-interp          dp_nccl-p8-n2e4-inferred               cold       23.5 ms  rss     27.2 MB  sim 16.7 ms
+    NEW-interp           pipeline_1f1b-p8-n1e4-inferred         cold        9.2 ms  rss     27.2 MB  sim 3.7 ms
+    LAZY-interp          pipeline_1f1b-p8-n1e4-inferred         warm        8.7 ms  rss     27.2 MB  sim 3.5 ms
+    LAZY-interp          allreduce_rd-p16-n1e4-inferred         cold        8.9 ms  rss     27.2 MB  sim 3.4 ms
+    BASE                 dp_nccl-p8-n2e4-inferred               cold       25.3 ms  rss     27.2 MB
+    BASE                 pipeline_1f1b-p8-n1e4-inferred         warm        9.3 ms  rss     27.2 MB
+    LAZY-interp          allreduce_rd-p16-n1e4-inferred         warm        9.1 ms  rss     27.2 MB  sim 3.7 ms
+    NEW-interp           dp_nccl-p8-n2e4-inferred               warm       22.4 ms  rss     27.2 MB  sim 16.3 ms
+    NEW-interp           dp_nccl-p8-n2e4-inferred               cold       21.1 ms  rss     27.2 MB  sim 14.9 ms
+  [workloads] round 4: 18 cells still sampling
+    LAZY-interp          allreduce_rd-p16-n1e4-inferred         cold        9.8 ms  rss     27.2 MB  sim 4.0 ms
+    NEW-interp           pipeline_1f1b-p8-n1e4-inferred         cold       10.2 ms  rss     27.2 MB  sim 4.1 ms
+    BASE                 allreduce_rd-p16-n1e4-inferred         warm        8.7 ms  rss     27.2 MB
+    NEW-interp           dp_nccl-p8-n2e4-inferred               cold       23.4 ms  rss     27.2 MB  sim 16.3 ms
+    LAZY-interp          pipeline_1f1b-p8-n1e4-inferred         warm        9.3 ms  rss     27.2 MB  sim 4.0 ms
+    BASE                 pipeline_1f1b-p8-n1e4-inferred         warm        8.6 ms  rss     27.2 MB
+    NEW-interp           dp_nccl-p8-n2e4-inferred               warm       21.4 ms  rss     27.2 MB  sim 15.9 ms
+    BASE                 dp_nccl-p8-n2e4-inferred               warm       20.8 ms  rss     27.2 MB
+    LAZY-interp          dp_nccl-p8-n2e4-inferred               warm       22.4 ms  rss     27.2 MB  sim 16.4 ms
+    LAZY-interp          dp_nccl-p8-n2e4-inferred               cold       23.6 ms  rss     27.2 MB  sim 17.0 ms
+    NEW-interp           allreduce_rd-p16-n1e4-inferred         cold        8.6 ms  rss     27.2 MB  sim 3.4 ms
+    BASE                 allreduce_rd-p16-n1e4-inferred         cold       10.2 ms  rss     27.2 MB
+    BASE                 pipeline_1f1b-p8-n1e4-inferred         cold       10.3 ms  rss     27.2 MB
+    LAZY-interp          pipeline_1f1b-p8-n1e4-inferred         cold        8.8 ms  rss     27.2 MB  sim 3.5 ms
+    NEW-interp           pipeline_1f1b-p8-n1e4-inferred         warm        8.6 ms  rss     27.2 MB  sim 3.6 ms
+    BASE                 dp_nccl-p8-n2e4-inferred               cold       25.9 ms  rss     27.2 MB
+    LAZY-interp          allreduce_rd-p16-n1e4-inferred         warm        9.4 ms  rss     27.2 MB  sim 3.9 ms
+    NEW-interp           allreduce_rd-p16-n1e4-inferred         warm        8.9 ms  rss     27.2 MB  sim 3.8 ms
+[instrumentation_overhead] 3 cells
+    NEW-interp-notiming  stencil3d-p16-n1e5-inferred            warm       65.0 ms  rss     27.2 MB
+    PLAIN-interp         stencil3d-p16-n1e5-inferred            warm       62.6 ms  rss     27.2 MB
+    NEW-interp           stencil3d-p16-n1e5-inferred            warm       62.9 ms  rss     27.2 MB  sim 55.4 ms
+  [instrumentation_overhead] round 1: 3 cells still sampling
+    NEW-interp           stencil3d-p16-n1e5-inferred            warm       63.6 ms  rss     27.2 MB  sim 54.5 ms
+    PLAIN-interp         stencil3d-p16-n1e5-inferred            warm       55.0 ms  rss     27.2 MB
+    NEW-interp-notiming  stencil3d-p16-n1e5-inferred            warm       62.4 ms  rss     27.2 MB
+  [instrumentation_overhead] round 2: 3 cells still sampling
+    PLAIN-interp         stencil3d-p16-n1e5-inferred            warm       62.1 ms  rss     27.2 MB
+    NEW-interp-notiming  stencil3d-p16-n1e5-inferred            warm       62.7 ms  rss     27.2 MB
+    NEW-interp           stencil3d-p16-n1e5-inferred            warm       65.1 ms  rss     27.2 MB  sim 55.5 ms
+  [instrumentation_overhead] round 3: 3 cells still sampling
+    NEW-interp           stencil3d-p16-n1e5-inferred            warm       63.6 ms  rss     27.2 MB  sim 55.8 ms
+    NEW-interp-notiming  stencil3d-p16-n1e5-inferred            warm       63.5 ms  rss     27.2 MB
+    PLAIN-interp         stencil3d-p16-n1e5-inferred            warm       61.5 ms  rss     27.2 MB
+  [instrumentation_overhead] round 4: 3 cells still sampling
+    NEW-interp-notiming  stencil3d-p16-n1e5-inferred            warm       63.8 ms  rss     27.2 MB
+    NEW-interp           stencil3d-p16-n1e5-inferred            warm       55.8 ms  rss     27.2 MB  sim 49.3 ms
+    PLAIN-interp         stencil3d-p16-n1e5-inferred            warm       62.6 ms  rss     27.2 MB
+[save_mem] 2 cells
+    BASE-savemem         stencil3d-p16-n1e5-inferred            warm       59.9 ms  rss     27.2 MB
+    NEW-savemem-interp   stencil3d-p16-n1e5-inferred            warm       65.2 ms  rss     27.2 MB  sim 54.8 ms
+  [save_mem] round 1: 2 cells still sampling
+    NEW-savemem-interp   stencil3d-p16-n1e5-inferred            warm       66.1 ms  rss     27.2 MB  sim 55.1 ms
+    BASE-savemem         stencil3d-p16-n1e5-inferred            warm       59.7 ms  rss     27.2 MB
+  [save_mem] round 2: 2 cells still sampling
+    NEW-savemem-interp   stencil3d-p16-n1e5-inferred            warm       82.0 ms  rss     27.2 MB  sim 70.4 ms
+    BASE-savemem         stencil3d-p16-n1e5-inferred            warm       59.7 ms  rss     27.2 MB
+  [save_mem] round 3: 2 cells still sampling
+    NEW-savemem-interp   stencil3d-p16-n1e5-inferred            warm       62.5 ms  rss     27.2 MB  sim 54.9 ms
+    BASE-savemem         stencil3d-p16-n1e5-inferred            warm       60.4 ms  rss     27.2 MB
+  [save_mem] round 4: 2 cells still sampling
+    NEW-savemem-interp   stencil3d-p16-n1e5-inferred            warm       62.4 ms  rss     27.2 MB  sim 55.1 ms
+    BASE-savemem         stencil3d-p16-n1e5-inferred            warm       59.1 ms  rss     27.2 MB
+[decode_micro] 20 cells x 1 processes x 5 reps
+    templated_node   stencil3d-p16-n1e5-inferred            seq    sim    cold   98.56 ns/rec  setup    7.74 ms
+    plan             stencil3d-p16-n1e5-inferred            topo   sim    warm   87.95 ns/rec  setup    0.00 ms
+    plan             stencil3d-p16-n1e5-inferred            seq    sim    warm   92.40 ns/rec  setup    0.00 ms
+    jit              stencil3d-p16-n1e5-inferred            seq    sim    cold   58.24 ns/rec  setup    6.12 ms
+    templated_node   stencil3d-p16-n1e5-inferred            topo   sim    cold   77.36 ns/rec  setup    6.96 ms
+    legacy           stencil3d-p16-n1e5-inferred            seq    sim    warm   47.20 ns/rec  setup    0.00 ms
+    templated_node   stencil3d-p16-n1e5-inferred            seq    sim    warm   79.57 ns/rec  setup    0.00 ms
+    upstream         stencil3d-p16-n1e5-inferred            topo   sim    cold  104.60 ns/rec  setup    8.18 ms
+    jit              stencil3d-p16-n1e5-inferred            topo   sim    cold   58.28 ns/rec  setup    6.40 ms
+    templated_node   stencil3d-p16-n1e5-inferred            topo   sim    warm   77.92 ns/rec  setup    0.00 ms
+    jit              stencil3d-p16-n1e5-inferred            topo   sim    warm   57.35 ns/rec  setup    0.00 ms
+    upstream         stencil3d-p16-n1e5-inferred            topo   sim    warm   42.41 ns/rec  setup    0.00 ms
+    upstream         stencil3d-p16-n1e5-inferred            seq    sim    cold  149.60 ns/rec  setup    8.09 ms
+    legacy           stencil3d-p16-n1e5-inferred            topo   sim    cold   74.42 ns/rec  setup   12.30 ms
+    upstream         stencil3d-p16-n1e5-inferred            seq    sim    warm   48.15 ns/rec  setup    0.00 ms
+    plan             stencil3d-p16-n1e5-inferred            seq    sim    cold   91.84 ns/rec  setup    6.32 ms
+    jit              stencil3d-p16-n1e5-inferred            seq    sim    warm   61.24 ns/rec  setup    0.00 ms
+    plan             stencil3d-p16-n1e5-inferred            topo   sim    cold   89.35 ns/rec  setup    6.34 ms
+    legacy           stencil3d-p16-n1e5-inferred            seq    sim    cold   65.74 ns/rec  setup   12.19 ms
+    legacy           stencil3d-p16-n1e5-inferred            topo   sim    warm   43.46 ns/rec  setup    0.00 ms
+[decode_fields] 6 cells x 1 processes x 5 reps
+    plan             stencil3d-p16-n1e5-custom              seq    all    warm  132.38 ns/rec  setup    0.00 ms
+    jit              stencil3d-p16-n1e5-custom              seq    scalar warm   43.40 ns/rec  setup    0.00 ms
+    jit              stencil3d-p16-n1e5-custom              seq    sim    warm   60.47 ns/rec  setup    0.00 ms
+    jit              stencil3d-p16-n1e5-custom              seq    all    warm   79.38 ns/rec  setup    0.00 ms
+    plan             stencil3d-p16-n1e5-custom              seq    sim    warm   91.46 ns/rec  setup    0.00 ms
+    plan             stencil3d-p16-n1e5-custom              seq    scalar warm   73.26 ns/rec  setup    0.00 ms
+[jit_cold_micro] 1 cells x 1 processes x 3 reps
+    jit              stencil3d-p16-n1e4-inferred            seq    sim    warm   55.78 ns/rec  setup   23.73 ms
+[convert] 7 cells
+    omp-sd-t1        stencil3d-p16-n1e5-inferred            warm      231.1 ms
+    master-sd        stencil3d-p16-n1e5-inferred            warm      237.3 ms
+    omp-sd-t2        stencil3d-p16-n1e5-inferred            warm      197.2 ms
+    omp-legacy-t1    stencil3d-p16-n1e5-inferred            warm      128.0 ms
+    base-legacy      stencil3d-p16-n1e5-inferred            warm      111.8 ms
+    omp-legacy-t2    stencil3d-p16-n1e5-inferred            warm       93.5 ms
+    master-legacy    stencil3d-p16-n1e5-inferred            warm      134.2 ms
+  [convert] round 1: 7 cells still sampling
+    omp-sd-t1        stencil3d-p16-n1e5-inferred            warm      231.7 ms
+    master-sd        stencil3d-p16-n1e5-inferred            warm      229.4 ms
+    omp-sd-t2        stencil3d-p16-n1e5-inferred            warm      195.5 ms
+    base-legacy      stencil3d-p16-n1e5-inferred            warm      107.0 ms
+    omp-legacy-t2    stencil3d-p16-n1e5-inferred            warm       94.0 ms
+    omp-legacy-t1    stencil3d-p16-n1e5-inferred            warm      127.3 ms
+    master-legacy    stencil3d-p16-n1e5-inferred            warm      135.5 ms
+  [convert] round 2: 7 cells still sampling
+    omp-legacy-t1    stencil3d-p16-n1e5-inferred            warm      133.7 ms
+    master-legacy    stencil3d-p16-n1e5-inferred            warm      128.2 ms
+    master-sd        stencil3d-p16-n1e5-inferred            warm      235.9 ms
+    omp-legacy-t2    stencil3d-p16-n1e5-inferred            warm       92.3 ms
+    omp-sd-t2        stencil3d-p16-n1e5-inferred            warm      188.1 ms
+    base-legacy      stencil3d-p16-n1e5-inferred            warm      110.8 ms
+    omp-sd-t1        stencil3d-p16-n1e5-inferred            warm      230.4 ms
+  [convert] round 3: 7 cells still sampling
+    omp-sd-t1        stencil3d-p16-n1e5-inferred            warm      237.1 ms
+    omp-sd-t2        stencil3d-p16-n1e5-inferred            warm      238.5 ms
+    omp-legacy-t2    stencil3d-p16-n1e5-inferred            warm       90.7 ms
+    omp-legacy-t1    stencil3d-p16-n1e5-inferred            warm      126.0 ms
+    master-sd        stencil3d-p16-n1e5-inferred            warm      234.6 ms
+    master-legacy    stencil3d-p16-n1e5-inferred            warm      128.0 ms
+    base-legacy      stencil3d-p16-n1e5-inferred            warm      102.8 ms
+  [convert] round 4: 7 cells still sampling
+    omp-legacy-t1    stencil3d-p16-n1e5-inferred            warm      132.7 ms
+    base-legacy      stencil3d-p16-n1e5-inferred            warm      111.0 ms
+    omp-sd-t2        stencil3d-p16-n1e5-inferred            warm      253.6 ms
+    master-sd        stencil3d-p16-n1e5-inferred            warm      229.6 ms
+    master-legacy    stencil3d-p16-n1e5-inferred            warm      129.2 ms
+    omp-sd-t1        stencil3d-p16-n1e5-inferred            warm      237.7 ms
+    omp-legacy-t2    stencil3d-p16-n1e5-inferred            warm       94.8 ms
+[concurrency] 6 cells
+    BASE                 stencil3d-p16-n1e5-inferred            k=1   makespan       63.5 ms
+    BASE                 stencil3d-p16-n1e5-inferred            k=2   makespan       60.1 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            k=2   makespan       61.5 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            k=1   makespan       59.1 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            k=1   makespan       60.4 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            k=2   makespan       70.3 ms
+  [concurrency] round 1: 6 cells still sampling
+    NEW-interp           stencil3d-p16-n1e5-inferred            k=2   makespan       61.1 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            k=2   makespan       62.8 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            k=1   makespan       57.1 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            k=1   makespan       57.4 ms
+    BASE                 stencil3d-p16-n1e5-inferred            k=1   makespan       62.3 ms
+    BASE                 stencil3d-p16-n1e5-inferred            k=2   makespan       66.7 ms
+  [concurrency] round 2: 6 cells still sampling
+    BASE                 stencil3d-p16-n1e5-inferred            k=1   makespan       55.2 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            k=2   makespan       68.9 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            k=1   makespan       59.0 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            k=2   makespan       67.0 ms
+    BASE                 stencil3d-p16-n1e5-inferred            k=2   makespan       60.0 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            k=1   makespan       58.0 ms
+  [concurrency] round 3: 6 cells still sampling
+    BASE                 stencil3d-p16-n1e5-inferred            k=1   makespan       57.6 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            k=2   makespan       68.3 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            k=2   makespan       61.9 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            k=1   makespan       56.9 ms
+    BASE                 stencil3d-p16-n1e5-inferred            k=2   makespan       69.6 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            k=1   makespan       58.2 ms
+  [concurrency] round 4: 6 cells still sampling
+    NEW-interp           stencil3d-p16-n1e5-inferred            k=2   makespan       68.2 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            k=2   makespan       60.6 ms
+    LAZY-interp          stencil3d-p16-n1e5-inferred            k=1   makespan       56.7 ms
+    BASE                 stencil3d-p16-n1e5-inferred            k=1   makespan       61.8 ms
+    BASE                 stencil3d-p16-n1e5-inferred            k=2   makespan       66.2 ms
+    NEW-interp           stencil3d-p16-n1e5-inferred            k=1   makespan       59.5 ms
+done: /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-135334-studgpu-node13-quick
+analyze with: python3 bench/analyze.py /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261216-135334-studgpu-node13-quick
+matplotlib not installed: tables only (pip install matplotlib)
+tables: /home/jdurrant/DPHPC26-LogGOPSim/bench/results/tables/20261216-135334-studgpu-node13-quick
+plots:  /home/jdurrant/DPHPC26-LogGOPSim/bench/results/plots/20261216-135334-studgpu-node13-quick

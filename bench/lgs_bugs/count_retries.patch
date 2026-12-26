@@ -1,0 +1,51 @@
+Counts how often LogGOPSim puts an operation back into its event queue because its CPU or network card is busy.
+Apply from the repository root: git apply bench/lgs_bugs/count_retries.patch; the simulator then prints one RETRIES line to stderr.
+
+--- a/src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp
++++ b/src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp
+@@ -66,6 +66,8 @@
+ // matches and removes element from list if found, otherwise returns
+ // false
+ typedef std::list<ruqelem_t> ruq_t;
++static struct Retries { unsigned long long calc = 0, send = 0, msg = 0, pops = 0, longest = 0;
++  ~Retries() { fprintf(stderr, "RETRIES events popped %llu, of them put back: calc %llu send %llu msg %llu; longest event queue %llu\n", pops, calc, send, msg, longest); } } retries;
+ static inline int match(const graph_node_properties &elem, ruq_t *q, ruqelem_t *retelem=NULL) {
+ 
+   // MATCH attempts (i.e., number of elements searched to find a matching element)
+@@ -261,7 +263,9 @@
+   while(!aq.empty()) {
+ 
+     graph_node_properties elem = aq.top();
++    if (aq.size() > retries.longest) retries.longest = aq.size();
+     aq.pop();
++    ++retries.pops;
+     //std::cout << "AQ size after pop: " << aq.size() << "\n";
+     
+     // the lists of hosts that actually finished someting -- a host is
+@@ -289,7 +293,7 @@
+           // add to timeline
+           tlviz.add_loclop(elem.host, elem.time, elem.time+elem.size, elem.proc);
+         } else {
+-          if(print) printf("-- locop local o not available -- reinserting\n");
++          if(print) printf("-- locop local o not available -- reinserting\n"); ++retries.calc;
+           elem.time=nexto[elem.host][elem.proc];
+           aq.push(elem);
+         } } break;
+@@ -337,7 +341,7 @@
+           }
+ 
+         } else { // local o,g unavailable - retry later
+-          if(print) printf("-- send local o,g not available -- reinserting\n");
++          if(print) printf("-- send local o,g not available -- reinserting\n"); ++retries.send;
+           elem.time = std::max(nexto[elem.host][elem.proc],nextgs[elem.host][elem.nic]);
+           aq.push(elem);
+         }
+@@ -497,7 +501,7 @@
+           }
+         } else {
+           elem.time=std::max(std::max(nexto[elem.host][elem.proc],nextgr[elem.host][elem.nic]), earliestfinish);
+-          if(print) printf("-- msg o,g not available -- reinserting\n");
++          if(print) printf("-- msg o,g not available -- reinserting\n"); ++retries.msg;
+           aq.push(elem);
+         }
+         

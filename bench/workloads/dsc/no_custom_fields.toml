@@ -1,0 +1,2 @@
+# No custom fields, in feature/disk-scan-conversion's --config syntax: passed explicitly so that the
+# worktree's config/txt2bin.toml can never change what is benchmarked. Standard fields use --encoding.

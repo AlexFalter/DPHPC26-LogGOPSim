@@ -1,0 +1,59 @@
+{
+  "configs": {
+    "BASE": {
+      "detail": "reference",
+      "events": 1386112,
+      "exit_code": 0,
+      "max_time": 38893343300,
+      "result_sha256": "02fb34ef315244d600a613ae4951159f34f0e6cc326e5f50f7964cbbb835411d",
+      "status": "pass",
+      "viz_sha256": "1186e63ebbf018a585bc0ac0b589b24bc1b89f35de699add31a1489efb64fea6",
+      "wall_s": 3.88
+    },
+    "DSC-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 1386112,
+      "exit_code": 0,
+      "max_time": 38893343300,
+      "result_sha256": "02fb34ef315244d600a613ae4951159f34f0e6cc326e5f50f7964cbbb835411d",
+      "status": "pass",
+      "viz_sha256": "1186e63ebbf018a585bc0ac0b589b24bc1b89f35de699add31a1489efb64fea6",
+      "wall_s": 3.84
+    },
+    "MAIN-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 1386112,
+      "exit_code": 0,
+      "max_time": 38893343300,
+      "result_sha256": "02fb34ef315244d600a613ae4951159f34f0e6cc326e5f50f7964cbbb835411d",
+      "status": "pass",
+      "viz_sha256": "1186e63ebbf018a585bc0ac0b589b24bc1b89f35de699add31a1489efb64fea6",
+      "wall_s": 3.76
+    }
+  },
+  "files_key": {
+    "dsc": "80c411a704bfbf4f0bd9f411c7ba5ce44c4e02599ade443a50d104b55e2458c4",
+    "dsc-offset": "d23c425fd7d744108f653a2a90e49de5220b7557eb84d7974bbcf726cfa9aaeb",
+    "goal": null,
+    "legacy": "3f1f3ae9d94587d8373652cd611b79f1b4b38a2886bb15e43a0032dbce6ff772",
+    "sd": "ba66d7001181b72d10ca43143f1c89fac502d8e93166874f366b834620a7bcba"
+  },
+  "reference": {
+    "decoder_actual": null,
+    "error": null,
+    "events": 1386112,
+    "exit_code": 0,
+    "expected_decoder": null,
+    "fallback": null,
+    "has_phases": false,
+    "incomplete": false,
+    "max_time": 38893343300,
+    "phase_timing": false,
+    "result_sha256": "02fb34ef315244d600a613ae4951159f34f0e6cc326e5f50f7964cbbb835411d",
+    "viz_sha256": "1186e63ebbf018a585bc0ac0b589b24bc1b89f35de699add31a1489efb64fea6",
+    "wall_s": 3.88
+  },
+  "viz_compared": true
+}

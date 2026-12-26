@@ -1,0 +1,308 @@
+== part 1: against the reference files
+ok   resident stencil3d-p16-n1e4-inferred scan-gpu dsc 
+ok   resident stencil3d-p64-n1e6-inferred scan-gpu dsc 
+ok   resident stencil3d-p64-n1e6-wide scan-gpu dsc 
+ok   resident alltoall-p64-n1e6-inferred scan-gpu dsc 
+ok   resident allreduce_rd-p64-n1e6-inferred scan-gpu dsc 
+ok   resident pipeline_1f1b-p16-n1e6-inferred scan-gpu dsc 
+ok   resident moe_alltoall-p32-n1e6-inferred scan-gpu dsc 
+ok   resident dp_nccl-p16-n1e6-inferred scan-gpu dsc 
+ok   resident dp_nccl-p64-n1e7-inferred scan-gpu dsc 
+ok   resident stencil3d-p64-n1e7-inferred scan-gpu dsc 
+ok   resident stencil3d-p32768-n1e7-inferred scan-gpu dsc 
+ok   resident stencil3d-p16-n1e4-custom scan-gpu dsc 
+ok   resident stencil3d-p64-n1e6-custom scan-gpu dsc 
+ok   resident atlahs_cloverleaf_8-p8-n1.32846e5-inferred scan-gpu dsc 
+skip atlahs_dlrm_4-p4-n1.6676e4-inferred (dsc missing)
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred scan-gpu dsc 
+ok   resident atlahs_grok_32-p32-n4.0616e6-inferred scan-gpu dsc 
+ok   resident atlahs_hpcg_32-p32-n4.09482e6-inferred scan-gpu dsc 
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred scan-gpu dsc 
+ok   resident atlahs_lammps_64-p64-n1.01853e6-inferred scan-gpu dsc 
+ok   resident atlahs_llama7b_16_rt-p4-n5.32423e6-inferred scan-gpu dsc 
+ok   resident atlahs_lulesh_27-p27-n3.88218e6-inferred scan-gpu dsc 
+ok   resident atlahs_milc_32-p32-n1.05539e7-inferred scan-gpu dsc 
+ok   resident atlahs_mmada_8_rt-p2-n1.91708e6-inferred scan-gpu dsc 
+ok   resident atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred scan-gpu dsc 
+ok   resident atlahs_openmx_32-p32-n1.38822e6-inferred scan-gpu dsc 
+ok   resident atlahs_vllm_8_rt-p2-n2.31767e6-inferred scan-gpu dsc 
+ok   resident stencil3d-p64-n1e6-custom scan-cpu dsc-offset 
+ok   resident stencil3d-p64-n1e6-inferred scan-cpu dsc-offset 
+ok   resident stencil3d-p64-n1e6-inferred scan-cpu dsc TXT2BIN_FORCE_DISK_SCAN=1
+ok   resident stencil3d-p64-n1e6-inferred auto dsc TXT2BIN_FORCE_DISK_SCAN=1
+ok   resident stencil3d-p64-n1e6-inferred parse-once dsc  (warning: Warning: TXT2BIN_GPU_WRITE needs a scanned input; the passes run on CPU threads.)
+ok   batched stencil3d-p16-n1e4-inferred scan-gpu dsc 
+ok   batched stencil3d-p64-n1e6-inferred scan-gpu dsc 
+ok   batched stencil3d-p64-n1e6-wide scan-gpu dsc 
+ok   batched alltoall-p64-n1e6-inferred scan-gpu dsc 
+ok   batched allreduce_rd-p64-n1e6-inferred scan-gpu dsc 
+ok   batched pipeline_1f1b-p16-n1e6-inferred scan-gpu dsc 
+ok   batched moe_alltoall-p32-n1e6-inferred scan-gpu dsc 
+ok   batched dp_nccl-p16-n1e6-inferred scan-gpu dsc 
+ok   batched dp_nccl-p64-n1e7-inferred scan-gpu dsc 
+ok   batched stencil3d-p64-n1e7-inferred scan-gpu dsc 
+ok   batched stencil3d-p32768-n1e7-inferred scan-gpu dsc 
+ok   batched stencil3d-p16-n1e4-custom scan-gpu dsc 
+ok   batched stencil3d-p64-n1e6-custom scan-gpu dsc 
+ok   batched atlahs_cloverleaf_8-p8-n1.32846e5-inferred scan-gpu dsc 
+skip atlahs_dlrm_4-p4-n1.6676e4-inferred (dsc missing)
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred scan-gpu dsc 
+ok   batched atlahs_grok_32-p32-n4.0616e6-inferred scan-gpu dsc 
+ok   batched atlahs_hpcg_32-p32-n4.09482e6-inferred scan-gpu dsc 
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred scan-gpu dsc 
+ok   batched atlahs_lammps_64-p64-n1.01853e6-inferred scan-gpu dsc 
+ok   batched atlahs_llama7b_16_rt-p4-n5.32423e6-inferred scan-gpu dsc 
+ok   batched atlahs_lulesh_27-p27-n3.88218e6-inferred scan-gpu dsc 
+ok   batched atlahs_milc_32-p32-n1.05539e7-inferred scan-gpu dsc 
+ok   batched atlahs_mmada_8_rt-p2-n1.91708e6-inferred scan-gpu dsc 
+ok   batched atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred scan-gpu dsc 
+ok   batched atlahs_openmx_32-p32-n1.38822e6-inferred scan-gpu dsc 
+ok   batched atlahs_vllm_8_rt-p2-n2.31767e6-inferred scan-gpu dsc 
+ok   batched stencil3d-p64-n1e6-custom scan-cpu dsc-offset  (warning: Warning: TXT2BIN_GPU_WRITE=batched needs --read scan-gpu and an input it can scan; the passes run on CPU threads.)
+ok   batched stencil3d-p64-n1e6-inferred scan-cpu dsc-offset  (warning: Warning: TXT2BIN_GPU_WRITE=batched needs --read scan-gpu and an input it can scan; the passes run on CPU threads.)
+ok   batched stencil3d-p64-n1e6-inferred scan-cpu dsc TXT2BIN_FORCE_DISK_SCAN=1 (warning: Warning: TXT2BIN_GPU_WRITE=batched needs --read scan-gpu and an input it can scan; the passes run on CPU threads.)
+ok   batched stencil3d-p64-n1e6-inferred auto dsc TXT2BIN_FORCE_DISK_SCAN=1 (warning: Warning: TXT2BIN_GPU_WRITE=batched needs --read scan-gpu and an input it can scan; the passes run on CPU threads.)
+ok   batched stencil3d-p64-n1e6-inferred parse-once dsc  (warning: Warning: TXT2BIN_GPU_WRITE=batched needs --read scan-gpu and an input it can scan; the passes run on CPU threads.)
+ok   batched stencil3d-p16-n1e4-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched stencil3d-p64-n1e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched stencil3d-p64-n1e6-wide scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched alltoall-p64-n1e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched allreduce_rd-p64-n1e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched pipeline_1f1b-p16-n1e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched moe_alltoall-p32-n1e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched dp_nccl-p16-n1e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched dp_nccl-p64-n1e7-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched stencil3d-p64-n1e7-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched stencil3d-p32768-n1e7-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched stencil3d-p16-n1e4-custom scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched stencil3d-p64-n1e6-custom scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_cloverleaf_8-p8-n1.32846e5-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+skip atlahs_dlrm_4-p4-n1.6676e4-inferred (dsc missing)
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_grok_32-p32-n4.0616e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_hpcg_32-p32-n4.09482e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_lammps_64-p64-n1.01853e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_llama7b_16_rt-p4-n5.32423e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_lulesh_27-p27-n3.88218e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_milc_32-p32-n1.05539e7-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_mmada_8_rt-p2-n1.91708e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_openmx_32-p32-n1.38822e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   batched atlahs_vllm_8_rt-p2-n2.31767e6-inferred scan-gpu dsc TXT2BIN_GPU_BATCH=8
+ok   all stencil3d-p16-n1e4-inferred scan-gpu dsc 
+ok   all stencil3d-p64-n1e6-inferred scan-gpu dsc 
+ok   all stencil3d-p64-n1e6-wide scan-gpu dsc 
+ok   all alltoall-p64-n1e6-inferred scan-gpu dsc 
+ok   all allreduce_rd-p64-n1e6-inferred scan-gpu dsc 
+ok   all pipeline_1f1b-p16-n1e6-inferred scan-gpu dsc 
+ok   all moe_alltoall-p32-n1e6-inferred scan-gpu dsc 
+ok   all dp_nccl-p16-n1e6-inferred scan-gpu dsc 
+ok   all dp_nccl-p64-n1e7-inferred scan-gpu dsc 
+ok   all stencil3d-p64-n1e7-inferred scan-gpu dsc 
+ok   all stencil3d-p32768-n1e7-inferred scan-gpu dsc 
+ok   all stencil3d-p16-n1e4-custom scan-gpu dsc 
+ok   all stencil3d-p64-n1e6-custom scan-gpu dsc 
+ok   all atlahs_cloverleaf_8-p8-n1.32846e5-inferred scan-gpu dsc 
+skip atlahs_dlrm_4-p4-n1.6676e4-inferred (dsc missing)
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred scan-gpu dsc 
+ok   all atlahs_grok_32-p32-n4.0616e6-inferred scan-gpu dsc 
+ok   all atlahs_hpcg_32-p32-n4.09482e6-inferred scan-gpu dsc 
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred scan-gpu dsc 
+ok   all atlahs_lammps_64-p64-n1.01853e6-inferred scan-gpu dsc 
+ok   all atlahs_llama7b_16_rt-p4-n5.32423e6-inferred scan-gpu dsc 
+ok   all atlahs_lulesh_27-p27-n3.88218e6-inferred scan-gpu dsc 
+ok   all atlahs_milc_32-p32-n1.05539e7-inferred scan-gpu dsc 
+ok   all atlahs_mmada_8_rt-p2-n1.91708e6-inferred scan-gpu dsc 
+ok   all atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred scan-gpu dsc 
+ok   all atlahs_openmx_32-p32-n1.38822e6-inferred scan-gpu dsc 
+ok   all atlahs_vllm_8_rt-p2-n2.31767e6-inferred scan-gpu dsc 
+ok   all stencil3d-p64-n1e6-custom scan-cpu dsc-offset 
+ok   all stencil3d-p64-n1e6-inferred scan-cpu dsc-offset 
+ok   all stencil3d-p64-n1e6-inferred scan-cpu dsc TXT2BIN_FORCE_DISK_SCAN=1
+ok   all stencil3d-p64-n1e6-inferred auto dsc TXT2BIN_FORCE_DISK_SCAN=1
+ok   all stencil3d-p64-n1e6-inferred parse-once dsc  (warning: Warning: TXT2BIN_GPU_WRITE needs a scanned input; the passes run on CPU threads.)
+ok   1 stencil3d-p16-n1e4-inferred scan-gpu dsc 
+ok   1 stencil3d-p64-n1e6-inferred scan-gpu dsc 
+ok   1 stencil3d-p64-n1e6-wide scan-gpu dsc 
+ok   1 alltoall-p64-n1e6-inferred scan-gpu dsc 
+ok   1 allreduce_rd-p64-n1e6-inferred scan-gpu dsc 
+ok   1 pipeline_1f1b-p16-n1e6-inferred scan-gpu dsc 
+ok   1 moe_alltoall-p32-n1e6-inferred scan-gpu dsc 
+ok   1 dp_nccl-p16-n1e6-inferred scan-gpu dsc 
+ok   1 dp_nccl-p64-n1e7-inferred scan-gpu dsc 
+ok   1 stencil3d-p64-n1e7-inferred scan-gpu dsc 
+ok   1 stencil3d-p32768-n1e7-inferred scan-gpu dsc 
+ok   1 stencil3d-p16-n1e4-custom scan-gpu dsc 
+ok   1 stencil3d-p64-n1e6-custom scan-gpu dsc 
+ok   1 atlahs_cloverleaf_8-p8-n1.32846e5-inferred scan-gpu dsc 
+skip atlahs_dlrm_4-p4-n1.6676e4-inferred (dsc missing)
+ok   1 atlahs_dlrm_4_rt-p4-n1.6676e4-inferred scan-gpu dsc 
+ok   1 atlahs_grok_32-p32-n4.0616e6-inferred scan-gpu dsc 
+ok   1 atlahs_hpcg_32-p32-n4.09482e6-inferred scan-gpu dsc 
+ok   1 atlahs_icon_64-p64-n3.09815e6-inferred scan-gpu dsc 
+ok   1 atlahs_lammps_64-p64-n1.01853e6-inferred scan-gpu dsc 
+ok   1 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred scan-gpu dsc 
+ok   1 atlahs_lulesh_27-p27-n3.88218e6-inferred scan-gpu dsc 
+ok   1 atlahs_milc_32-p32-n1.05539e7-inferred scan-gpu dsc 
+ok   1 atlahs_mmada_8_rt-p2-n1.91708e6-inferred scan-gpu dsc 
+ok   1 atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred scan-gpu dsc 
+ok   1 atlahs_openmx_32-p32-n1.38822e6-inferred scan-gpu dsc 
+ok   1 atlahs_vllm_8_rt-p2-n2.31767e6-inferred scan-gpu dsc 
+ok   1 stencil3d-p64-n1e6-custom scan-cpu dsc-offset 
+ok   1 stencil3d-p64-n1e6-inferred scan-cpu dsc-offset 
+ok   1 stencil3d-p64-n1e6-inferred scan-cpu dsc TXT2BIN_FORCE_DISK_SCAN=1
+ok   1 stencil3d-p64-n1e6-inferred auto dsc TXT2BIN_FORCE_DISK_SCAN=1
+ok   1 stencil3d-p64-n1e6-inferred parse-once dsc  (warning: Warning: TXT2BIN_GPU_WRITE needs a scanned input; writing on CPU threads.)
+== part 2: CPU passes vs GPU passes, same binary
+ok   all stencil3d-p64-n1e6-inferred auto 
+ok   all stencil3d-p64-n1e6-inferred auto --memory-limit 2M
+ok   all stencil3d-p64-n1e6-inferred offset 
+ok   all stencil3d-p64-n1e6-inferred offset --memory-limit 2M
+ok   all stencil3d-p64-n1e6-inferred dictionary 
+ok   all stencil3d-p64-n1e6-inferred dictionary --memory-limit 2M
+ok   all stencil3d-p64-n1e6-inferred renumber 
+ok   all stencil3d-p64-n1e6-inferred renumber --memory-limit 2M
+ok   all stencil3d-p64-n1e6-inferred auto-renumber 
+ok   all stencil3d-p64-n1e6-inferred auto-renumber --memory-limit 2M
+ok   all stencil3d-p64-n1e6-custom auto 
+ok   all stencil3d-p64-n1e6-custom auto --memory-limit 2M
+ok   all stencil3d-p64-n1e6-custom offset 
+ok   all stencil3d-p64-n1e6-custom offset --memory-limit 2M
+ok   all stencil3d-p64-n1e6-custom dictionary 
+ok   all stencil3d-p64-n1e6-custom dictionary --memory-limit 2M
+ok   all stencil3d-p64-n1e6-custom renumber 
+ok   all stencil3d-p64-n1e6-custom renumber --memory-limit 2M
+ok   all stencil3d-p64-n1e6-custom auto-renumber 
+ok   all stencil3d-p64-n1e6-custom auto-renumber --memory-limit 2M
+ok   all alltoall-p64-n1e6-inferred auto 
+ok   all alltoall-p64-n1e6-inferred auto --memory-limit 2M
+ok   all alltoall-p64-n1e6-inferred offset 
+ok   all alltoall-p64-n1e6-inferred offset --memory-limit 2M
+ok   all alltoall-p64-n1e6-inferred dictionary 
+ok   all alltoall-p64-n1e6-inferred dictionary --memory-limit 2M
+ok   all alltoall-p64-n1e6-inferred renumber 
+ok   all alltoall-p64-n1e6-inferred renumber --memory-limit 2M
+ok   all alltoall-p64-n1e6-inferred auto-renumber 
+ok   all alltoall-p64-n1e6-inferred auto-renumber --memory-limit 2M
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto 
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto --memory-limit 2M
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred offset 
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred offset --memory-limit 2M
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred dictionary 
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred dictionary --memory-limit 2M
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred renumber 
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred renumber --memory-limit 2M
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto-renumber 
+ok   all atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto-renumber --memory-limit 2M
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred auto 
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred auto --memory-limit 2M
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred offset 
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred offset --memory-limit 2M
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred dictionary 
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred dictionary --memory-limit 2M
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred renumber 
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred renumber --memory-limit 2M
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred auto-renumber 
+ok   all atlahs_icon_64-p64-n3.09815e6-inferred auto-renumber --memory-limit 2M
+ok   resident stencil3d-p64-n1e6-inferred auto 
+ok   resident stencil3d-p64-n1e6-inferred auto --memory-limit 2M
+ok   resident stencil3d-p64-n1e6-inferred offset 
+ok   resident stencil3d-p64-n1e6-inferred offset --memory-limit 2M
+ok   resident stencil3d-p64-n1e6-inferred dictionary 
+ok   resident stencil3d-p64-n1e6-inferred dictionary --memory-limit 2M
+ok   resident stencil3d-p64-n1e6-inferred renumber 
+ok   resident stencil3d-p64-n1e6-inferred renumber --memory-limit 2M
+ok   resident stencil3d-p64-n1e6-inferred auto-renumber 
+ok   resident stencil3d-p64-n1e6-inferred auto-renumber --memory-limit 2M
+ok   resident stencil3d-p64-n1e6-custom auto 
+ok   resident stencil3d-p64-n1e6-custom auto --memory-limit 2M
+ok   resident stencil3d-p64-n1e6-custom offset 
+ok   resident stencil3d-p64-n1e6-custom offset --memory-limit 2M
+ok   resident stencil3d-p64-n1e6-custom dictionary 
+ok   resident stencil3d-p64-n1e6-custom dictionary --memory-limit 2M
+ok   resident stencil3d-p64-n1e6-custom renumber 
+ok   resident stencil3d-p64-n1e6-custom renumber --memory-limit 2M
+ok   resident stencil3d-p64-n1e6-custom auto-renumber 
+ok   resident stencil3d-p64-n1e6-custom auto-renumber --memory-limit 2M
+ok   resident alltoall-p64-n1e6-inferred auto 
+ok   resident alltoall-p64-n1e6-inferred auto --memory-limit 2M
+ok   resident alltoall-p64-n1e6-inferred offset 
+ok   resident alltoall-p64-n1e6-inferred offset --memory-limit 2M
+ok   resident alltoall-p64-n1e6-inferred dictionary 
+ok   resident alltoall-p64-n1e6-inferred dictionary --memory-limit 2M
+ok   resident alltoall-p64-n1e6-inferred renumber 
+ok   resident alltoall-p64-n1e6-inferred renumber --memory-limit 2M
+ok   resident alltoall-p64-n1e6-inferred auto-renumber 
+ok   resident alltoall-p64-n1e6-inferred auto-renumber --memory-limit 2M
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto 
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto --memory-limit 2M
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred offset 
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred offset --memory-limit 2M
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred dictionary 
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred dictionary --memory-limit 2M
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred renumber 
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred renumber --memory-limit 2M
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto-renumber 
+ok   resident atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto-renumber --memory-limit 2M
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred auto 
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred auto --memory-limit 2M
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred offset 
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred offset --memory-limit 2M
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred dictionary 
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred dictionary --memory-limit 2M
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred renumber 
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred renumber --memory-limit 2M
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred auto-renumber 
+ok   resident atlahs_icon_64-p64-n3.09815e6-inferred auto-renumber --memory-limit 2M
+ok   batched stencil3d-p64-n1e6-inferred auto 
+ok   batched stencil3d-p64-n1e6-inferred auto --memory-limit 2M
+ok   batched stencil3d-p64-n1e6-inferred offset 
+ok   batched stencil3d-p64-n1e6-inferred offset --memory-limit 2M
+ok   batched stencil3d-p64-n1e6-inferred dictionary 
+ok   batched stencil3d-p64-n1e6-inferred dictionary --memory-limit 2M
+ok   batched stencil3d-p64-n1e6-inferred renumber 
+ok   batched stencil3d-p64-n1e6-inferred renumber --memory-limit 2M
+ok   batched stencil3d-p64-n1e6-inferred auto-renumber 
+ok   batched stencil3d-p64-n1e6-inferred auto-renumber --memory-limit 2M
+ok   batched stencil3d-p64-n1e6-custom auto 
+ok   batched stencil3d-p64-n1e6-custom auto --memory-limit 2M
+ok   batched stencil3d-p64-n1e6-custom offset 
+ok   batched stencil3d-p64-n1e6-custom offset --memory-limit 2M
+ok   batched stencil3d-p64-n1e6-custom dictionary 
+ok   batched stencil3d-p64-n1e6-custom dictionary --memory-limit 2M
+ok   batched stencil3d-p64-n1e6-custom renumber 
+ok   batched stencil3d-p64-n1e6-custom renumber --memory-limit 2M
+ok   batched stencil3d-p64-n1e6-custom auto-renumber 
+ok   batched stencil3d-p64-n1e6-custom auto-renumber --memory-limit 2M
+ok   batched alltoall-p64-n1e6-inferred auto 
+ok   batched alltoall-p64-n1e6-inferred auto --memory-limit 2M
+ok   batched alltoall-p64-n1e6-inferred offset 
+ok   batched alltoall-p64-n1e6-inferred offset --memory-limit 2M
+ok   batched alltoall-p64-n1e6-inferred dictionary 
+ok   batched alltoall-p64-n1e6-inferred dictionary --memory-limit 2M
+ok   batched alltoall-p64-n1e6-inferred renumber 
+ok   batched alltoall-p64-n1e6-inferred renumber --memory-limit 2M
+ok   batched alltoall-p64-n1e6-inferred auto-renumber 
+ok   batched alltoall-p64-n1e6-inferred auto-renumber --memory-limit 2M
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto 
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto --memory-limit 2M
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred offset 
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred offset --memory-limit 2M
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred dictionary 
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred dictionary --memory-limit 2M
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred renumber 
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred renumber --memory-limit 2M
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto-renumber 
+ok   batched atlahs_dlrm_4_rt-p4-n1.6676e4-inferred auto-renumber --memory-limit 2M
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred auto 
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred auto --memory-limit 2M
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred offset 
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred offset --memory-limit 2M
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred dictionary 
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred dictionary --memory-limit 2M
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred renumber 
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred renumber --memory-limit 2M
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred auto-renumber 
+ok   batched atlahs_icon_64-p64-n3.09815e6-inferred auto-renumber --memory-limit 2M
+== all identical

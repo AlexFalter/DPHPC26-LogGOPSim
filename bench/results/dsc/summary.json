@@ -1,0 +1,24 @@
+{
+  "campaigns": [
+    "20261213-132514-DESKTOP-FIJTQDO-dsc"
+  ],
+  "runs": 5145,
+  "convert_speedup_geomean": {
+    "dsc-auto-t8 vs main-sd-t8": 6.111054214280158,
+    "dsc-auto-t1 vs main-sd-t1": 2.4942719447156185,
+    "dsc-scan-gpu-t8 vs dsc-auto-t8": 0.5093195607718675,
+    "dsc-scan-gpu-t1 vs dsc-auto-t1": 0.9681363826926279,
+    "dsc-parse-once-t8 vs main-sd-t8": 3.1104139065197045,
+    "dsc-scan-disk-t8 vs dsc-auto-t8": 0.8788905808024214,
+    "dsc-legacy-t8 vs main-legacy-t8": 1.0556674139683382
+  },
+  "dsc_over_sd_size_geomean": 0.7838739942523211,
+  "e2e_speedup_geomean": {
+    "DSC-interp vs MAIN-interp": 0.9915187988238379,
+    "DSC-spec-warm vs MAIN-spec-warm": 0.9963386131462414,
+    "DSC-offset-interp vs MAIN-interp": 0.9857005871541341,
+    "DSC-legacyfile vs MAIN-legacyfile": 1.0027654316858996,
+    "DSC-interp vs BASE": 0.9807606307092357,
+    "MAIN-interp vs BASE": 0.9891498092347176
+  }
+}

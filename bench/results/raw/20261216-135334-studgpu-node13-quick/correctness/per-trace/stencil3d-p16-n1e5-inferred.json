@@ -1,0 +1,167 @@
+{
+  "configs": {
+    "BASE": {
+      "detail": "reference",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.37
+    },
+    "BASE-savemem": {
+      "decoder_actual": null,
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.3
+    },
+    "LAZY-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.35
+    },
+    "LAZY-legacyfile": {
+      "decoder_actual": "legacy",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.29
+    },
+    "NEW-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.31
+    },
+    "NEW-interp-notiming": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.3
+    },
+    "NEW-legacyfile": {
+      "decoder_actual": "legacy",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.3
+    },
+    "NEW-orc": {
+      "decoder_actual": "plan",
+      "detail": "requested orc, ran plan",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "unavailable",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.3
+    },
+    "NEW-savemem-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.36
+    },
+    "NEW-spec-cold": {
+      "decoder_actual": "jit",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.35
+    },
+    "NEW-spec-warm": {
+      "decoder_actual": "jit",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.35
+    },
+    "NEW-tnode": {
+      "decoder_actual": "templated_node",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.3
+    },
+    "PLAIN-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 146224,
+      "exit_code": 0,
+      "max_time": 1174727060,
+      "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+      "status": "pass",
+      "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+      "wall_s": 0.3
+    }
+  },
+  "files_key": {
+    "goal": null,
+    "legacy": "9470bce1e0416fe9f8ac3a01bae3d1bba3933e29ecb2c03ba3dcdb6a69552118",
+    "sd": "bf2fd0c937fff0145e15ff6e88c2613ea94a4dc20a2538e0b3dbde3a2438ca5b"
+  },
+  "reference": {
+    "decoder_actual": null,
+    "error": null,
+    "events": 146224,
+    "exit_code": 0,
+    "expected_decoder": null,
+    "fallback": null,
+    "has_phases": false,
+    "incomplete": false,
+    "max_time": 1174727060,
+    "phase_timing": false,
+    "result_sha256": "00fb8638656afaf1419bd9efa2ba00de1cc92908c20e7ec50ca19c17ec0e70ad",
+    "viz_sha256": "bee3267cd9c7557668b23b61ff9b97dc472de32de376b32fec5ae85ddd1f49e1",
+    "wall_s": 0.37
+  },
+  "viz_compared": true
+}

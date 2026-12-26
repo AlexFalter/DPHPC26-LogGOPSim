@@ -1,0 +1,5093 @@
+{
+  "stencil3d-p64-n1e5-inferred": {
+    "ranks": 64,
+    "ops": 99840,
+    "edges_per_op": 1.8384615384615384,
+    "rank_skew": 1.0,
+    "largest_rank": 1560,
+    "index_bits": 11,
+    "bits_main": 64,
+    "bits_dsc": 48,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..2868",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "6..2868",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..2868",
+        "wildcard": false,
+        "bits": 11,
+        "encoding": "dictionary",
+        "distinct": 1549
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "6..2868",
+        "wildcard": false,
+        "bits": 11,
+        "encoding": "dictionary",
+        "distinct": 1549
+      }
+    },
+    "op_mix_send_recv_calc": "46/46/8",
+    "experiments": [
+      "mem_sweep_convert",
+      "mem_sweep_e2e"
+    ]
+  },
+  "stencil3d-p64-n1e6-inferred": {
+    "ranks": 64,
+    "ops": 1000064,
+    "edges_per_op": 1.8453858953027007,
+    "rank_skew": 1.0,
+    "largest_rank": 15626,
+    "index_bits": 14,
+    "bits_main": 72,
+    "bits_dsc": 48,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..28836",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "6..28836",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..28836",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 15615
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "6..28836",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 15615
+      }
+    },
+    "op_mix_send_recv_calc": "46/46/8",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e",
+      "dsc_micro_main",
+      "dsc_micro_dsc",
+      "dsc_micro_dsc_offset"
+    ]
+  },
+  "stencil3d-p64-n1e6-custom": {
+    "ranks": 64,
+    "ops": 1000064,
+    "edges_per_op": 1.8453858953027007,
+    "rank_skew": 1.0,
+    "largest_rank": 15626,
+    "index_bits": 14,
+    "bits_main": 144,
+    "bits_dsc": 56,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..28836",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "6..28836",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "comm_id": {
+        "range": "0..10320889273436233568",
+        "wildcard": false,
+        "bits": 64,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "gpu_id": {
+        "range": "0..7",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "stream_id": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "channel": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..28836",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 15615
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "6..28836",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 15615
+      },
+      "comm_id": {
+        "range": "0..10320889273436233568",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "gpu_id": {
+        "range": "0..7",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "stream_id": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "channel": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "46/46/8",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e",
+      "dsc_micro_main",
+      "dsc_micro_dsc",
+      "dsc_micro_dsc_offset"
+    ]
+  },
+  "stencil3d-p64-n1e6-wide": {
+    "ranks": 64,
+    "ops": 1000064,
+    "edges_per_op": 1.8453858953027007,
+    "rank_skew": 1.0,
+    "largest_rank": 15626,
+    "index_bits": 14,
+    "bits_main": 136,
+    "bits_dsc": 96,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "5079..1099478101753",
+        "wildcard": false,
+        "bits": 40,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "12345..3716996440",
+        "wildcard": false,
+        "bits": 32,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..254",
+        "wildcard": false,
+        "bits": 8,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..254",
+        "wildcard": false,
+        "bits": 8,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..28836",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "6..28836",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "5079..1099478101753",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "dictionary",
+        "distinct": 84140
+      },
+      "tag": {
+        "range": "12345..3716996440",
+        "wildcard": false,
+        "bits": 13,
+        "encoding": "dictionary",
+        "distinct": 7212
+      },
+      "cpu": {
+        "range": "0..254",
+        "wildcard": false,
+        "bits": 8,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..254",
+        "wildcard": false,
+        "bits": 8,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..28836",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 15615
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "6..28836",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 15615
+      }
+    },
+    "op_mix_send_recv_calc": "46/46/8",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e"
+    ]
+  },
+  "alltoall-p64-n1e6-inferred": {
+    "ranks": 64,
+    "ops": 999744,
+    "edges_per_op": 1.9761859035913194,
+    "rank_skew": 1.0,
+    "largest_rank": 15621,
+    "index_bits": 14,
+    "bits_main": 80,
+    "bits_dsc": 48,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..126",
+        "wildcard": false,
+        "bits": 7,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "4096..100000",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "7..7",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..30870",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "63..30870",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..126",
+        "wildcard": false,
+        "bits": 7,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "4096..100000",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "tag": {
+        "range": "7..7",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..30870",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 15496
+      },
+      "nSDep": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "63..30870",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 15496
+      }
+    },
+    "op_mix_send_recv_calc": "50/50/1",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e",
+      "dsc_micro_main",
+      "dsc_micro_dsc",
+      "dsc_micro_dsc_offset"
+    ]
+  },
+  "allreduce_rd-p64-n1e6-inferred": {
+    "ranks": 64,
+    "ops": 999552,
+    "edges_per_op": 1.3157254449993596,
+    "rank_skew": 1.0,
+    "largest_rank": 15618,
+    "index_bits": 14,
+    "bits_main": 64,
+    "bits_dsc": 48,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..2",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "2000..200000",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..2",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..20549",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "2..20549",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..2",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "2000..200000",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..2",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..20549",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 15618
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "2..20549",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 15617
+      }
+    },
+    "op_mix_send_recv_calc": "32/32/37",
+    "experiments": [
+      "mem_sweep_convert",
+      "mem_sweep_e2e"
+    ]
+  },
+  "allreduce_ring-p64-n1e6-inferred": {
+    "ranks": 64,
+    "ops": 990976,
+    "edges_per_op": 1.1993025058124516,
+    "rank_skew": 1.0,
+    "largest_rank": 15484,
+    "index_bits": 14,
+    "bits_main": 72,
+    "bits_dsc": 56,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..2",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "2000..1048576",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..125",
+        "wildcard": false,
+        "bits": 7,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..2",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..18570",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "2..18570",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..2",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "2000..1048576",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..125",
+        "wildcard": false,
+        "bits": 7,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..2",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..18570",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 12397
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "2..18570",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "dictionary",
+        "distinct": 12396
+      }
+    },
+    "op_mix_send_recv_calc": "40/40/20",
+    "experiments": [
+      "mem_sweep_convert",
+      "mem_sweep_e2e"
+    ]
+  },
+  "moe_alltoall-p32-n1e6-inferred": {
+    "ranks": 32,
+    "ops": 1007872,
+    "edges_per_op": 1.9605981711963425,
+    "rank_skew": 1.0,
+    "largest_rank": 31496,
+    "index_bits": 15,
+    "bits_main": 80,
+    "bits_dsc": 56,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..62",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "4096..500000",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "11..12",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..61751",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "31..61751",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..62",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "4096..500000",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "dictionary",
+        "distinct": 51
+      },
+      "tag": {
+        "range": "11..12",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..61751",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "dictionary",
+        "distinct": 31496
+      },
+      "nSDep": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "31..61751",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "dictionary",
+        "distinct": 31495
+      }
+    },
+    "op_mix_send_recv_calc": "49/49/2",
+    "experiments": [
+      "mem_sweep_convert",
+      "mem_sweep_e2e"
+    ]
+  },
+  "pipeline_1f1b-p16-n1e6-inferred": {
+    "ranks": 16,
+    "ops": 958272,
+    "edges_per_op": 0.999983303279236,
+    "rank_skew": 1.0434782608695652,
+    "largest_rank": 62496,
+    "index_bits": 16,
+    "bits_main": 72,
+    "bits_dsc": 48,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..15",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "400000..8388608",
+        "wildcard": false,
+        "bits": 23,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..2",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..62495",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..62495",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..15",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "400000..8388608",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..2",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..62495",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..62495",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "33/33/35",
+    "experiments": [
+      "mem_sweep_convert",
+      "mem_sweep_e2e"
+    ]
+  },
+  "dp_nccl-p16-n1e6-inferred": {
+    "ranks": 16,
+    "ops": 996864,
+    "edges_per_op": 1.1972104519774012,
+    "rank_skew": 1.0,
+    "largest_rank": 62304,
+    "index_bits": 16,
+    "bits_main": 80,
+    "bits_dsc": 56,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..9",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..15",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "5000..3276800",
+        "wildcard": false,
+        "bits": 22,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..253",
+        "wildcard": false,
+        "bits": 8,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..74591",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..74591",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..9",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..15",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "5000..3276800",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "dictionary",
+        "distinct": 5
+      },
+      "tag": {
+        "range": "0..253",
+        "wildcard": false,
+        "bits": 8,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 4
+      },
+      "depIx": {
+        "range": "0..74591",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "dictionary",
+        "distinct": 50784
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..74591",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "dictionary",
+        "distinct": 50783
+      }
+    },
+    "op_mix_send_recv_calc": "37/37/26",
+    "experiments": [
+      "mem_sweep_convert",
+      "mem_sweep_e2e"
+    ]
+  },
+  "stencil3d-p64-n1e7-inferred": {
+    "ranks": 64,
+    "ops": 9999808,
+    "edges_per_op": 1.8460770446792578,
+    "rank_skew": 1.0,
+    "largest_rank": 156247,
+    "index_bits": 18,
+    "bits_main": 80,
+    "bits_dsc": 56,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..288444",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "6..288444",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..288444",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "dictionary",
+        "distinct": 156236
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "6..288444",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "dictionary",
+        "distinct": 156236
+      }
+    },
+    "op_mix_send_recv_calc": "46/46/8",
+    "experiments": [
+      "dsc_convert",
+      "dsc_memory_limit",
+      "dsc_e2e"
+    ]
+  },
+  "stencil3d-p32768-n1e7-inferred": {
+    "ranks": 32768,
+    "ops": 9797632,
+    "edges_per_op": 1.806020066889632,
+    "rank_skew": 1.0,
+    "largest_rank": 299,
+    "index_bits": 9,
+    "bits_main": 72,
+    "bits_dsc": 48,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..32767",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..540",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "6..540",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..32767",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..540",
+        "wildcard": false,
+        "bits": 9,
+        "encoding": "dictionary",
+        "distinct": 288
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "6..540",
+        "wildcard": false,
+        "bits": 9,
+        "encoding": "dictionary",
+        "distinct": 288
+      }
+    },
+    "op_mix_send_recv_calc": "46/46/8",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e"
+    ]
+  },
+  "dp_nccl-p64-n1e7-inferred": {
+    "ranks": 64,
+    "ops": 10029376,
+    "edges_per_op": 1.199292957009489,
+    "rank_skew": 1.0,
+    "largest_rank": 156709,
+    "index_bits": 18,
+    "bits_main": 88,
+    "bits_dsc": 64,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..9",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "5000..819200",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..1021",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..187940",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..187940",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..9",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "5000..819200",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "dictionary",
+        "distinct": 5
+      },
+      "tag": {
+        "range": "0..1021",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 4
+      },
+      "depIx": {
+        "range": "0..187940",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "dictionary",
+        "distinct": 125965
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..187940",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "dictionary",
+        "distinct": 125964
+      }
+    },
+    "op_mix_send_recv_calc": "39/39/22",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e"
+    ]
+  },
+  "stencil3d-p512-n1e7-inferred": {
+    "ranks": 512,
+    "ops": 9997312,
+    "edges_per_op": 1.8455392809587217,
+    "rank_skew": 1.0,
+    "largest_rank": 19526,
+    "index_bits": 15,
+    "bits_main": 80,
+    "bits_dsc": 56,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..511",
+        "wildcard": false,
+        "bits": 9,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..36036",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "6..36036",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..511",
+        "wildcard": false,
+        "bits": 9,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..36036",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "dictionary",
+        "distinct": 19515
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "6..36036",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "dictionary",
+        "distinct": 19515
+      }
+    },
+    "op_mix_send_recv_calc": "46/46/8",
+    "experiments": [
+      "mem_sweep_convert",
+      "mem_sweep_e2e"
+    ]
+  },
+  "stencil3d-p4096-n1e7-inferred": {
+    "ranks": 4096,
+    "ops": 10010624,
+    "edges_per_op": 1.8412438625204584,
+    "rank_skew": 1.0,
+    "largest_rank": 2444,
+    "index_bits": 12,
+    "bits_main": 72,
+    "bits_dsc": 56,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..4095",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..4500",
+        "wildcard": false,
+        "bits": 13,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "6..4500",
+        "wildcard": false,
+        "bits": 13,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..4095",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..4500",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "dictionary",
+        "distinct": 2433
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "6..4500",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "dictionary",
+        "distinct": 2433
+      }
+    },
+    "op_mix_send_recv_calc": "46/46/8",
+    "experiments": [
+      "mem_sweep_convert",
+      "mem_sweep_e2e"
+    ]
+  },
+  "stencil3d-p64-n5e7-inferred": {
+    "ranks": 64,
+    "ops": 49999872,
+    "edges_per_op": 1.8461384861145245,
+    "rank_skew": 1.0,
+    "largest_rank": 781248,
+    "index_bits": 20,
+    "bits_main": 80,
+    "bits_dsc": 64,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..1442292",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "6..1442292",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..12",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "32768..131072",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "tag": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..1442292",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "dictionary",
+        "distinct": 781237
+      },
+      "nSDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "dictionary",
+        "distinct": 2
+      },
+      "sDepIx": {
+        "range": "6..1442292",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "dictionary",
+        "distinct": 781237
+      }
+    },
+    "op_mix_send_recv_calc": "46/46/8",
+    "experiments": [
+      "dsc_memory_limit",
+      "mem_sweep_convert",
+      "mem_sweep_e2e"
+    ]
+  },
+  "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ranks": 4,
+    "ops": 16676,
+    "edges_per_op": 1.9860877908371313,
+    "rank_skew": 1.0050371791796593,
+    "largest_rank": 4190,
+    "index_bits": 13,
+    "bits_main": 96,
+    "bits_dsc": 72,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..2048",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..5429552",
+        "wildcard": false,
+        "bits": 23,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..535",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..17",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..2048",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..8303",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..8304",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..2048",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..5429552",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "dictionary",
+        "distinct": 46
+      },
+      "tag": {
+        "range": "0..535",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..17",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..2048",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "dictionary",
+        "distinct": 5
+      },
+      "depIx": {
+        "range": "0..8303",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..8304",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "37/37/25",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e"
+    ]
+  },
+  "atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ranks": 8,
+    "ops": 132846,
+    "edges_per_op": 1.3560739502883037,
+    "rank_skew": 1.10979630549659,
+    "largest_rank": 18429,
+    "index_bits": 15,
+    "bits_main": 96,
+    "bits_dsc": 72,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..7",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..101289000",
+        "wildcard": false,
+        "bits": 27,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "1..1000543",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..4",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..25211",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..25211",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..5",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..7",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..101289000",
+        "wildcard": false,
+        "bits": 13,
+        "encoding": "dictionary",
+        "distinct": 4249
+      },
+      "tag": {
+        "range": "1..1000543",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "dictionary",
+        "distinct": 548
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..4",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..25211",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..25211",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "22/22/55",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e"
+    ]
+  },
+  "atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ranks": 64,
+    "ops": 1018528,
+    "edges_per_op": 1.1822080492632505,
+    "rank_skew": 1.020264538628295,
+    "largest_rank": 16237,
+    "index_bits": 14,
+    "bits_main": 96,
+    "bits_dsc": 72,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..7",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..259740000",
+        "wildcard": false,
+        "bits": 28,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..1000149",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..7",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..19498",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..19498",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..7",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..259740000",
+        "wildcard": false,
+        "bits": 13,
+        "encoding": "dictionary",
+        "distinct": 7964
+      },
+      "tag": {
+        "range": "0..1000149",
+        "wildcard": false,
+        "bits": 8,
+        "encoding": "dictionary",
+        "distinct": 151
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..7",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..19498",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..19498",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "18/18/63",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e"
+    ]
+  },
+  "atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ranks": 32,
+    "ops": 1388220,
+    "edges_per_op": 1.2921784731526704,
+    "rank_skew": 1.1191309734768264,
+    "largest_rank": 48550,
+    "index_bits": 16,
+    "bits_main": 104,
+    "bits_dsc": 80,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..32",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..2057734000",
+        "wildcard": false,
+        "bits": 31,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "999..1003052",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..65574",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..65574",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..32",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..2057734000",
+        "wildcard": false,
+        "bits": 13,
+        "encoding": "dictionary",
+        "distinct": 6821
+      },
+      "tag": {
+        "range": "999..1003052",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "dictionary",
+        "distinct": 3054
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..65574",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "dictionary",
+        "distinct": 64804
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..65574",
+        "wildcard": false,
+        "bits": 16,
+        "encoding": "dictionary",
+        "distinct": 64803
+      }
+    },
+    "op_mix_send_recv_calc": "28/28/43",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e"
+    ]
+  },
+  "atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ranks": 2,
+    "ops": 1917080,
+    "edges_per_op": 1.6289106349239468,
+    "rank_skew": 1.0022096104492249,
+    "largest_rank": 960658,
+    "index_bits": 20,
+    "bits_main": 136,
+    "bits_dsc": 104,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..15361",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..3594235376",
+        "wildcard": false,
+        "bits": 32,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..82627",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..40",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..15361",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..1563891",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "4..1563892",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..15361",
+        "wildcard": false,
+        "bits": 14,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..3594235376",
+        "wildcard": false,
+        "bits": 9,
+        "encoding": "dictionary",
+        "distinct": 448
+      },
+      "tag": {
+        "range": "0..82627",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..40",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..15361",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "dictionary",
+        "distinct": 34
+      },
+      "depIx": {
+        "range": "0..1563891",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "4..1563892",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "9/9/83",
+    "experiments": [
+      "dsc_convert"
+    ]
+  },
+  "atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ranks": 2,
+    "ops": 2317668,
+    "edges_per_op": 1.5023532274683,
+    "rank_skew": 1.0,
+    "largest_rank": 1158834,
+    "index_bits": 21,
+    "bits_main": 120,
+    "bits_dsc": 96,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..121",
+        "wildcard": false,
+        "bits": 7,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..290994048",
+        "wildcard": false,
+        "bits": 29,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..84655",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..68",
+        "wildcard": false,
+        "bits": 7,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..121",
+        "wildcard": false,
+        "bits": 7,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..1740977",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "4..1740978",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..121",
+        "wildcard": false,
+        "bits": 7,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..290994048",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "dictionary",
+        "distinct": 18345
+      },
+      "tag": {
+        "range": "0..84655",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..68",
+        "wildcard": false,
+        "bits": 7,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..121",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "dictionary",
+        "distinct": 8
+      },
+      "depIx": {
+        "range": "0..1740977",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "4..1740978",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "7/7/86",
+    "experiments": [
+      "dsc_convert"
+    ]
+  },
+  "atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ranks": 64,
+    "ops": 3098152,
+    "edges_per_op": 1.2321370933382223,
+    "rank_skew": 1.228975208446842,
+    "largest_rank": 59493,
+    "index_bits": 16,
+    "bits_main": 96,
+    "bits_dsc": 72,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..13",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..23346000",
+        "wildcard": false,
+        "bits": 25,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "1..1000139",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..7",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..73792",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..73792",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..13",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..23346000",
+        "wildcard": false,
+        "bits": 13,
+        "encoding": "dictionary",
+        "distinct": 7307
+      },
+      "tag": {
+        "range": "1..1000139",
+        "wildcard": false,
+        "bits": 8,
+        "encoding": "dictionary",
+        "distinct": 141
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..7",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..73792",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..73792",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "23/23/53",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e",
+      "dsc_micro_main",
+      "dsc_micro_dsc",
+      "dsc_micro_dsc_offset"
+    ]
+  },
+  "atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ranks": 27,
+    "ops": 3882181,
+    "edges_per_op": 1.4133449728387213,
+    "rank_skew": 2.0041244856950255,
+    "largest_rank": 288162,
+    "index_bits": 19,
+    "bits_main": 104,
+    "bits_dsc": 80,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..27",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..26",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..27073000",
+        "wildcard": false,
+        "bits": 25,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "1024..1001000",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..415214",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..415214",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..27",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..26",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..27073000",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "dictionary",
+        "distinct": 2792
+      },
+      "tag": {
+        "range": "1024..1001000",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "dictionary",
+        "distinct": 1004
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..415214",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..415214",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "17/17/66",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e"
+    ]
+  },
+  "atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ranks": 32,
+    "ops": 4061600,
+    "edges_per_op": 1.2095016742170572,
+    "rank_skew": 1.0004884774473115,
+    "largest_rank": 126987,
+    "index_bits": 17,
+    "bits_main": 120,
+    "bits_dsc": 96,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..4010272288",
+        "wildcard": false,
+        "bits": 32,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..44753003",
+        "wildcard": false,
+        "bits": 26,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..33",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..153578",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..153578",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..4010272288",
+        "wildcard": false,
+        "bits": 13,
+        "encoding": "dictionary",
+        "distinct": 6909
+      },
+      "tag": {
+        "range": "0..44753003",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "dictionary",
+        "distinct": 149116
+      },
+      "cpu": {
+        "range": "0..33",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..63",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "dictionary",
+        "distinct": 9
+      },
+      "depIx": {
+        "range": "0..153578",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..153578",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "16/16/67",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e"
+    ]
+  },
+  "atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ranks": 32,
+    "ops": 4094816,
+    "edges_per_op": 1.1796691231058978,
+    "rank_skew": 1.4533654259434368,
+    "largest_rank": 185977,
+    "index_bits": 18,
+    "bits_main": 104,
+    "bits_dsc": 72,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..368755000",
+        "wildcard": false,
+        "bits": 29,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "99..1000554",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..218637",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..218637",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..368755000",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "dictionary",
+        "distinct": 3263
+      },
+      "tag": {
+        "range": "99..1000554",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "dictionary",
+        "distinct": 556
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "dictionary",
+        "distinct": 3
+      },
+      "depIx": {
+        "range": "0..218637",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..218637",
+        "wildcard": false,
+        "bits": 18,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "18/18/64",
+    "experiments": [
+      "dsc_convert",
+      "dsc_e2e"
+    ]
+  },
+  "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ranks": 4,
+    "ops": 5324230,
+    "edges_per_op": 1.6071732438305633,
+    "rank_skew": 1.0000244166762142,
+    "largest_rank": 1331090,
+    "index_bits": 21,
+    "bits_main": 128,
+    "bits_dsc": 104,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..768",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..556029402",
+        "wildcard": false,
+        "bits": 30,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..111429",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..40",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..768",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..2139299",
+        "wildcard": false,
+        "bits": 22,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "4..2139300",
+        "wildcard": false,
+        "bits": 22,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..768",
+        "wildcard": false,
+        "bits": 10,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..556029402",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "dictionary",
+        "distinct": 3018
+      },
+      "tag": {
+        "range": "0..111429",
+        "wildcard": false,
+        "bits": 17,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..40",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..768",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "dictionary",
+        "distinct": 9
+      },
+      "depIx": {
+        "range": "0..2139299",
+        "wildcard": false,
+        "bits": 22,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "4..2139300",
+        "wildcard": false,
+        "bits": 22,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "8/8/83",
+    "experiments": [
+      "dsc_convert",
+      "dsc_memory_limit",
+      "dsc_e2e",
+      "dsc_micro_main",
+      "dsc_micro_dsc",
+      "dsc_micro_dsc_offset"
+    ]
+  },
+  "atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ranks": 32,
+    "ops": 10553878,
+    "edges_per_op": 1.261079671377668,
+    "rank_skew": 1.003151258712674,
+    "largest_rank": 330848,
+    "index_bits": 19,
+    "bits_main": 104,
+    "bits_dsc": 80,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..80760000",
+        "wildcard": false,
+        "bits": 27,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "11..1001833",
+        "wildcard": false,
+        "bits": 20,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..417223",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..417223",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..31",
+        "wildcard": false,
+        "bits": 5,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..80760000",
+        "wildcard": false,
+        "bits": 13,
+        "encoding": "dictionary",
+        "distinct": 4397
+      },
+      "tag": {
+        "range": "11..1001833",
+        "wildcard": false,
+        "bits": 11,
+        "encoding": "dictionary",
+        "distinct": 1835
+      },
+      "cpu": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..6",
+        "wildcard": false,
+        "bits": 3,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..417223",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..1",
+        "wildcard": false,
+        "bits": 1,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "1..417223",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "14/14/71",
+    "experiments": [
+      "dsc_convert",
+      "dsc_memory_limit",
+      "dsc_e2e"
+    ]
+  },
+  "atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ranks": 16,
+    "ops": 11481690,
+    "edges_per_op": 1.6429100594076307,
+    "rank_skew": 1.1451331641944695,
+    "largest_rank": 821754,
+    "index_bits": 20,
+    "bits_main": 136,
+    "bits_dsc": 112,
+    "fields_main": {
+      "depcnt": {
+        "range": "0..22656",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..15",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..46009856",
+        "wildcard": false,
+        "bits": 26,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "tag": {
+        "range": "0..482581",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..56",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..22656",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "depIx": {
+        "range": "0..1345483",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "4..1345484",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "fields_dsc": {
+      "depcnt": {
+        "range": "0..22656",
+        "wildcard": false,
+        "bits": 15,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "type": {
+        "range": "1..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "peer": {
+        "range": "0..15",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "size": {
+        "range": "0..46009856",
+        "wildcard": false,
+        "bits": 12,
+        "encoding": "dictionary",
+        "distinct": 3275
+      },
+      "tag": {
+        "range": "0..482581",
+        "wildcard": false,
+        "bits": 19,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "cpu": {
+        "range": "0..56",
+        "wildcard": false,
+        "bits": 6,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nic": {
+        "range": "0..3",
+        "wildcard": false,
+        "bits": 2,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nDep": {
+        "range": "0..22656",
+        "wildcard": false,
+        "bits": 4,
+        "encoding": "dictionary",
+        "distinct": 13
+      },
+      "depIx": {
+        "range": "0..1345483",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "nSDep": {
+        "range": "0..0",
+        "wildcard": false,
+        "bits": 0,
+        "encoding": "offset",
+        "distinct": null
+      },
+      "sDepIx": {
+        "range": "4..1345484",
+        "wildcard": false,
+        "bits": 21,
+        "encoding": "offset",
+        "distinct": null
+      }
+    },
+    "op_mix_send_recv_calc": "9/9/82",
+    "experiments": [
+      "dsc_convert",
+      "dsc_memory_limit",
+      "dsc_e2e_large"
+    ]
+  }
+}

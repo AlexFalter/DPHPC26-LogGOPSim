@@ -1,0 +1,1798 @@
+{
+  "argv": [
+    "bench/run.py",
+    "--config",
+    "bench/configs/dsc-quick.json"
+  ],
+  "builds": {
+    "base": {
+      "binaries": {
+        "LogGOPSim": "/home/joshua/lgs-bench/build/base/LogGOPSim",
+        "bench_decode_micro": null,
+        "first_pass_bench": null,
+        "schedgen": "/home/joshua/lgs-bench/build/base/schedgen",
+        "txt2bin": "/home/joshua/lgs-bench/build/base/txt2bin"
+      },
+      "build_dir": "/home/joshua/lgs-bench/build/base",
+      "build_type": "",
+      "built_at": "2026-11-16T22:26:45Z",
+      "c_flags": "",
+      "cmake_args": "-S /home/joshua/lgs-bench/src/base/src -B /home/joshua/lgs-bench/build/base -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON",
+      "cmake_version": "3.28.3",
+      "commit": "76451de16546c7ea39651c183cbc532f4a3457c0",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++11",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "instrumentation": null,
+      "instrumented": false,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "upstream",
+      "llvm_dir": null,
+      "llvm_enabled": false,
+      "loggopsim_compile_command": "/usr/bin/g++ -I/usr/include/graphviz -O2 -g -DNDEBUG -std=gnu++11 -o CMakeFiles/LogGOPSim.dir/LogGOPSim/LogGOPSim.cpp.o -c /home/joshua/lgs-bench/src/base/src/LogGOPSim/LogGOPSim.cpp",
+      "name": "base",
+      "orc_plugin": null,
+      "ref": "76451de16546c7ea39651c183cbc532f4a3457c0",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "schedgen"
+      ],
+      "worktree": "/home/joshua/lgs-bench/src/base",
+      "worktree_status": []
+    },
+    "dsc": {
+      "binaries": {
+        "LogGOPSim": "/home/joshua/lgs-bench/build/dsc/LogGOPSim",
+        "bench_decode_micro": "/home/joshua/lgs-bench/build/dsc/bench_decode_micro",
+        "first_pass_bench": null,
+        "schedgen": "/home/joshua/lgs-bench/build/dsc/schedgen",
+        "txt2bin": "/home/joshua/lgs-bench/build/dsc/txt2bin"
+      },
+      "build_dir": "/home/joshua/lgs-bench/build/dsc",
+      "build_type": "",
+      "built_at": "2026-12-13T11:59:59Z",
+      "c_flags": "",
+      "cmake_args": "-S /home/joshua/lgs-bench/src/dsc/src -B /home/joshua/lgs-bench/build/dsc -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON -DBUILD_TESTING=OFF -DLOGGOPSIM_BUILD_BENCHMARKS=OFF -DBUILD_ATLAHS=OFF -DLOGGOPSIM_WITH_LLVM=ON -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm -DCMAKE_PROJECT_LogGOPSim_INCLUDE=/mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/micro/inject.cmake -DLOGGOPSIM_GPU_SCAN=CUDA -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc -DCMAKE_CUDA_ARCHITECTURES=native",
+      "cmake_version": "3.28.3",
+      "commit": "8173cac9eaf32ca8f9120006c7b499390cfc8283",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++23",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "instrumentation": {
+        "applied": true,
+        "edits": 19,
+        "files": [
+          "src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/TraceFileView.cpp",
+          "src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+          "src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+          "src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp"
+        ],
+        "header_sha256": "6c2962cbd3f3f5ab8f7d0847531703106eb8ea03aec328703bab8ce72316d0e8",
+        "script_sha256": "06e6bb64f2975a452c171cc86f6a35c08a9ea9243173610fc8c633e03d462704"
+      },
+      "instrumented": true,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "new",
+      "llvm_dir": "/usr/lib/llvm-18/lib/cmake/llvm",
+      "llvm_enabled": true,
+      "loggopsim_compile_command": "/usr/bin/g++ -DLOGGOPSIM_HAVE_LLVM -I/usr/include/graphviz -I/home/joshua/lgs-bench/src/dsc/src/LogGOPSim -O2 -g -DNDEBUG -std=gnu++23 -o CMakeFiles/LogGOPSim.dir/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp.o -c /home/joshua/lgs-bench/src/dsc/src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+      "name": "dsc",
+      "orc_plugin": "/home/joshua/lgs-bench/build/dsc/runners/compiled/orc/libloggopsim_orc.so",
+      "ref": "origin/feature/disk-scan-conversion",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "schedgen",
+        "bench_decode_micro",
+        "loggopsim_orc"
+      ],
+      "worktree": "/home/joshua/lgs-bench/src/dsc",
+      "worktree_status": [
+        " M src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/TraceFileView.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp",
+        "?? .bench-phase-timing.json",
+        "?? src/LogGOPSim/trace_format/PhaseTiming.hpp"
+      ]
+    },
+    "main": {
+      "binaries": {
+        "LogGOPSim": "/home/joshua/lgs-bench/build/main/LogGOPSim",
+        "bench_decode_micro": "/home/joshua/lgs-bench/build/main/bench_decode_micro",
+        "first_pass_bench": null,
+        "schedgen": "/home/joshua/lgs-bench/build/main/schedgen",
+        "txt2bin": "/home/joshua/lgs-bench/build/main/txt2bin"
+      },
+      "build_dir": "/home/joshua/lgs-bench/build/main",
+      "build_type": "",
+      "built_at": "2026-12-13T11:58:23Z",
+      "c_flags": "",
+      "cmake_args": "-S /home/joshua/lgs-bench/src/main/src -B /home/joshua/lgs-bench/build/main -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON -DBUILD_TESTING=OFF -DLOGGOPSIM_BUILD_BENCHMARKS=OFF -DBUILD_ATLAHS=OFF -DLOGGOPSIM_WITH_LLVM=ON -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm -DCMAKE_PROJECT_LogGOPSim_INCLUDE=/mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/micro/inject.cmake",
+      "cmake_version": "3.28.3",
+      "commit": "18ee9593246d81edf01590af371da7284aa8dd47",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++23",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "instrumentation": {
+        "applied": true,
+        "edits": 19,
+        "files": [
+          "src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/TraceFileView.cpp",
+          "src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+          "src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+          "src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp"
+        ],
+        "header_sha256": "6c2962cbd3f3f5ab8f7d0847531703106eb8ea03aec328703bab8ce72316d0e8",
+        "script_sha256": "06e6bb64f2975a452c171cc86f6a35c08a9ea9243173610fc8c633e03d462704"
+      },
+      "instrumented": true,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "new",
+      "llvm_dir": "/usr/lib/llvm-18/lib/cmake/llvm",
+      "llvm_enabled": true,
+      "loggopsim_compile_command": "/usr/bin/g++ -DLOGGOPSIM_HAVE_LLVM -I/usr/include/graphviz -I/home/joshua/lgs-bench/src/main/src/LogGOPSim -O2 -g -DNDEBUG -std=gnu++23 -o CMakeFiles/LogGOPSim.dir/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp.o -c /home/joshua/lgs-bench/src/main/src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+      "name": "main",
+      "orc_plugin": "/home/joshua/lgs-bench/build/main/runners/compiled/orc/libloggopsim_orc.so",
+      "ref": "origin/master",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "schedgen",
+        "bench_decode_micro",
+        "loggopsim_orc"
+      ],
+      "worktree": "/home/joshua/lgs-bench/src/main",
+      "worktree_status": [
+        " M src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/TraceFileView.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp",
+        "?? .bench-phase-timing.json",
+        "?? src/LogGOPSim/trace_format/PhaseTiming.hpp"
+      ]
+    },
+    "master": {
+      "binaries": {
+        "LogGOPSim": "/home/joshua/lgs-bench/build/master/LogGOPSim",
+        "bench_decode_micro": "/home/joshua/lgs-bench/build/master/bench_decode_micro",
+        "first_pass_bench": null,
+        "schedgen": "/home/joshua/lgs-bench/build/master/schedgen",
+        "txt2bin": "/home/joshua/lgs-bench/build/master/txt2bin"
+      },
+      "build_dir": "/home/joshua/lgs-bench/build/master",
+      "build_type": "",
+      "built_at": "2026-11-16T22:29:10Z",
+      "c_flags": "",
+      "cmake_args": "-S /home/joshua/lgs-bench/src/master/src -B /home/joshua/lgs-bench/build/master -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON -DBUILD_TESTING=OFF -DLOGGOPSIM_BUILD_BENCHMARKS=OFF -DBUILD_ATLAHS=OFF -DLOGGOPSIM_WITH_LLVM=ON -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm -DCMAKE_PROJECT_LogGOPSim_INCLUDE=/mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/micro/inject.cmake",
+      "cmake_version": "3.28.3",
+      "commit": "d7b342d7517ccadf5e2eb350faeda191d10a9927",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++23",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "instrumentation": {
+        "applied": true,
+        "edits": 19,
+        "files": [
+          "src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+          "src/LogGOPSim/binary_reading/TraceFileView.cpp",
+          "src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+          "src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+          "src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+          "src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp"
+        ],
+        "header_sha256": "938337e2e85bcf0af8f40d7c79f048c0c705fb3587d7c91d5e82e7094b4aca01",
+        "script_sha256": "0fce0bc7fbaadacdf370d9ec4b98bd63640a50d507f02f37413e599e761544e7"
+      },
+      "instrumented": true,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "new",
+      "llvm_dir": "/usr/lib/llvm-18/lib/cmake/llvm",
+      "llvm_enabled": true,
+      "loggopsim_compile_command": "/usr/bin/g++ -DLOGGOPSIM_HAVE_LLVM -I/usr/include/graphviz -I/home/joshua/lgs-bench/src/master/src/LogGOPSim -O2 -g -DNDEBUG -std=gnu++23 -o CMakeFiles/LogGOPSim.dir/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp.o -c /home/joshua/lgs-bench/src/master/src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+      "name": "master",
+      "orc_plugin": "/home/joshua/lgs-bench/build/master/runners/compiled/orc/libloggopsim_orc.so",
+      "ref": "master",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "schedgen",
+        "bench_decode_micro",
+        "loggopsim_orc"
+      ],
+      "worktree": "/home/joshua/lgs-bench/src/master",
+      "worktree_status": [
+        " M src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+        " M src/LogGOPSim/binary_reading/TraceFileView.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+        " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+        " M src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp",
+        "?? .bench-phase-timing.json",
+        "?? src/LogGOPSim/trace_format/PhaseTiming.hpp"
+      ]
+    }
+  },
+  "config": {
+    "_doc": "Smoke test of dsc.json (minutes): tiny traces, few repetitions. Not for reportable numbers.",
+    "builds": {
+      "base": {
+        "description": "Unmodified upstream spcl/LogGOPSim: the last upstream commit before this project (merge of PR #18)",
+        "instrument": false,
+        "kind": "upstream",
+        "ref": "76451de16546c7ea39651c183cbc532f4a3457c0",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "schedgen"
+        ]
+      },
+      "dsc": {
+        "description": "feature/disk-scan-conversion (15 commits on main): dictionary/renumber encodings, txt2bin --read parse-once/parse-each-pass/scan-cpu/scan-gpu, scan to disk under --memory-limit, --config TOML",
+        "gpu_scan": true,
+        "instrument": true,
+        "kind": "new",
+        "ref": "origin/feature/disk-scan-conversion",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "schedgen",
+          "bench_decode_micro"
+        ]
+      },
+      "lazy": {
+        "description": "--lazy-decoding (ready nodes as indices, dependency counters in memory, trace never written); includes omp-first-pass",
+        "instrument": true,
+        "kind": "new",
+        "ref": "origin/feature/lazy-decoding",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "first_pass_bench"
+        ]
+      },
+      "main": {
+        "description": "origin/master (18ee959): master + parallel OpenMP txt2bin (PR #3); the 'before' of the disk-scan-conversion comparison",
+        "instrument": true,
+        "kind": "new",
+        "ref": "origin/master",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "schedgen",
+          "bench_decode_micro"
+        ]
+      },
+      "master": {
+        "description": "Self-describing format v2, unified TraceReader, plan runners plan/jit/orc/templated_node/templated_schema",
+        "instrument": true,
+        "kind": "new",
+        "ref": "master",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "schedgen",
+          "bench_decode_micro"
+        ]
+      },
+      "master-plain": {
+        "description": "master without phase-timing hooks: checks that the instrumentation changes nothing",
+        "instrument": false,
+        "kind": "new",
+        "ref": "master",
+        "targets": [
+          "LogGOPSim"
+        ]
+      },
+      "omp": {
+        "description": "Parallel (OpenMP) txt2bin first pass, legacy writer with pwrite",
+        "instrument": true,
+        "kind": "new",
+        "ref": "origin/feature/omp-first-pass",
+        "targets": [
+          "LogGOPSim",
+          "txt2bin",
+          "first_pass_bench"
+        ]
+      }
+    },
+    "check": {
+      "byte_identity_max_records": 200000,
+      "viz_max_records": 200000
+    },
+    "configs": {
+      "BASE": {
+        "build": "base",
+        "file": "legacy"
+      },
+      "BASE-savemem": {
+        "args": [
+          "--save-mem"
+        ],
+        "build": "base",
+        "copy_trace": true,
+        "file": "legacy"
+      },
+      "DSC-interp": {
+        "build": "dsc",
+        "decoder": "plan",
+        "file": "dsc",
+        "phase_timing": true
+      },
+      "DSC-legacyfile": {
+        "build": "dsc",
+        "file": "legacy",
+        "phase_timing": true
+      },
+      "DSC-mainfile-interp": {
+        "build": "dsc",
+        "decoder": "plan",
+        "file": "sd",
+        "optional": true,
+        "phase_timing": true
+      },
+      "DSC-offset-interp": {
+        "build": "dsc",
+        "decoder": "plan",
+        "file": "dsc-offset",
+        "phase_timing": true
+      },
+      "DSC-offset-spec-warm": {
+        "build": "dsc",
+        "decoder": "jit",
+        "file": "dsc-offset",
+        "jit_cache": "warm",
+        "phase_timing": true
+      },
+      "DSC-spec-warm": {
+        "build": "dsc",
+        "decoder": "jit",
+        "file": "dsc",
+        "jit_cache": "warm",
+        "phase_timing": true
+      },
+      "LAZY-eager-interp": {
+        "build": "lazy",
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "LAZY-interp": {
+        "args": [
+          "--lazy-decoding"
+        ],
+        "build": "lazy",
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "LAZY-legacyfile": {
+        "args": [
+          "--lazy-decoding"
+        ],
+        "build": "lazy",
+        "file": "legacy",
+        "phase_timing": true
+      },
+      "LAZY-spec-warm": {
+        "args": [
+          "--lazy-decoding"
+        ],
+        "build": "lazy",
+        "decoder": "jit",
+        "file": "sd",
+        "jit_cache": "warm",
+        "phase_timing": true
+      },
+      "MAIN-interp": {
+        "build": "main",
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "MAIN-legacyfile": {
+        "build": "main",
+        "file": "legacy",
+        "phase_timing": true
+      },
+      "MAIN-spec-warm": {
+        "build": "main",
+        "decoder": "jit",
+        "file": "sd",
+        "jit_cache": "warm",
+        "phase_timing": true
+      },
+      "NEW-interp": {
+        "build": "master",
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "NEW-interp-notiming": {
+        "build": "master",
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": false
+      },
+      "NEW-legacyfile": {
+        "build": "master",
+        "file": "legacy",
+        "phase_timing": true
+      },
+      "NEW-orc": {
+        "build": "master",
+        "decoder": "orc",
+        "env": {
+          "LOGGOPSIM_ORC_REUSE": "0"
+        },
+        "file": "sd",
+        "optional": true,
+        "phase_timing": true
+      },
+      "NEW-savemem-interp": {
+        "args": [
+          "--save-mem"
+        ],
+        "build": "master",
+        "copy_trace": true,
+        "decoder": "plan",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "NEW-spec-cold": {
+        "build": "master",
+        "decoder": "jit",
+        "file": "sd",
+        "jit_cache": "cold",
+        "phase_timing": true
+      },
+      "NEW-spec-warm": {
+        "build": "master",
+        "decoder": "jit",
+        "file": "sd",
+        "jit_cache": "warm",
+        "phase_timing": true
+      },
+      "NEW-tnode": {
+        "build": "master",
+        "decoder": "templated_node",
+        "file": "sd",
+        "phase_timing": true
+      },
+      "NEW-tschema": {
+        "build": "master",
+        "decoder": "templated_schema",
+        "file": "sd",
+        "optional": true,
+        "phase_timing": true
+      },
+      "PLAIN-interp": {
+        "build": "master-plain",
+        "decoder": "plan",
+        "file": "sd"
+      }
+    },
+    "convert_tools": {
+      "_doc": "txt2bin variants for the conversion experiment: build, output format, --threads (omp/lazy only; 0 = OMP_NUM_THREADS or all cores).",
+      "_doc_dsc": "main = origin/master (OpenMP txt2bin); dsc = feature/disk-scan-conversion: config_style=config passes --config ([[custom]]); read/encoding/memory_limit map to --read/--encoding/--memory-limit; env TXT2BIN_FORCE_DISK_SCAN=1 forces the scan to disk (the branch's own measurement switch).",
+      "base-legacy": {
+        "build": "base",
+        "format": "legacy"
+      },
+      "dsc-auto-t1": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "threads": 1
+      },
+      "dsc-auto-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "threads": 8
+      },
+      "dsc-auto-t8-m1G": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "memory_limit": "1G",
+        "threads": 8
+      },
+      "dsc-auto-t8-m256M": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "memory_limit": "256M",
+        "threads": 8
+      },
+      "dsc-legacy-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "legacy",
+        "threads": 8
+      },
+      "dsc-offset-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "encoding": "offset",
+        "format": "self-describing",
+        "threads": 8
+      },
+      "dsc-parse-each-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "parse-each-pass",
+        "threads": 8
+      },
+      "dsc-parse-once-t1": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "parse-once",
+        "threads": 1
+      },
+      "dsc-parse-once-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "parse-once",
+        "threads": 8
+      },
+      "dsc-parse-once-t8-m256M": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "memory_limit": "256M",
+        "read": "parse-once",
+        "threads": 8
+      },
+      "dsc-scan-disk-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "env": {
+          "TXT2BIN_FORCE_DISK_SCAN": "1"
+        },
+        "format": "self-describing",
+        "read": "scan-cpu",
+        "threads": 8
+      },
+      "dsc-scan-gpu-t1": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "scan-gpu",
+        "threads": 1
+      },
+      "dsc-scan-gpu-t8": {
+        "build": "dsc",
+        "config_style": "config",
+        "format": "self-describing",
+        "read": "scan-gpu",
+        "threads": 8
+      },
+      "main-legacy-t8": {
+        "build": "main",
+        "format": "legacy",
+        "threads": 8
+      },
+      "main-sd-t1": {
+        "build": "main",
+        "format": "self-describing",
+        "threads": 1
+      },
+      "main-sd-t8": {
+        "build": "main",
+        "format": "self-describing",
+        "threads": 8
+      },
+      "master-legacy": {
+        "build": "master",
+        "format": "legacy"
+      },
+      "master-sd": {
+        "build": "master",
+        "format": "self-describing"
+      },
+      "omp-legacy-t1": {
+        "build": "omp",
+        "format": "legacy",
+        "threads": 1
+      },
+      "omp-legacy-t16": {
+        "build": "omp",
+        "format": "legacy",
+        "threads": 16
+      },
+      "omp-legacy-t2": {
+        "build": "omp",
+        "format": "legacy",
+        "threads": 2
+      },
+      "omp-legacy-t4": {
+        "build": "omp",
+        "format": "legacy",
+        "threads": 4
+      },
+      "omp-legacy-t8": {
+        "build": "omp",
+        "format": "legacy",
+        "threads": 8
+      },
+      "omp-sd-t1": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 1
+      },
+      "omp-sd-t16": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 16
+      },
+      "omp-sd-t2": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 2
+      },
+      "omp-sd-t20": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 20
+      },
+      "omp-sd-t4": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 4
+      },
+      "omp-sd-t8": {
+        "build": "omp",
+        "format": "self-describing",
+        "threads": 8
+      }
+    },
+    "environment": {
+      "cache_method": "auto",
+      "env_padding": true,
+      "membind": true,
+      "noisy_loadavg_per_cpu": 0.5,
+      "pin": true,
+      "timeout_s": 600
+    },
+    "experiments": [
+      {
+        "kind": "convert",
+        "name": "dsc_convert",
+        "tools": [
+          "main-sd-t8",
+          "dsc-auto-t8",
+          "dsc-offset-t8",
+          "dsc-parse-once-t8",
+          "dsc-scan-gpu-t8",
+          "dsc-scan-disk-t8",
+          "dsc-auto-t8-m256M",
+          "dsc-legacy-t8"
+        ],
+        "traces": [
+          {
+            "schema": [
+              "inferred",
+              "custom"
+            ]
+          },
+          {
+            "ranks": 4,
+            "records": 16676,
+            "workload": "atlahs:dlrm_4_rt"
+          }
+        ]
+      },
+      {
+        "cache": [
+          "warm"
+        ],
+        "configs": [
+          "BASE",
+          "MAIN-legacyfile",
+          "MAIN-interp",
+          "MAIN-spec-warm",
+          "DSC-legacyfile",
+          "DSC-interp",
+          "DSC-spec-warm",
+          "DSC-offset-interp",
+          "DSC-mainfile-interp"
+        ],
+        "kind": "e2e",
+        "name": "dsc_e2e",
+        "traces": [
+          {
+            "schema": [
+              "inferred",
+              "custom"
+            ]
+          },
+          {
+            "ranks": 4,
+            "records": 16676,
+            "workload": "atlahs:dlrm_4_rt"
+          }
+        ]
+      },
+      {
+        "build": "dsc",
+        "cache": [
+          "warm"
+        ],
+        "fields": [
+          "sim"
+        ],
+        "file": "dsc",
+        "kind": "micro",
+        "name": "dsc_micro_dsc",
+        "orders": [
+          "seq"
+        ],
+        "processes": 1,
+        "reps": 3,
+        "traces": [
+          {
+            "schema": "custom"
+          }
+        ],
+        "variants": [
+          "legacy",
+          "plan",
+          "jit"
+        ]
+      }
+    ],
+    "name": "dsc-quick",
+    "params": {
+      "G": 6,
+      "L": 2500,
+      "O": 0,
+      "S": 65535,
+      "g": 1000,
+      "o": 1500
+    },
+    "repetitions": {
+      "ci_rel": 0.05,
+      "confidence": 0.95,
+      "max": 3,
+      "min": 3,
+      "warmup": 1
+    },
+    "trace_defaults": {
+      "ranks": 16,
+      "records": 10000.0,
+      "schema": "inferred",
+      "workload": "stencil3d"
+    }
+  },
+  "flags_check": {
+    "compilers": {
+      "base": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "dsc": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "lazy": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "main": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "master": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "master-plain": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "omp": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    },
+    "flags": {
+      "base": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "dsc": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "lazy": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "main": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "master": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "master-plain": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "omp": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ]
+    },
+    "identical_compiler": true,
+    "identical_flags": true,
+    "note": "Only -std may differ: upstream's CMakeLists sets CMAKE_CXX_STANDARD 11, NEW requires 23.",
+    "std": {
+      "base": "-std=gnu++11",
+      "dsc": "-std=gnu++23",
+      "lazy": "-std=gnu++23",
+      "main": "-std=gnu++23",
+      "master": "-std=gnu++23",
+      "master-plain": "-std=gnu++23",
+      "omp": "-std=gnu++23"
+    }
+  },
+  "machine": {
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "cgroup": "80:misc:/\n79:rdma:/\n78:hugetlb:/\n77:net_prio:/\n76:perf_event:/\n75:net_cls:/\n74:freezer:/\n73:blkio:/\n72:cpuacct:/\n71:cpu:/\n70:cpuset:/\n15:name=systemd:/init.scope\n12:pids:/init.scope\n6:devices:/init.scope\n5:memory:/init.scope\n0::/init.scope",
+    "cgroup_memory_max": null,
+    "cpu_capacity": {
+      "0": null,
+      "1": null,
+      "10": null,
+      "11": null,
+      "12": null,
+      "13": null,
+      "14": null,
+      "15": null,
+      "2": null,
+      "3": null,
+      "4": null,
+      "5": null,
+      "6": null,
+      "7": null,
+      "8": null,
+      "9": null
+    },
+    "cpufreq": {
+      "0": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "1": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "10": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "11": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "12": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "13": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "14": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "15": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "2": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "3": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "4": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "5": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "6": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "7": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "8": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "9": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      }
+    },
+    "cpufreq_boost": null,
+    "date_utc": "2026-12-13T12:08:49Z",
+    "hostname": "DESKTOP-FIJTQDO",
+    "intel_no_turbo": null,
+    "is_root": false,
+    "is_wsl": true,
+    "kernel": "5.15.167.4-microsoft-standard-WSL2",
+    "loadavg": [
+      0.7490234375,
+      0.60986328125,
+      0.41015625
+    ],
+    "lscpu": "Architecture:                         x86_64\nCPU op-mode(s):                       32-bit, 64-bit\nAddress sizes:                        39 bits physical, 48 bits virtual\nByte Order:                           Little Endian\nCPU(s):                               16\nOn-line CPU(s) list:                  0-15\nVendor ID:                            GenuineIntel\nModel name:                           Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz\nCPU family:                           6\nModel:                                158\nThread(s) per core:                   2\nCore(s) per socket:                   8\nSocket(s):                            1\nStepping:                             12\nBogoMIPS:                             7200.02\nFlags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology cpuid pni pclmulqdq ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single ssbd ibrs ibpb stibp fsgsbase bmi1 hle avx2 smep bmi2 erms invpcid rtm rdseed adx smap clflushopt xsaveopt xsavec xgetbv1 xsaves md_clear flush_l1d arch_capabilities\nHypervisor vendor:                    Microsoft\nVirtualization type:                  full\nL1d cache:                            256 KiB (8 instances)\nL1i cache:                            256 KiB (8 instances)\nL2 cache:                             2 MiB (8 instances)\nL3 cache:                             16 MiB (1 instance)\nVulnerability Gather data sampling:   Unknown: Dependent on hypervisor status\nVulnerability Itlb multihit:          KVM: Mitigation: VMX unsupported\nVulnerability L1tf:                   Not affected\nVulnerability Mds:                    Mitigation; Clear CPU buffers; SMT Host state unknown\nVulnerability Meltdown:               Not affected\nVulnerability Mmio stale data:        Mitigation; Clear CPU buffers; SMT Host state unknown\nVulnerability Reg file data sampling: Not affected\nVulnerability Retbleed:               Mitigation; IBRS\nVulnerability Spec rstack overflow:   Not affected\nVulnerability Spec store bypass:      Mitigation; Speculative Store Bypass disabled via prctl and seccomp\nVulnerability Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:             Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop\nVulnerability Srbds:                  Unknown: Dependent on hypervisor status\nVulnerability Tsx async abort:        Mitigation; Clear CPU buffers; SMT Host state unknown",
+    "mem_total_kb": 16335184,
+    "nproc_online": 16,
+    "numa_nodes": [],
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04.2 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.2 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "perf_event_paranoid": "1",
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "slurm": {},
+    "swap_total_kb": 4194304,
+    "thp_enabled": "[always] madvise never"
+  },
+  "params": {
+    "G": 6,
+    "L": 2500,
+    "O": 0,
+    "S": 65535,
+    "g": 1000,
+    "o": 1500
+  },
+  "pinning": {
+    "enabled": true,
+    "fixed_cpus": null,
+    "membind": false
+  },
+  "repo": {
+    "head": "178b5199324b0640d86db7c793eafff2d906ee49",
+    "status": [
+      " M .clang-format",
+      " M .github/workflows/build-and-test.yml",
+      " M .gitignore",
+      " M CLAUDE.md",
+      " M LICENCE",
+      " M README.md",
+      " M TASK.md",
+      " M bench/CMakeLists.txt",
+      " M bench/README.md",
+      " M bench/analyze.py",
+      " M bench/build.sh",
+      " M bench/check_correctness.py",
+      " M bench/cluster/job.sbatch",
+      " M bench/cluster/submit.sh",
+      " M bench/configs/builds.json",
+      " M bench/configs/cluster-gb10.json",
+      " M bench/configs/cluster-x86.json",
+      " M bench/configs/configs.json",
+      " M bench/configs/full.json",
+      " M bench/configs/quick.json",
+      " M bench/configs/standard.json",
+      " M bench/decoding/decode_bench.cpp",
+      " M bench/decoding/summarize.py",
+      " M bench/end_to_end/decode_share.py",
+      " M bench/env/activate.sh",
+      " M bench/env/setup_env.sh",
+      " M bench/gen_traces.py",
+      " M bench/gen_traces.sh",
+      " M bench/gpu/gpu_decode_bench.cpp",
+      " M bench/instrumentation/PhaseTiming.hpp",
+      " M bench/instrumentation/apply_phase_timing.py",
+      " M bench/lib/benchlib.py",
+      " M bench/lib/grid.py",
+      " M bench/lib/runner.py",
+      " M bench/micro/decode_bench.cpp",
+      " M bench/micro/inject.cmake",
+      " M bench/profiling/profile.py",
+      " M bench/results/raw/20261117-005653-DESKTOP-FIJTQDO-full/correctness/correctness.json",
+      " M bench/results/raw/20261117-005653-DESKTOP-FIJTQDO-full/correctness/correctness.md",
+      " M bench/results/raw/20261117-005653-DESKTOP-FIJTQDO-full/metadata.json",
+      " M bench/results/raw/20261117-005653-DESKTOP-FIJTQDO-full/runs.jsonl",
+      " M bench/results/raw/20261117-005653-DESKTOP-FIJTQDO-full/status.json",
+      " M bench/results/raw/20261117-085354-DESKTOP-FIJTQDO-full/metadata.json",
+      " M bench/results/raw/20261117-085354-DESKTOP-FIJTQDO-full/status.json",
+      " M bench/results/raw/20261117-090628-DESKTOP-FIJTQDO-full/correctness/correctness.json",
+      " M bench/results/raw/20261117-090628-DESKTOP-FIJTQDO-full/correctness/correctness.md",
+      " M bench/results/raw/20261117-090628-DESKTOP-FIJTQDO-full/metadata.json",
+      " M bench/results/raw/20261117-090628-DESKTOP-FIJTQDO-full/runs.jsonl",
+      " M bench/results/raw/20261117-090628-DESKTOP-FIJTQDO-full/status.json",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/breakeven.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/breakeven.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/concurrency.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/concurrency.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/convert.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/convert.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/correctness_20261117-005653-DESKTOP-FIJTQDO-full.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/correctness_20261117-090628-DESKTOP-FIJTQDO-full.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/decode.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/decode.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/environment.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/environment.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/file_sizes.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/file_sizes.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/memory.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/memory.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/memory_budget.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/memory_budget.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/overhead.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/overhead.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/phases.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/phases.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/summary.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full+20261117-085354-DESKTOP-FIJTQDO-full+20261117-090628-DESKTOP-FIJTQDO-full/summary.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/breakeven.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/breakeven.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/concurrency.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/concurrency.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/convert.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/convert.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/correctness_20261117-005653-DESKTOP-FIJTQDO-full.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/decode.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/decode.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/environment.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/environment.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/file_sizes.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/file_sizes.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/memory.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/memory.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/memory_budget.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/memory_budget.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/overhead.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/overhead.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/phases.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/phases.md",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/summary.csv",
+      " M bench/results/tables/20261117-005653-DESKTOP-FIJTQDO-full/summary.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/breakeven.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/breakeven.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/concurrency.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/concurrency.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/convert.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/convert.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/correctness_20261117-090628-DESKTOP-FIJTQDO-full.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/decode.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/decode.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/environment.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/environment.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/file_sizes.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/file_sizes.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/memory.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/memory.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/memory_budget.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/memory_budget.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/overhead.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/overhead.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/phases.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/phases.md",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/summary.csv",
+      " M bench/results/tables/20261117-090628-DESKTOP-FIJTQDO-full/summary.md",
+      " M bench/run.py",
+      " M bench/run_all.sh",
+      " M bench/traces/vary_fields.py",
+      " M bench/workloads/custom_fields.toml",
+      " M bench/workloads/goalgen.py",
+      " M bench/workloads/no_custom_fields.toml",
+      " M bench/writing/conversion_bench.py",
+      " M build/fc_mangle.h",
+      " M build/mpi_c_wrapper.c",
+      " M build/mpi_f_wrapper.c",
+      " M build/mpi_sem.yml",
+      " M cmake/FindGraphviz.cmake",
+      " M cmake/FindUnwind.cmake",
+      " M cmake/gengetopt.cmake",
+      " M cmake/re2c.cmake",
+      " M config/custom_fields.toml",
+      " M doc/README",
+      " M doc/README-mpi-matching",
+      " M doc/binary_header.md",
+      " M report/.gitignore",
+      " M report/build.sh",
+      " M report/diagrams/backward-compat.tex",
+      " M report/diagrams/conversion-overview.tex",
+      " M report/diagrams/design-overview.tex",
+      " M report/diagrams/dictionary-encoding.tex",
+      " M report/diagrams/file-sections.tex",
+      " M report/diagrams/gpu-routing.tex",
+      " M report/diagrams/header-details.tex",
+      " M report/diagrams/legacy-file-sections.tex",
+      " M report/diagrams/legacy-gpu-record.tex",
+      " M report/diagrams/legacy-record.tex",
+      " M report/diagrams/local-dependencies.tex",
+      " M report/diagrams/node-read-call.tex",
+      " M report/diagrams/offset-encoding.tex",
+      " M report/diagrams/packed-gpu-record.tex",
+      " M report/diagrams/plan-runners.tex",
+      " M report/diagrams/schedule-pipeline.tex",
+      " M report/diagrams/schema-agreement.tex",
+      " M report/diagrams/simulation-loop.tex",
+      " M report/diagrams/tag-collision.tex",
+      " M report/plan-style.sty",
+      " M report/project_report.tex",
+      " M report/slides.tex",
+      " M src/CMakeLists.txt",
+      " M src/Drawviz/Drawviz.cpp",
+      " M src/Drawviz/Helvetica.afm",
+      " M src/Drawviz/Makefile",
+      " M src/Drawviz/TimelineDrawing.cpp",
+      " M src/Drawviz/TimelineDrawing.hpp",
+      " M src/Drawviz/cmdline.c",
+      " M src/Drawviz/cmdline.h",
+      " M src/Drawviz/drawviz.ggo",
+      " M src/LogGOPSim/Makefile",
+      " M src/LogGOPSim/binary_reading/DependencyGraph.cpp",
+      " M src/LogGOPSim/binary_reading/DependencyGraph.hpp",
+      " M src/LogGOPSim/binary_reading/DependencyListView.hpp",
+      " M src/LogGOPSim/binary_reading/FieldBindings.hpp",
+      " M src/LogGOPSim/binary_reading/LegacyTraceReader.hpp",
+      " M src/LogGOPSim/binary_reading/MappedTraceFile.cpp",
+      " M src/LogGOPSim/binary_reading/MappedTraceFile.hpp",
+      " M src/LogGOPSim/binary_reading/NodeValidator.hpp",
+      " M src/LogGOPSim/binary_reading/SelfDescribingTraceReader.cpp",
+      " M src/LogGOPSim/binary_reading/SelfDescribingTraceReader.hpp",
+      " M src/LogGOPSim/binary_reading/TraceFileView.cpp",
+      " M src/LogGOPSim/binary_reading/TraceFileView.hpp",
+      " M src/LogGOPSim/binary_reading/TraceReader.cpp",
+      " M src/LogGOPSim/binary_reading/TraceReader.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/DecodePlan.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/DecodePlan.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/Decoder.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/Decoder.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/CMakeLists.txt",
+      " M src/LogGOPSim/binary_reading/decoding/runners/PlanRunner.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/PlanRunner.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/README.md",
+      " M src/LogGOPSim/binary_reading/decoding/runners/RunnerRegistry.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/RunnerRegistry.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/compiled/CMakeLists.txt",
+      " M src/LogGOPSim/binary_reading/decoding/runners/compiled/CompiledRunner.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/compiled/CompiledRunner.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CCompiler.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/compiled/c/CMakeLists.txt",
+      " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/CMakeLists.txt",
+      " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcCompiler.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/compiled/orc/OrcLoader.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/interpreted/CMakeLists.txt",
+      " M src/LogGOPSim/binary_reading/decoding/runners/interpreted/InterpretedRunner.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/interpreted/InterpretedRunner.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/templated_node/CMakeLists.txt",
+      " M src/LogGOPSim/binary_reading/decoding/runners/templated_node/TemplatedNodeRunner.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/templated_node/TemplatedNodeRunner.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/templated_schema/CMakeLists.txt",
+      " M src/LogGOPSim/binary_reading/decoding/runners/templated_schema/KnownSchemas.hpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/templated_schema/TemplatedSchemaRunner.cpp",
+      " M src/LogGOPSim/binary_reading/decoding/runners/templated_schema/TemplatedSchemaRunner.hpp",
+      " M src/LogGOPSim/binary_tree_32.goal",
+      " M src/LogGOPSim/binary_writing/LegacyTraceWriter.cpp",
+      " M src/LogGOPSim/binary_writing/LegacyTraceWriter.hpp",
+      " M src/LogGOPSim/binary_writing/RankPacking.cpp",
+      " M src/LogGOPSim/binary_writing/RankPacking.hpp",
+      " M src/LogGOPSim/binary_writing/RecordPacking.cpp",
+      " M src/LogGOPSim/binary_writing/RecordPacking.hpp",
+      " M src/LogGOPSim/binary_writing/TraceWriter.cpp",
+      " M src/LogGOPSim/binary_writing/TraceWriter.hpp",
+      " M src/LogGOPSim/goal_parsing/CustomFields.cpp",
+      " M src/LogGOPSim/goal_parsing/CustomFields.hpp",
+      " M src/LogGOPSim/goal_parsing/Goal.hpp",
+      " M src/LogGOPSim/goal_parsing/GoalReader.hpp",
+      " M src/LogGOPSim/goal_parsing/GoalReader.re",
+      " M src/LogGOPSim/goal_parsing/TraceAnalysis.cpp",
+      " M src/LogGOPSim/goal_parsing/TraceAnalysis.hpp",
+      " M src/LogGOPSim/simulators/BaseDeserializedGraphNode.hpp",
+      " M src/LogGOPSim/simulators/README.md",
+      " M src/LogGOPSim/simulators/SimulatorAdapter.hpp",
+      " M src/LogGOPSim/simulators/atlahs/AtlahsAdapter.cpp",
+      " M src/LogGOPSim/simulators/atlahs/AtlahsAdapter.hpp",
+      " M src/LogGOPSim/simulators/atlahs/README.md",
+      " M src/LogGOPSim/simulators/atlahs/UPSTREAM_REVISION",
+      " M src/LogGOPSim/simulators/atlahs/examples/two_rank_four_gpu.goal",
+      " M src/LogGOPSim/simulators/atlahs/integration/Dockerfile.nsys-export",
+      " M src/LogGOPSim/simulators/atlahs/integration/build.py",
+      " M src/LogGOPSim/simulators/atlahs/integration/prepare_reference.py",
+      " M src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp",
+      " M src/LogGOPSim/simulators/loggopsim/LogGOPSimAdapter.cpp",
+      " M src/LogGOPSim/simulators/loggopsim/LogGOPSimAdapter.hpp",
+      " M src/LogGOPSim/simulators/loggopsim/Network.hpp",
+      " M src/LogGOPSim/simulators/loggopsim/Noise.hpp",
+      " M src/LogGOPSim/simulators/loggopsim/SimulationEvents.hpp",
+      " M src/LogGOPSim/simulators/loggopsim/SimulationSchedule.hpp",
+      " M src/LogGOPSim/simulators/loggopsim/TimelineVisualization.hpp",
+      " M src/LogGOPSim/simulators/loggopsim/loggopsim_cmdline.ggo",
+      " M src/LogGOPSim/trace_format/BinaryFormat.cpp",
+      " M src/LogGOPSim/trace_format/BinaryFormat.hpp",
+      " M src/LogGOPSim/trace_format/BinaryIO.hpp",
+      " M src/LogGOPSim/trace_format/FieldIdentity.cpp",
+      " M src/LogGOPSim/trace_format/FieldIdentity.hpp",
+      " M src/LogGOPSim/trace_format/FieldTypes.cpp",
+      " M src/LogGOPSim/trace_format/FieldTypes.hpp",
+      " M src/LogGOPSim/trace_format/LegacyFormat.hpp",
+      " M src/LogGOPSim/trace_format/OffsetEncoding.cpp",
+      " M src/LogGOPSim/trace_format/OffsetEncoding.hpp",
+      " M src/LogGOPSim/trace_format/RecordLayout.cpp",
+      " M src/LogGOPSim/trace_format/RecordLayout.hpp",
+      " M src/LogGOPSim/txt2bin.cpp",
+      " M src/LogGOPSim/txt2bin_cmdline.ggo",
+      " M src/Schedgen/Makefile",
+      " M src/Schedgen/buffer_element.cpp",
+      " M src/Schedgen/buffer_element.hpp",
+      " M src/Schedgen/goal_comm.h",
+      " M src/Schedgen/process_trace.cpp",
+      " M src/Schedgen/schedgen.cpp",
+      " M src/Schedgen/schedgen.hpp",
+      " M src/Schedgen/schedgen_cmdline.ggo",
+      " M src/Schedgen/trace_reader.hpp",
+      " M src/Schedgen2/README",
+      " M src/Schedgen2/TODO",
+      " M src/Schedgen2/additional_microbenchmarks.py",
+      " M src/Schedgen2/config_example.json",
+      " M src/Schedgen2/goal.py",
+      " M src/Schedgen2/mpi_colls.py",
+      " M src/Schedgen2/patterns.py",
+      " M src/Schedgen2/process_trace.py",
+      " M src/Schedgen2/schedgen.py",
+      " M src/liballprof/allprof.h",
+      " M src/liballprof/gencode.py",
+      " M src/liballprof/mpi_header.h",
+      " M src/liballprof/mpi_helloworld.c",
+      " M src/liballprof/mpi_helloworld.f90",
+      " M src/liballprof/mpipclog.c",
+      " M src/liballprof/mpipf77log.c",
+      " M src/liballprof/numbers.h",
+      " M src/liballprof/sync.c",
+      " M src/liballprof/sync.h",
+      " M src/liballprof/template.c",
+      " M src/liballprof/wrapper.sh",
+      " M src/liballprof2/README.md",
+      " M src/liballprof2/gencode.py",
+      " M src/liballprof2/gensem.py",
+      " M src/liballprof2/mpi.h",
+      " M src/liballprof2/tracer_main.c",
+      " M tests/data/atlahs_custom_fields.toml",
+      " M tests/data/atlahs_recorded_traces.json",
+      " M tests/data/converter_custom_fields.toml",
+      " M tests/data/empty_custom_fields.toml",
+      " M tests/data/reference/README.md",
+      " M tests/data/reference/binomialtreebcast_8/expected_times.json",
+      " M tests/data/reference/binomialtreebcast_8/metadata.json",
+      " M tests/data/reference/binomialtreebcast_8/original_output.txt",
+      " M tests/data/reference/binomialtreebcast_8/schedule.goal",
+      " M tests/integration/atlahs.py",
+      " M tests/integration/atlahs_emitter.py",
+      " M tests/integration/conftest.py",
+      " M tests/integration/helpers.py",
+      " M tests/integration/pytest.ini",
+      " M tests/integration/requirements.txt",
+      " M tests/integration/test_atlahs_generator.py",
+      " M tests/integration/test_atlahs_recorded.py",
+      " M tests/integration/test_atlahs_simulation.py",
+      " M tests/integration/test_atlahs_upstream.py",
+      " M tests/integration/test_converter_schema_report.py",
+      " M tests/integration/test_converter_self_describing.py",
+      " M tests/integration/test_mpi_trace.py",
+      " M tests/integration/test_reference_times.py",
+      " M tests/integration/test_runner_simulation.py",
+      " M tests/integration/test_simulation_equivalence.py",
+      " M tests/integration/test_toolchain.py",
+      " M tests/liballprof/mpi_helloworld.c",
+      " M tests/liballprof/mpi_helloworld.f90",
+      " M tests/unit/CMakeLists.txt",
+      " M tests/unit/TestHelpers.hpp",
+      " M tests/unit/atlahs_matching.cpp",
+      " M tests/unit/atlahs_schedule.cpp",
+      " M tests/unit/binary_header.cpp",
+      " M tests/unit/binary_io.cpp",
+      " M tests/unit/custom_fields.cpp",
+      " M tests/unit/decode_plan.cpp",
+      " M tests/unit/goal_reader.cpp",
+      " M tests/unit/jit_cache.cpp",
+      " M tests/unit/legacy_reader.cpp",
+      " M tests/unit/node_field_values.cpp",
+      " M tests/unit/rank_packing.cpp",
+      " M tests/unit/rank_table.cpp",
+      " M tests/unit/record_layout.cpp",
+      " M tests/unit/record_packing.cpp",
+      " M tests/unit/trace_reader.cpp",
+      " M tests/unit/trace_writer.cpp",
+      "?? bench/.gitattributes",
+      "?? bench/atlahs/",
+      "?? bench/configs/dsc-quick.json",
+      "?? bench/configs/dsc.json",
+      "?? bench/workloads/dsc/"
+    ]
+  },
+  "scratch": "/home/joshua/lgs-bench/scratch/20261213-130849-DESKTOP-FIJTQDO-dsc-quick",
+  "scratch_fs": "ext2/ext3",
+  "traces": {
+    "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+      "byte_identity": {
+        "dsc-parse-each-pass-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin"
+        },
+        "dsc-parse-once-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin"
+        },
+        "dsc-scan-cpu-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin"
+        },
+        "dsc-scan-disk-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin"
+        },
+        "dsc-scan-gpu-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin"
+        },
+        "main-sd-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.sd.bin"
+        },
+        "master-legacy": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.sd.bin"
+        }
+      },
+      "created": "2026-12-13T12:08:48Z",
+      "dsc_header_bytes": 549,
+      "dsc_header_sha256": "e0add394384e5c15ec5cba5eefab0f1e357d41f51ac139966d2d7dd681589321",
+      "dsc_record_bits": 72,
+      "experiments": [
+        "dsc_convert",
+        "dsc_e2e"
+      ],
+      "files": {
+        "dsc": {
+          "bytes": 204541,
+          "name": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin",
+          "sha256": "7823adffd878dc91e65d0d5de83fed19ef8d3124a03454360a1d272c7cac1cbe"
+        },
+        "dsc-offset": {
+          "bytes": 254426,
+          "name": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc-offset.bin",
+          "sha256": "777b0040b4aa60c26e65e5472b9a5cd6620467bc71a60d80cce11df5f23c235b"
+        },
+        "goal": {
+          "bytes": 1304640,
+          "name": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.goal"
+        },
+        "legacy": {
+          "bytes": 782970,
+          "name": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.legacy.bin",
+          "sha256": "2fbddc90ea6dc8becfa82e58577c639df814bfbe4a29a928a11ab338660956d8"
+        },
+        "sd": {
+          "bytes": 254415,
+          "name": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.sd.bin",
+          "sha256": "9348da7dab3eb0cbe87be2125b114648829cfde63cc24dd6b330669f39f4e8c7"
+        }
+      },
+      "generation": {
+        "edges": 33120,
+        "generator": "import",
+        "ranks_found": 4,
+        "records": 16676,
+        "source": "/home/joshua/lgs-bench/atlahs/dlrm_4_rt.goal",
+        "source_bytes": 1304640
+      },
+      "generator_version": 3,
+      "header_bytes": 395,
+      "header_sha256": "2143c8d21984be78ca87ec43188f01503ce928ad0b83eeaa409a7bc0addb5d24",
+      "record_bits": 96,
+      "spec": {
+        "ranks": 4,
+        "records": 16676,
+        "schema": "inferred",
+        "workload": "atlahs:dlrm_4_rt"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 0.02882114500005173,
+        "txt2bin_base_legacy_s": 0.021638121,
+        "txt2bin_dsc-offset_s": 0.021904463,
+        "txt2bin_dsc_s": 0.022819961,
+        "txt2bin_master_sd_s": 0.04727602
+      }
+    },
+    "stencil3d-p16-n1e4-custom": {
+      "byte_identity": {
+        "dsc-parse-each-pass-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.dsc.bin"
+        },
+        "dsc-parse-once-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.dsc.bin"
+        },
+        "dsc-scan-cpu-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.dsc.bin"
+        },
+        "dsc-scan-disk-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.dsc.bin"
+        },
+        "dsc-scan-gpu-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.dsc.bin"
+        },
+        "main-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.sd.bin"
+        },
+        "master-legacy": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.sd.bin"
+        }
+      },
+      "created": "2026-12-13T12:08:46Z",
+      "dsc_header_bytes": 2285,
+      "dsc_header_sha256": "89ca6d89b00c9d74126424a41d1718fb76cbde5f122b8b263c5470ce81e82be6",
+      "dsc_record_bits": 48,
+      "experiments": [
+        "dsc_convert",
+        "dsc_e2e",
+        "dsc_micro_dsc"
+      ],
+      "files": {
+        "dsc": {
+          "bytes": 85341,
+          "name": "stencil3d-p16-n1e4-custom.dsc.bin",
+          "sha256": "8e7d02736b6ba830b6c5a88f770e036bba8f93382fc804bc77d697a74fbd9d3e"
+        },
+        "dsc-offset": {
+          "bytes": 193447,
+          "name": "stencil3d-p16-n1e4-custom.dsc-offset.bin",
+          "sha256": "76ca331a454723073290d51a17c321d5cee9478d9a9cf2cfa69133e480d56426"
+        },
+        "goal": {
+          "bytes": 1223924,
+          "name": "stencil3d-p16-n1e4-custom.goal"
+        },
+        "legacy": {
+          "bytes": 462798,
+          "name": "stencil3d-p16-n1e4-custom.legacy.bin",
+          "sha256": "34009c8592d508e090f824be7cb81efef547b81058068a638472e9a43af100ae"
+        },
+        "plain_goal": {
+          "bytes": 639476,
+          "name": "stencil3d-p16-n1e4-custom.plain.goal"
+        },
+        "sd": {
+          "bytes": 193432,
+          "name": "stencil3d-p16-n1e4-custom.sd.bin",
+          "sha256": "b869d4464dceacabecc7e1be932581ea6c6b975670f88fd6c717c2f01000fc95"
+        }
+      },
+      "generation": {
+        "edges": 18240,
+        "generator": "goalgen",
+        "iterations": 48,
+        "params": {
+          "compute": 50000,
+          "halo_x": 32768,
+          "halo_y": 32768,
+          "halo_z": 131072
+        },
+        "ranks": 16,
+        "records": 9984,
+        "schema": "custom",
+        "seed": 20261112,
+        "workload": "stencil3d"
+      },
+      "generator_version": 3,
+      "header_bytes": 552,
+      "header_sha256": "593b03d72bc89d29c54e7c10c6865afc23cd1369ffad7c9ccba1acc5f99c37c2",
+      "record_bits": 136,
+      "spec": {
+        "ranks": 16,
+        "records": 10000,
+        "schema": "custom",
+        "workload": "stencil3d"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 0.022460260999991988,
+        "txt2bin_base_legacy_s": 0.515451377,
+        "txt2bin_dsc-offset_s": 0.02567917,
+        "txt2bin_dsc_s": 0.030664245,
+        "txt2bin_master_sd_s": 0.040999574
+      }
+    },
+    "stencil3d-p16-n1e4-inferred": {
+      "byte_identity": {
+        "dsc-parse-each-pass-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.dsc.bin"
+        },
+        "dsc-parse-once-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.dsc.bin"
+        },
+        "dsc-scan-cpu-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.dsc.bin"
+        },
+        "dsc-scan-disk-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.dsc.bin"
+        },
+        "dsc-scan-gpu-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.dsc.bin"
+        },
+        "main-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.sd.bin"
+        },
+        "master-legacy": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.sd.bin"
+        }
+      },
+      "created": "2026-12-13T12:08:47Z",
+      "dsc_header_bytes": 2107,
+      "dsc_header_sha256": "8bcbd232c7dce625d7247c5196e9947b378daf0657ae48962200043d4329aba2",
+      "dsc_record_bits": 40,
+      "experiments": [
+        "dsc_convert",
+        "dsc_e2e"
+      ],
+      "files": {
+        "dsc": {
+          "bytes": 75179,
+          "name": "stencil3d-p16-n1e4-inferred.dsc.bin",
+          "sha256": "70842bd072f80ce497dc25f05a5891b570ce932a381ba6f50fc5cffda814e283"
+        },
+        "dsc-offset": {
+          "bytes": 103430,
+          "name": "stencil3d-p16-n1e4-inferred.dsc-offset.bin",
+          "sha256": "baf51206143ecddc95067e1a053064bf73a19028e54b28e7db89dc275bbc119d"
+        },
+        "goal": {
+          "bytes": 639476,
+          "name": "stencil3d-p16-n1e4-inferred.goal"
+        },
+        "legacy": {
+          "bytes": 462798,
+          "name": "stencil3d-p16-n1e4-inferred.legacy.bin",
+          "sha256": "34009c8592d508e090f824be7cb81efef547b81058068a638472e9a43af100ae"
+        },
+        "sd": {
+          "bytes": 103419,
+          "name": "stencil3d-p16-n1e4-inferred.sd.bin",
+          "sha256": "5e8675bcff79bbcfc2005049dfa0784427a391f7cd31f0d6b4b9ba1620a95142"
+        }
+      },
+      "generation": {
+        "edges": 18240,
+        "generator": "goalgen",
+        "iterations": 48,
+        "params": {
+          "compute": 50000,
+          "halo_x": 32768,
+          "halo_y": 32768,
+          "halo_z": 131072
+        },
+        "ranks": 16,
+        "records": 9984,
+        "schema": "inferred",
+        "seed": 20261112,
+        "workload": "stencil3d"
+      },
+      "generator_version": 3,
+      "header_bytes": 395,
+      "header_sha256": "6583fcf7729c00b41861c56c65921c3a7b22b32ab92e4f58d1252efd01a87c50",
+      "record_bits": 64,
+      "spec": {
+        "ranks": 16,
+        "records": 10000,
+        "schema": "inferred",
+        "workload": "stencil3d"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 0.01336395500004528,
+        "txt2bin_base_legacy_s": 0.016698386,
+        "txt2bin_dsc-offset_s": 0.014595874,
+        "txt2bin_dsc_s": 0.019874299,
+        "txt2bin_master_sd_s": 0.025858814
+      }
+    }
+  },
+  "traces_dir": "/home/joshua/lgs-bench/traces",
+  "traces_fs": "ext2/ext3"
+}

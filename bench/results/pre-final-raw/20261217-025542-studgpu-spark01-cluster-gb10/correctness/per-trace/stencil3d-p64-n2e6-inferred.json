@@ -1,0 +1,67 @@
+{
+  "configs": {
+    "BASE": {
+      "detail": "reference",
+      "events": 2923264,
+      "exit_code": 0,
+      "max_time": 5871193040,
+      "result_sha256": "ad005a4d51e36d121a15c46cce01177d62102cd95fe27e36c2f9eea0e89aed2a",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.54
+    },
+    "NEW-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 2923264,
+      "exit_code": 0,
+      "max_time": 5871193040,
+      "result_sha256": "ad005a4d51e36d121a15c46cce01177d62102cd95fe27e36c2f9eea0e89aed2a",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.54
+    },
+    "NEW-spec-cold": {
+      "decoder_actual": "jit",
+      "detail": "identical to BASE",
+      "events": 2923264,
+      "exit_code": 0,
+      "max_time": 5871193040,
+      "result_sha256": "ad005a4d51e36d121a15c46cce01177d62102cd95fe27e36c2f9eea0e89aed2a",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.57
+    },
+    "NEW-spec-warm": {
+      "decoder_actual": "jit",
+      "detail": "identical to BASE",
+      "events": 2923264,
+      "exit_code": 0,
+      "max_time": 5871193040,
+      "result_sha256": "ad005a4d51e36d121a15c46cce01177d62102cd95fe27e36c2f9eea0e89aed2a",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 0.55
+    }
+  },
+  "files_key": {
+    "legacy": "e1e78799bfba576d55461055ede84db3a8c910f22d4ca44443f6e5b26acf0d5f",
+    "sd": "6de7a9bd733cd8869a80e630cfe805c9f108a866f01b7b30181e02073269e8e3"
+  },
+  "reference": {
+    "decoder_actual": null,
+    "error": null,
+    "events": 2923264,
+    "exit_code": 0,
+    "expected_decoder": null,
+    "fallback": null,
+    "has_phases": false,
+    "incomplete": false,
+    "max_time": 5871193040,
+    "phase_timing": false,
+    "result_sha256": "ad005a4d51e36d121a15c46cce01177d62102cd95fe27e36c2f9eea0e89aed2a",
+    "viz_sha256": null,
+    "wall_s": 0.54
+  },
+  "viz_compared": false
+}
