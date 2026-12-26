@@ -324,7 +324,7 @@ byte-identical regardless of `--jobs`. The generator is checked against upstream
 
 | Rule | Implementation |
 |---|---|
-| Correctness first | `check_correctness.py` runs before any timing (`run.py` calls it). A (trace, config) that is not `pass` gets no numbers and is listed with its status. Each timed run also records `matches_reference`. Validation-failure tests: see [Discrepancies](#discrepancies-between-taskmd-and-the-code) 6. |
+| Correctness first | `check_correctness.py` runs before any timing (`run.py` calls it, or takes a report for the same builds with `--correctness`). A (trace, config) that is not `pass` gets no numbers and is listed with its status. Each timed run also records `matches_reference`. Validation-failure tests: see [Discrepancies](#discrepancies-between-taskmd-and-the-code) 6. |
 | Proper baseline | BASE = upstream `76451de` from its own worktree, built with upstream's CMake files, the same compiler and flags; legacy traces are written by BASE's own txt2bin. |
 | Uncertainty | ≥ 1 warm-up run per cell. Repeat until the nonparametric 95% CI of the median (exact binomial order statistics) is within ±5% of the median, 10–50 repetitions. Caps for large traces: 10–20 above 5e6 records, 5–8 above 5e7, 3 for 1e9 on GB10. Speedups: ratio of medians, percentile-bootstrap CI. Distributions: box plots of all repetitions. Micro: 2–3 processes × 5–10 repetitions. |
 | Pinning | One core per run, by default the fastest by `cpu_capacity`/`cpuinfo_max_freq`, avoiding CPU 0 and SMT siblings (`--cpus` overrides). Memory is bound to that core's NUMA node with `numactl` on multi-socket nodes. |
@@ -463,6 +463,43 @@ bench/lgs_bugs/count_events.sh --cross-check atlahs_dlrm_4_rt-p4-n1.6676e4-infer
 
 It needs builds `base`, `final`, `final-nogroup` and the legacy files of the traces, and writes
 `results/event-counts/<date>-<host>/` (`counts.jsonl`, `counts.md`, `meta.json`).
+
+## One command for every number
+
+`run_paper.sh` runs all of the above in order, keeps its state in `$BENCH_WORK/paper-run` and continues there when
+started again. A stranger needs three commands, on an otherwise idle Linux or WSL machine with the toolchain of
+"Running it", python3 with numpy, lz4, zstd, xz and latexmk:
+
+```sh
+bash bench/atlahs/fetch.sh                                   # the ATLAHS traces
+git clone --depth 1 --branch v1.5.5 https://github.com/facebook/zstd.git ~/lgs-bench/zstd-src
+BENCH_WORK=~/lgs-bench bash bench/run_paper.sh               # everything; --dry-run prints the commands
+```
+
+`--steps a,b` runs single steps. A timed step creates `~/lgs-bench/TIMING.lock`, waits up to 15 minutes for an idle
+machine and refuses to run otherwise, or with less than 30 GB free on the drive. Step `formats` (E8) fails until
+its script exists, and `analyse` fails while a figure lacks its input or a claim disagrees; both are reported at
+the end. A later start is refused if the harness (what builds, generates, checks and measures), the config or the
+measured commit has changed since the first one; changes to the analysis are fine. The campaign uses the report of
+step `gate` (`run.py --correctness`, copied into the campaign). Step `atlahs` also needs a clone of the ATLAHS fork (`atlahs/htsim_compare.sh`).
+
+Times are estimates for the i9-9900K (from the December campaigns, not measured with this driver); disk space is
+what stays. "?" means no basis for an estimate.
+
+| step | what | time | disk |
+|---|---|---|---|
+| build | six builds | ? | ? |
+| traces | traces and version-4 files | ? | about 10 GB (legacy, GOAL text kept for conversion, version 4) |
+| gate | correctness of everything in paper.json | ? (includes one run of upstream on MoE 8x8B, 8 min) | small |
+| sizes | size breakdown, entropy, compressors | some hours, mostly `zstd -19` and `xz` | small (compressed output is only counted) |
+| campaign (timed) | paper.json | 7-18 h | under 100 MB |
+| compressed (timed) | simulating from compressed files, seekable zstd, speed of the compressors (two traces) | ? | temporary, about 1.5 GB |
+| events | operations taken from the queue | about 1 h | under 10 MB |
+| atlahs | htsim | ? | ? |
+| analyse | tables, figures, claims | minutes | under 50 MB |
+
+Figures and tables: `paper/figures.py` (one `.tex` per item, and `preview.pdf`); `\input` them into the report.
+`paper/check_claims.py` compares every number listed in `paper/claims.csv` with the raw data and the `.tex`.
 
 ## Outputs
 

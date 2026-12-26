@@ -258,6 +258,12 @@ def main():
     sys.exit(0 if report["ok"] else 1)
 
 
+def build_id(ctx, name) -> str:
+    """Commit and harness key of a build: a result of the gate counts for this build only."""
+    m = ctx.build(name)
+    return hashlib.sha256(f"{m['commit']} {m.get('harness_key')}".encode()).hexdigest()[:12]
+
+
 def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     if (out / "correctness.json").exists():
@@ -284,12 +290,17 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
             return tid, {"status": "no_simulator_configs", "micro": micro}
         viz = t["records"] <= viz_max
         # Per-trace cache, so that a gate that was interrupted continues where it stopped: one directory
-        # per trace files (manifest hashes) and viz setting, one file per checked config, written once.
+        # per trace files (manifest hashes) and viz setting, one file per checked config and build, written once.
         files_key = {k: v.get("sha256") for k, v in (entry.get("files") or {}).items()}
         key = hashlib.sha256(json.dumps([files_key, viz], sort_keys=True).encode()).hexdigest()[:12]
         cdir = cache / f"{tid}-{key}"
         cdir.mkdir(exist_ok=True)
-        stored = {p.stem: json.loads(p.read_text()) for p in cdir.glob("*.json")}
+
+        def cached(name, config):
+            return cdir / f"{name}-{build_id(ctx, ctx.catalog[config]['build'])}.json"
+
+        files = {"reference": cached("reference", "BASE"), **{c: cached(c, c) for c in ["BASE", *configs]}}
+        stored = {c: json.loads(p.read_text()) for c, p in files.items() if p.exists()}
         reference = stored.pop("reference", None)
         per = stored if reference else {}
         todo = [c for c in configs if c not in per]
@@ -304,15 +315,15 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
                            **{k: ref.get(k) for k in ("events", "max_time", "result_sha256", "viz_sha256",
                                                       "exit_code", "wall_s")}}
             if not reference:
-                bl.write_json(cdir / "BASE.json", per["BASE"])
-                bl.write_json(cdir / "reference.json", {k: v for k, v in ref.items() if k != "result_lines"})
+                bl.write_json(files["BASE"], per["BASE"])
+                bl.write_json(files["reference"], {k: v for k, v in ref.items() if k != "result_lines"})
             for config in todo:
                 res = simulate(ctx, config, tid, work, viz)
                 status, detail = judge(res, ref)
                 per[config] = {"status": status, "detail": detail,
                                **{k: res.get(k) for k in ("events", "max_time", "result_sha256", "viz_sha256",
                                                           "decoder_actual", "decoder_switch", "exit_code", "wall_s")}}
-                bl.write_json(cdir / f"{config}.json", per[config])
+                bl.write_json(files[config], per[config])
             shutil.rmtree(work, ignore_errors=True)
         per = {c: v for c, v in per.items() if c == "BASE" or c in configs}
         return tid, {"status": "checked", "records": t["records"], "viz_compared": viz, "configs": per, "micro": micro,
@@ -347,6 +358,7 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
               "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
               "duration_s": time.time() - started, "traces": results, "validation_tests": tests,
               "failed_pairs": failed_pairs, "byte_identity_differences": identity,
+              "builds": {name: build_id(ctx, name) for name in sorted(grid.builds_needed(cfg, only))},
               "machine": bl.machine_info()["hostname"]}
     bl.write_json(out / "correctness.json", report)
     write_markdown(out / "correctness.md", report)

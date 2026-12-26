@@ -448,7 +448,7 @@ def time_row(cells, boot, over, config):
 # E3: the experiments of each page-cache state; MoE is reported apart and is in no total.
 E3 = {"warm": ("simulation", "simulation_moe"), "cold": ("simulation_disk",)}
 APART = ("simulation_moe",)
-STEPS = (("simulator", "BASE", "FINAL-legacy"), ("format", "FINAL-legacy", "FINAL-new"))
+STEPS = (("simulator", "BASE", "FINAL-legacy"), ("format", "FINAL-legacy", "FINAL-new"), ("both", "BASE", "FINAL-new"))
 
 
 def e3_rows(runs, state):
@@ -1057,7 +1057,7 @@ def main():
         write_table(tables, f"e3_{state}_steps", steps,
                     ["host", "experiment", "trace", "step", "from", "to", "traces", "from_ms", "to_ms", "diff_ms",
                      "diff_ci_lo_ms", "diff_ci_hi_ms", "ratio", "ratio_ci_lo", "ratio_ci_hi"],
-                    f"E3, {label}: the simulator step and the format step",
+                    f"E3, {label}: the simulator step, the format step and both",
                     note + " diff_ms = to - from (negative: faster); ratio = from / to (above 1: faster).")
         for reason in excluded:
             print(f"WARNING: e3 {state} totals leave out {reason}", file=sys.stderr)

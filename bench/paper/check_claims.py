@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Checks every number the paper states against the raw data.
+
+usage: check_claims.py [--claims claims.csv] --raw DIR... --tex FILE... [--include-test]
+
+--raw   directories searched for raw results: campaigns of run.py (metadata.json), event counts
+        (counts.jsonl), size_breakdown.py (breakdown.csv) and compressibility.py (sizes.jsonl)
+--tex   the .tex files the sentences must appear in
+
+claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
+  campaign  name of the directory the numbers come from (several names, separated by ';', only for sizes)
+  commit    the commit of build final in that data (a prefix of at least 7 characters)
+  script    the script of this repository that made the data
+  status    ok (checked), todo (no number yet: fails), test (checked only with --include-test)
+  source    an expression over the tables: numbers, + - * / and parentheses, sum() min() max() count(),
+            and table[column=value,...].column. Outside sum/min/max/count a reference must match
+            exactly one row. Tables: every table of analyze.py for the campaign (rebuilt here from
+            runs.jsonl into a temporary directory, never read from stored files), events (counts.jsonl,
+            method counter; params as one string), breakdown, compressed.
+
+The value is compared at the number of decimals written in it. Fails (exit 1) with every mismatch,
+unknown source, and row with status todo.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+BENCH = Path(__file__).resolve().parent.parent
+COLUMNS = ["id", "sentence", "value", "unit", "campaign", "commit", "script", "status", "source"]
+
+
+class Bad(Exception):
+    pass
+
+
+def jsonl(path):
+    text = path.read_text()
+    return [json.loads(l) for l in text[:text.rfind("\n") + 1].splitlines() if l.strip()]
+
+
+class Raw:
+    def __init__(self, roots, tmp):
+        self.tmp, self.built, self.dirs = tmp, {}, {}
+        for root in roots:
+            if not root.is_dir():
+                sys.exit(f"--raw {root}: not a directory")
+            for d in [root, *sorted(p for p in root.rglob("*") if p.is_dir())]:
+                if any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "breakdown.csv", "sizes.jsonl")):
+                    if d.name in self.dirs and self.dirs[d.name] != d:
+                        sys.exit(f"two raw directories named {d.name}")
+                    self.dirs[d.name] = d
+
+    def directory(self, name):
+        if name not in self.dirs:
+            raise Bad(f"no raw directory {name} under --raw")
+        return self.dirs[name]
+
+    def commits(self, name):
+        d = self.directory(name)
+        if (d / "metadata.json").exists():
+            return {json.loads((d / "metadata.json").read_text())["builds"]["final"]["commit"]}
+        if (d / "counts.jsonl").exists():
+            return {json.loads((d / "meta.json").read_text())["builds"]["final"]}
+        if (d / "sizes.jsonl").exists():
+            return {r["v4_origin"].split()[-1] for r in jsonl(d / "sizes.jsonl")}
+        with open(d / "breakdown.csv", newline="") as f:
+            return {r["v4_origin"].split()[-1] for r in csv.DictReader(f) if r["ranks"]}
+
+    def table(self, campaigns, name):
+        if name in ("compressed", "breakdown"):
+            file = "sizes.jsonl" if name == "compressed" else "breakdown.csv"
+            rows = []
+            for c in campaigns:
+                path = self.directory(c) / file
+                if path.exists():
+                    if name == "compressed":
+                        rows += jsonl(path)
+                    else:
+                        with open(path, newline="") as f:
+                            rows += [r for r in csv.DictReader(f) if r["ranks"]]
+            if not rows:
+                raise Bad(f"no {file} in {'; '.join(campaigns)}")
+            return rows
+        if len(campaigns) != 1:
+            raise Bad(f"table {name}: a claim names one campaign, not {len(campaigns)}")
+        d = self.directory(campaigns[0])
+        if name == "events":
+            if not (d / "counts.jsonl").exists():
+                raise Bad(f"{d.name} has no counts.jsonl")
+            return [{**r, "params": " ".join(r["params"])} for r in jsonl(d / "counts.jsonl") if r["method"] == "counter"]
+        if not (d / "runs.jsonl").exists():
+            raise Bad(f"{d.name} is not a campaign: unknown table {name}")
+        if d.name not in self.built:
+            out = self.tmp / d.name
+            run = subprocess.run([sys.executable, str(BENCH / "analyze.py"), str(d), "--out-name", "t", "--no-plots"],
+                                 env={**os.environ, "BENCH_RESULTS": str(out)}, capture_output=True, text=True)
+            if run.returncode:
+                raise Bad(f"analyze.py failed on {d.name}: {run.stderr[-1000:]}")
+            self.built[d.name] = out / "tables" / "t"
+        path = self.built[d.name] / f"{name}.csv"
+        if not path.exists():
+            raise Bad(f"unknown table {name}")
+        with open(path, newline="") as f:
+            return list(csv.DictReader(f))
+
+
+TOKEN = re.compile(r"\s*(?:(?P<ref>[A-Za-z_]\w*\[[^\]]*\]\.\w+)|(?P<func>sum|min|max|count)\s*\(|"
+                   r"(?P<num>\d+(?:\.\d+)?(?:e[+-]?\d+)?)|(?P<op>[-+*/()]))")
+
+
+def evaluate(source, lookup):
+    """Recursive descent; lookup(table, conditions, column) returns the matching values."""
+    tokens, pos = [], 0
+    source = source.strip()
+    while pos < len(source):
+        m = TOKEN.match(source, pos)
+        if not m:
+            raise Bad(f"cannot read the source at: {source[pos:]!r}")
+        tokens.append((m.lastgroup, m.group(m.lastgroup)))
+        pos = m.end()
+    i = 0
+
+    def peek():
+        return tokens[i] if i < len(tokens) else (None, None)
+
+    def take(expected=None):
+        nonlocal i
+        kind, value = peek()
+        if kind is None or (expected and value != expected):
+            raise Bad(f"source ends or has {value!r} where {expected or 'a term'} belongs")
+        i += 1
+        return kind, value
+
+    def values(ref):
+        m = re.fullmatch(r"(\w+)\[([^\]]*)\]\.(\w+)", ref)
+        table, inside, column = m.groups()
+        conditions = []
+        for part in filter(None, (p.strip() for p in inside.split(","))):
+            key, eq, value = part.partition("=")
+            if not eq:
+                raise Bad(f"condition without '=': {part!r}")
+            conditions.append((key.strip(), value.strip()))
+        return lookup(table, conditions, column)
+
+    def term():
+        kind, value = take()
+        if kind == "num":
+            return float(value)
+        if kind == "ref":
+            found = values(value)
+            if len(found) != 1:
+                raise Bad(f"{value} matches {len(found)} rows, not one")
+            return found[0]
+        if kind == "func":
+            kind, ref = take()
+            if kind != "ref":
+                raise Bad(f"{value}() takes a table reference")
+            take(")")
+            found = values(ref)
+            if value == "count":
+                return float(len(found))
+            if not found:
+                raise Bad(f"{ref} matches no row")
+            return {"sum": sum, "min": min, "max": max}[value](found)
+        if value == "(":
+            inner = expression()
+            take(")")
+            return inner
+        if value == "-":
+            return -term()
+        raise Bad(f"unexpected {value!r}")
+
+    def product():
+        out = term()
+        while peek()[1] in ("*", "/"):
+            op = take()[1]
+            other = term()
+            if op == "/" and other == 0:
+                raise Bad("division by zero")
+            out = out * other if op == "*" else out / other
+        return out
+
+    def expression():
+        out = product()
+        while peek()[1] in ("+", "-"):
+            op = take()[1]
+            out = out + product() if op == "+" else out - product()
+        return out
+
+    result = expression()
+    if i != len(tokens):
+        raise Bad(f"source has extra text after the expression: {tokens[i][1]!r}")
+    return result
+
+
+def plain(text):
+    """Text without LaTeX markup, for comparing numbers and sentences."""
+    text = re.sub(r"(?<!\\)%.*", "", text)
+    text = re.sub(r"(?<=\d)\\,(?=\d{3})", ",", text)  # 523\,239 is written 523,239
+    text = text.replace("\\times", "x").replace("×", "x").replace("\\%", "%").replace("{,}", ",")
+    text = re.sub(r"\\[,;:! ]|[${}]|\\(?:textbf|emph|textit|mathrm|text)\b", "", text).replace("~", " ")
+    return " ".join(text.split())
+
+
+def has_number(number, text):
+    return re.search(rf"(?<![\d.,]){re.escape(number)}(?![\d]|[.,]\d)", text) is not None
+
+
+def check(row, raw, tex):
+    value = row["value"].strip()
+    if not re.fullmatch(r"-?\d{1,3}(,\d{3})*(\.\d+)?|-?\d+(\.\d+)?", value):
+        raise Bad(f"value {value!r} is not a number")
+    if not has_number(value, plain(row["sentence"])):
+        raise Bad(f"the value {value} is not in the sentence")
+    if not has_number(value, tex):
+        raise Bad(f"the number {value} does not occur in the .tex files")
+    campaigns = [c.strip() for c in row["campaign"].split(";") if c.strip()]
+    if not campaigns:
+        raise Bad("no campaign")
+    if len(row["commit"]) < 7:
+        raise Bad("commit needs at least 7 characters")
+    for c in campaigns:
+        wrong = [k for k in raw.commits(c) if not (k.startswith(row["commit"]) or row["commit"].startswith(k))]
+        if wrong:
+            raise Bad(f"{c} is of commit {', '.join(wrong)}, the row says {row['commit']}")
+    if not (BENCH.parent / row["script"]).is_file():
+        raise Bad(f"no script {row['script']} in the repository")
+
+    def lookup(table, conditions, column):
+        rows = raw.table(campaigns, table)
+        for key, _ in [*conditions, (column, None)]:
+            if key not in rows[0]:
+                raise Bad(f"table {table} has no column {key}")
+        found = [r for r in rows if all(str(r[k]) == v for k, v in conditions)]
+        try:
+            return [float(r[column]) for r in found]
+        except (TypeError, ValueError):
+            raise Bad(f"{table}.{column} is not a number in every matching row")
+
+    got = evaluate(row["source"], lookup)
+    decimals = len(value.partition(".")[2])
+    written = f"{got:,.{decimals}f}" if "," in value else f"{got:.{decimals}f}"
+    if written != value:
+        raise Bad(f"the data give {written} ({got!r}), the claim says {value}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--claims", type=Path, default=Path(__file__).with_name("claims.csv"))
+    ap.add_argument("--raw", type=Path, nargs="+", required=True)
+    ap.add_argument("--tex", type=Path, nargs="+", required=True)
+    ap.add_argument("--include-test", action="store_true")
+    a = ap.parse_args()
+    with open(a.claims, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != COLUMNS:
+            sys.exit(f"{a.claims}: the columns must be {', '.join(COLUMNS)}")
+        rows = list(reader)
+    ids = [r["id"] for r in rows]
+    if len(set(ids)) != len(ids):
+        sys.exit(f"{a.claims}: ids are not unique")
+    tex = " ".join(plain(line) for path in a.tex for line in path.read_text(encoding="utf-8").splitlines())
+    failures, checked, skipped = [], 0, 0
+    with tempfile.TemporaryDirectory(prefix="claims-") as tmp:
+        raw = Raw(a.raw, Path(tmp))
+        for row in rows:
+            status = row["status"]
+            if status == "test" and not a.include_test:
+                skipped += 1
+                continue
+            try:
+                if status == "todo":
+                    raise Bad("status todo: no number yet")
+                if status not in ("ok", "test"):
+                    raise Bad(f"unknown status {status!r}")
+                check(row, raw, tex)
+                checked += 1
+            except (Bad, KeyError, OSError) as e:
+                failures.append(f"{row['id']}: {type(e).__name__ + ': ' if not isinstance(e, Bad) else ''}{e}")
+    for line in failures:
+        print("MISMATCH", line)
+    print(f"{checked} claims agree, {len(failures)} fail, {skipped} test rows skipped")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

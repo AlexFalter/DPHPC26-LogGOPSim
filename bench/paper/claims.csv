@@ -1,0 +1,2 @@
+id,sentence,value,unit,campaign,commit,script,status,source
+test-example,"The legacy file of MoE 8x8B has 523,239,908 bytes.","523,239,908",bytes,20261226-214014-DESKTOP-FIJTQDO-compressibility-1,294e689,bench/formats/compressibility.py,test,"compressed[trace=atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,form=legacy,tool=lz4].bytes"

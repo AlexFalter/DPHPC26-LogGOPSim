@@ -1,0 +1,794 @@
+#!/usr/bin/env python3
+"""The paper's figures (pgfplots) and tables (booktabs), from raw data only.
+
+usage: figures.py --campaign DIR [--events DIR] [--sizes DIR]... [--traces-dir DIR] [--only ITEM,...]
+                  [--preview] --out DIR
+
+--campaign  a campaign directory of run.py with configs/paper.json (its tables are rebuilt by analyze.py
+            into a temporary directory)
+--events    a directory of lgs_bugs/count_events.py
+--sizes     directories searched for breakdown.csv (formats/size_breakdown.py) and sizes.jsonl
+            (formats/compressibility.py); may be given several times
+--traces-dir  where the legacy files are (tab-traces); default: the campaign's
+
+Writes ITEM.tex (to be used with \\input; first line: campaign, commit, command) and ITEM.caption.txt
+(the facts a caption needs) into the new directory --out. An item whose input is missing fails with a
+message and the others are still written; the exit status is then 1. --preview also builds
+preview.pdf in a temporary directory with latexmk, in the paper's class, and copies it to --out.
+MB = 10^6 bytes.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import csv
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+from collections import defaultdict
+from pathlib import Path
+
+BENCH = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BENCH / "lib"))
+import benchlib as bl  # noqa: E402
+
+REPORT = BENCH.parent / "report" / "final-report"
+MOE = "moe8x8b"
+
+# One name, colour and marker per configuration, in every figure. They differ in lightness and shape.
+STYLE = {
+    "BASE": ("Upstream", "black", "square*", "black"),
+    "FINAL-legacy": ("ours, legacy file", "blue!70!black", "*", "blue!70!black"),
+    "FINAL-new": ("ours, new format", "orange!90!black", "triangle*", "orange!90!black"),
+    "FINAL-legacy-lazy": ("ours, legacy file, lazy", "blue!70!black", "o", "white"),
+    "FINAL-new-lazy": ("ours, new format, lazy", "orange!90!black", "triangle", "white"),
+}
+ATLAHS_NAMES = {"cloverleaf_8": "CloverLeaf", "dlrm_4_rt": "DLRM", "grok_32": "Grok", "hpcg_32": "HPCG",
+                "icon_64": "ICON", "lammps_64": "LAMMPS", "llama7b_16_rt": "Llama 7B", "lulesh_27": "LULESH",
+                "milc_32": "MILC", "mmada_8_rt": "MM-Ada", "moe8x8b_64_rt": "MoE 8x8B", "openmx_32": "OpenMX",
+                "vllm_8_rt": "vLLM"}
+SYNTHETIC = {"stencil3d": "Stencil", "alltoall": "Alltoall", "dp_nccl": "DP NCCL", "moe_alltoall": "MoE alltoall",
+             "pipeline_1f1b": "Pipeline 1F1B", "allreduce_rd": "Allreduce RD", "allreduce_ring": "Allreduce ring"}
+DEFAULT_RANKS = {"stencil3d": 64, "alltoall": 64, "dp_nccl": 16, "moe_alltoall": 32, "pipeline_1f1b": 16,
+                 "allreduce_rd": 64, "allreduce_ring": 64}
+
+
+class Missing(Exception):
+    """An input of one item is not there."""
+
+
+def short_name(tid):
+    """The one short name of a trace, used by every item."""
+    m = re.fullmatch(r"atlahs_(.+)-p\d+-n[0-9.]+e\d+-inferred", tid)
+    if m:
+        if m.group(1) not in ATLAHS_NAMES:
+            raise Missing(f"no short name for {tid}")
+        return ATLAHS_NAMES[m.group(1)]
+    m = re.fullmatch(r"(.+)-p(\d+)-n([0-9.]+)e(\d+)-(inferred|custom|wide)", tid)
+    if not m or m.group(1) not in SYNTHETIC:
+        raise Missing(f"no short name for {tid}")
+    kind, ranks, mant, exp, schema = m.groups()
+    name = SYNTHETIC[kind] + (f" {mant}e{exp}" if kind == "stencil3d" else "")
+    if int(ranks) != DEFAULT_RANKS[kind] and not (kind == "dp_nccl" and ranks == "64"):
+        name += f", {int(ranks):,} r."
+    return name + ("" if schema == "inferred" else f", {schema}")
+
+
+def tex(text):
+    return str(text).replace("\\", r"\textbackslash{}").replace("_", r"\_").replace("%", r"\%").replace("&", r"\&")
+
+
+def num(x, digits=3):
+    """digits significant digits, no exponent, thousands separated."""
+    if x == 0:
+        return "0"
+    from math import floor, log10
+    decimals = max(0, digits - 1 - floor(log10(abs(x))))
+    return f"{round(x, decimals):,.{decimals}f}"
+
+
+def read_csv(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def jsonl(path):
+    """Complete lines only: a file may still be being written."""
+    text = Path(path).read_text()
+    return [json.loads(l) for l in text[:text.rfind("\n") + 1].splitlines() if l.strip()]
+
+
+class Data:
+    def __init__(self, a, tmp):
+        self.a, self.tmp = a, tmp
+        self._tables = None
+
+    @property
+    def campaign(self):
+        if not self.a.campaign or not (self.a.campaign / "runs.jsonl").exists():
+            raise Missing("no campaign directory with runs.jsonl (--campaign)")
+        return self.a.campaign
+
+    def metadata(self):
+        return json.loads((self.campaign / "metadata.json").read_text())
+
+    def table(self, name):
+        if self._tables is None:
+            run = subprocess.run([sys.executable, str(BENCH / "analyze.py"), str(self.campaign), "--out-name", "t",
+                                  "--no-plots"], env={**os.environ, "BENCH_RESULTS": str(self.tmp / "an")},
+                                 capture_output=True, text=True)
+            if run.returncode:
+                raise Missing(f"analyze.py failed: {run.stderr[-1500:]}")
+            self._tables = self.tmp / "an" / "tables" / "t"
+        path = self._tables / f"{name}.csv"
+        if not path.exists():
+            raise Missing(f"the campaign has no table {name}")
+        return read_csv(path)
+
+    def runs(self, experiment):
+        rs = [r for r in jsonl(self.campaign / "runs.jsonl")
+              if r.get("experiment") == experiment and not r.get("warmup") and r.get("status") == "ok"]
+        if not rs:
+            raise Missing(f"the campaign has no successful runs of experiment {experiment}")
+        return rs
+
+    def events(self):
+        if not self.a.events or not (self.a.events / "counts.jsonl").exists():
+            raise Missing("no directory with counts.jsonl (--events)")
+        return [r for r in jsonl(self.a.events / "counts.jsonl") if r["method"] == "counter"]
+
+    def size_files(self, name):
+        found = sorted(p for d in self.a.sizes or [] for p in Path(d).rglob(name))
+        if not found:
+            raise Missing(f"no {name} under --sizes")
+        return found
+
+    def compressed(self):
+        """(trace, form, tool) -> row of compressibility.py; rows of several runs must agree."""
+        rows = {}
+        for path in self.size_files("sizes.jsonl"):
+            for r in jsonl(path):
+                key = (r["trace"], r["form"], r["tool"])
+                if key in rows and any(rows[key][k] != r[k] for k in ("bytes", "compressed_bytes")):
+                    raise Missing(f"two different sizes of {key}")
+                rows[key] = r
+        commits = {r["v4_origin"].split()[-1] for r in rows.values()}
+        if len(commits) != 1:
+            raise Missing(f"compressed sizes of version-4 files of different builds: {sorted(commits)}")
+        return rows
+
+    def breakdown(self):
+        rows = {}
+        for path in self.size_files("breakdown.csv"):
+            for r in read_csv(path):
+                if r["ranks"]:  # not a total
+                    if r["trace"] in rows and rows[r["trace"]] != r:
+                        raise Missing(f"two different breakdowns of {r['trace']}")
+                    rows[r["trace"]] = r
+        return rows
+
+    def header(self, source):
+        if source == "campaign":
+            name, commit = self.campaign.name, self.metadata()["builds"]["final"]["commit"]
+        elif source == "events":
+            name, commit = self.a.events.name, json.loads((self.a.events / "meta.json").read_text())["builds"]["final"]
+        else:
+            rows = self.compressed()
+            name = "+".join(sorted({p.parent.name for p in self.size_files("sizes.jsonl")}))
+            commit = next(iter(rows.values()))["v4_origin"].split()[-1]
+        argv = " ".join(["figures.py", *sys.argv[1:]])
+        return f"% campaign: {name}; commit: {commit}; command: {argv}\n"
+
+
+# ------------------------------------------------------------------ figures
+
+AXIS = r"""tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left"""
+
+
+def coords(points):
+    return " ".join(f"({x},{y})" for x, y in points)
+
+
+def fig_size(d):
+    wanted = [r"atlahs_moe8x8b_64_rt-", r"atlahs_llama7b_16_rt-", r"atlahs_icon_64-", r"atlahs_lammps_64-",
+              r"stencil3d-p64-n1e7-inferred$", r"stencil3d-p32768-n1e7-inferred$", r"alltoall-p64-n1e6-inferred$"]
+    rows, compressed = d.breakdown(), d.compressed()
+    traces = []
+    for pattern in wanted:
+        found = [t for t in rows if re.match(pattern, t)]
+        if len(found) != 1:
+            raise Missing(f"size_breakdown has {len(found)} traces for {pattern}")
+        traces.append(found[0])
+    parts = [("records", ("records",), "black!75"), ("dependencies", ("dependencies",), "black!45"),
+             ("roots", ("roots",), "black!20"), ("header and rank table", ("header", "rank_table"), "white")]
+    y = {}  # trace index, form -> position: two bars per trace, ours below
+    for i, t in enumerate(traces):
+        base = (len(traces) - 1 - i) * 3
+        y[i, "legacy"], y[i, "v4"] = base + 1, base
+    plots = []
+    for label, keys, fill in parts:
+        pts = []
+        for i, t in enumerate(traces):
+            r = rows[t]
+            for form in ("legacy", "v4"):
+                pts.append((num(sum(int(r[f"{form}_{k}"]) for k in keys) / int(r["operations"]), 5), y[i, form]))
+        plots.append(f"\\addplot[fill={fill}, draw=black] coordinates {{{coords(pts)}}};\n\\addlegendentry{{{label}}}")
+    marks = []
+    for i, t in enumerate(traces):
+        for form in ("legacy", "v4"):
+            key = (t, form, "zstd-3")
+            if key not in compressed:
+                raise Missing(f"no zstd-3 size of the {form} file of {t}")
+            if int(compressed[key]["operations"]) != int(rows[t]["operations"]):
+                raise Missing(f"{t}: size_breakdown and compressibility count different operations")
+            marks.append((num(compressed[key]["compressed_bytes"] / compressed[key]["operations"], 5), y[i, form]))
+    plots.append("\\addplot[only marks, mark=diamond*, mark size=2.2pt, mark options={fill=white, draw=black, "
+                 f"line width=0.7pt}}, bar shift=0pt, stack plots=false] coordinates {{{coords(marks)}}};\n"
+                 "\\addlegendentry{after zstd -3}")
+    ticks = ",".join(str(y[i, "v4"] + 0.5) for i in range(len(traces)))
+    labels = ",".join("{" + tex(short_name(t)) + "}" for t in traces)
+    body = rf"""\begin{{tikzpicture}}
+\begin{{axis}}[xbar stacked, width=0.9\columnwidth, height=78mm, xmin=0, bar width=2.6mm, {AXIS},
+  xlabel={{bytes per operation (upper bar: legacy, lower: ours)}}, ytick={{{ticks}}}, yticklabels={{{labels}}},
+  y tick style={{draw=none}}, ymin=-1, ymax={3 * len(traces) - 1}, xmajorgrids,
+  legend style={{at={{(0.5,1.02)}}, anchor=south}}, legend columns=2]
+{chr(10).join(plots)}
+\end{{axis}}
+\end{{tikzpicture}}
+"""
+    caption = ("Bytes per operation of the legacy file (upper bar of each pair) and of ours (lower), by part; "
+               "diamonds: size after zstd -3. Deterministic sizes, no error bars.")
+    return d.header("sizes"), body, caption
+
+
+def fig_sim(d):
+    """One row per trace, speedup on a logarithmic axis: a ratio of 2 and one of 1/2 are equally far from 1."""
+    steps = d.table("e3_warm_steps")
+    times = d.table("e3_warm_times")
+    by = {(r["experiment"], r["trace"], r["step"]): r for r in steps}
+    main = [r for r in times if r["experiment"] == "simulation" and r["config"] == "BASE"]
+    traces = sorted((r for r in main if r["trace"] != "total"), key=lambda r: float(r["time_ms"]))
+    total = [r for r in main if r["trace"] == "total"]
+    moe = [r for r in times if r["experiment"] == "simulation_moe" and r["config"] == "BASE"]
+    if not traces or not total or not moe:
+        raise Missing("e3_warm_times needs BASE of the single traces, their total and MoE 8x8B")
+
+    def label(name, ms):
+        return "{" + f"{tex(name)}, {num(float(ms) / 1000, 2)} s" + "}"
+
+    rows = [("simulation", r["trace"], label(short_name(r["trace"]), r["time_ms"])) for r in traces]
+    rows.append(("simulation", "total", label(f"All {total[0]['traces']}", total[0]["time_ms"])))
+    rows.append(("simulation_moe", moe[0]["trace"], label(short_name(moe[0]["trace"]), moe[0]["time_ms"])))
+    # from top to bottom; a gap before the total and one before MoE 8x8B, which is in no total
+    y, at = [], 0.0
+    for i in range(len(rows)):
+        at -= 1.0 if i < len(traces) else 1.5
+        y.append(at)
+    low, high, plots = 1.0, 1.0, []
+    for config, step, shift in (("FINAL-legacy", "simulator", 0.17), ("FINAL-new", "both", -0.17)):
+        name, color, mark, fill = STYLE[config]
+        pts = []
+        for (exp, trace, _), pos in zip(rows, y):
+            r = by.get((exp, trace, step))
+            if r is None:
+                raise Missing(f"no step {step} of {trace} in e3_warm_steps")
+            v, lo, hi = (float(r[k]) for k in ("ratio", "ratio_ci_lo", "ratio_ci_hi"))
+            low, high = min(low, lo), max(high, hi)
+            pts.append(f"({num(v, 4)},{pos + shift:g}) += ({num(max(hi - v, 0), 3)},0) -= ({num(max(v - lo, 0), 3)},0)")
+        plots.append(f"\\addplot[only marks, mark={mark}, mark size=1.7pt, color={color}, mark options={{fill={fill}}}, "
+                     f"error bars/.cd, x dir=both, x explicit]\n  coordinates {{{' '.join(pts)}}};\n"
+                     f"\\addlegendentry{{{name}}}")
+    ticks = [t for t in (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200) if low / 1.15 <= t <= high * 1.15]
+    rules = " ".join(f"\\draw[black!40] (axis cs:{low / 1.15:.4g},{p:g}) -- (axis cs:{high * 1.15:.4g},{p:g});"
+                     for p in (y[-2] + 0.75, y[-1] + 0.75))
+    body = rf"""\begin{{tikzpicture}}
+\begin{{axis}}[xmode=log, log ticks with fixed point, width=0.56\columnwidth, height={3.4 * -at + 6:.0f}mm, scale only axis,
+  xmin={low / 1.15:.4g}, xmax={high * 1.15:.4g}, xtick={{{",".join(f"{t:g}" for t in ticks)}}}, xmajorgrids,
+  ymin={at - 0.7:g}, ymax=-0.3, ytick={{{",".join(f"{p:g}" for p in y)}}}, yticklabels={{{",".join(r[2] for r in rows)}}},
+  y tick style={{draw=none}}, xlabel={{speedup over upstream (log scale)}}, {AXIS},
+  legend style={{at={{(0.5,1.01)}}, anchor=south}}, legend columns=2]
+\draw[dashed] (axis cs:1,{at - 0.7:g}) -- (axis cs:1,-0.3);
+{rules}
+{chr(10).join(plots)}
+\end{{axis}}
+\end{{tikzpicture}}
+"""
+    n = min(int(r["n"]) for r in times if r["experiment"] in ("simulation", "simulation_moe"))
+    caption = (f"Speedup over upstream (upstream's time / ours) with a warm page cache; right of 1 is faster. After each "
+               f"name: upstream's time. All {total[0]['traces']}: ratio of the summed times, without MoE 8x8B. Medians of at "
+               f"least {n} runs, 95% CIs (bootstrap); CIs smaller than a marker are hidden by it.")
+    return d.header("campaign"), body, caption
+
+
+def memory_point(rs):
+    """Median peak anonymous memory in MB with its interval (min..max below 6 runs)."""
+    values = [r["peak_rss_anon_kb"] * 1024 / 1e6 for r in rs if r.get("peak_rss_anon_kb")]
+    if not values:
+        raise Missing(f"{rs[0]['trace']} {rs[0]['config']}: no run was long enough to sample its memory")
+    m, lo, hi, exact = bl.median_ci(values)
+    return m, lo, hi, exact, len(values)
+
+
+def fig_mem(d):
+    size = defaultdict(list)
+    for r in d.runs("memory"):
+        size[r["config"], r["records"]].append(r)
+    conc = defaultdict(list)
+    for r in d.runs("concurrency"):
+        if r["k"] == 8:
+            conc[r["config"], r["trace"]].append(r)
+    lines, ns, exact = [], [], True
+    short = []
+    for config, (name, color, mark, fill) in STYLE.items():
+        pts = []
+        for records in sorted({k[1] for k in size}):
+            if (config, records) not in size:
+                raise Missing(f"memory: no run of {config} with {records} operations")
+            rs = size[config, records]
+            m, lo, hi, ex, n = memory_point(rs)
+            ns.append(n)
+            exact &= ex
+            if any(r["wall_ns"] < 60e6 for r in rs):
+                short.append(records)
+            pts.append(f"({records},{num(m, 4)}) += (0,{num(max(hi - m, 0), 3)}) -= (0,{num(max(m - lo, 0), 3)})")
+        lines.append(f"\\addplot[mark={mark}, color={color}, mark options={{fill={fill}}}, error bars/.cd, "
+                     f"y dir=both, y explicit]\n  coordinates {{{' '.join(pts)}}};\n\\addlegendentry{{{name}}}")
+    traces = sorted({k[1] for k in conc})
+    if not traces:
+        raise Missing("concurrency: no runs with 8 processes")
+    bars = []
+    fills = {"BASE": "black", "FINAL-legacy": "blue!70!black", "FINAL-new": "orange!90!black",
+             "FINAL-legacy-lazy": "blue!25", "FINAL-new-lazy": "orange!25"}
+    for config, (name, *_) in STYLE.items():
+        pts = []
+        for i, t in enumerate(traces):
+            if (config, t) not in conc:
+                raise Missing(f"concurrency: no run of {config} on {t}")
+            values = [r["sum_peak_rss_anon_kb"] * 1024 / 1e6 for r in conc[config, t]]
+            m, lo, hi, ex = bl.median_ci(values)
+            exact &= ex
+            pts.append(f"({i},{num(m, 4)}) += (0,{num(max(hi - m, 0), 3)}) -= (0,{num(max(m - lo, 0), 3)})")
+        bars.append(f"\\addplot[fill={fills[config]}, draw=black, error bars/.cd, y dir=both, y explicit]\n"
+                    f"  coordinates {{{' '.join(pts)}}};")
+    ticks = ",".join(map(str, range(len(traces))))
+    labels = ",".join("{" + tex(short_name(t)) + "}" for t in traces)
+    body = rf"""\begin{{tikzpicture}}
+\begin{{axis}}[name=size, xmode=log, ymode=log, width=0.97\columnwidth, height=55mm, xlabel={{operations}},
+  ylabel={{peak anonymous memory [MB]}}, grid=major, {AXIS},
+  legend style={{at={{(0.5,1.02)}}, anchor=south}}, legend columns=2]
+{chr(10).join(lines)}
+\end{{axis}}
+\begin{{axis}}[at={{(size.below south west)}}, anchor=north west, yshift=-3mm, ybar, ymin=0, width=0.97\columnwidth,
+  height=42mm, bar width=2.4mm, xtick={{{ticks}}}, xticklabels={{{labels}}}, enlarge x limits={{abs=0.5}},
+  ylabel={{8 at once [MB]}}, ymajorgrids, {AXIS}]
+{chr(10).join(bars)}
+\end{{axis}}
+\end{{tikzpicture}}
+"""
+    caption = ("Top: peak anonymous memory of one simulation of stencil3d with 64 ranks. Bottom: the sum of the "
+               "peaks of eight simulations of one file at once (bars in the order of the legend). Medians of "
+               f"{min(ns)} or more runs, " + ("95% CIs" if exact else "range over the runs")
+               + "; intervals smaller than a marker are hidden by it. Mapped file pages are not included."
+               + (" Some runs took under 60 ms (their peaks are lower bounds): at "
+                  + ", ".join(f"{n:,}" for n in sorted(set(short))) + " operations." if short else ""))
+    return d.header("campaign"), body, caption
+
+
+WAYS = [("base-legacy", "Upstream"), ("base-legacy-nosync", "Upstream, no sync"), ("final-legacy", "ours, legacy file"),
+        ("final-auto", "ours, new format"), ("final-parse-once", "new: parse once"),
+        ("final-parse-each-pass", "new: parse per pass"), ("final-scan-disk", "new: scan to disk"),
+        ("final-scan-gpu", "new: GPU scan")]
+
+
+def conversion(d):
+    """(way, threads) -> (total row without MoE, MoE row or None, largest peak MB over all traces)."""
+    totals, per_trace = d.table("convert_totals"), d.table("convert")
+    out = {}
+    for way, _ in WAYS:
+        for threads in (1, 8):
+            tool = way if way.startswith("base") else f"{way}-t{threads}"
+            if way.startswith("base") and threads != 1:
+                continue
+            row = {r["traces_in"]: r for r in totals if r["tool"] == tool}
+            if "total without MoE" not in row:
+                continue
+            peaks = [float(r["peak_anon_mb"]) * 1024 * 1024 / 1e6 for r in per_trace
+                     if r["tool"] == tool and r["experiment"] == "convert" and r["peak_anon_mb"]]
+            out[way, threads] = (row["total without MoE"], row.get("MoE 8x8B"), max(peaks))
+    if ("base-legacy", 1) not in out:
+        raise Missing("convert_totals has no base-legacy")
+    return out
+
+
+def fig_conv(d):
+    data = conversion(d)
+    ways = [(w, n) for w, n in WAYS if (w, 1) in data or (w, 8) in data]
+    ypos = {w: len(ways) - 1 - i for i, (w, _) in enumerate(ways)}
+    series = []
+    for threads, fill, shift, label in ((1, "black!70", "1.6mm", "1 thread"), (8, "black!20", "-1.6mm", "8 threads")):
+        pts, notes = [], []
+        for way, _ in ways:
+            if (way, threads) not in data:
+                continue
+            row, _, peak = data[way, threads]
+            v, lo, hi = (float(row[k]) / 1000 for k in ("time_ms", "ci_lo_ms", "ci_hi_ms"))
+            pts.append(f"({num(v, 4)},{ypos[way]}) += ({num(max(hi - v, 0), 3)},0) -= ({num(max(v - lo, 0), 3)},0)")
+            notes.append(f"\\node[anchor=west, font=\\scriptsize, yshift={shift}] at (axis cs:{num(hi, 4)},{ypos[way]}) "
+                         f"{{{num(peak, 2)} MB}};")
+        series.append(f"\\addplot[xbar, bar shift={shift}, fill={fill}, draw=black, error bars/.cd, x dir=both, "
+                      f"x explicit]\n  coordinates {{{' '.join(pts)}}};\n\\addlegendentry{{{label}}}\n" + "\n".join(notes))
+    ticks = ",".join(str(ypos[w]) for w, _ in ways)
+    labels = ",".join("{" + n + "}" for _, n in ways)
+    longest = max(float(v[0]["ci_hi_ms"]) / 1000 for v in data.values())
+    body = rf"""\begin{{tikzpicture}}
+\begin{{axis}}[width=0.91\columnwidth, height={8 * len(ways) + 18}mm, xmin=0, xmax={num(longest * 1.35, 3).replace(",", "")},
+  bar width=3mm, ytick={{{ticks}}}, yticklabels={{{labels}}}, ymin=-0.6, ymax={len(ways) - 0.4}, {AXIS},
+  xlabel={{total conversion time [s]}}, xmajorgrids, legend style={{at={{(0.5,1.02)}}, anchor=south}},
+  legend columns=2, legend image code/.code={{\draw[#1] (0mm,-1mm) rectangle (3mm,1mm);}}]
+{chr(10).join(series)}
+\end{{axis}}
+\end{{tikzpicture}}
+"""
+    row = data["base-legacy", 1][0]
+    caption = (f"Time to convert {row['traces']} traces (all but MoE 8x8B), summed; upstream is single-threaded. At each "
+               "bar: the largest peak anonymous memory over all traces, MoE included (sampled every 20 ms; a lower bound for "
+               "runs under 60 ms). Medians of at least "
+               f"{min(int(v[0]['n']) for v in data.values())} runs; 95% CIs (bootstrap), hidden where narrower than the bar's edge.")
+    return d.header("campaign"), body, caption
+
+
+# ------------------------------------------------------------------ tables
+
+def booktabs(columns, header, rows, star=False):
+    out = [r"{\footnotesize\setlength{\tabcolsep}{4pt}", f"\\begin{{tabular}}{{{columns}}}", r"\toprule"]
+    out += [" & ".join(h) + r" \\" for h in header]
+    out.append(r"\midrule")
+    for r in rows:
+        out.append(r"\midrule" if r is None else " & ".join(r) + r" \\")
+    out += [r"\bottomrule", r"\end{tabular}}", ""]
+    return "\n".join(out)
+
+
+def tab_conv(d):
+    data = conversion(d)
+    rows = []
+    for way, name in WAYS:
+        cells = [name]
+        for threads in (1, 8):
+            if (way, threads) in data:
+                total, moe, _ = data[way, threads]
+                cells += [num(float(total["time_ms"]) / 1000), num(float(moe["time_ms"]) / 1000) if moe else "--"]
+            else:
+                cells += ["--", "--"]
+        if any((way, t) in data for t in (1, 8)):
+            rows.append(cells)
+    n = data["base-legacy", 1][0]["traces"]
+    body = booktabs("lrrrr", [["", r"\multicolumn{2}{c}{1 thread [s]}", r"\multicolumn{2}{c}{8 threads [s]}"],
+                              ["", f"{n} traces", "MoE", f"{n} traces", "MoE"]], rows)
+    return d.header("campaign"), body, f"Conversion time, summed over {n} traces; MoE 8x8B apart. Medians."
+
+
+def largest_share(path, ranks):
+    """Operations of the largest rank over all operations, from the legacy file's rank table."""
+    with open(path, "rb") as f:
+        magic, count = struct.unpack("<QI", f.read(12))
+        if magic != 4223 or count != ranks:
+            raise Missing(f"{path}: not a legacy file of {ranks} ranks")
+        nodes = []
+        for r in range(count):
+            f.seek(14 + 16 * r)
+            begin = struct.unpack("<Q", f.read(8))[0]
+            f.seek(begin + 8)
+            nodes.append(struct.unpack("<I", f.read(4))[0])
+    return nodes
+
+
+def tab_traces(d):
+    meta = d.metadata()
+    order = []
+    for r in d.table("convert"):
+        if r["experiment"] == "convert" and r["trace"] not in order:
+            order.append(r["trace"])
+    if not order:
+        raise Missing("no traces in the convert experiment")
+    directory = d.a.traces_dir or Path(meta["traces_dir"])
+    rows = []
+    for tid in sorted(order, key=lambda t: (not t.startswith("atlahs"), short_name(t))):
+        e = meta["traces"].get(tid)
+        if not e or "final_layout" not in e:
+            raise Missing(f"{tid}: the campaign's manifest entry has no final_layout")
+        g = e["generation"]
+        path = directory / e["files"]["legacy"]["name"]
+        if not path.exists() or path.stat().st_size != e["files"]["legacy"]["bytes"]:
+            raise Missing(f"{path}: not the file of the campaign")
+        nodes = largest_share(path, e["spec"]["ranks"])
+        if sum(nodes) != g["records"]:
+            raise Missing(f"{tid}: the legacy file has {sum(nodes)} operations, the manifest {g['records']}")
+        source = {"goalgen": "synthetic", "import": "ATLAHS", "schedgen": "schedgen"}[g["generator"]]
+        rows.append([tex(short_name(tid)), source, f"{e['spec']['ranks']:,}", f"{g['records']:,}",
+                     num(g["edges"] / g["records"], 2), str(e["final_layout"]["record_bits"]),
+                     f"{100 * max(nodes) / sum(nodes):.1f}\\,\\%",
+                     r"\texttt{why:" + tex(tid.split("-p")[0].replace("atlahs_", "")) + "}"])
+    body = booktabs("llrrrrrl", [["Trace", "Source", "Ranks", "Operations", "Dep./op.", "Bits", "Largest rank", "Why"]],
+                    rows)
+    return d.header("campaign"), body, ("The traces. Dep./op.: dependencies per operation; Bits: bits per record of "
+                                        "the new format; Largest rank: its share of the operations. Deterministic.")
+
+
+# The groups of traces in the paper: name, which traces (first match counts), what the group is for.
+AI = "dlrm_4_rt|grok_32|llama7b_16_rt|mmada_8_rt|moe8x8b_64_rt|vllm_8_rt"
+GROUPS = [
+    ("AI, recorded", rf"atlahs_({AI})-",
+     "Real training and inference: few ranks with up to 1.3 million operations each, so wide dependency indices"),
+    ("HPC, recorded", r"atlahs_",
+     "Real applications: many message sizes and tags, ranks of unequal length"),
+    ("Stencil, extra fields", r"stencil3d-.*-(custom|wide)$",
+     "Same schedule with user-defined fields or 64-bit values: cost of wider records"),
+    ("Stencil, length", r"stencil3d-p(16|64)-",
+     "Only the number of operations changes: memory, conversion time and break-even size"),
+    ("Stencil, ranks", r"stencil3d-",
+     "Only the number of ranks changes: cost per rank in table, lists and queues"),
+    ("Collectives", r"(alltoall|allreduce_rd|allreduce_ring|moe_alltoall|pipeline_1f1b|dp_nccl)-",
+     "One communication pattern each, from chains to all pairs: load on the event and message queues"),
+]
+
+
+def tab_groups(d):
+    traces = d.metadata()["traces"]
+    members = {name: [] for name, _, _ in GROUPS}
+    for tid, e in traces.items():
+        if not e or "final_layout" not in e:
+            raise Missing(f"{tid}: the campaign's manifest entry has no final_layout")
+        group = next((name for name, pattern, _ in GROUPS if re.match(pattern, tid)), None)
+        if group is None:
+            raise Missing(f"{tid} belongs to no group")
+        members[group].append(e)
+
+    def span(values, fmt):
+        lo, hi = fmt(min(values)), fmt(max(values))
+        return lo if lo == hi else f"{lo}--{hi}"
+
+    def count(n):
+        return f"{num(n / 1e6, 2 if n < 1e7 else 3)}\\,M" if n >= 1e6 else f"{num(n / 1e3, 2 if n < 1e5 else 3)}\\,k"
+
+    rows = []
+    for name, _, why in GROUPS:
+        es = members[name]
+        if es:
+            rows.append([tex(name), str(len(es)), span([e["spec"]["ranks"] for e in es], lambda n: f"{n:,}"),
+                         span([e["generation"]["records"] for e in es], count),
+                         span([e["generation"]["edges"] / e["generation"]["records"] for e in es], lambda x: f"{x:.1f}"),
+                         span([e["final_layout"]["record_bits"] for e in es], str), why])
+    body = booktabs(r"lrrrrrp{75mm}", [["Traces", r"\#", "Ranks", "Operations", "Dep./op.", "Bits/op.", "What they test"]], rows)
+    return d.header("campaign"), body, (f"The {len(traces)} traces. Dep./op.: dependencies per operation; Bits/op.: size of a "
+                                        "record in the new format (always 312 in the legacy format). The recorded traces are "
+                                        "those of ATLAHS [cite]; the others are generated.")
+
+
+def tab_decode(d):
+    rows = d.table("decode")
+    cells = defaultdict(dict)
+    for r in rows:
+        if r["jit_cold"] == "False" and r["fields"] == "sim":
+            cells[r["variant"], r["order"], r["cache"]][r["trace"]] = (float(r["ns_per_record"]), int(r["records"]))
+    traces = sorted({t for v in cells.values() for t in v if MOE not in t})
+    moe = sorted({t for v in cells.values() for t in v if MOE in t})
+    if not traces:
+        raise Missing("no decoding rows")
+
+    def total(key, over):
+        v = cells.get(key, {})
+        if not over or any(t not in v for t in over):
+            return "--"
+        return num(sum(v[t][0] * v[t][1] for t in over) / sum(v[t][1] for t in over))
+
+    columns = [("seq", "warm"), ("topo", "warm"), ("random", "warm"), ("seq", "cold")]
+    out = []
+    for label, over in ((f"{len(traces)} trace{'s' * (len(traces) != 1)}", traces), ("MoE 8x8B", moe)):
+        if not over:
+            continue
+        out.append([r"\multicolumn{5}{l}{\textit{" + label + "}}"])
+        for variant in ("upstream", "legacy", "plan", "jit", "orc", "auto"):
+            out.append([variant] + [total((variant, o, c), over) for o, c in columns])
+    body = booktabs("lrrrr", [["", r"\multicolumn{3}{c}{warm [ns/op.]}", r"from disk"],
+                              ["Decoder", "file order", "dependency", "random", "file order"]], out)
+    return d.header("campaign"), body, (f"Decoding time per operation: total time over {len(traces)} traces divided "
+                                        "by their operations (MoE 8x8B apart); medians.")
+
+
+ABLATIONS = [("final", "all changes"), ("final-noheap", "without radix heap"), ("final-nogroup", "without grouped retries"),
+             ("final-noprefetch", "without prefetching"), ("final-noall", "without all three"), ("base", "Upstream")]
+
+
+def interval(v, lo, hi):
+    """v [lo, hi], all with the decimals that show the interval's width with two digits."""
+    from math import floor, log10
+    width = max(hi - lo, abs(v) * 1e-3)
+    decimals = max(0, 1 - floor(log10(width))) if width > 0 else 0
+    v, lo, hi = (f"${round(x, decimals) + 0.0:+,.{decimals}f}$".replace(",", "{,}") for x in (v, lo, hi))
+    return f"{v} [{lo}, {hi}]".replace("[$+", "[$").replace(", $+", ", $")  # a sign only at the value itself
+
+
+def tab_ablation(d, files=("legacy",)):
+    rows = d.table("ablation")
+    by = {(r["experiment"], r["trace"], r["file"], r["variant"]): r for r in rows}
+    n = next((r["traces"] for r in rows if r["experiment"] == "simulation" and r["trace"] == "total"), None)
+    if n is None:
+        raise Missing("no total in the ablation table")
+    moe = next((r["trace"] for r in rows if r["experiment"] == "simulation_moe"), None)
+    out = []
+    for variant, name in ABLATIONS:
+        cells = [name]
+        for exp, trace in (("simulation", "total"), ("simulation_moe", moe)):
+            for file in files:
+                r = by.get((exp, trace, file, variant))
+                if r is None:
+                    cells.append("--")
+                elif variant == "final":
+                    cells.append(num(float(r["time_ms"]) / 1000))
+                elif r["added_ms"]:
+                    v, lo, hi = (float(r[k]) / 1000 for k in ("added_ms", "added_ci_lo_ms", "added_ci_hi_ms"))
+                    cells.append(interval(v, lo, hi))
+                else:
+                    cells.append("--")
+        out.append(cells)
+    heads = [f"{n} traces [s]", "MoE 8x8B [s]"]
+    if len(files) == 1:
+        header = [["Change"] + heads]
+    else:
+        header = [[""] + [r"\multicolumn{2}{c}{" + h + "}" for h in heads],
+                  ["Change"] + ["legacy file", "new format"] * 2]
+    body = booktabs("l" + "r" * 2 * len(files), header, out).replace("4pt}", "3pt}")
+    return d.header("campaign"), body, ("Simulation time " + ("of the legacy files" if len(files) == 1 else "per file format")
+                                        + ". First row: with all changes. Below: time added (95\\% CI, bootstrap) by switching "
+                                        f"one change off. Totals over {n} traces, MoE 8x8B apart; --: not run, takes minutes.")
+
+
+def tab_ablation_both(d):
+    return tab_ablation(d, ("legacy", "new"))
+
+
+def tab_events(d):
+    rows = d.events()
+    by = {(r["set"], r["trace"], " ".join(r["params"]), r["build"]): r["taken"] for r in rows}
+    builds = [("base", "Upstream"), ("final-nogroup", "no group."), ("final", "ours")]
+
+    def line(label, params, values):
+        if any(v is None for v in values):
+            raise Missing(f"counts of {label} ({params}) are not complete")
+        return [tex(label), params] + [f"{v / 1e6:,.2f}" for v in values]
+
+    names = {"ring-p8-16k": "Pipel. ring, 8 r.", "alltoall-p256": "Alltoall, 256 r.",
+             "pipelinedringdep-4cpu": "Dep. ring, 4 CPUs", "pipelinedringdep-4cpu-4nic": "Dep. ring, 4 CPUs+NICs"}
+    out = []
+    for kind, trace, params in dict.fromkeys((r["set"], r["trace"], " ".join(r["params"])) for r in rows if r["set"] == "retry"):
+        label = {"": "default", "-o 0 -g 5": "$o{=}0$, $g{=}5$", "-g 0 -o 3": "$g{=}0$, $o{=}3$"}[params]
+        out.append(line(names[trace], label, [by.get(("retry", trace, params, b)) for b, _ in builds]))
+    default = sorted({r["trace"] for r in rows if r["set"] == "default"})
+    if not default:
+        raise Missing("no counts with default parameters on the traces")
+    out.append(None)
+    for label, over in (("all other traces", [t for t in default if MOE not in t]), ("MoE 8x8B", [t for t in default if MOE in t])):
+        if over:
+            values = [None if any(("default", t, "", b) not in by for t in over)
+                      else sum(by["default", t, "", b] for t in over) for b, _ in builds]
+            out.append(line(f"{len(over)} traces" if label.startswith("all") else label, "default", values))
+    body = booktabs("llrrr", [["Trace", "Param."] + [n for _, n in builds]], out).replace("4pt}", "2.5pt}")
+    return d.header("events"), body, ("Operations taken from the event queue, in millions. no group.: ours without grouped retries. Deterministic (one run each); the last "
+                                      "rows are sums over traces.")
+
+
+def tab_compress(d):
+    rows = d.compressed()
+    tools = ["lz4", "zstd-3", "zstd-19", "xz-6"]
+    forms = [("legacy", "Legacy"), ("v4", "ours"), ("goal", "GOAL text")]
+    traces = sorted({k[0] for k in rows})
+    full = [t for t in traces if all((t, f, c) in rows for f, _ in forms for c in tools)]
+    rest, moe = [t for t in full if MOE not in t], [t for t in full if MOE in t]
+    if not rest:
+        raise Missing("no trace has all sizes yet")
+    out = []
+    for label, over in ((f"{len(rest)} trace{'s' * (len(rest) != 1)}", rest), ("MoE 8x8B", moe)):
+        if not over:
+            continue
+        out.append([r"\multicolumn{6}{l}{\textit{" + label + "}}"])
+        for form, name in forms:
+            raw = sum(rows[t, form, tools[0]]["bytes"] for t in over)
+            out.append([name, num(raw / 1e6)] + [num(sum(rows[t, form, c]["compressed_bytes"] for t in over) / 1e6)
+                                                 for c in tools])
+    out.append(None)
+    out.append([r"legacy smaller", "--"] + [f"{sum(rows[t, 'legacy', c]['compressed_bytes'] < rows[t, 'v4', c]['compressed_bytes'] for t in full)}/{len(full)}"
+                                             for c in tools])
+    body = booktabs("lrrrrr", [["MB", "raw"] + tools], out)
+    left = [t for t in traces if t not in full]
+    return d.header("sizes"), body, (f"Compressed sizes in MB (10^6 bytes), sums over traces; MoE 8x8B apart. Last row: "
+                                     f"traces on which the compressed legacy file is smaller than ours, of {len(full)} "
+                                     "(MoE included). Deterministic."
+                                     + (f" Not all sizes yet, left out: {'; '.join(short_name(t) for t in left)}." if left else ""))
+
+
+def tab_formats(d):
+    raise Missing("tab-formats: the script of E8 does not exist yet; write this item when its output format is known")
+
+
+def tab_atlahs(d):
+    raise Missing("tab-atlahs: not written yet (atlahs/htsim_compare.py belongs to another engineer)")
+
+
+# name -> (function, width: 1 or 2 columns)
+ITEMS = {"fig-size": (fig_size, 1), "fig-sim": (fig_sim, 1), "fig-mem": (fig_mem, 1), "fig-conv": (fig_conv, 1),
+         "tab-conv": (tab_conv, 1), "tab-groups": (tab_groups, 2), "tab-traces": (tab_traces, 2), "tab-decode": (tab_decode, 1),
+         "tab-ablation": (tab_ablation, 1), "tab-ablation-both": (tab_ablation_both, 2), "tab-events": (tab_events, 1), "tab-compress": (tab_compress, 1),
+         "tab-formats": (tab_formats, 1), "tab-atlahs": (tab_atlahs, 1)}
+
+
+def preview(out: Path, made: dict, tmp: Path):
+    build = tmp / "preview"
+    build.mkdir()
+    shutil.copyfile(REPORT / "spconf.sty", build / "spconf.sty")
+    body = []
+    for name, caption in made.items():
+        env = ("figure" if name.startswith("fig") else "table") + ("*" if ITEMS[name][1] == 2 else "")
+        shutil.copyfile(out / f"{name}.tex", build / f"{name}.tex")
+        text = caption.replace("95% ", "95\\% ").replace("10^6", "$10^6$").replace("_", r"\_")
+        body.append(f"\\begin{{{env}}}[t]\\centering\n\\input{{{name}.tex}}\n\\caption{{{name}: {text}}}\n\\end{{{env}}}")
+    filler = "\\newcommand\\filler{Text of the paper, for the width of a column. }\n"
+    (build / "preview.tex").write_text(
+        "\\documentclass[letterpaper]{article}\n\\usepackage{spconf,amsmath,amssymb,graphicx}\n\\usepackage{booktabs}\n"
+        "\\usepackage{tikz}\n\\usepackage{pgfplots}\n\\pgfplotsset{compat=1.17}\n" + filler
+        + "\\begin{document}\n\\title{Preview}\n\\name{figures.py}\n\\address{}\n\\maketitle\n"
+        + "\n\\filler\\filler\\filler\n".join(body) + "\n\\end{document}\n")
+    run = subprocess.run(["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", "preview.tex"], cwd=build,
+                         capture_output=True, text=True, errors="replace")
+    if run.returncode:
+        raise SystemExit(f"latexmk failed:\n{run.stdout[-3000:]}")
+    shutil.copyfile(build / "preview.pdf", out / "preview.pdf")
+    shutil.copyfile(build / "preview.log", out / "preview.log")
+    overfull = [l for l in (build / "preview.log").read_text(errors="replace").splitlines() if l.startswith("Overfull")]
+    print(f"preview.pdf written; {len(overfull)} overfull boxes" + "".join("\n  " + l for l in overfull))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--campaign", type=Path)
+    ap.add_argument("--events", type=Path)
+    ap.add_argument("--sizes", type=Path, action="append")
+    ap.add_argument("--traces-dir", type=Path)
+    ap.add_argument("--only", help="comma-separated items: " + ", ".join(ITEMS))
+    ap.add_argument("--preview", action="store_true")
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args()
+    names = a.only.split(",") if a.only else list(ITEMS)
+    if set(names) - set(ITEMS):
+        ap.error(f"unknown items: {sorted(set(names) - set(ITEMS))}")
+    if a.out.exists() and any(a.out.iterdir()):
+        sys.exit(f"{a.out} is not empty: nothing is overwritten, use a new directory")
+    a.out.mkdir(parents=True, exist_ok=True)
+    failed, made = [], {}
+    with tempfile.TemporaryDirectory(prefix="figures-") as tmp:
+        data = Data(a, Path(tmp))
+        for name in names:
+            try:
+                header, body, caption = ITEMS[name][0](data)
+            except (Missing, KeyError, ValueError) as e:
+                failed.append(name)
+                print(f"{name}: FAILED: {type(e).__name__}: {e}", file=sys.stderr)
+                continue
+            (a.out / f"{name}.tex").write_text(header + body)
+            (a.out / f"{name}.caption.txt").write_text(caption + "\n")
+            made[name] = caption
+            print(f"{name}: written")
+        if a.preview and made:
+            preview(a.out, made, Path(tmp))
+    if failed:
+        sys.exit(f"{len(failed)} of {len(names)} items failed: {', '.join(failed)}")
+
+
+if __name__ == "__main__":
+    main()

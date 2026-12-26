@@ -189,21 +189,30 @@ class Campaign:
         if self.a.skip_correctness:
             print("WARNING: correctness gate skipped (--skip-correctness); results are not gated", file=sys.stderr)
             return
-        if self.a.correctness:
-            reports = [Path(self.a.correctness)]
-        else:
-            import check_correctness
-            reports = sorted(self.dir.glob("correctness*/correctness.json"))
-            needed = check_correctness.needed_pairs(self.cfg, self.only)
-            have = {(tid, c) for p in reports for tid, r in json.loads(p.read_text())["traces"].items()
-                    for c in [*r.get("configs", {}), *r.get("micro", {})]}
-            if not reports or needed - have:  # --resume with more experiments: gate those too
-                out, number = self.dir / "correctness", 2
-                while (out / "correctness.json").exists():
-                    out, number = self.dir / f"correctness-{number}", number + 1
-                check_correctness.check(self.cfg, self.only, out, self.a.traces_dir,
-                                        self.cfg.get("check", {}).get("jobs") or max(1, bl.usable_cpus() // 2))
-                reports.append(out / "correctness.json")
+        import check_correctness
+        own = self.dir / "correctness" / "correctness.json"
+        if self.a.correctness and not own.exists():
+            # copied, so that the campaign directory is complete on its own and --resume finds the report
+            given = Path(self.a.correctness)
+            own.parent.mkdir(exist_ok=True)
+            for src in (given.with_suffix(".md"), given):
+                if src.exists() or src == given:
+                    shutil.copyfile(src, own.parent / f"correctness{src.suffix}")
+        reports = sorted(self.dir.glob("correctness*/correctness.json"))
+        for path in reports:
+            for name, build in json.loads(path.read_text()).get("builds", {}).items():
+                if name in grid.builds_needed(self.cfg, self.only) and build != check_correctness.build_id(self.ctx, name):
+                    sys.exit(f"{path} checked another build of {name}: run the gate again")
+        needed = check_correctness.needed_pairs(self.cfg, self.only)
+        have = {(tid, c) for p in reports for tid, r in json.loads(p.read_text())["traces"].items()
+                for c in [*r.get("configs", {}), *r.get("micro", {})]}
+        if not reports or needed - have:  # nothing given, or --resume with more experiments: gate those
+            out, number = self.dir / "correctness", 2
+            while (out / "correctness.json").exists():
+                out, number = self.dir / f"correctness-{number}", number + 1
+            check_correctness.check(self.cfg, self.only, out, self.a.traces_dir,
+                                    self.cfg.get("check", {}).get("jobs") or max(1, bl.usable_cpus() // 2))
+            reports.append(out / "correctness.json")
         for path in reports:
             report = json.loads(path.read_text())
             for tid, r in report["traces"].items():
@@ -696,7 +705,7 @@ def main():
     ap.add_argument("--budget-hours", type=float)
     ap.add_argument("--resume")
     ap.add_argument("--skip-correctness", action="store_true")
-    ap.add_argument("--correctness", help="use an existing correctness.json instead of running the gate")
+    ap.add_argument("--correctness", help="use this correctness.json (copied into the campaign) and gate only what it lacks")
     ap.add_argument("--cpus", help="pin to these CPUs instead of choosing the fastest free ones")
     ap.add_argument("--traces-dir", type=Path)
     ap.add_argument("--dry-run", action="store_true")
