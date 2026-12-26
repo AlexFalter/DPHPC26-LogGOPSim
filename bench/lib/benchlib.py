@@ -520,13 +520,13 @@ def run_measured(cmd, env=None, cwd=None, cpus=None, membind=None, timeout=None,
 
     peaks, stop = {}, threading.Event()
     timed_out = [False]
+    proc = killer = None
     try:
         t0 = clock_ns()
         proc = subprocess.Popen(cmd, env=env, cwd=cwd, stdout=out, stderr=err, preexec_fn=preexec)
         sampler = threading.Thread(target=_sample_status, args=(proc.pid, peaks, stop, sample_interval),
                                    daemon=True)
         sampler.start()
-        killer = None
         if timeout:
             def kill():
                 timed_out[0] = True
@@ -535,15 +535,20 @@ def run_measured(cmd, env=None, cwd=None, cpus=None, membind=None, timeout=None,
                 except ProcessLookupError:
                     pass
             killer = threading.Timer(timeout, kill)
+            killer.daemon = True
             killer.start()
         _, status, ru = os.wait4(proc.pid, 0)
         t1 = clock_ns()
         proc.returncode = _exit_code(status)
-        if killer:
-            killer.cancel()
         stop.set()
         sampler.join(1)
     finally:
+        stop.set()
+        if killer:
+            killer.cancel()
+        if proc and proc.returncode is None:  # interrupted: do not leave the program running
+            proc.kill()
+            proc.wait()
         if stdout_path:
             out.close()
         if stderr_path:
@@ -552,6 +557,8 @@ def run_measured(cmd, env=None, cwd=None, cpus=None, membind=None, timeout=None,
         "exit_code": proc.returncode,
         "timed_out": timed_out[0],
         "wall_ns": t1 - t0,
+        "start_ns": t0,
+        "end_ns": t1,
         "clock": "monotonic_raw",
         "utime_s": ru.ru_utime,
         "stime_s": ru.ru_stime,

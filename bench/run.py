@@ -17,6 +17,7 @@ repetitions until the nonparametric 95% CI of the median is within +-ci_rel of t
 repetitions, lower caps for the largest traces); cells interleaved in a new random order every
 round; runs pinned to one core (memory bound to its NUMA node); warm cache = trace resident before
 the run, cold cache = evicted (drop_caches if root, else posix_fadvise) and verified with mincore;
+--resume continues a campaign with the same builds and traces only (new warm-up runs first);
 load average logged and noisy runs flagged; --save-mem only on per-run copies.
 """
 from __future__ import annotations
@@ -35,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import benchlib as bl  # noqa: E402
+import gen_traces  # noqa: E402
 import grid  # noqa: E402
 import memlimit  # noqa: E402
 import runner as rn  # noqa: E402
@@ -84,7 +86,11 @@ class Campaign:
     def _load_resume(self):
         if not self.runs_path.exists():
             return
-        for line in self.runs_path.read_text().splitlines():
+        text = self.runs_path.read_text()
+        if text and not text.endswith("\n"):  # cut off by the interruption: keep the next record apart
+            with open(self.runs_path, "a") as f:
+                f.write("\n")
+        for line in text.splitlines():
             try:
                 r = json.loads(line)
             except json.JSONDecodeError:
@@ -105,8 +111,24 @@ class Campaign:
         with self.lock, open(self.runs_path, "a") as f:
             f.write(json.dumps(rec, default=str) + "\n")
 
+    def check_resume(self, meta):
+        """A resumed campaign must measure what it measured before: the same builds and trace files."""
+        changed = []
+        for name in grid.builds_needed(self.cfg, self.only):
+            old, new = meta["builds"].get(name), bl.load_build_manifest(name)
+            if old and "missing" not in old and any(old.get(k) != new.get(k) for k in ("commit", "harness_key")):
+                changed.append(f"build {name}")
+        for tid in grid.all_traces(self.cfg, self.only):
+            old, new = meta["traces"].get(tid), self.ctx.trace_manifest.get(tid)
+            if old and {k: v.get("sha256") for k, v in old["files"].items() if k != "goal"} != \
+                    {k: v.get("sha256") for k, v in (new or {}).get("files", {}).items() if k in old["files"] and k != "goal"}:
+                changed.append(f"trace {tid}")
+        if changed:
+            sys.exit(f"not resuming {self.dir}: changed since the campaign began: {', '.join(changed)}")
+
     def write_metadata(self):
         if (self.dir / "metadata.json").exists():
+            self.check_resume(json.loads((self.dir / "metadata.json").read_text()))
             return
         builds = {}
         for name in grid.builds_needed(self.cfg, self.only):
@@ -136,25 +158,63 @@ class Campaign:
         }
         bl.write_json(self.dir / "metadata.json", meta)
 
+    # ------------------------------------------------------------ inputs
+    def missing_inputs(self):
+        """Every trace file the selected experiments read that is not there as the trace manifest says."""
+        missing = set()
+        final = bl.load_build_manifest("final")["commit"] if "final" in grid.builds_needed(self.cfg, self.only) else None
+        for exp in grid.experiments(self.cfg, self.only):
+            for t in grid.experiment_traces(self.cfg, exp):
+                kinds = {self.ctx.catalog[c]["file"] for c in grid.simulator_configs(exp)}
+                if kinds:
+                    kinds.add("legacy")  # BASE, the reference of the correctness gate
+                if exp["kind"] == "micro":
+                    kinds |= {"legacy" if v in ("upstream", "legacy") else exp.get("file", "sd") for v in exp["variants"]}
+                if exp["kind"] == "convert":
+                    kinds |= {"goal", "legacy", "final"} if exp.get("verify_output") else {"goal"}
+                    if t["schema"] == "custom":
+                        kinds.add("plain_goal")
+                entry = self.ctx.trace_entry(t["id"])
+                for kind in sorted(kinds):
+                    f = (entry or {}).get("files", {}).get(kind)
+                    path = self.ctx.traces_dir / f["name"] if f else None
+                    if not path or not path.exists() or path.stat().st_size != f["bytes"]:
+                        missing.add(f"{t['id']}: {kind} file")
+                    elif kind == "final" and entry.get("final_commit") != final:
+                        missing.add(f"{t['id']}: final file of another commit than build final")
+        return sorted(missing)
+
     # ------------------------------------------------------------ correctness gate
     def gate(self):
         if self.a.skip_correctness:
             print("WARNING: correctness gate skipped (--skip-correctness); results are not gated", file=sys.stderr)
             return
-        path = Path(self.a.correctness) if self.a.correctness else self.dir / "correctness" / "correctness.json"
-        if not path.exists():
+        if self.a.correctness:
+            reports = [Path(self.a.correctness)]
+        else:
             import check_correctness
-            check_correctness.check(self.cfg, self.only, path.parent, self.a.traces_dir,
-                                    max(1, bl.usable_cpus() // 2))
-        report = json.loads(path.read_text())
-        for tid, r in report["traces"].items():
-            for config, v in r.get("configs", {}).items():
-                self.correct[(tid, config)] = v["status"]
-                if config == "BASE":
-                    self.reference[tid] = v.get("result_sha256")
+            reports = sorted(self.dir.glob("correctness*/correctness.json"))
+            needed = check_correctness.needed_pairs(self.cfg, self.only)
+            have = {(tid, c) for p in reports for tid, r in json.loads(p.read_text())["traces"].items()
+                    for c in [*r.get("configs", {}), *r.get("micro", {})]}
+            if not reports or needed - have:  # --resume with more experiments: gate those too
+                out, number = self.dir / "correctness", 2
+                while (out / "correctness.json").exists():
+                    out, number = self.dir / f"correctness-{number}", number + 1
+                check_correctness.check(self.cfg, self.only, out, self.a.traces_dir,
+                                        self.cfg.get("check", {}).get("jobs") or max(1, bl.usable_cpus() // 2))
+                reports.append(out / "correctness.json")
+        for path in reports:
+            report = json.loads(path.read_text())
+            for tid, r in report["traces"].items():
+                for config, v in [*r.get("configs", {}).items(), *r.get("micro", {}).items()]:
+                    self.correct[(tid, config)] = v["status"]
+                    if config == "BASE":
+                        self.reference[tid] = v.get("result_sha256")
         bad = [k for k, v in self.correct.items() if v not in ("pass",)]
         if bad:
-            print(f"correctness: {len(bad)} (trace, config) pairs are excluded from timing (see {path})")
+            print(f"correctness: {len(bad)} (trace, config) pairs are excluded from timing "
+                  f"(see {', '.join(map(str, reports))}): {bad}")
 
     def allowed(self, tid, config):
         if self.a.skip_correctness or self.a.dry_run:
@@ -178,6 +238,15 @@ class Campaign:
             return chosen[:count] if len(chosen) >= count else None
         chosen = bl.pick_cpus(count)
         return chosen if len(chosen) >= count else None
+
+    def smt_pairs(self, k):
+        """The two hardware threads of k physical cores (the core of CPU 0 last), or None."""
+        cores = {}
+        for c in sorted(os.sched_getaffinity(0)):
+            siblings = bl._read(f"/sys/devices/system/cpu/cpu{c}/topology/thread_siblings_list") or str(c)
+            cores.setdefault(siblings, []).append(c)
+        pairs = sorted((cs[:2] for cs in cores.values() if len(cs) >= 2), key=lambda cs: (0 in cs, cs))
+        return pairs[:k] if len(pairs) >= k else None
 
     def env_snapshot(self, cpus):
         load = os.getloadavg()
@@ -207,11 +276,6 @@ class Campaign:
         warmup = exp.get("warmup", self.reps.get("warmup", 1))  # per-experiment override
         rel, conf = self.reps.get("ci_rel", 0.05), self.reps.get("confidence", 0.95)
         failures = {}
-        for w in range(warmup):
-            for c in self.rng.sample(cells, len(cells)):
-                if c["key"] in self.started_cells or self.budget.exceeded():
-                    continue
-                run_once(c, -1 - w, True, -1)
         def still_sampling(c):
             """False once the cell converged, hit its cap or failed twice (and records why)."""
             xs = self.samples.get(c["key"], [])
@@ -229,6 +293,13 @@ class Campaign:
             return True
 
         active = [c for c in cells if still_sampling(c)]  # resumed cells may already be done
+        by_config = exp.get("warmup_by_config", {})
+        warmups = {c["key"]: by_config.get(c.get("config"), warmup) for c in active}
+        for w in range(max(warmups.values(), default=0)):
+            for c in self.rng.sample(active, len(active)):
+                if w >= warmups[c["key"]] or self.budget.exceeded():
+                    continue
+                run_once(c, -1 - w, True, -1)
         rnd = 0
         while active and not self.budget.exceeded():
             for c in self.rng.sample(active, len(active)):
@@ -286,11 +357,14 @@ class Campaign:
             and not parsed.get("incomplete")
         oom = bool(res.get("oom_killed"))
         ref = self.reference.get(cell["trace"])
+        stayed = exp.get("require_evicted") and cell.get("cache") == "cold" \
+            and any(f is None or f > 0.05 for f in cache["resident_before"])
+        ok = ok and not stayed
         rec = {
             "key": cell["key"], "experiment": exp["name"], "kind": exp["kind"], "config": cell["config"],
             "trace": cell["trace"], "records": cell["records"], "ranks": cell["ranks"], "workload": cell["workload"],
             "schema": cell["schema"], "rep": rep, "warmup": warmup, "round": rnd,
-            "status": "ok" if ok else "oom" if oom else "error" if res["exit_code"] else
+            "status": "ok" if ok else "not_evicted" if stayed else "oom" if oom else "error" if res["exit_code"] else
             "unmatched_messages" if parsed.get("incomplete") else "decoder_mismatch",
             "metric": res["wall_ns"] if ok and not warmup else None, "limit_gb": cell.get("limit_gb"),
             **res, **snap, **cache, "cmd": cmd, "env": {k: v for k, v in run["env"].items() if k != "BENCH_ENV_PAD"},
@@ -361,7 +435,7 @@ class Campaign:
         cells = []
         for c in self.cells_e2e({**exp, "cache": ["warm"]}):
             for k in exp["k"]:
-                if self.pin and self.cpus(k * self.sim_cpus) is None:
+                if self.pin and (self.smt_pairs(k) if exp.get("smt_pairs") else self.cpus(k * self.sim_cpus)) is None:
                     self.status[c["key"] + f"|k{k}"] = {"state": "skipped", "reason": f"fewer than {k} cpus"}
                     continue
                 cells.append({**c, "key": c["key"] + f"|k{k}", "k": k})
@@ -370,23 +444,27 @@ class Campaign:
             return
 
         def once(c, rep, w, r):
-            n = self.sim_cpus
-            chosen = self.cpus(c["k"] * n)
-            cpus = [chosen[i * n:(i + 1) * n] if chosen else None for i in range(c["k"])]
+            if exp.get("smt_pairs") and self.pin:
+                cpus = self.smt_pairs(c["k"])
+            else:
+                n = self.sim_cpus
+                chosen = self.cpus(c["k"] * n)
+                cpus = [chosen[i * n:(i + 1) * n] if chosen else None for i in range(c["k"])]
             results = [None] * c["k"]
             barrier = threading.Barrier(c["k"])
 
             def worker(i):
                 barrier.wait()
                 results[i] = self.simulate_once(exp, c, rep, True, r, cpus=cpus[i], record=False)
-            t0 = time.perf_counter_ns()
             threads = [threading.Thread(target=worker, args=(i,)) for i in range(c["k"])]
             for t in threads:
                 t.start()
             for t in threads:
                 t.join()
-            makespan = time.perf_counter_ns() - t0
             ok = all(x and x["status"] == "ok" for x in results)
+            # From the first process's start to the last one's end (CLOCK_MONOTONIC_RAW), without the
+            # driver's own work around them.
+            makespan = max(x["end_ns"] for x in results) - min(x["start_ns"] for x in results) if all(results) else None
             rec = {"key": c["key"], "experiment": exp["name"], "kind": "concurrent", "config": c["config"],
                    "trace": c["trace"], "records": c["records"], "ranks": c["ranks"], "workload": c["workload"],
                    "schema": c["schema"], "k": c["k"], "rep": rep, "warmup": w, "round": r,
@@ -396,13 +474,14 @@ class Campaign:
                    "sum_maxrss_kb": sum((x or {}).get("maxrss_kb") or 0 for x in results),
                    "sum_peak_rss_file_kb": sum((x or {}).get("peak_rss_file_kb") or 0 for x in results),
                    "processes": [{k: (x or {}).get(k) for k in ("wall_ns", "maxrss_kb", "peak_rss_anon_kb",
-                                                                "peak_rss_file_kb", "rss_samples", "majflt", "minflt",
+                                                                "peak_rss_file_kb", "rss_samples", "majflt", "minflt", "start_ns", "end_ns",
                                                                 "status", "result_sha256", "phases", "decoder_switch")}
                                  for x in results],
                    "loadavg": os.getloadavg(), "build": results[0]["build"] if results[0] else None}
             self.record(rec)
             if not w:
-                print(f"    {c['config']:20s} {c['trace']:38s} k={c['k']:<3d} makespan {makespan / 1e6:10.1f} ms", flush=True)
+                print(f"    {c['config']:20s} {c['trace']:38s} k={c['k']:<3d} makespan {(makespan or 0) / 1e6:10.1f} ms"
+                      f"{'' if ok else '  [error]'}", flush=True)
             return rec["metric"]
         self.adaptive(exp, cells, once, metric_name="makespan_ns")
 
@@ -422,6 +501,11 @@ class Campaign:
                 if v in ("orc",) and not self.ctx.build(mbuild).get("llvm_enabled"):
                     self.status[f"{exp['name']}|{v}|{t['id']}"] = {"state": "unavailable", "reason": "no LLVM"}
                     continue
+                if exp.get("gate"):
+                    ok, why = self.allowed(t["id"], v)
+                    if not ok:
+                        self.status[f"{exp['name']}|{v}|{t['id']}"] = {"state": f"excluded:{why}"}
+                        continue
                 for o in exp.get("orders", ["seq"]):
                     for f in exp.get("fields", ["sim"]):
                         for cache in exp.get("cache", ["warm"]):
@@ -526,6 +610,8 @@ class Campaign:
         if self.a.dry_run:
             return
 
+        wrong = set()  # cells whose output differed: deterministic, so none of their runs counts
+
         def once(c, rep, w, r):
             spec = tools[c["tool"]]
             build = self.ctx.build(spec["build"])
@@ -563,25 +649,40 @@ class Campaign:
                                timeout=self.env_cfg.get("timeout_s"), stdout_path=self.scratch / "convert.out",
                                stderr_path=self.scratch / "convert.err")
             size = out.stat().st_size if out.exists() else None
+            ok, oom = res["exit_code"] == 0, bool(res.get("oom_killed"))
+            identical = None
+            if exp.get("verify_output") and ok and rep <= 0:  # warm-up and first measured run
+                reference = e["files"]["legacy" if legacy_fmt else "final"]
+                identical = size == reference["bytes"] and bl.sha256_file(out) == reference["sha256"]
+                # Under --memory-limit the converter may choose other encodings: recorded, not rejected.
+                if not identical and "memory_limit" not in spec:
+                    wrong.add(c["key"])
             if out.exists():
                 out.unlink()
-            ok, oom = res["exit_code"] == 0, bool(res.get("oom_killed"))
             read_how = None  # dsc --report-schema: how the input was read (scan in memory / to disk / parse)
             if spec.get("report_schema"):
                 text = (self.scratch / "convert.out").read_text(errors="replace")
                 read_how = next((line.strip() for line in text.splitlines() if line.startswith("Input ")), None)
+            status = "ok" if ok else "oom" if oom else "error"
+            # The final build must have read the input the way the tool says (it only warns when it falls back).
+            mode = "scan-disk" if "TXT2BIN_FORCE_DISK_SCAN" in spec.get("env", {}) else spec.get("read")
+            if ok and spec["build"] == "final" and mode and gen_traces.FINAL_READ_MODES[mode] not in (read_how or ""):
+                status = "read_mode_mismatch"
+            if ok and c["key"] in wrong:
+                status = "output_mismatch"
+            ok = status == "ok"
             self.record({"key": c["key"], "experiment": exp["name"], "kind": "convert", "tool": c["tool"],
                          "build": spec["build"], "commit": build["commit"], "format": spec["format"],
                          "threads": c["threads"], "trace": c["trace"], "records": c["records"], "ranks": c["ranks"],
                          "workload": c["workload"], "schema": c["schema"], "rep": rep, "warmup": w, "round": r,
-                         "status": "ok" if ok else "oom" if oom else "error", "limit_gb": c["limit_gb"],
+                         "status": status, "output_identical": identical, "limit_gb": c["limit_gb"],
                          "metric": res["wall_ns"] if ok and not w else None,
                          "error": None if ok or oom else (self.scratch / "convert.err").read_text(errors="replace")[-500:],
                          "input_bytes": src.stat().st_size, "output_bytes": size, "read_how": read_how,
                          **res, **snap, **cache, "cmd": cmd})
             if not w:
                 print(f"    {c['tool']:16s} {c['trace']:38s} {c['cache']:4s} {str(c['limit_gb']) + 'G ' if c['limit_gb'] else ''}"
-                      f"{(res['wall_ns'] or 0) / 1e6:10.1f} ms{'' if ok else '  [killed: out of memory]' if oom else '  [error]'}", flush=True)
+                      f"{(res['wall_ns'] or 0) / 1e6:10.1f} ms{'' if ok else '  [' + status + ']'}", flush=True)
             if oom and c["limit_gb"] and not w:
                 return 0  # a result, not a failure of the benchmark
             return res["wall_ns"] if ok and not w else None
@@ -606,6 +707,13 @@ def main():
     camp = Campaign(a, cfg)
     status = bl.new_path(camp.dir / "status.json")  # --resume keeps the earlier run's
     print(f"campaign {camp.dir}")
+    if cfg.get("require_all_traces"):
+        missing = camp.missing_inputs()
+        if missing:
+            text = f"{len(missing)} trace files missing or not current:\n  " + "\n  ".join(missing)
+            if not a.dry_run:
+                sys.exit(text)
+            print(text)
     camp.write_metadata()
     if not a.dry_run:
         camp.gate()

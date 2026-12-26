@@ -23,6 +23,8 @@ timing), and the --read/--threads byte identity of the manifest must hold.
 Plus the validation-failure tests (missing required field, values too wide for their field,
 corrupt and invalidated traces, --save-mem destroying its input) and the byte identity of the
 legacy files written by BASE, master and omp (from the trace manifest).
+Micro experiments with "gate": true: every decoder variant must give the checksum of upstream's reader.
+The outputs of conversions are checked by run.py itself (verify_output).
 Writes DIR/correctness.json and DIR/correctness.md; exit status 1 if anything failed.
 """
 from __future__ import annotations
@@ -96,6 +98,53 @@ def judge(res, ref):
     if ref.get("viz_sha256") and res.get("viz_sha256") and res["viz_sha256"] != ref["viz_sha256"]:
         return "fail", "per-operation timeline (-V) differs from BASE"
     return "pass", "identical to BASE" + (" incl. -V timeline" if res.get("viz_sha256") else "")
+
+
+# ------------------------------------------------------------------ decode microbenchmark
+
+def micro_variants(cfg, only=None) -> dict:
+    """trace id -> {variant: (build, file kind)} of the micro experiments that ask for the gate."""
+    out = {}
+    for exp in grid.experiments(cfg, only):
+        if exp["kind"] == "micro" and exp.get("gate"):
+            for t in grid.experiment_traces(cfg, exp):
+                for v in exp["variants"]:
+                    kind = "legacy" if v in ("upstream", "legacy") else exp.get("file", "sd")
+                    out.setdefault(t["id"], {})[v] = (exp.get("build", "master"), kind)
+    return out
+
+
+def needed_pairs(cfg, only=None) -> set:
+    """The (trace, config or decoder variant) pairs that a gate of these experiments reports."""
+    pairs = {(t["id"], c) for t in grid.all_traces(cfg, only).values() if t["configs"] for c in [*t["configs"], "BASE"]}
+    return pairs | {(tid, v) for tid, variants in micro_variants(cfg, only).items() for v in variants}
+
+
+def check_micro(ctx, tid, variants, workdir):
+    """One untimed pass of each variant in file order: all must decode the same values as upstream."""
+    results, checksums = {}, {}
+    for v, (build, kind) in sorted(variants.items(), key=lambda kv: (kv[0] != "upstream", kv[0])):
+        env = ctx.base_env()
+        env["LOGGOPSIM_JIT_CC"] = ctx.build(build)["jit_cc"]
+        cache = tempfile.mkdtemp(prefix="jit-micro-", dir=workdir)
+        cmd = [ctx.build(build)["binaries"]["bench_decode_micro"], "--trace", str(ctx.trace_file(tid, kind)),
+               "--variant", v, "--reps", "1", "--warmup", "0", "--jit-cache", cache]
+        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=7200)
+        shutil.rmtree(cache, ignore_errors=True)
+        data = json.loads(p.stdout) if p.returncode == 0 else None
+        if not data:
+            results[v] = {"status": "error", "detail": p.stderr.strip()[-500:]}
+            continue
+        checksums[v] = data["checksum"]
+        if v not in ("upstream", "legacy") and data["runner_actual"] != v:
+            results[v] = {"status": "unavailable", "detail": f"ran {data['runner_actual']}"}
+        elif "upstream" not in checksums:
+            results[v] = {"status": "no_reference", "detail": "upstream's reader gave no checksum"}
+        elif data["checksum"] != checksums["upstream"]:
+            results[v] = {"status": "fail", "detail": f"checksum {data['checksum']} != {checksums['upstream']}"}
+        else:
+            results[v] = {"status": "pass", "detail": "checksum as upstream's reader"}
+    return results
 
 
 # ------------------------------------------------------------------ validation-failure tests
@@ -200,11 +249,12 @@ def main():
     ap.add_argument("--experiments")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--traces-dir", type=Path)
-    ap.add_argument("--jobs", type=int, default=max(1, bl.usable_cpus() // 2))
+    ap.add_argument("--jobs", type=int)
     a = ap.parse_args()
-    report = check(bl.load_config(a.config), a.experiments.split(",") if a.experiments else None,
+    cfg = bl.load_config(a.config)
+    report = check(cfg, a.experiments.split(",") if a.experiments else None,
                    a.out or bl.new_campaign_dir(bl.results_dir() / "correctness", Path(a.config).stem),
-                   a.traces_dir, a.jobs)
+                   a.traces_dir, a.jobs or cfg.get("check", {}).get("jobs") or max(1, bl.usable_cpus() // 2))
     sys.exit(0 if report["ok"] else 1)
 
 
@@ -219,6 +269,7 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
     viz_max = float(cfg.get("check", {}).get("viz_max_records", 1e6))
     traces = grid.all_traces(cfg, only)
     results, started = {}, time.time()
+    decoders = micro_variants(cfg, only)
 
     def check_trace(t):
         tid = t["id"]
@@ -226,8 +277,11 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
         if entry is None:
             return tid, {"status": "missing_trace"}
         configs = [c for c in t["configs"] if c != "BASE"]
+        micro = {}
+        if tid in decoders:
+            micro = check_micro(ctx, tid, decoders[tid], tmp)
         if not configs:
-            return tid, {"status": "no_simulator_configs"}
+            return tid, {"status": "no_simulator_configs", "micro": micro}
         viz = t["records"] <= viz_max
         # Per-trace cache, so that a gate that was interrupted continues where it stopped: one directory
         # per trace files (manifest hashes) and viz setting, one file per checked config, written once.
@@ -261,14 +315,14 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
                 bl.write_json(cdir / f"{config}.json", per[config])
             shutil.rmtree(work, ignore_errors=True)
         per = {c: v for c, v in per.items() if c == "BASE" or c in configs}
-        return tid, {"status": "checked", "records": t["records"], "viz_compared": viz, "configs": per,
+        return tid, {"status": "checked", "records": t["records"], "viz_compared": viz, "configs": per, "micro": micro,
                      "byte_identity": entry.get("byte_identity")}
 
     with ThreadPoolExecutor(max(1, jobs)) as pool:
         for tid, res in pool.map(check_trace, sorted(traces.values(), key=lambda t: t["records"])):
             results[tid] = res
-            if res.get("configs"):
-                summary = {c: r["status"] for c, r in res["configs"].items()}
+            if res.get("configs") or res.get("micro"):
+                summary = {c: r["status"] for c, r in [*res.get("configs", {}).items(), *res.get("micro", {}).items()]}
                 print(f"{tid}: {summary}", flush=True)
 
     def pick(schema, kind):  # the smallest available trace of this schema
@@ -282,7 +336,8 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
 
     new_kind = "final" if "final" in grid.builds_needed(cfg) else "sd"
     tests = validation_tests(ctx, tmp, pick("inferred", new_kind), pick("custom", new_kind), pick("inferred", "legacy"))
-    failed_pairs = [(tid, c) for tid, r in results.items() for c, v in r.get("configs", {}).items()
+    failed_pairs = [(tid, c) for tid, r in results.items()
+                    for c, v in [*r.get("configs", {}).items(), *r.get("micro", {}).items()]
                     if v["status"] in ("fail", "error")]
     identity = [(tid, k) for tid, r in results.items() for k, v in (r.get("byte_identity") or {}).items()
                 if not v["identical"]]
@@ -309,7 +364,9 @@ def write_markdown(path, report):
     for tid, r in sorted(report["traces"].items()):
         for c, v in sorted(r.get("configs", {}).items()):
             lines.append(f"| {tid} | {c} | {v['status']} | {v['detail']} |")
-        if not r.get("configs"):
+        for c, v in sorted(r.get("micro", {}).items()):
+            lines.append(f"| {tid} | decoder {c} | {v['status']} | {v['detail']} |")
+        if not r.get("configs") and not r.get("micro"):
             lines.append(f"| {tid} | – | {r['status']} | |")
     lines += ["", "## Byte identity of legacy/self-describing files written by NEW/omp vs BASE/master", "",
               "| trace | writer | identical to |", "|---|---|---|"]

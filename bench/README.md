@@ -425,6 +425,45 @@ A campaign config lists experiments; traces are given as a cross product
 are held at the documented defaults (stencil3d, 64 ranks, 1e6 records, inferred schema) while one
 is swept.
 
+## The campaign of the paper
+
+`configs/paper.json` holds every timed number of the evaluation, to be run as one campaign on one build. It needs
+new builds (`BENCH_WORK` in a fresh directory), the traces of `gen_traces.py` with the version-4 files of that build,
+and, before that, the version-4 file of stencil3d with 1e8 operations, whose GOAL text is not kept:
+
+```sh
+bash bench/build.sh --builds base,final,final-noheap,final-nogroup,final-noprefetch,final-noall
+python3 bench/lib/pipe_final.py --trace stencil3d-p64-n1e8-inferred
+python3 bench/gen_traces.py --config bench/configs/paper.json
+python3 bench/run.py --config bench/configs/paper.json          # --dry-run lists the cells
+python3 bench/run.py --config bench/configs/paper.json --resume bench/results/raw/<campaign>
+python3 bench/analyze.py bench/results/raw/<campaign>
+```
+
+`run.py` refuses to start while a trace file is missing. `--experiments a,b` runs single experiments, and
+`--resume` runs what is missing of a campaign (same builds and trace files, checked). The gate only checks what no
+earlier report of the campaign has checked.
+
+| experiment | what | tables |
+|---|---|---|
+| `simulation`, `simulation_moe` | warm cache, all configurations of a trace interleaved (E3, E3b) | `e3_warm_times`, `e3_warm_steps`, `ablation` |
+| `simulation_disk` | trace file dropped from the page cache before each run | `e3_cold_times`, `e3_cold_steps` |
+| `memory`, `concurrency` | peak memory by size and of 8 simulations at once (E4) | `memory`, `concurrency` |
+| `memory_sweep_*` | memory, one dimension scaled at a time (`memory_dimensions` in the config) | `memory_sweep` |
+| `convert`, `convert_limit` | txt2bin, with and without `--memory-limit` (E5) | `convert`, `convert_totals` |
+| `decode`, `breakeven` | decoders by read order; full simulations by size (E6) | `decode`, `breakeven` |
+
+`exclusions.md` lists every failed run, every pair that did not pass the gate and every cell that was left out.
+
+E7, the operations taken from the event queue, is deterministic and not timed:
+
+```sh
+bench/lgs_bugs/count_events.sh --cross-check atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,alltoall-p256
+```
+
+It needs builds `base`, `final`, `final-nogroup` and the legacy files of the traces, and writes
+`results/event-counts/<date>-<host>/` (`counts.jsonl`, `counts.md`, `meta.json`).
+
 ## Outputs
 
 ```

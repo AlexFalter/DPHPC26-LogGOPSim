@@ -7,8 +7,9 @@ Default: the newest campaign in bench/results/raw/. Several campaigns (e.g. loca
 analysed together; each row keeps its host. Everything is computed from runs.jsonl (and the
 campaign's metadata.json / correctness report) only. Outputs:
   bench/results/tables/<name>/  summary, phases, decode, breakeven, file_sizes, memory, convert,
-                                concurrency, overhead, ranks, workloads, environment (.csv + .md),
-                                ablation (only for campaigns with the experiment "ablation")
+                                concurrency, overhead, ranks, workloads, environment, exclusions (.csv + .md);
+                                of a campaign of paper.json also e3_<cache state>_times and _steps,
+                                ablation, convert_totals and memory_sweep
   bench/results/plots/<name>/   e2e_vs_size, phases, decode_throughput, breakeven, file_size,
                                 rss_vs_size, distributions, convert_scaling, concurrency,
                                 rank_sweep, workloads_<cache state> (.pdf + .png; needs matplotlib)
@@ -30,8 +31,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import benchlib as bl  # noqa: E402
+import grid  # noqa: E402
 
 RESULTS = bl.results_dir()
+LOWER_BOUND_MS = 60  # RSS is sampled every 20 ms: peaks of shorter runs are lower bounds
 
 # Fixed visual identity per config (color = decoding path, line style = build). The categorical
 # hues are the dataviz skill's validated default order; BASE is drawn in ink as the reference.
@@ -89,9 +92,12 @@ def load(campaigns, exclude_noisy):
         d = Path(d)
         m = json.loads((d / "metadata.json").read_text()) if (d / "metadata.json").exists() else {}
         meta[d.name] = m
-        c = d / "correctness" / "correctness.json"
-        if c.exists():
-            correctness[d.name] = json.loads(c.read_text())
+        for c in sorted(d.glob("correctness*/correctness.json")):
+            report = json.loads(c.read_text())
+            merged = correctness.setdefault(d.name, {"traces": {}})
+            for tid, t in report.get("traces", {}).items():
+                old = merged["traces"].get(tid, {})
+                merged["traces"][tid] = {**old, **t, **{k: {**old.get(k, {}), **t.get(k, {})} for k in ("configs", "micro")}}
         for line in (d / "runs.jsonl").read_text().splitlines() if (d / "runs.jsonl").exists() else []:
             try:
                 r = json.loads(line)
@@ -137,7 +143,7 @@ def write_table(out_dir: Path, name, rows, columns, title, notes=""):
         md += [notes, ""]
     md += ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for r in rows:
-        md.append("| " + " | ".join(fmt(r.get(c)) if isinstance(r.get(c), float) else str(r.get(c, "–"))
+        md.append("| " + " | ".join(fmt(r.get(c)) if isinstance(r.get(c), float) or r.get(c) is None else str(r[c])
                                     for c in columns) + " |")
     (out_dir / f"{name}.md").write_text("\n".join(md) + "\n")
 
@@ -171,6 +177,20 @@ def present(rows, columns):
     return [c for c in columns if any(c in r for r in rows)]
 
 
+def memory_columns(rs):
+    """Peak anonymous memory and mapped file pages (medians over the runs that were sampled, separately),
+    the number of samples, and whether the runs were too short for the peaks to be more than lower bounds."""
+    def peak(key):
+        values = [r[key] / 1024 for r in rs if r.get(key) is not None]
+        return bl.median(values) if values else None
+    row = {"peak_anon_mb": peak("peak_rss_anon_kb")}
+    if any("rss_samples" in r for r in rs):  # absent in campaigns of older harness versions
+        row["peak_file_mb"] = peak("peak_rss_file_kb")
+        row["rss_samples"] = bl.median([r.get("rss_samples") or 0 for r in rs])
+    row["lower_bound"] = "yes" if any(r["wall_ns"] < LOWER_BOUND_MS * 1e6 for r in rs) else "no"
+    return row
+
+
 def e2e_summary(runs, catalog, correctness):
     e2e = measured(runs, "e2e")
     keys = ("host", "experiment", "trace", "workload", "records", "ranks", "schema", "cache", "config")
@@ -191,13 +211,10 @@ def e2e_summary(runs, catalog, correctness):
                "ci_exact": exact, "ci_halfwidth_pct": 100 * (hi - lo) / 2 / m if m else None,
                "correctness": status.get((tid, cfg), "not_checked"),
                "peak_rss_mb": bl.median([r["maxrss_kb"] / 1024 for r in rs]),
-               "peak_anon_mb": bl.median([(r.get("peak_rss_anon_kb") or 0) / 1024 for r in rs]),
+               **memory_columns(rs),
                "majflt": bl.median([r.get("majflt") or 0 for r in rs]),
                "noisy_runs": sum(1 for r in rs if r.get("noisy")),
                "matches_reference": all(r.get("matches_reference") is not False for r in rs)}
-        if any("rss_samples" in r for r in rs):  # absent in campaigns of older harness versions
-            row["peak_file_mb"] = bl.median([(r.get("peak_rss_file_kb") or 0) / 1024 for r in rs])
-            row["rss_samples"] = bl.median([r.get("rss_samples") or 0 for r in rs])
         if any(r.get("decoder_switch") for r in rs):
             row["decoder_switch"] = switch_text(r.get("decoder_switch") for r in rs)
         sims = [r["phases"]["phases"].get("simulate") for r in rs if r.get("phases")]
@@ -261,8 +278,10 @@ def micro_rows(runs):
         if switches:
             row["decoder_switch"] = switch_text(switches)
         rows.append(row)
-        checks[(host, tid.rsplit("-", 1)[0], fields if fields != "all" else "sim")].add(rs[0]["checksum"])
+        checks[(host, tid, fields if fields != "all" else "sim")].update(r["checksum"] for r in rs)
     agree = {f"{h}|{t}|{f}": len(v) == 1 for (h, t, f), v in checks.items()}
+    if not all(agree.values()):
+        raise SystemExit(f"decode: variants decoded different values: {[k for k, v in agree.items() if not v]}")
     return rows, agree
 
 
@@ -278,12 +297,16 @@ def breakeven_names(rows):
     """The configuration names that the given phase or summary rows use."""
     return next((g for g in BREAKEVEN if any(r["config"] == g["cold"] for r in rows)), BREAKEVEN[0])
 
+def decoding(r):
+    return r["experiment"] == "decode" or r["experiment"].startswith("decode_micro")
+
+
 def breakeven(micro, phases, summary):
     """N* = T_jit_cold / (t_interp - t_spec), per host and access order (TASK.md section 2)."""
     out = []
     by_host = defaultdict(list)
     for r in micro:
-        if r["experiment"].startswith("decode_micro") and not r["jit_cold"] and r["fields"] == "sim"                 and r["cache"] == "warm" and r.get("core_class", "fast") == "fast":
+        if decoding(r) and not r["jit_cold"] and r["fields"] == "sim" and r["cache"] == "warm" and r.get("core_class", "fast") == "fast":
             by_host[r["host"]].append(r)
     jit_cost = defaultdict(list)
     names = breakeven_names(phases)
@@ -293,7 +316,8 @@ def breakeven(micro, phases, summary):
                                            ("jit_generate", "jit_compile", "jit_load", "decoder_lookup")))
     for host, rs in by_host.items():
         T = bl.median(jit_cost[host]) if jit_cost[host] else None
-        largest_trace = max((r for r in rs if r["variant"] == "jit"), key=lambda r: r["records"], default=None)
+        largest_trace = max((r for r in rs if r["variant"] == "jit"),
+                            key=lambda r: (r["trace"].startswith("stencil3d"), r["records"]), default=None)
         if largest_trace is None:
             continue
         largest, ltid = largest_trace["records"], largest_trace["trace"]
@@ -341,21 +365,145 @@ def breakeven(micro, phases, summary):
     return out
 
 
+# ------------------------------------------------------------------ memory, one dimension at a time
+
+# Experiments a point of memory_dimensions is taken from; the first one that has (trace, config or tool) wins.
+MEMORY_SOURCES = {"simulate": ("memory", "simulation", "memory_sweep_simulate"),
+                  "convert": ("convert", "convert_limit", "memory_sweep_convert", "memory_sweep_convert_5e7")}
+SWEEP_CONFIGS = {"simulate": ("BASE", "FINAL-legacy", "FINAL-new", "FINAL-legacy-lazy", "FINAL-new-lazy"),
+                 "convert": ("base-legacy", "final-auto-t1", "final-auto-t8", "final-parse-once-t8")}
+
+
+def memory_sweep_rows(runs, meta):
+    """Per dimension of the campaign config's memory_dimensions, per point, tool or configuration: peak
+    anonymous memory and file pages, absolute and per operation. Returns (rows, missing points)."""
+    configs = [m["config"] for m in meta.values() if m.get("config", {}).get("memory_dimensions")]
+    if not configs:
+        return [], []
+    cfg = configs[-1]
+    rows, missing = [], []
+    for host in sorted({r["host"] for r in runs}):
+        cells = {}
+        for side, kind, name in (("simulate", "e2e", "config"), ("convert", "convert", "tool")):
+            sel = [r for r in measured(runs, kind) if r["host"] == host and r.get("cache", "warm") == "warm"]
+            for k, rs in group(sel, ("experiment", "trace", name)).items():
+                cells[(side, *k)] = rs
+        for dim in cfg["memory_dimensions"]:
+            for t in grid.expand_traces(dim["traces"], cfg.get("trace_defaults", {})):
+                for side, sources in MEMORY_SOURCES.items():
+                    if side == "convert" and t["records"] >= 10 ** 8:
+                        continue  # its GOAL text is not kept (paper.json, memory_sweep_convert)
+                    for config in SWEEP_CONFIGS[side]:
+                        exp = next((e for e in sources if (side, e, t["id"], config) in cells), None)
+                        if exp is None:
+                            missing.append(f"{host}, {dim['name']}: no run of {config} on {t['id']}")
+                            continue
+                        rs = cells[(side, exp, t["id"], config)]
+                        ops = rs[0]["records"]
+                        row = {"host": host, "dimension": dim["name"], "value": t[dim["key"]], "fixed": dim["fixed"],
+                               "trace": t["id"], "operations": ops, "side": side, "config": config,
+                               "experiment": exp, "n": len(rs), **memory_columns(rs)}
+                        for part in ("anon", "file"):
+                            mb = row.get(f"peak_{part}_mb")
+                            row[f"{part}_bytes_per_op"] = None if mb is None else mb * 1024 * 1024 / ops
+                        rows.append(row)
+    return rows, missing
+
+
+# ------------------------------------------------------------------ totals over traces
+
+def interval(values, confidence=0.95):
+    s = sorted(values)
+    return s[int((1 - confidence) / 2 * len(s))], s[min(len(s) - 1, int((1 + confidence) / 2 * len(s)))]
+
+
+def resampled_medians(cells, reps=2000):
+    """cells: key -> times. Per key, the medians of reps bootstrap resamples (fixed seed): sums over traces
+    and differences and ratios of such sums are formed resample by resample."""
+    rng = random.Random(1)
+    return {k: [bl.median(rng.choices(xs, k=len(xs))) for _ in range(reps)] for k, xs in sorted(cells.items())}
+
+
+def checked_e2e(runs, experiments, table):
+    sel = [r for r in measured(runs, "e2e") if r["experiment"] in experiments]
+    bad = sorted({(r["trace"], r["config"]) for r in sel if r.get("matches_reference") is False})
+    if bad:
+        raise SystemExit(f"{table}: runs that differ from BASE: {bad}")
+    return sel
+
+
+def time_row(cells, boot, over, config):
+    """Sum over the traces of the median time of one configuration, with its CI."""
+    time = sum(bl.median(cells[(t, config)]) for t in over)
+    row = {"traces": len(over), "n": min(len(cells[(t, config)]) for t in over), "time_ms": time}
+    if len(over) > 1:
+        row["ci_lo_ms"], row["ci_hi_ms"] = interval(map(sum, zip(*(boot[(t, config)] for t in over))))
+        row["ci_method"] = "bootstrap"
+    else:
+        _, row["ci_lo_ms"], row["ci_hi_ms"], exact = ci(cells[(over[0], config)])
+        row["ci_method"] = "order statistics" if exact else "min..max"
+    return row
+
+
+# E3: the experiments of each page-cache state; MoE is reported apart and is in no total.
+E3 = {"warm": ("simulation", "simulation_moe"), "cold": ("simulation_disk",)}
+APART = ("simulation_moe",)
+STEPS = (("simulator", "BASE", "FINAL-legacy"), ("format", "FINAL-legacy", "FINAL-new"))
+
+
+def e3_rows(runs, state):
+    """(times, steps, excluded) of one page-cache state: per trace and in total (sum of the per-trace
+    medians, over the traces that have every configuration of the experiment), and for the two steps the
+    difference and the ratio of the two totals. No ratio is ever averaged."""
+    sel = [r for r in checked_e2e(runs, E3[state], "e3") if r.get("cache") == state]
+    times, steps, excluded = [], [], []
+    for host, exp in sorted({(r["host"], r["experiment"]) for r in sel}):
+        cells = {k: [r["wall_ns"] / 1e6 for r in rs] for k, rs in
+                 group([r for r in sel if r["host"] == host and r["experiment"] == exp], ("trace", "config")).items()}
+        configs = sorted({c for _, c in cells}, key=lambda c: (c != "BASE", c))
+        traces = sorted({t for t, _ in cells})
+        complete = [t for t in traces if all((t, c) in cells for c in configs)]
+        excluded += [f"{host}, {t}: no successful runs of {', '.join(c for c in configs if (t, c) not in cells)}"
+                     for t in traces if t not in complete]
+        boot = resampled_medians(cells)
+        for trace in traces + (["total"] if complete and exp not in APART else []):
+            over = complete if trace == "total" else [trace]
+            head = {"host": host, "experiment": exp, "trace": trace}
+            for config in configs:
+                if all((t, config) in cells for t in over):
+                    times.append({**head, "config": config, **time_row(cells, boot, over, config)})
+            for step, before, after in STEPS:
+                if not all((t, c) in cells for t in over for c in (before, after)):
+                    continue
+                x, y = (sum(bl.median(cells[(t, c)]) for t in over) for c in (before, after))
+                bx, by = ([sum(v) for v in zip(*(boot[(t, c)] for t in over))] for c in (before, after))
+                row = {**head, "step": step, "from": before, "to": after, "traces": len(over), "from_ms": x,
+                       "to_ms": y, "diff_ms": y - x, "ratio": x / y}
+                row["diff_ci_lo_ms"], row["diff_ci_hi_ms"] = interval(j - i for i, j in zip(bx, by))
+                row["ratio_ci_lo"], row["ratio_ci_hi"] = interval(i / j for i, j in zip(bx, by))
+                steps.append(row)
+    return times, steps, excluded
+
+
 # ------------------------------------------------------------------ ablation
 
-def ablation_rows(runs, catalog, reps=2000, confidence=0.95):
-    """Time of every variant of the experiment "ablation" and the time added compared with the full final
-    build reading the same file, per trace and as totals over the traces (sums of the per-trace medians).
-    Returns (rows, excluded): a trace that lacks a configuration is left out of the totals of its host."""
-    sel = [r for r in measured(runs, "e2e") if r["experiment"] == "ablation"]
-    bad = sorted({(r["trace"], r["config"]) for r in sel
-                  if r.get("cache") != "warm" or r.get("matches_reference") is False})
+ABLATION_EXPERIMENTS = ("ablation", "simulation", "simulation_moe")
+
+
+def ablation_rows(runs, catalog):
+    """Time of every variant of the simulator changes and the time added compared with the full final build
+    reading the same file, per trace and as totals over the traces (sums of the per-trace medians), from
+    BASE, FINAL-legacy, FINAL-new-plan and ABL-* of the experiments that ran ablations. Returns (rows,
+    excluded): a trace that lacks a configuration is left out of the totals. MoE has no total."""
+    sel = [r for r in checked_e2e(runs, ABLATION_EXPERIMENTS, "ablation")
+           if r["config"] in ("BASE", "FINAL-legacy", "FINAL-new-plan") or r["config"].startswith("ABL-")]
+    bad = sorted({(r["trace"], r["config"]) for r in sel if r.get("cache") != "warm"})
     if bad:
-        raise SystemExit(f"ablation: runs that are not warm or differ from BASE: {bad}")
+        raise SystemExit(f"ablation: runs that are not warm: {bad}")
     rows, excluded = [], []
-    for host in sorted({r["host"] for r in sel}):
+    for host, exp in sorted({(r["host"], r["experiment"]) for r in sel if r["config"].startswith("ABL-")}):
         cells = {k: [r["wall_ns"] / 1e6 for r in rs] for k, rs in
-                 group([r for r in sel if r["host"] == host], ("trace", "config")).items()}
+                 group([r for r in sel if r["host"] == host and r["experiment"] == exp], ("trace", "config")).items()}
         # (file, variant) -> config. The variant is the build; BASE reads the legacy file.
         variants = {}
         for config in sorted({c for _, c in cells}):
@@ -372,35 +520,74 @@ def ablation_rows(runs, catalog, reps=2000, confidence=0.95):
         complete = [t for t in traces if all((t, c) in cells for c in variants.values())]
         excluded += [f"{host}, {t}: no successful runs of {', '.join(sorted(c for c in variants.values() if (t, c) not in cells))}"
                      for t in traces if t not in complete]
-        rng = random.Random(1)
-        boot = {k: [bl.median(rng.choices(xs, k=len(xs))) for _ in range(reps)] for k, xs in sorted(cells.items())}
-
-        def interval(values):
-            s = sorted(values)
-            return s[int((1 - confidence) / 2 * len(s))], s[min(len(s) - 1, int((1 + confidence) / 2 * len(s)))]
-
-        for trace in traces + (["total"] if complete else []):
+        boot = resampled_medians(cells)
+        for trace in traces + (["total"] if complete and exp not in APART else []):
             over = complete if trace == "total" else [trace]
             for file, build in order:
                 config = variants[(file, build)]
                 if any((t, config) not in cells for t in over):
                     continue
                 full = variants.get((file, "final"))
-                time = sum(bl.median(cells[(t, config)]) for t in over)
-                row = {"host": host, "trace": trace, "traces": len(over), "file": file, "variant": build,
-                       "config": config, "n": min(len(cells[(t, config)]) for t in over), "time_ms": time}
-                if trace == "total":
-                    row["ci_lo_ms"], row["ci_hi_ms"] = interval(map(sum, zip(*(boot[(t, config)] for t in over))))
-                    row["ci_method"] = "bootstrap"
-                else:
-                    _, row["ci_lo_ms"], row["ci_hi_ms"], exact = ci(cells[(trace, config)])
-                    row["ci_method"] = "order statistics" if exact else "min..max"
+                row = {"host": host, "experiment": exp, "trace": trace, "file": file, "variant": build,
+                       "config": config, **time_row(cells, boot, over, config)}
                 if build != "final" and all((t, full) in cells for t in over):
-                    row["added_ms"] = time - sum(bl.median(cells[(t, full)]) for t in over)
+                    row["added_ms"] = row["time_ms"] - sum(bl.median(cells[(t, full)]) for t in over)
                     row["added_ci_lo_ms"], row["added_ci_hi_ms"] = interval(
-                        sum(boot[(t, config)][i] - boot[(t, full)][i] for t in over) for i in range(reps))
+                        i - j for i, j in zip((sum(v) for v in zip(*(boot[(t, config)] for t in over))),
+                                              (sum(v) for v in zip(*(boot[(t, full)] for t in over)))))
                 rows.append(row)
     return rows, excluded
+
+
+def convert_totals(runs):
+    """Conversion time summed over the traces (those with every tool of the experiment; MoE apart), and the
+    ratio of base-legacy's total to each tool's."""
+    sel = [r for r in measured(runs, "convert") if r.get("experiment") == "convert"]
+    rows, excluded = [], []
+    for host in sorted({r["host"] for r in sel}):
+        cells = {k: [r["wall_ns"] / 1e6 for r in rs] for k, rs in
+                 group([r for r in sel if r["host"] == host], ("trace", "tool")).items()}
+        tools = sorted({c for _, c in cells}, key=lambda c: (not c.startswith("base"), c))
+        traces = sorted({t for t, _ in cells})
+        complete = [t for t in traces if all((t, c) in cells for c in tools)]
+        excluded += [f"{host}, {t}: no successful runs of {', '.join(c for c in tools if (t, c) not in cells)}"
+                     for t in traces if t not in complete]
+        boot = resampled_medians(cells)
+        sets = {"total without MoE": [t for t in complete if "moe8x8b" not in t],
+                "MoE 8x8B": [t for t in complete if "moe8x8b" in t]}
+        for name, over in sets.items():
+            for tool in tools if over else []:
+                row = {"host": host, "traces_in": name, "tool": tool, **time_row(cells, boot, over, tool)}
+                if "base-legacy" in tools:
+                    bx, by = ([sum(v) for v in zip(*(boot[(t, c)] for t in over))] for c in ("base-legacy", tool))
+                    row["base_over_tool"] = sum(bl.median(cells[(t, "base-legacy")]) for t in over) / row["time_ms"]
+                    row["ratio_ci_lo"], row["ratio_ci_hi"] = interval(i / j for i, j in zip(bx, by))
+                rows.append(row)
+    return rows, excluded
+
+
+def exclusion_rows(campaigns, runs, correctness):
+    """What has no number: failed runs, pairs that did not pass the gate, cells the driver left out."""
+    rows = []
+    failed = [r for r in runs if not r.get("warmup") and r.get("status") != "ok"]
+    for k, rs in sorted(group(failed, ("campaign", "experiment", "trace", "config", "tool", "variant", "status")).items(),
+                        key=str):
+        rows.append({"campaign": k[0], "experiment": k[1], "trace": k[2], "what": k[3] or k[4] or k[5],
+                     "reason": k[6], "runs": len(rs)})
+    for camp, report in sorted(correctness.items()):
+        for tid, t in sorted(report["traces"].items()):
+            for what, v in sorted([*t.get("configs", {}).items(), *t.get("micro", {}).items()]):
+                if v["status"] != "pass":
+                    rows.append({"campaign": camp, "experiment": "correctness gate", "trace": tid, "what": what,
+                                 "reason": f"{v['status']}: {v.get('detail', '')}"})
+    for d in campaigns:
+        for path in sorted(Path(d).glob("status*.json")):
+            for key, v in sorted(json.loads(path.read_text()).items()):
+                if v.get("state") not in ("converged", "max_reps"):
+                    rows.append({"campaign": Path(d).name, "experiment": key.split("|")[0], "what": key,
+                                 "reason": v.get("state") + (f": {v['reason']}" if v.get("reason") else "")
+                                 + f" ({path.name})"})
+    return rows
 
 
 # ------------------------------------------------------------------ other tables
@@ -436,18 +623,22 @@ def file_size_rows(meta):
 def convert_rows(runs):
     rows = []
     unlimited = [{**r, "cache": r.get("cache", "warm")} for r in measured(runs, "convert") if r.get("limit_gb") is None]
-    for k, rs in sorted(group(unlimited, ("host", "trace", "tool", "cache")).items()):
+    for k, rs in sorted(group(unlimited, ("host", "trace", "tool", "cache", "experiment")).items()):
         wall = [r["wall_ns"] / 1e6 for r in rs]
         m, lo, hi, _ = ci(wall)
-        rows.append({"host": k[0], "trace": k[1], "tool": k[2], "cache": k[3], "build": rs[0]["build"], "format": rs[0]["format"],
+        rows.append({"host": k[0], "trace": k[1], "tool": k[2], "cache": k[3], "experiment": k[4],
+                     "build": rs[0]["build"], "format": rs[0]["format"],
                      "threads": rs[0]["threads"], "n": len(wall), "median_ms": m, "ci_lo_ms": lo, "ci_hi_ms": hi,
                      "peak_rss_mb": bl.median([r["maxrss_kb"] / 1024 for r in rs]),
-                     "peak_anon_mb": bl.median([(r.get("peak_rss_anon_kb") or 0) / 1024 for r in rs]),
+                     **memory_columns(rs),
+                     "output_identical": {(True,): "yes", (False,): "no"}.get(
+                         tuple({r["output_identical"] for r in rs if r.get("output_identical") is not None}), "not checked"),
                      "input_mb_per_s": rs[0]["input_bytes"] / 1e6 / (m / 1e3) if m else None,
                      "output_bytes": rs[0].get("output_bytes")})
-    base = {(r["host"], r["trace"], r["cache"]): r["median_ms"] for r in rows if r["tool"] == "base-legacy"}
+    key = ("host", "trace", "cache", "experiment")
+    base = {tuple(r[c] for c in key): r["median_ms"] for r in rows if r["tool"] == "base-legacy"}
     for r in rows:
-        b = base.get((r["host"], r["trace"], r["cache"]))
+        b = base.get(tuple(r[c] for c in key))
         r["speedup_vs_base_txt2bin"] = b / r["median_ms"] if b and r["median_ms"] else None
     return rows
 
@@ -463,6 +654,14 @@ def concurrency_rows(runs):
                      "sum_maxrss_mb": bl.median([r["sum_maxrss_kb"] / 1024 for r in rs])})
         if any("sum_peak_rss_file_kb" in r for r in rs):
             rows[-1]["sum_peak_file_mb"] = bl.median([r.get("sum_peak_rss_file_kb", 0) / 1024 for r in rs])
+        each = [r.get("processes") or [] for r in rs]
+        if all(ps and all(p.get("peak_rss_file_kb") is not None and p.get("rss_samples") for p in ps) for ps in each):
+            # The processes map the same files, so their file pages are counted once: the largest of them.
+            once = [max(p["peak_rss_file_kb"] for p in ps) / 1024 for ps in each]
+            rows[-1].update(file_once_mb=bl.median(once), anon_plus_file_once_mb=bl.median(
+                [r["sum_peak_rss_anon_kb"] / 1024 + f for r, f in zip(rs, once)]),
+                rss_samples_min=min(p["rss_samples"] for ps in each for p in ps),
+                lower_bound="yes" if any(p["wall_ns"] < LOWER_BOUND_MS * 1e6 for ps in each for p in ps) else "no")
     single = {(r["host"], r["trace"], r["config"]): r["makespan_ms"] for r in rows if r["k"] == 1}
     for r in rows:
         s = single.get((r["host"], r["trace"], r["config"]))
@@ -585,7 +784,7 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
     line_plot("rss_vs_size", lambda r: r["experiment"] in ("size_sweep",) and r["cache"] == "warm", "records",
               "trace size (records)", "peak RSS (MB, median)", value=lambda r: r["peak_rss_mb"], band=None)
     line_plot("anon_vs_size", lambda r: r["experiment"] in ("size_sweep",) and r["cache"] == "warm", "records",
-              "trace size (records)", "peak anonymous RSS (MB): not reclaimable", value=lambda r: max(r["peak_anon_mb"], 1e-3),
+              "trace size (records)", "peak anonymous RSS (MB): not reclaimable", value=lambda r: max(r["peak_anon_mb"] or 0, 1e-3),
               band=None)
     line_plot("rank_sweep", lambda r: r["experiment"] == "rank_sweep", "ranks", "ranks (fixed total records)",
               "end-to-end wall time (ms)")
@@ -626,14 +825,15 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
         save(fig, "phases")
 
     # Decode throughput.
-    sel = [r for r in micro if r["experiment"].startswith("decode_micro") and r["fields"] == "sim" and not r["jit_cold"]
+    sel = [r for r in micro if decoding(r) and r["fields"] == "sim" and not r["jit_cold"]
            and r.get("core_class", "fast") == "fast"]
     if sel:
         for h in sorted({r["host"] for r in sel}):
             hs = [r for r in sel if r["host"] == h]
-            largest = max(r["records"] for r in hs)
-            ltid = max((r for r in hs if r["variant"] == "plan"), key=lambda r: r["records"], default=hs[0])["trace"]
+            ltid = max((r for r in hs if r["variant"] == "plan"),
+                       key=lambda r: (r["trace"].startswith("stencil3d"), r["records"]), default=hs[0])["trace"]
             hs = [r for r in hs if r["trace"] == ltid]
+            largest = hs[0]["records"]
             orders = sorted({r["order"] for r in hs})
             variants = [v for v in ("upstream", "legacy", "auto", "plan", "jit", "orc", "templated_node",
                                     "templated_schema")
@@ -707,7 +907,8 @@ def plots(out, summary, phases, micro, be, sizes, conv, conc, catalog):
         ax.grid(axis="x", visible=False)
         save(fig, "file_size")
 
-    conv = [r for r in conv if r["cache"] == "warm"]
+    conv = [r for r in conv if r["cache"] == "warm" and r["experiment"] != "convert_limit"
+            and not r["experiment"].startswith("memory_sweep")]
     if conv:
         fig, ax = plt.subplots(figsize=(5.5, 3.6))
         for i, (fmt_, color) in enumerate((("legacy", SLOT[0]), ("self-describing", SLOT[1]))):
@@ -841,9 +1042,28 @@ def main():
                 "Wall time of the whole LogGOPSim process. speedup_vs_base = median(BASE) / median(config) on the same "
                 "trace (BASE reads the equivalent legacy file), CI by percentile bootstrap. correctness = gate result "
                 "for this (trace, config).")
+    for state in E3:
+        times, steps, excluded = e3_rows(runs, state)
+        if not times:
+            continue
+        label = {"warm": "page cache warm", "cold": "trace file not in the page cache"}[state]
+        note = ("Wall time of the whole LogGOPSim process, " + label + "; 95% CIs (per trace: order statistics of the "
+                "median; totals, differences, ratios: percentile bootstrap). total = sum of the per-trace medians over "
+                "the traces that have every configuration; MoE 8x8B (simulation_moe) is in no total. Excluded from the "
+                "totals: " + ("; ".join(excluded) or "none") + ".")
+        write_table(tables, f"e3_{state}_times", times, ["host", "experiment", "trace", "config", "traces", "n",
+                                                         "time_ms", "ci_lo_ms", "ci_hi_ms", "ci_method"],
+                    f"E3, {label}: simulation time", note)
+        write_table(tables, f"e3_{state}_steps", steps,
+                    ["host", "experiment", "trace", "step", "from", "to", "traces", "from_ms", "to_ms", "diff_ms",
+                     "diff_ci_lo_ms", "diff_ci_hi_ms", "ratio", "ratio_ci_lo", "ratio_ci_hi"],
+                    f"E3, {label}: the simulator step and the format step",
+                    note + " diff_ms = to - from (negative: faster); ratio = from / to (above 1: faster).")
+        for reason in excluded:
+            print(f"WARNING: e3 {state} totals leave out {reason}", file=sys.stderr)
     abl, excluded = ablation_rows(runs, catalog)
     if abl:
-        write_table(tables, "ablation", abl, ["host", "trace", "traces", "file", "variant", "config", "n", "time_ms",
+        write_table(tables, "ablation", abl, ["host", "experiment", "trace", "traces", "file", "variant", "config", "n", "time_ms",
                                               "ci_lo_ms", "ci_hi_ms", "ci_method", "added_ms", "added_ci_lo_ms",
                                               "added_ci_hi_ms"],
                     "Ablation: time added by switching a simulator change off",
@@ -889,23 +1109,51 @@ def main():
                 + present(sizes, ["final_bytes_per_record", "final_record_bits"]) + ["goal_bytes"]
                 + present(sizes, ["header_sha256", "final_header_sha256"]),
                 "Trace file size per schema")
-    mem = [r for r in summary if r["experiment"] in ("size_sweep", "save_mem", "xl")]
-    write_table(tables, "memory", mem, ["host", "experiment", "records", "config", "peak_rss_mb", "peak_anon_mb", "majflt",
-                                        "median_ms"] + present(mem, ["peak_file_mb", "rss_samples"]),
-                "Peak memory (ru_maxrss of the simulator; peak RssAnon sampled from /proc)")
+    sweep, missing = memory_sweep_rows(runs, meta)
+    if sweep:
+        write_table(tables, "memory_sweep", sweep,
+                    ["host", "dimension", "value", "side", "config", "trace", "operations", "experiment", "n",
+                     "peak_anon_mb", "anon_bytes_per_op", "peak_file_mb", "file_bytes_per_op", "rss_samples",
+                     "lower_bound", "fixed"],
+                    "Peak memory, one dimension of the trace scaled at a time",
+                    "Medians over the runs. peak_anon_mb: not reclaimable; peak_file_mb: mapped file pages, "
+                    "reclaimable; both sampled every 20 ms, separately. lower_bound: a run was shorter than 60 ms. "
+                    "Points without a run: " + ("; ".join(missing) or "none") + ".")
+        if missing:
+            print(f"WARNING: memory_sweep: {len(missing)} points without a run (listed in the table's notes)",
+                  file=sys.stderr)
+    mem = [r for r in summary if r["experiment"] in ("size_sweep", "save_mem", "xl", "memory")]
+    write_table(tables, "memory", mem, ["host", "experiment", "records", "config", "n", "peak_rss_mb", "peak_anon_mb",
+                                        "majflt", "median_ms"] + present(mem, ["peak_file_mb", "rss_samples", "lower_bound"]),
+                "Peak memory (ru_maxrss of the simulator; peak RssAnon and RssFile sampled from /proc)",
+                "peak_anon_mb: not reclaimable. peak_file_mb: mapped file pages (trace and binaries), reclaimable. "
+                "lower_bound: a run was shorter than 60 ms, so 20 ms sampling may have missed the peak.")
     write_table(tables, "memory_budget", memcap_rows(runs),
                 ["host", "experiment", "trace", "config", "cache", "limit_gb", "runs", "completed", "oom_killed", "median_ms",
                  "peak_anon_mb", "majflt", "method", "cgroup_limit_gb"], "Runs under an enforced memory limit",
                 "cgroup_limit_gb: the limit found in the cgroup of the measured process.")
     conv = convert_rows(runs)
-    write_table(tables, "convert", conv, ["host", "trace", "tool", "cache", "build", "format", "threads", "n", "median_ms", "ci_lo_ms",
-                                          "ci_hi_ms", "speedup_vs_base_txt2bin", "input_mb_per_s", "peak_rss_mb", "peak_anon_mb",
-                                          "output_bytes"], "txt2bin conversion")
+    write_table(tables, "convert", conv, ["host", "experiment", "trace", "tool", "cache", "build", "format", "threads", "n",
+                                          "median_ms", "ci_lo_ms", "ci_hi_ms", "speedup_vs_base_txt2bin", "input_mb_per_s",
+                                          "peak_rss_mb", "peak_anon_mb", "output_bytes", "output_identical"]
+                + present(conv, ["peak_file_mb", "rss_samples", "lower_bound"]), "txt2bin conversion")
+    totals, excluded = convert_totals(runs)
+    if totals:
+        write_table(tables, "convert_totals", totals, ["host", "traces_in", "tool", "traces", "n", "time_ms", "ci_lo_ms",
+                                                       "ci_hi_ms", "ci_method", "base_over_tool", "ratio_ci_lo",
+                                                       "ratio_ci_hi"],
+                    "txt2bin conversion, totals over traces (experiment convert)",
+                    "base_over_tool = total of base-legacy / total of the tool. Excluded from the totals: "
+                    + ("; ".join(excluded) or "none") + ".")
     conc = concurrency_rows(runs)
     write_table(tables, "concurrency", conc, ["host", "trace", "config", "k", "n", "makespan_ms", "ci_lo_ms", "ci_hi_ms",
                                               "simulations_per_s", "parallel_efficiency", "sum_peak_anon_mb",
-                                              "sum_maxrss_mb"] + present(conc, ["sum_peak_file_mb"]),
-                "Concurrent simulations of one trace")
+                                              "sum_maxrss_mb"] + present(conc, ["sum_peak_file_mb", "file_once_mb",
+                                              "anon_plus_file_once_mb", "rss_samples_min", "lower_bound"]),
+                "Concurrent simulations of one trace",
+                "sum_peak_anon_mb: sum of the processes' peaks (at least their simultaneous use). file_once_mb: mapped "
+                "file pages counted once, the largest of the processes (they map the same files); sum_peak_file_mb "
+                "counts them once per process.")
     write_table(tables, "overhead", overhead_rows(summary), ["host", "trace", "timing_on", "compared_with", "on_median_ms",
                                                              "on_ci", "other_median_ms", "other_ci",
                                                              "ratio_on_over_other", "cis_overlap"],
@@ -913,10 +1161,12 @@ def main():
     write_table(tables, "environment", environment_rows(runs, meta),
                 ["campaign", "host", "cpu", "mem_gb", "kernel", "wsl", "root", "governors", "no_turbo", "thp", "compiler",
                  "flags_identical", "runs", "noisy_runs", "cold_eviction", "cold_resident_max"], "Measurement environment")
-    for camp, rep in correctness.items():
-        src = Path([c for c in campaigns if c.name == camp][0]) / "correctness" / "correctness.md"
-        if src.exists():
-            (tables / f"correctness_{camp}.md").write_text(src.read_text())
+    write_table(tables, "exclusions", exclusion_rows(campaigns, runs, correctness),
+                ["campaign", "experiment", "trace", "what", "reason", "runs"], "What has no number, and why")
+    for camp in correctness:
+        for src in sorted(Path([c for c in campaigns if c.name == camp][0]).glob("correctness*/correctness.md")):
+            suffix = "" if src.parent.name == "correctness" else "_" + src.parent.name
+            (tables / f"correctness_{camp}{suffix}.md").write_text(src.read_text())
     if not a.no_plots:
         plots(plot_dir, summary, ph, mic, be, sizes, conv, conc, catalog)
         distributions(plot_dir, runs, catalog)
