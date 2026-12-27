@@ -103,6 +103,14 @@ takes 240 ms.
 | dp_nccl-p64 | 439 MB → 50.9 ms | 137 MB → 16.8 ms | 28 vs 77 |
 | stencil3d-p64-wide | 464 MB → 50.5 ms | 222 MB → 24.7 ms | 29 vs 75 |
 
+These numbers of 18 November have no raw data and no recorded trace among them. `legacy_vs_new.py` measures the
+same comparison again on five traces (two recorded), at least 6 processes per file, with the raw data kept:
+
+```sh
+export BENCH_WORK=~/lgs-bench-verify BENCH_TRACES=~/lgs-bench/traces    # idle machine
+~/venvs/ezgatr/bin/python -B bench/gpu/legacy_vs_new.py                 # results in bench/results/gpu/
+```
+
 ### What this shows
 
 1. **On the GPU, bytes are the bottleneck, not instructions.** About 85% of a scan is the host-to-device copy at
