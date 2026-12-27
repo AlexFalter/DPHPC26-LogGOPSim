@@ -6,7 +6,9 @@ the course template asks for a short overview of related work in the introductio
 gives the reason, the old text and the new text, ready to paste. The reasons come from the first review round (numbers such as M06 refer to
 `REVIEW.md`) and from the audit of all numbers (G16 and so on, `GAPS.md`).
 
-`python bench/paper/apply_method_notes.py --notes N17,N18 --out new.tex` applies open notes to a copy.
+**N17 to N19 are open**: shorter versions of three passages of the method, for space.
+
+`python bench/paper/apply_method_notes.py --notes N17,N18,N19 --out new.tex` applies open notes to a copy.
 
 | Note | What | Kind |
 |---|---|---|
@@ -26,6 +28,9 @@ gives the reason, the old text and the new text, ready to paste. The reasons com
 | N14 | Shorten "New kinds of operations" in the limitations | space |
 | N15 | Shorten "Not changed: decoded widths" in the method | space |
 | N16 | Add a short overview of related work to the introduction | course template |
+| N17 | **Open.** Shorten "How the scan works" and the fallbacks | space |
+| N18 | **Open.** Shorten what carries over to htsim | space |
+| N19 | **Open.** Shorten the caption of the retry figure | space |
 
 ## N01: files with ATLAHS message identities (M06)
 
@@ -321,6 +326,52 @@ The template asks for "a brief overview of related work" in the introduction; ou
 \begin{figure*}[t]
 \centering
 \resizebox{0.85\textwidth}
+```
+
+## N17: how the scan works (space)
+
+With the measured figures and tables in place of the empty boxes, the paper is about one column too long (layout test with rehearsal figures, 27 Dec). These two paragraphs hold the
+most detail that no result depends on. The short version keeps every step, what is serial and why, the fallbacks and the bound on memory; it drops how chunks and windows are cut.
+
+```latex
+Each reader falls back to the next when it cannot work: input the scan cannot read, such as two statements on one line or block comments, is parsed once, and if the temporary file cannot be written, every pass parses. The scan never guesses: one unreadable line sends the whole trace to the parser, which reads all of GOAL and reports real errors, and the writer rejects any value outside the inferred layout, so a fallback can cost time but never give a wrong file.
+```
+```latex
+Each reader falls back to the next when it cannot work, as the scan does on two statements in one line or on block comments. One unreadable line sends the whole trace to the parser, and the writer rejects any value outside the inferred layout, so a fallback can cost time but never give a wrong file.
+```
+
+```latex
+The scan runs as a sequence of data-parallel steps, the same kernels on CPU threads and the GPU. Threads count the line ends in chunks of the text, a prefix sum over the counts gives each chunk the index of its first line, and the chunks record the line ends. Each line is then classified, independently of the others, by its first words: rank header, closing brace, operation or dependency. Only assigning lines to ranks and checking that rank blocks are well formed needs the lines in order; it runs serially but reads one byte per line. The lines of the operations are then read into the columns, again independently. Dependencies name operations by label, which every rank reuses, so a hash table keyed by rank and label maps them to node indices, and a counting sort builds each rank's lists of released nodes, the same lists the parser builds.
+```
+```latex
+The scan is a sequence of data-parallel steps, the same kernels on CPU threads and the GPU. It finds the line ends in chunks of the text and numbers the lines with a prefix sum over the chunks' counts. It then classifies each line by its first words and reads the lines of the operations into the columns, each independently of the others. Only assigning lines to ranks needs their order; this step is serial but reads one byte per line. A hash table keyed by rank and label turns the labels that dependencies name into node indices, and a counting sort builds each rank's lists of released nodes.
+```
+
+```latex
+The columns take a small multiple of the text, too much for large traces, so \emph{scanning to disk} reads the text in windows of a fraction of the limit, cut at line ends, and appends each window's columns to temporary files. A label names only an operation defined earlier in the same rank, so only the labels of ranks still open are kept; when a rank closes, its lists are written and its labels dropped. Memory thus follows the window and the largest rank, not the trace.
+```
+```latex
+The columns take a small multiple of the text, so for large traces, \emph{scanning to disk} reads the text in windows and appends each window's columns to temporary files. Labels are valid only within their rank and are dropped when it closes, so memory follows the window and the largest rank, not the trace.
+```
+
+## N18: what carries over to htsim (space)
+
+```latex
+With ties ordered, the radix heap replaces its scheduler's queue, with fewer allocations. Most of ATLAHS's time, however, goes to htsim's own packet events, which it keeps in a balanced search tree with one allocation per event; the tree now takes its nodes from a pool. We kept the tree, as a radix heap would also have to support cancelling events. Prefetching and lazy decoding do not carry over, as htsim keeps decoded operations in its queue, and grouped retries would change its output, where a failed attempt has visible effects.
+```
+```latex
+With ties ordered, the radix heap replaces its scheduler's queue. Most of ATLAHS's time, however, goes to htsim's own packet events, kept in a balanced search tree, which now takes its nodes from a pool instead of allocating each one. Prefetching, lazy decoding and grouped retries do not carry over: htsim keeps decoded operations in its queue, and a failed attempt has visible effects.
+```
+
+## N19: caption of the retry figure (space)
+
+The caption repeats what the text next to it says.
+
+```latex
+\caption{Five operations of a rank wait for one CPU. Each time the CPU becomes free, one succeeds (filled); in the original, all others fail (crosses) and are retried, $k^2/2$ attempts in total. With the floor, an operation that fails joins its group and is parked until the CPU's next free time, so it fails at most once: $2k-1$ attempts.}
+```
+```latex
+\caption{Five operations wait for one CPU. Each time it is free, one succeeds (filled). Originally, all others fail (crosses): about $k^2/2$ attempts. With the floor, each fails at most once: $2k-1$ attempts.}
 ```
 
 ## New references
