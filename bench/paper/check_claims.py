@@ -5,7 +5,7 @@ usage: check_claims.py [--claims claims.csv] --raw DIR... --tex FILE... [--inclu
 
 --raw   directories searched for raw results: campaigns of run.py (metadata.json), event counts
         (counts.jsonl), size_breakdown.py (breakdown.csv, fields.csv), entropy.py (entropy.csv),
-        compressibility.py (sizes.jsonl), extremes.py (extremes.csv), distances.py (distances.csv) and atlahs/htsim_compare.py (runs.jsonl, csv/)
+        compressibility.py (sizes.jsonl), extremes.py (extremes.csv), distances.py (distances.csv), aligned_records.py (aligned.csv) and atlahs/htsim_compare.py (runs.jsonl, csv/)
 --tex   the .tex files the sentences must appear in
 
 claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
@@ -21,7 +21,7 @@ claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
             and table[column=value,...].column. Outside sum/min/max/count a reference must match
             exactly one row. Tables: every table of analyze.py for the campaign (rebuilt here from
             runs.jsonl into a temporary directory, never read from stored files), events (counts.jsonl,
-            method counter; params as one string), breakdown, fields, entropy, extremes, distances, compressed, atlahs (the stored
+            method counter; params as one string), breakdown, fields, entropy, extremes, distances, aligned, compressed, atlahs (the stored
             csv/compare_QUESTION.csv files, with the columns question and workload, the trace without ranks
             and size). Columns and tables derived here: see derive().
 
@@ -54,7 +54,8 @@ def jsonl(path):
 
 
 SIZE_TABLES = {"compressed": "sizes.jsonl", "breakdown": "breakdown.csv", "fields": "fields.csv", "entropy": "entropy.csv",
-               "extremes": "extremes.csv", "distances": "distances.csv"}
+               "extremes": "extremes.csv", "distances": "distances.csv",
+               "aligned": "aligned.csv"}
 PAIRS = "compressed_pairs"  # one row per trace and tool, made from table compressed
 ATLAHS = "csv/compare_tie_order.csv"  # marks a results directory of atlahs/htsim_compare.py
 
@@ -66,7 +67,8 @@ def read_csv(path):
 
 def derive(name, rows):
     """Adds columns: recorded (yes for the ATLAHS recordings) to every size table; factor (legacy_total / v4_total)
-    to breakdown; total_bits and total_H0 (over all values) to entropy. PAIRS has the compressed and uncompressed
+    to breakdown; total_bits and total_H0 (over all values) to entropy; legacy_smaller (0 or 1: the legacy file
+    compresses to less than ours with byte-aligned fields) to aligned. PAIRS has the compressed and uncompressed
     bytes of the legacy file and ours, and as 0 or 1 whether the compressed legacy file is smaller than ours
     compressed with the same tool (legacy_smaller) and than ours uncompressed (below_raw)."""
     if name == PAIRS:
@@ -82,6 +84,8 @@ def derive(name, rows):
                              "below_raw": int(legacy["compressed_bytes"] < ours["bytes"])})
     for r in rows:
         r["recorded"] = "yes" if r["trace"].startswith("atlahs_") else "no"
+        if name == "aligned":
+            r["legacy_smaller"] = str(int(int(r["legacy"]) < int(r["aligned"])))
         if name == "breakdown":
             r["factor"] = float(r["legacy_total"]) / float(r["v4_total"])
         if name == "entropy" and r["per"] in ("record", "index"):
@@ -122,6 +126,8 @@ class Raw:
             return found
         if (d / "breakdown.csv").exists():
             return {r["v4_origin"].split()[-1] for r in read_csv(d / "breakdown.csv") if r["ranks"]}
+        if (d / "aligned.csv").exists():
+            return {r["v4_origin"].split()[-1] for r in read_csv(d / "aligned.csv")}
         if (d / "extremes.csv").exists() or (d / "distances.csv").exists():
             return set()
         return self.entropy_commits(d)

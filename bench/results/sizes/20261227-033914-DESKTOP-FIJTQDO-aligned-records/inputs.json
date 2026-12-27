@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "bench/formats/aligned_records.py",
+    "--config",
+    "bench/configs/dsc.json",
+    "--scratch",
+    "/dev/shm",
+    "--out",
+    "bench/results/sizes"
+  ],
+  "excluded": []
+}

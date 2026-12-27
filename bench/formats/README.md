@@ -138,6 +138,9 @@ export BENCH_WORK=~/lgs-bench-verify BENCH_TRACES=~/lgs-bench/traces    # python
 python3 bench/formats/size_breakdown.py --config bench/configs/dsc.json   # bytes per part and per cause
 python3 bench/formats/entropy.py        --config bench/configs/dsc.json   # bits per field against H0
 python3 bench/formats/compressibility.py --config bench/configs/dsc.json --jobs 4   # lz4, zstd -3/-19, xz -6
+python3 bench/formats/extremes.py       --config bench/configs/dsc.json   # largest ranks and counts, sends to the own rank
+python3 bench/formats/distances.py      --config bench/configs/dsc.json   # dependency lists as distances (computed only)
+python3 bench/formats/aligned_records.py --config bench/configs/dsc.json  # do whole-byte fields compress better? (30 min)
 # Speeds: a timed run, so only on a quiet machine.
 python3 bench/formats/compressibility.py --throughput TRACE_ID ...
 ```
