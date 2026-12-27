@@ -393,22 +393,22 @@ def fig_mem(d):
     ticks = ",".join(map(str, range(len(traces))))
     labels = ",".join("{" + tex(short_name(t)) + "}" for t in traces)
     body = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[name=size, xmode=log, ymode=log, width=0.97\columnwidth, height=55mm, xlabel={{operations}},
+\begin{{axis}}[name=size, xmode=log, ymode=log, width=0.97\columnwidth, height=45mm, xlabel={{operations}},
   ylabel={{peak anonymous memory [MB]}}, grid=major, {AXIS},
   legend style={{at={{(0.5,1.02)}}, anchor=south}}, legend columns=2]
 {chr(10).join(lines)}
 \end{{axis}}
 \begin{{axis}}[at={{(size.below south west)}}, anchor=north west, yshift=-3mm, ybar, ymin=0, width=0.97\columnwidth,
-  height=42mm, bar width=2.4mm, xtick={{{ticks}}}, xticklabels={{{labels}}}, enlarge x limits={{abs=0.5}},
+  height=36mm, bar width=2.4mm, xtick={{{ticks}}}, xticklabels={{{labels}}}, enlarge x limits={{abs=0.5}},
   ylabel={{8 at once [MB]}}, ymajorgrids, {AXIS}]
 {chr(10).join(bars)}
 \end{{axis}}
 \end{{tikzpicture}}
 """
-    caption = ("Top: peak anonymous memory of one simulation of stencil3d with 64 ranks. Bottom: the sum of the "
-               "peaks of eight simulations of one file at once (bars in the order of the legend). Medians of "
+    caption = ("Top: peak anonymous memory of one simulation of the stencil with 64 ranks. Bottom: sum of the "
+               "peaks of eight simulations of one file at once (same order as the legend). Medians of "
                f"{min(ns)} or more runs, " + ("95% CIs" if exact else "range over the runs")
-               + "; intervals smaller than a marker are hidden by it. Mapped file pages are not included."
+               + "; mapped file pages not included."
                + (" Some runs took under 60 ms (their peaks are lower bounds): at "
                   + ", ".join(f"{n:,}" for n in sorted(set(short))) + " operations." if short else ""))
     return d.header("campaign"), body, caption
@@ -655,8 +655,8 @@ def tab_decode(d):
                                         "by their operations (MoE 8x8B apart); medians.")
 
 
-ABLATIONS = [("final", "all changes"), ("final-noheap", "without radix heap"), ("final-nogroup", "without grouped retries"),
-             ("final-noprefetch", "without prefetching"), ("final-noall", "without all three"), ("base", "Upstream")]
+ABLATIONS = [("final", "all changes"), ("final-noheap", "no radix heap"), ("final-nogroup", "no grouped retries"),
+             ("final-noprefetch", "no prefetching"), ("final-noall", "none of the three"), ("base", "Upstream")]
 
 
 def interval(v, lo, hi):
