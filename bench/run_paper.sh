@@ -5,7 +5,7 @@
 #
 # steps (all, in this order, by default):
 #   build traces gate sizes campaign compressed formats events atlahs analyse
-# Timed steps: campaign, compressed. The rest is deterministic.
+# Timed steps: campaign, compressed, formats. The rest is deterministic.
 #
 # DIR (default $BENCH_WORK/paper-run) holds the state of one run of this driver: hashes of the harness and
 # the config it was started with and the measured commit (a later start with others is refused), one
@@ -15,7 +15,9 @@
 # Environment: BENCH_WORK (~/lgs-bench), BENCH_TRACES ($BENCH_WORK/traces), BENCH_ATLAHS,
 #   PYTHON (python3; needs numpy), PAPER_TEX (report/final-report/course_report.tex, for check_claims.py),
 #   PAPER_WAIT (900 s: how long a timed step waits for the machine to become idle),
-#   SIZES_ARGS, COMPRESSED_ARGS, SWEEP_ARGS, SEEKABLE_ARGS, THROUGHPUT_ARGS, EVENTS_ARGS, ATLAHS_ARGS (replace that script's arguments).
+#   SIZES_ARGS, COMPRESSED_ARGS, SWEEP_ARGS, SEEKABLE_ARGS, THROUGHPUT_ARGS, FORMATS_ARGS, EVENTS_ARGS,
+#   ATLAHS_ARGS (replace that script's arguments), FORMATS_PYTHON ($PYTHON; needs pyarrow and h5py),
+#   FORMATS_ENV ($HOME/e8-env) and OTF2_ENV ($HOME/lgs-bench/formats-env): set up as in formats/README.md.
 #
 # --rehearsal  tests the driver with another --config: no check that the machine is idle, and the lock
 #   is DIR/TIMING.lock instead of ~/lgs-bench/TIMING.lock. No time measured this way is a result; refused
@@ -30,6 +32,8 @@ MIN_FREE_GB=30
 # E2(b): all 29 traces would take days. Three recorded ones from small to large and MoE 8x8B (apart in the
 # totals), the trace with the most ranks (hardest for a cache of decompressed frames) and the most regular one.
 COMPRESSED_TRACES="atlahs_openmx_32-p32-n1.38822e6-inferred atlahs_llama7b_16_rt-p4-n5.32423e6-inferred stencil3d-p32768-n1e7-inferred alltoall-p64-n1e6-inferred atlahs_cloverleaf_8-p8-n1.32846e5-inferred atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred"
+# E8: the same traces and LULESH.
+FORMATS_TRACES="$COMPRESSED_TRACES atlahs_lulesh_27-p27-n3.88218e6-inferred"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -45,7 +49,7 @@ while [ $# -gt 0 ]; do
     --config) CONFIG="$2"; shift 2 ;;
     --dry-run) DRY=1; shift ;;
     --rehearsal) REHEARSAL=1; shift ;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
     *) die "unknown argument $1" ;;
   esac
 done
@@ -230,12 +234,19 @@ step_compressed() {
 }
 
 step_formats() {
-  # ------------------------------------------------------------------------------------------------
-  # E8 (other trace formats): PUT THE COMMAND HERE when its script exists, write into
-  # $STATE/results/formats, mark the step, and write figures.py's tab-formats.
-  # ------------------------------------------------------------------------------------------------
-  echo "ERROR: step formats (E8) is not implemented yet: there are no numbers for it" >&2
-  [ "$DRY" = 1 ] || return 1
+  local out="$STATE/results/formats" env="${FORMATS_ENV:-$HOME/e8-env}" otf2="${OTF2_ENV:-$HOME/lgs-bench/formats-env}"
+  local python="${FORMATS_PYTHON:-$PY}"
+  if [ "$DRY" = 0 ]; then
+    PYTHONPATH="$env/site:$otf2/site" "$python" -c 'import numpy, pyarrow, h5py' ||
+      die "$python has no numpy, pyarrow or h5py: see bench/formats/README.md"
+    [ -x "$otf2/goal_to_otf2" ] || die "no $otf2/goal_to_otf2: see bench/formats/README.md"
+  fi
+  take_lock
+  PYTHONPATH="$env/site:$otf2/site" LD_LIBRARY_PATH="$otf2/otf2/usr/lib/x86_64-linux-gnu" \
+    run "$python" "$BENCH/formats/formats_access.py" ${FORMATS_ARGS:-$FORMATS_TRACES --convert-v4} \
+        --otf2 "$otf2/goal_to_otf2" --env "$env" --out "$out"
+  release_lock
+  mark formats "$out"
 }
 
 step_events() {
@@ -275,13 +286,13 @@ for s in ${STEPS//,/ }; do
   echo "=== step $s"
   if [ "$DRY" = 0 ]; then
     if [ "$s" != analyse ] && skip_if_done "$s"; then continue; fi
-    if [ "$s" != build ] && [ "$s" != formats ] && [ "$s" != atlahs ]; then
+    if [ "$s" != build ] && [ "$s" != atlahs ]; then
       record final_commit "$(final_commit)"
     fi
   fi
   case "$s" in
-    # formats has no script yet and analyse reports missing items: the steps after them still run
-    formats|analyse) "step_$s" || FAILED="$FAILED $s" ;;
+    # analyse reports missing items: the steps after it still run
+    analyse) "step_$s" || FAILED="$FAILED $s" ;;
     *) "step_$s" ;;
   esac
 done

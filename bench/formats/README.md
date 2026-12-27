@@ -74,6 +74,58 @@ therefore exclude the four custom fields, and so does the legacy size, which can
 * **OTF2 takes 10–13 B per operation**, about as much as our format, without any dependency. This is a lower bound: one event per message,
   without the Enter and Leave of the MPI call.
 
+## Single operations: Arrow IPC and HDF5 beside Parquet, OTF2 and Chakra
+
+`formats_access.py` writes a legacy trace as Arrow IPC, HDF5 and Parquet (`format_writers.py`: the same
+content in each, the narrowest integer type per column, Arrow dictionaries where smaller), as Chakra ET and
+as OTF2, reads every file back and compares it with the legacy file, and then times single operations read in
+place (`formats_access.cpp`) in the order of the file, in dependency order (`topo`) and in random order. OTF2
+cannot hold dependencies, `cpu` or `nic`: its size is a lower bound and it is not read.
+
+| representation | dependency lists | what is decoded to get one operation |
+|---|---|---|
+| legacy, version 4 | dependents, as 32-bit / bit-packed indices | the operation |
+| Arrow IPC, uncompressed | dependents, `list<>` of distances | nothing: values are read from the mapped file |
+| Arrow IPC, zstd | as above | the record batch (1,024 or 65,536 operations) |
+| Parquet (Arrow C++ reader) | as above, delta encoded | the row group (1,024 or 65,536 operations), compressed or not |
+| HDF5 | dependents, offsets and distances in datasets of their own | the value; with gzip the chunk of each field |
+| Chakra ET | predecessors, as protobuf varints | the operation, after skipping those before it (no index) |
+
+Parquet's pages could be skipped within a row group; Arrow's reader does not do that for single rows, so it was
+not measured.
+
+Needs pyarrow and h5py on `PYTHONPATH` (26.0.1 and 3.16.0 tested), and the HDF5 C library with its headers,
+without root:
+
+```sh
+mkdir -p ~/e8-env/deb ~/e8-env/root && cd ~/e8-env/deb
+apt-get download libhdf5-dev libhdf5-103-1t64 libaec-dev libaec0 libsz2
+for f in *.deb; do dpkg -x "$f" ~/e8-env/root; done
+python3 -m pip install --no-deps --target ~/e8-env/site h5py
+```
+
+Final campaign (quiet machine; `BENCH_WORK`, `BENCH_TRACES` as above, from the repository):
+
+```sh
+export PYTHONPATH=$HOME/e8-env/site:$HOME/lgs-bench/formats-env/site
+export LD_LIBRARY_PATH=$HOME/lgs-bench/formats-env/otf2/usr/lib/x86_64-linux-gnu    # for OTF2's writer
+T="atlahs_openmx_32-p32-n1.38822e6-inferred atlahs_llama7b_16_rt-p4-n5.32423e6-inferred stencil3d-p32768-n1e7-inferred alltoall-p64-n1e6-inferred atlahs_cloverleaf_8-p8-n1.32846e5-inferred atlahs_lulesh_27-p27-n3.88218e6-inferred atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred"
+~/venvs/ezgatr/bin/python -B bench/formats/formats_access.py $T --convert-v4 --otf2 ~/lgs-bench/formats-env/goal_to_otf2
+```
+
+`bench/run_paper.sh --steps formats` runs this command.
+
+What the times contain: every process reads its operations once to have the pages mapped (compressed files, whose
+decoded blocks are dropped again, are read once only), then the CPU caches are emptied and the same operations
+are timed. A simulator reads most operations once, so they must come from memory, not from the caches: 200,000
+operations of version 4 would fit into them. The legacy file and version 4 are read through LogGOPSim's
+interface, as the simulator does; the other formats by code written for this test, with nothing in between. This
+favours the other formats: `seekable_bench.py` reads the legacy file both ways (`raw-simulator`, `raw-own`), and
+the difference is the cost of the interface.
+
+Output: `sizes.csv`, `cells.csv`, `runs.jsonl`, `summary.md` in a new campaign directory (columns at the top
+of `formats_access.py`). No times are given here: none has been measured on a quiet machine.
+
 ## Where the bytes go, and how compressible the files are
 
 Three scripts over the traces of the benchmark manifest; each docstring has the definitions. They read the
@@ -98,3 +150,42 @@ python3 bench/formats/compressibility.py --throughput TRACE_ID ...
 * H0 codes each value on its own with one distribution per field and trace. It is not a lower limit for
   compressors that use repetition.
 * The throughput times include process start-up, so speeds on inputs of a few MB or less mostly measure that.
+
+### What it costs to use a compressed file
+
+```sh
+export BENCH_WORK=~/lgs-bench-verify BENCH_TRACES=~/lgs-bench/traces    # timed runs: quiet machine
+python3 bench/formats/simulate_compressed.py TRACE_ID ...   # stored file -> (decompressed file) -> LogGOPSim
+git clone --depth 1 --branch v1.5.5 https://github.com/facebook/zstd.git ~/lgs-bench/zstd-src   # once
+python3 bench/formats/seekable_bench.py TRACE_ID ...        # single operations out of seekable zstd
+```
+
+* `simulate_compressed.py` compares legacy files compressed with zstd -3/-19 and lz4 with version 4, raw and
+  compressed: one simulation, eight with different L in a row and at once, stored file in the page cache or
+  not, decompressed to tmpfs or disk. It records decompression and simulation time, bytes on disk, anonymous
+  memory and the resident bytes of the trace files. `--variants`, `--dests`, `--states`, `--modes` select
+  subsets; `--summarize DIR` rewrites the table of an interrupted campaign.
+* `seekable_bench.py` reads the legacy file through frames of 4 to 256 KB, in the orders and with the
+  checksum of `bench/micro/decode_bench.cpp` (it includes that file). A record and its dependency lists lie
+  far apart, so a cache of one frame, or one per rank, decompresses about two frames per record in some
+  cases; `two` and `tworank` give the lists a slot of their own.
+
+### Commands of the final campaign (quiet machine)
+
+```sh
+export BENCH_WORK=~/lgs-bench-verify BENCH_TRACES=~/lgs-bench/traces
+T="atlahs_openmx_32-p32-n1.38822e6-inferred atlahs_llama7b_16_rt-p4-n5.32423e6-inferred stencil3d-p32768-n1e7-inferred alltoall-p64-n1e6-inferred atlahs_cloverleaf_8-p8-n1.32846e5-inferred atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred"
+~/venvs/ezgatr/bin/python -B bench/formats/seekable_bench.py $T --convert-v4
+~/venvs/ezgatr/bin/python -B bench/formats/simulate_compressed.py $T --modes one,parallel
+```
+
+Totals leave MoE 8x8B out; its rows are in the per-trace tables. Estimated machine time, from one-round test
+runs on a machine that was also running other jobs:
+
+| command | estimate | from | left out to fit |
+|---|---|---|---|
+| `seekable_bench.py`, 6 rounds | 1.3 h | one round measured on openmx (131 s wall, 47 s of it rounds), Llama (431 / 115), stencil p32768 (668 / 112), MoE (999 / 134): wall + 5 x rounds; alltoall and CloverLeaf taken as openmx and less | nothing |
+| `simulate_compressed.py`, 6 repetitions and 1 warm-up | 1.9 h | one repetition of openmx and Llama: 0.6 s per MB of legacy and repetition for `one,parallel`, 1 s per MB of setup, 1,333 MB in all; stencil p32768 and MoE not tested | `--modes sweep` (eight L in a row), three quarters of the full time; it would take 6 h |
+
+With 32,768 ranks, `tworank` caches of frames from 16 KB up exceed `--max-cache-mb` (1,024) and are listed as
+left out.

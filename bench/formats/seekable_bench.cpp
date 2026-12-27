@@ -35,7 +35,8 @@
 // compressed_bytes) come on top. The raw variants keep the whole file in the page cache instead.
 //
 // Time: CLOCK_MONOTONIC_RAW around the loop over the order (decoding, decompression and checksum); setup
-// (reading the rank table, or opening the file) is apart. Mappings are populated before the timed part.
+// (reading the rank table, or opening the file) is apart. Mappings are populated before the timed part;
+// the CPU caches are emptied before every repetition, so the files are read from memory.
 // Prints one JSON object.
 
 #define main decode_bench_main
@@ -320,6 +321,7 @@ std::string repeat(const SeekOptions& options, const Order& order, const std::ui
     out << "\"reps\":[";
     for (int rep = 0; rep < options.warmup + options.reps; ++rep) {
         before();
+        evict_cpu_caches();
         std::uint64_t checksum = 0;
         const auto start = now_ns();
         for (const auto& [r, i] : order) checksum += decode(r, i);

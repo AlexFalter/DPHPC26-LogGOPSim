@@ -784,8 +784,12 @@ def tab_formats(d):
         if key not in longest or int(r["records"]) > int(longest[key]["records"]):
             longest[key] = r
 
+    def cell(trace, order, variant):
+        """With very many ranks one block per rank exceeds the cache; the reader then keeps one."""
+        return longest.get((trace, order, variant)) or longest.get((trace, order, variant.replace("(cache rank)", "(cache one)")))
+
     def mean(order, variant, column):
-        found = [longest.get((t, order, variant)) for t in traces]
+        found = [cell(t, order, variant) for t in traces]
         if any(r is None for r in found):
             raise Missing(f"no {order} order of {variant} on every trace")
         return sum(float(r[column]) for r in found) / len(found)
@@ -802,7 +806,7 @@ def tab_formats(d):
                                                num(mean("topo", variant, "anon_mb"), 2)] if variant else ["--"] * 3))
     runs = {int(r["runs"]) for r in cells}
     wide = [f"{r['variant']} {r['order']} {short_name(r['trace'])}" for r in longest.values() if r["trace"] in traces
-            and r["variant"] in {f[2] for f in FORMATS}
+            and r["variant"].replace("(cache one)", "(cache rank)") in {f[2] for f in FORMATS}
             and max(float(r["ns_high"]) - float(r["ns_per_record"]), float(r["ns_per_record"]) - float(r["ns_low"])) > 0.05 * float(r["ns_per_record"])]
     body = booktabs("lrrrr", [["", "Bytes", r"\multicolumn{2}{c}{ns per record}", "Mem."],
                               ["Format", "per op.", "dep.", "random", "MB"]], out, notes=["$^a$ Without dependencies, CPU and NIC."])

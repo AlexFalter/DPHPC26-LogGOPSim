@@ -20,7 +20,8 @@
 //
 // auto starts interpreting and compiles in the background after 65,536 records, so every
 // repetition opens a new reader with a new, empty jit cache and LOGGOPSIM_ORC_REUSE=0: what a
-// run of the simulator does. Times are CLOCK_MONOTONIC_RAW.
+// run of the simulator does. Times are CLOCK_MONOTONIC_RAW. The CPU caches are emptied before every
+// repetition.
 //
 // Builds against both source layouts (src/LogGOPSim/... before the final build, src/{reading,format}/).
 //
@@ -47,6 +48,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cassert>
 #include <cinttypes>
 #include <cstdint>
@@ -301,6 +303,17 @@ void pretouch(const std::string& path) {
 }
 
 // ---------------- readers behind one interface ----------------
+
+// Before every repetition: a simulator reads most operations once, so the trace is in memory (page cache),
+// but not in the CPU's caches. Without this a repetition finds what the one before it left there, which
+// favours small files. Writes a buffer of at least four times the last-level cache; call it once ahead of
+// memory measurements, the buffer stays allocated.
+void evict_cpu_caches() {
+    static std::vector<std::uint64_t> buffer(
+        std::max<std::size_t>(std::size_t{64} << 20, 4 * std::max(0L, sysconf(_SC_LEVEL3_CACHE_SIZE))) / 8);
+    for (std::size_t i = 0; i < buffer.size(); i += 8) buffer[i] += i;
+    std::atomic_signal_fence(std::memory_order_seq_cst);
+}
 
 // One decoded node, as seen by the checksum: scalar fields and the two dependency lists.
 // Each reader decodes into its own native node type; visit() hands that to a callback.
@@ -624,6 +637,7 @@ int main(int argc, char** argv) try {
         const double resident = resident_fraction(options.trace);
         if (fresh) setup_ns = make_reader();
         std::uint64_t checksum = 0;
+        evict_cpu_caches();
         const auto start = now_ns();
         for (const auto& [r, i] : order) checksum += reader->decode(r, i, lists);
         const auto end = now_ns();

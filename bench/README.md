@@ -478,9 +478,9 @@ BENCH_WORK=~/lgs-bench bash bench/run_paper.sh               # everything; --dry
 ```
 
 `--steps a,b` runs single steps. A timed step creates `~/lgs-bench/TIMING.lock`, waits up to 15 minutes for an idle
-machine and refuses to run otherwise, or with less than 30 GB free on the drive. Step `formats` (E8) fails until
-its script exists, and `analyse` fails while a figure lacks its input or a claim disagrees; both are reported at
-the end. A later start is refused if the harness (what builds, generates, checks and measures), the config or the
+machine and refuses to run otherwise, or with less than 30 GB free on the drive. Step `formats` (E8) needs pyarrow,
+h5py, HDF5 and OTF2, set up without root as in `formats/README.md` (`FORMATS_PYTHON` names a Python they work with).
+Step `analyse` fails while a figure lacks its input or a claim disagrees; it is reported at the end. A later start is refused if the harness (what builds, generates, checks and measures), the config or the
 measured commit has changed since the first one; changes to the analysis are fine. The campaign uses the report of
 step `gate` (`run.py --correctness`, copied into the campaign). Step `atlahs` also needs a clone of the ATLAHS fork (`atlahs/htsim_compare.sh`).
 
@@ -495,6 +495,7 @@ what stays. "?" means no basis for an estimate.
 | sizes | size breakdown, entropy, compressors | some hours, mostly `zstd -19` and `xz` | small (compressed output is only counted) |
 | campaign (timed) | paper.json | 7-18 h | under 100 MB |
 | compressed (timed) | simulating from compressed files, seekable zstd, speed of the compressors (two traces) | ? | temporary, about 1.5 GB |
+| formats (timed) | sizes and single reads of Arrow, Parquet, HDF5, Chakra, OTF2 (seven traces) | 2-3 h | temporary, in `/dev/shm` |
 | events | operations taken from the queue | about 1 h | under 10 MB |
 | atlahs | htsim | ? | ? |
 | analyse | tables, figures, claims | minutes | under 50 MB |
