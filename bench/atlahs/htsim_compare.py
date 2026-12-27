@@ -427,9 +427,9 @@ def summary_command(args, experiment):
     if not runs:
         sys.exit(f"ERROR: no runs of {args.group} in {args.results}")
     versions = [v for v in experiment["versions"] if any(r["version"] == v for r in runs)]
-    baseline = experiment["versions"][0]
-    if versions[0] != baseline:
-        sys.exit(f"ERROR: no runs of {baseline} to compare with")
+    baseline = versions[0]
+    if baseline != experiment["versions"][0]:
+        print(f"no runs of {experiment['versions'][0]}: changes are against {baseline}")
     cases = {}
     for r in runs:
         case = cases.setdefault((r["group"], r["trace"], r["queue"]), {})

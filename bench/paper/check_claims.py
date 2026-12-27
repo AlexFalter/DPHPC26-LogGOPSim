@@ -116,7 +116,7 @@ class Raw:
         if (d / "sizes.jsonl").exists():
             return {r["v4_origin"].split()[-1] for r in jsonl(d / "sizes.jsonl")}
         if (d / ATLAHS).exists():
-            found = {r["commit"] for r in jsonl(d / "runs.jsonl") if r["version"] == "672b8eb"}
+            found = {r["commit"] for r in jsonl(d / "runs.jsonl") if r["version"].startswith("672b8eb")}
             if not found:
                 raise Bad(f"{d.name}/runs.jsonl has no runs of version 672b8eb")
             return found

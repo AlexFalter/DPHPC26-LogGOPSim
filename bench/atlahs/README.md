@@ -54,6 +54,7 @@ flags (`-std=c++11 -O3`), and print how many operations completed (a counter add
 | `upstream-make-list-fairpull` | both | Fair |
 | `ecb83d8-priopull`, `672b8eb-priopull` | the `#elifdef` line disabled | Prio |
 | `672b8eb-heap` | 672b8eb with `std::priority_queue` instead of the radix heap | Fair |
+| `672b8eb-heap-anyorder` | the same without the comparison of insertion stamps: equal times in the heap's order, as before 672b8eb | Fair |
 
 `htsim_experiment.json` lists which two versions differ in which cause (`causes`). The pull queue
 of every binary is read from its disassembly before it is run.
@@ -110,6 +111,11 @@ queues; seeds 1-10. Recorded: `dlrm_4`, `cloverleaf_8`, `openmx_32`.
 So the change is not generally "of the size of the spread between seeds". With `PrioPullQueue` on
 both sides the picture is the same, except one dissemination case outside (ranges overlap). The radix
 heap changes nothing (`672b8eb-heap`). The event-list allocator and the matching index change nothing.
+
+`672b8eb` also corrects uninitialised pointers and reads of an empty queue. The results directory
+`20261227-DESKTOP-FIJTQDO-order` separates them (question `order_alone`): without the comparison of
+stamps (`672b8eb-heap-anyorder`), every completed run gives exactly the time of `ecb83d8`, and adding that one
+comparison gives the whole change of the table above.
 
 **Lost messages.** Without `LIST_MATCH`, upstream does not complete any ring or recursive-doubling
 case: exit code 0, and a finishing time is printed. With it (and from `5bae646`) they complete.

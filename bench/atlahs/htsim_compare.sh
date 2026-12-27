@@ -136,13 +136,17 @@ build_fork() { # name commit patch
   built "$dir" "commit $commit" && return 0
   mkdir -p "$dir/source"
   export_backend "$commit" "$dir/source"
-  if [ "$3" = heap ]; then
+  if [ "$3" = heap ] || [ "$3" = anyorder ]; then
     # 672b8eb changes two things that could matter: the order of equal times and the queue that
     # yields it. This variant keeps the order (aqcompare_func) and puts upstream's binary heap back.
     local file="$dir/source/sim/htsim-backend/sim/datacenter/logsim-interface.h"
     local old='    RadixActiveQueue<graph_node_properties> aq;'
     local new='    std::priority_queue<graph_node_properties,std::vector<graph_node_properties>,aqcompare_func> aq;'
     switch_line "$file" "$old" "$new"
+    # With the order of equal times left to that heap, as before 672b8eb: the pair with 672b8eb-heap
+    # differs in this one comparison only, not in the other corrections of 672b8eb.
+    [ "$3" != anyorder ] || switch_line "$dir/source/sim/htsim-backend/sim/lgs/LogGOPSim.hpp" \
+      '    if(x.time == y.time && x.ts > y.ts) return true;' '    // equal times: whatever order the heap yields'
   elif [ "$3" = priopull ]; then
     switch_line "$dir/source/sim/htsim-backend/sim/ndp.h" "$ELIFDEF" '#elif 0'
   fi
@@ -152,11 +156,13 @@ build_fork() { # name commit patch
     || die "$name: build failed, see $dir/build.log"
   local patch=none
   [ "$3" != heap ] || patch='std::priority_queue instead of RadixActiveQueue'
+  [ "$3" != anyorder ] || patch='std::priority_queue instead of RadixActiveQueue; equal times in heap order'
   [ "$3" != priopull ] || patch='PrioPullQueue'
   record "$dir" "$name" "$commit" "$dir/build/datacenter/htsim_ndp" "-O2 -g -std=c++23" "$patch"
 }
 for commit in $FORK_COMMITS; do build_fork "$commit" "$commit" none; done
 build_fork 672b8eb-heap 672b8eb heap
+build_fork 672b8eb-heap-anyorder 672b8eb anyorder
 build_fork ecb83d8-priopull ecb83d8 priopull
 build_fork 672b8eb-priopull 672b8eb priopull
 echo "all versions in $VERSIONS"
