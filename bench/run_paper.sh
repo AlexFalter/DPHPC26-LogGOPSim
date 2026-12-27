@@ -175,7 +175,7 @@ step_sizes() {
   local out="$STATE/results/sizes" script config="$CONFIG"
   # the 29 traces; paper.json adds more sizes of one stencil for the break-even point, which would count twice in totals
   [ "$CONFIG" != "$BENCH/configs/paper.json" ] || config="$BENCH/configs/dsc.json"
-  for script in size_breakdown entropy extremes compressibility; do
+  for script in size_breakdown entropy extremes distances compressibility; do
     if [ "$DRY" = 0 ] && skip_if_done "sizes-$script"; then continue; fi
     local extra=(); [ "$script" = compressibility ] && extra=(--jobs 4)
     run "$PY" "$BENCH/formats/$script.py" ${SIZES_ARGS:---config "$config"} "${extra[@]}" --out "$out"

@@ -5,14 +5,14 @@ usage: check_claims.py [--claims claims.csv] --raw DIR... --tex FILE... [--inclu
 
 --raw   directories searched for raw results: campaigns of run.py (metadata.json), event counts
         (counts.jsonl), size_breakdown.py (breakdown.csv, fields.csv), entropy.py (entropy.csv),
-        compressibility.py (sizes.jsonl), extremes.py (extremes.csv) and atlahs/htsim_compare.py (runs.jsonl, csv/)
+        compressibility.py (sizes.jsonl), extremes.py (extremes.csv), distances.py (distances.csv) and atlahs/htsim_compare.py (runs.jsonl, csv/)
 --tex   the .tex files the sentences must appear in
 
 claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
   campaign  name of the directory the numbers come from (several names, separated by ';', only for sizes)
   commit    the commit of build final in that data (a prefix of at least 7 characters). entropy.csv records
             none: it is that of the breakdown.csv under --raw, whose record bits and operations must agree for
-            every trace. extremes.csv comes from the legacy files alone: any commit. For htsim results it is the fork's (the runs of version 672b8eb): runs.jsonl does not
+            every trace. extremes.csv and distances.csv come from the legacy files alone: any commit. For htsim results it is the fork's (the runs of version 672b8eb): runs.jsonl does not
             record the commit of the trace reader the fork was linked with.
   script    the script of this repository that made the data
   status    ok (checked), todo (no final number yet: fails), test (checked only with --include-test), manual (not
@@ -21,7 +21,7 @@ claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
             and table[column=value,...].column. Outside sum/min/max/count a reference must match
             exactly one row. Tables: every table of analyze.py for the campaign (rebuilt here from
             runs.jsonl into a temporary directory, never read from stored files), events (counts.jsonl,
-            method counter; params as one string), breakdown, fields, entropy, extremes, compressed, atlahs (the stored
+            method counter; params as one string), breakdown, fields, entropy, extremes, distances, compressed, atlahs (the stored
             csv/compare_QUESTION.csv files, with the columns question and workload, the trace without ranks
             and size). Columns and tables derived here: see derive().
 
@@ -54,7 +54,7 @@ def jsonl(path):
 
 
 SIZE_TABLES = {"compressed": "sizes.jsonl", "breakdown": "breakdown.csv", "fields": "fields.csv", "entropy": "entropy.csv",
-               "extremes": "extremes.csv"}
+               "extremes": "extremes.csv", "distances": "distances.csv"}
 PAIRS = "compressed_pairs"  # one row per trace and tool, made from table compressed
 ATLAHS = "csv/compare_tie_order.csv"  # marks a results directory of atlahs/htsim_compare.py
 
@@ -122,7 +122,7 @@ class Raw:
             return found
         if (d / "breakdown.csv").exists():
             return {r["v4_origin"].split()[-1] for r in read_csv(d / "breakdown.csv") if r["ranks"]}
-        if (d / "extremes.csv").exists():
+        if (d / "extremes.csv").exists() or (d / "distances.csv").exists():
             return set()
         return self.entropy_commits(d)
 
