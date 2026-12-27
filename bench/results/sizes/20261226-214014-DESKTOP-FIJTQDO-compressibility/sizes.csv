@@ -1,0 +1,13 @@
+trace,form,tool,operations,bytes,compressed_bytes
+stencil3d-p64-n5e7-inferred,legacy,lz4,49999872,2319223566,800588146
+stencil3d-p64-n5e7-inferred,legacy,zstd-3,49999872,2319223566,253838833
+stencil3d-p64-n5e7-inferred,legacy,zstd-19,49999872,2319223566,103868271
+stencil3d-p64-n5e7-inferred,legacy,xz-6,49999872,2319223566,83570148
+stencil3d-p64-n5e7-inferred,v4,lz4,49999872,482817421,426550387
+stencil3d-p64-n5e7-inferred,v4,zstd-3,49999872,482817421,321892283
+stencil3d-p64-n5e7-inferred,v4,zstd-19,49999872,482817421,26183694
+stencil3d-p64-n5e7-inferred,v4,xz-6,49999872,482817421,11161764
+stencil3d-p64-n5e7-inferred,goal,lz4,49999872,3951702276,1085487465
+stencil3d-p64-n5e7-inferred,goal,zstd-3,49999872,3951702276,498243577
+stencil3d-p64-n5e7-inferred,goal,zstd-19,49999872,3951702276,190786869
+stencil3d-p64-n5e7-inferred,goal,xz-6,49999872,3951702276,148375752
