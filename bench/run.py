@@ -56,7 +56,9 @@ class Campaign:
     def __init__(self, a, cfg):
         self.a, self.cfg = a, cfg
         self.only = a.experiments.split(",") if a.experiments else None
-        self.dir = Path(a.resume) if a.resume else bl.new_campaign_dir(RESULTS, cfg["name"])
+        # a dry run leaves nothing where the analysis looks for campaigns
+        self.dir = Path(a.resume) if a.resume else bl.new_campaign_dir(
+            bl.work_dir() / "dry-runs" if a.dry_run else RESULTS, cfg["name"])
         scratch_root = Path(os.environ.get("BENCH_SCRATCH", bl.work_dir() / "scratch"))
         scratch_root.mkdir(parents=True, exist_ok=True)
         # A new directory every time (also with --resume): it is removed at the end.
@@ -737,7 +739,10 @@ def main():
         bl.write_json(status, camp.status)
     bl.write_json(status, camp.status)
     shutil.rmtree(camp.scratch, ignore_errors=True)
-    print(f"done: {camp.dir}\nanalyze with: python3 bench/analyze.py {camp.dir}")
+    if a.dry_run:
+        print("dry run: nothing was measured")
+    else:
+        print(f"done: {camp.dir}\nanalyze with: python3 bench/analyze.py {camp.dir}")
 
 
 if __name__ == "__main__":
