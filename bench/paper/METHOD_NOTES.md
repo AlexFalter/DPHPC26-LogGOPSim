@@ -1,12 +1,12 @@
 # Proposed corrections to the introduction, method and related work
 
 For Mykhaylo, Alexander, Samuel and Joshua. File: `report/final-report/course_report.tex` at 294e689. **N01 to N13 are applied** (26 Dec, approved by
-Joshua; `method_notes.diff`). **N14 to N16 are open**: they shorten two paragraphs and add one, because the evaluation needs the space and the course
-template asks for a short overview of related work in the introduction. Each note
+Joshua; `method_notes.diff`). **N14 to N16 are applied** too (27 Dec, approved by Joshua; `method_notes_2.diff`): they shorten two paragraphs and add one, because the evaluation needs the space and
+the course template asks for a short overview of related work in the introduction. Each note
 gives the reason, the old text and the new text, ready to paste. The reasons come from the first review round (numbers such as M06 refer to
 `REVIEW.md`) and from the audit of all numbers (G16 and so on, `GAPS.md`).
 
-`python bench/paper/apply_method_notes.py --notes N14,N15,N16 --out new.tex` applies the open notes to a copy.
+`python bench/paper/apply_method_notes.py --notes N17,N18 --out new.tex` applies open notes to a copy.
 
 | Note | What | Kind |
 |---|---|---|
@@ -23,9 +23,9 @@ gives the reason, the old text and the new text, ready to paste. The reasons com
 | N11 | "Reads the text once", "chunks of nodes" and "one thread per line" don't hold for every reader | unclear |
 | N12 | Terms without explanation | unclear |
 | N13 | Three statements without data | no data |
-| N14 | **Open.** Shorten "New kinds of operations" in the limitations | space |
-| N15 | **Open.** Shorten "Not changed: decoded widths" in the method | space |
-| N16 | **Open.** Add a short overview of related work to the introduction | course template |
+| N14 | Shorten "New kinds of operations" in the limitations | space |
+| N15 | Shorten "Not changed: decoded widths" in the method | space |
+| N16 | Add a short overview of related work to the introduction | course template |
 
 ## N01: files with ATLAHS message identities (M06)
 
@@ -316,7 +316,7 @@ The template asks for "a brief overview of related work" in the introduction; ou
 \resizebox{0.85\textwidth}
 ```
 ```latex
-\mypar{Related work} Chakra~\cite{chakra} and OTF2~\cite{otf2} let producers add typed attributes, but store records of variable size that are read in sequence. Parquet~\cite{parquet} packs values as tightly as we do, but decodes whole pages, while Arrow~\cite{arrow} reads single values in place at byte-aligned widths. We combine bit-packed values, access to any record by its index, and a description from which each reader generates its decoder; Section~\ref{sec:method} compares the design decisions one by one.
+\mypar{Related work} Chakra~\cite{chakra} and OTF2~\cite{otf2} let producers add typed attributes, but their records vary in size, so an index does not say where a record lies. Parquet~\cite{parquet} packs values into bits, but decodes whole pages; Arrow~\cite{arrow} reads single values in place, but at standard integer widths. We combine bit-packed values, access to any record by its index, and a description from which each reader derives its decoder (details in Section~\ref{sec:method}).
 
 \begin{figure*}[t]
 \centering
