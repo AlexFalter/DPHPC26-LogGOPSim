@@ -257,10 +257,10 @@ def fig_size(d):
     ticks = ",".join(str(y[i, "v4"] + 0.5) for i in range(len(traces)))
     labels = ",".join("{" + tex(short_name(t)) + "}" for t in traces)
     body = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[xbar stacked, width=0.9\columnwidth, height=78mm, xmin=0, bar width=2.6mm, {AXIS},
+\begin{{axis}}[xbar stacked, width=0.9\columnwidth, height=68mm, xmin=0, bar width=2.6mm, {AXIS},
   xlabel={{bytes per operation (upper bar: legacy, lower: ours)}}, ytick={{{ticks}}}, yticklabels={{{labels}}},
   y tick style={{draw=none}}, ymin=-1, ymax={3 * len(traces) - 1}, xmajorgrids,
-  legend style={{at={{(0.5,1.02)}}, anchor=south}}, legend columns=2]
+  legend style={{at={{(0.5,1.02)}}, anchor=south}}, legend columns=3]
 {chr(10).join(plots)}
 \end{{axis}}
 \end{{tikzpicture}}
@@ -550,18 +550,17 @@ def tab_traces(d):
 AI = "dlrm_4_rt|grok_32|llama7b_16_rt|mmada_8_rt|moe8x8b_64_rt|vllm_8_rt"
 GROUPS = [
     ("AI, recorded", rf"atlahs_({AI})-",
-     "Real training and inference: up to 1.3 million operations per rank and 480 thousand distinct tags"),
+     "Training and inference; up to 1.3 million operations per rank and 480 thousand tags"),
     ("HPC, recorded", r"atlahs_",
-     "Real applications: 2,800 to 8,000 distinct message sizes and computing times"),
+     "Applications with 2,800 to 8,000 distinct message sizes and computing times"),
     ("Stencil, extra fields", r"stencil3d-.*-(custom|wide)$",
-     "Same operations and dependencies with user-defined fields, or with standard values spread over nearly their "
-     "legacy widths: cost of wider records"),
+     "Wider records: user-defined fields, or values close to the legacy widths"),
     ("Stencil, length", r"stencil3d-p(16|64)-",
-     "Only the number of operations changes: memory, conversion time and break-even size"),
+     "Memory, conversion time and break-even size by number of operations"),
     ("Stencil, ranks", r"stencil3d-",
-     "Only the number of ranks changes: cost per rank in table, lists and queues"),
+     "Cost per rank, in the file and in the queues"),
     ("Collectives", r"(alltoall|allreduce_rd|allreduce_ring|moe_alltoall|pipeline_1f1b|dp_nccl)-",
-     "One communication pattern each, from chains to all pairs: load on the event and message queues"),
+     "Load on the event and message queues, from chains to all pairs"),
 ]
 
 
@@ -604,14 +603,13 @@ def tab_groups(d):
         rows.append([tex(name), str(len(es)), f"{len(timed & set(ids))}",
                      span([int(e["ranks"]) for e in es], lambda n: f"{n:,}"),
                      span([int(e["operations"]) for e in es], count),
-                     span([int(e["dependency_edges"]) / int(e["operations"]) for e in es], lambda x: f"{x:.1f}"),
                      span([int(e["record_bits"]) for e in es], str), r"\rightskip=0pt plus 2em\relax " + why])
-    body = booktabs(r"lrrrrrrp{74mm}",
-                    [["Traces", r"\#", "Timed", "Ranks", "Operations", "Dep./op.", "Bits/op.", "What they test"]], rows,
+    body = booktabs(r"lrrrrrp{87mm}",
+                    [["Traces", r"\#", "Timed", "Ranks", "Operations", "Bits/op.", "What they test"]], rows,
                     notes=[r"$^a$ Dependency cycles inside its ranks: converted and sized only, no simulator can complete it."])
     return d.header("breakdown"), body, (
-        f"The {len(traces)} traces. Timed: traces of the group whose simulation time is measured. Dep./op.: "
-        "dependencies per operation; Bits/op.: size of a record in the new format (always 312 in the legacy format). "
+        f"The {len(traces)} traces. Timed: traces of the group whose simulation time is measured. "
+        "Bits/op.: size of a record in the new format (always 312 in the legacy format). "
         "The recorded traces are those of ATLAHS [cite]; the others are generated.")
 
 
@@ -734,26 +732,22 @@ def tab_compress(d):
     forms = [("legacy", "Legacy"), ("v4", "Ours"), ("goal", "GOAL text")]
     traces = sorted({k[0] for k in rows})
     full = [t for t in traces if all((t, f, c) in rows for f, _ in forms for c in tools)]
-    rest, moe = [t for t in full if MOE not in t], [t for t in full if MOE in t]
-    if not rest:
+    if not full:
         raise Missing("no trace has all sizes yet")
     out = []
-    for label, over in ((f"{len(rest)} trace{'s' * (len(rest) != 1)}", rest), ("MoE 8x8B", moe)):
-        if not over:
-            continue
-        out.append([r"\multicolumn{6}{l}{\textit{" + label + "}}"])
-        for form, name in forms:
-            raw = sum(rows[t, form, tools[0]]["bytes"] for t in over)
-            out.append([name, num(raw / 1e6)] + [num(sum(rows[t, form, c]["compressed_bytes"] for t in over) / 1e6)
-                                                 for c in tools])
-    out.append(None)
-    out.append([r"legacy smaller", "--"] + [f"{sum(rows[t, 'legacy', c]['compressed_bytes'] < rows[t, 'v4', c]['compressed_bytes'] for t in full)}/{len(full)}"
+    for form, name in forms:
+        raw = sum(rows[t, form, tools[0]]["bytes"] for t in full)
+        out.append([name, num(raw / 1e6)] + [num(sum(rows[t, form, c]["compressed_bytes"] for t in full) / 1e6)
                                              for c in tools])
+    out.append(None)
+    out.append(["Legacy smaller", "0"] + [str(sum(rows[t, "legacy", c]["compressed_bytes"] < rows[t, "v4", c]["compressed_bytes"]
+                                                  for t in full)) for c in tools])
+    if any(rows[t, "legacy", tools[0]]["bytes"] < rows[t, "v4", tools[0]]["bytes"] for t in full):
+        raise Missing("an uncompressed legacy file is smaller than ours: the 0 in the last row is wrong")
     body = booktabs("lrrrrr", [["MB", "raw"] + tools], out)
     left = [t for t in traces if t not in full]
-    return d.header("sizes"), body, (f"Compressed sizes in MB (10^6 bytes), sums over traces; MoE 8x8B apart. Last row: "
-                                     f"traces on which the compressed legacy file is smaller than ours, of {len(full)} "
-                                     "(MoE included). Deterministic."
+    return d.header("sizes"), body, (f"Sizes in MB (10^6 bytes), sums over {len(full)} traces, raw and compressed. Last row: "
+                                     f"number of traces on which the legacy file is smaller than ours. Deterministic."
                                      + (f" Not all sizes yet, left out: {'; '.join(short_name(t) for t in left)}." if left else ""))
 
 
