@@ -4,7 +4,7 @@
   "require_all_traces": true,
   "repetitions": {"warmup": 1, "min": 6, "max": 20, "ci_rel": 0.05, "confidence": 0.95, "caps": [{"min_records": 5000000.0, "min": 6, "max": 10}, {"min_records": 30000000.0, "min": 6, "max": 8}]},
   "environment": {"pin": true, "membind": true, "env_padding": true, "sim_cpus": 2, "noisy_loadavg_per_cpu": 0.25, "timeout_s": 3600, "cache_method": "auto"},
-  "check": {"viz_max_records": 1100000, "byte_identity_max_records": 1100000, "jobs": 4},
+  "check": {"viz_max_records": 12000000, "byte_identity_max_records": 1100000, "jobs": 4},
   "trace_defaults": {"workload": "stencil3d", "ranks": 64, "records": 1000000.0, "schema": "inferred"},
   "memory_dimensions": [
     {"name": "ranks", "key": "ranks", "fixed": "stencil3d, 1e7 operations, inferred schema",

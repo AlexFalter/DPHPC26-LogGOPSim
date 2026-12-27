@@ -4,7 +4,7 @@
   "repetitions": {"warmup": 1, "min": 6, "max": 15, "ci_rel": 0.05, "confidence": 0.95,
                   "caps": [{"min_records": 5000000, "min": 6, "max": 8}]},
   "environment": {"pin": true, "membind": true, "env_padding": true, "noisy_loadavg_per_cpu": 0.25, "timeout_s": 3600, "cache_method": "auto"},
-  "check": {"viz_max_records": 1000000, "byte_identity_max_records": 1100000},
+  "check": {"viz_max_records": 12000000, "byte_identity_max_records": 1100000},
   "trace_defaults": {"workload": "stencil3d", "ranks": 64, "records": 1000000.0, "schema": "inferred"},
   "experiments": [
     {"name": "ablation", "kind": "e2e",

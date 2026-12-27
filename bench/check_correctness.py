@@ -9,7 +9,8 @@ For each trace a campaign uses and each runtime config used with it:
     to BASE on the equivalent legacy trace;
   * for traces up to check.viz_max_records records, the -V timeline (start/end time of every
     operation on every host; unchanged upstream code) must be byte-identical too, which covers the
-    per-host times LogGOPSim does not print for > 16 ranks;
+    per-host times LogGOPSim does not print for > 16 ranks. It is hashed through a pipe, never stored;
+    LogGOPSim holds it in memory, so traces over check.viz_parallel_records (1.1e6) go two at a time;
   * the decoder that actually ran (LOGGOPSIM_TRACE_DECODER) must be the requested one, otherwise
     the config is "unavailable" for that trace (e.g. templated_schema without a compiled-in schema,
     orc without LLVM) and gets no numbers;
@@ -30,6 +31,7 @@ Writes DIR/correctness.json and DIR/correctness.md; exit status 1 if anything fa
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -37,6 +39,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -47,15 +50,46 @@ import grid  # noqa: E402
 import runner as rn  # noqa: E402
 
 
-def sha_file(path):
-    return bl.sha256_file(path) if path and Path(path).exists() else None
+class Timeline:
+    """A named pipe for -V whose content is hashed as it arrives."""
+
+    def __init__(self):
+        self.directory = tempfile.mkdtemp(prefix="timeline-")
+        self.path = Path(self.directory) / "timeline"
+        os.mkfifo(self.path)
+        self.sha256, self.bytes = hashlib.sha256(), 0
+        self.reader = threading.Thread(target=self.read, daemon=True)
+        self.reader.start()
+
+    def read(self):
+        with open(self.path, "rb") as f:
+            while chunk := f.read(1 << 20):
+                self.sha256.update(chunk)
+                self.bytes += len(chunk)
+
+    def finish(self):
+        """The hash, or None if the simulator wrote nothing; call it after the simulator has ended."""
+        while self.reader.is_alive():
+            try:  # wakes a reader that still waits for a writer: the simulator failed before it wrote
+                os.close(os.open(self.path, os.O_WRONLY | os.O_NONBLOCK))
+            except OSError:
+                pass
+            self.reader.join(0.05)
+        shutil.rmtree(self.directory)
+        return self.sha256.hexdigest() if self.bytes else None
 
 
-def simulate(ctx, config, tid, workdir, viz):
-    run = ctx.sim_run(config, tid, viz=workdir / f"{config}.viz" if viz else None)
+def simulate(ctx, config, tid, viz):
+    timeline = Timeline() if viz else None
+    run = ctx.sim_run(config, tid, viz=timeline.path if viz else None)
+    viz_sha256 = None
     try:
         t0 = time.monotonic()
-        p = subprocess.run(run["cmd"], env=run["env"], capture_output=True, text=True, timeout=7200)
+        try:
+            p = subprocess.run(run["cmd"], env=run["env"], capture_output=True, text=True, timeout=7200)
+        finally:
+            if timeline:
+                viz_sha256 = timeline.finish()
         wall = time.monotonic() - t0  # not a measurement (traces run in parallel): for planning only
         parsed = bl.parse_loggopsim(p.stdout, p.stderr)
         res = {"exit_code": p.returncode, "wall_s": round(wall, 2),
@@ -68,13 +102,11 @@ def simulate(ctx, config, tid, workdir, viz):
                                    if run["decoder"] == "auto" and run["file_kind"] != "legacy" else None,
                "decoder_switch": rn.decoder_switch(run, parsed),
                "error": parsed.get("error") or (p.stderr.strip()[-500:] if p.returncode else None),
-               "viz_sha256": sha_file(workdir / f"{config}.viz") if viz else None,
+               "viz_sha256": viz_sha256, "viz_bytes": timeline.bytes if timeline else None,
                "expected_decoder": rn.expected_decoder(run), "phase_timing": run["phase_timing"],
                "result_lines": parsed["result_lines"][:20]}
     finally:
         ctx.cleanup(run)
-        if viz and (workdir / f"{config}.viz").exists():
-            (workdir / f"{config}.viz").unlink()
     return res
 
 
@@ -95,7 +127,7 @@ def judge(res, ref):
         return "no_reference", "BASE did not produce a reference"
     if res["result_sha256"] != ref["result_sha256"] or res["events"] != ref["events"]:
         return "fail", f"result differs from BASE (max_time {res['max_time']} vs {ref['max_time']})"
-    if ref.get("viz_sha256") and res.get("viz_sha256") and res["viz_sha256"] != ref["viz_sha256"]:
+    if ref.get("viz_sha256") != res.get("viz_sha256"):
         return "fail", "per-operation timeline (-V) differs from BASE"
     return "pass", "identical to BASE" + (" incl. -V timeline" if res.get("viz_sha256") else "")
 
@@ -273,6 +305,8 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
     cache.mkdir(exist_ok=True)
     ctx = rn.Context(cfg, tmp / "scratch", traces_dir)
     viz_max = float(cfg.get("check", {}).get("viz_max_records", 1e6))
+    viz_parallel = float(cfg.get("check", {}).get("viz_parallel_records", 1.1e6))
+    two_at_a_time = threading.Semaphore(2)  # a timeline takes about 100 bytes per operation
     traces = grid.all_traces(cfg, only)
     results, started = {}, time.time()
     decoders = micro_variants(cfg, only)
@@ -296,6 +330,10 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
         cdir = cache / f"{tid}-{key}"
         cdir.mkdir(exist_ok=True)
 
+        def run(config):
+            with two_at_a_time if viz and t["records"] > viz_parallel else contextlib.nullcontext():
+                return simulate(ctx, config, tid, viz)
+
         def cached(name, config):
             return cdir / f"{name}-{build_id(ctx, ctx.catalog[config]['build'])}.json"
 
@@ -305,9 +343,7 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
         per = stored if reference else {}
         todo = [c for c in configs if c not in per]
         if todo or "BASE" not in per:
-            work = tmp / tid
-            work.mkdir(exist_ok=True)
-            ref = reference or simulate(ctx, "BASE", tid, work, viz)
+            ref = reference or run("BASE")
             status = "error" if ref["exit_code"] != 0 else "invalid_workload" if ref.get("incomplete") else "pass"
             per["BASE"] = {"status": status, "queue_lines": ref.get("queue_lines"),
                            "detail": f"reference; {ref['queue_lines']} 'queue on host' lines: messages stay unmatched"
@@ -318,13 +354,12 @@ def check(cfg, only, out: Path, traces_dir=None, jobs=1) -> dict:
                 bl.write_json(files["BASE"], per["BASE"])
                 bl.write_json(files["reference"], {k: v for k, v in ref.items() if k != "result_lines"})
             for config in todo:
-                res = simulate(ctx, config, tid, work, viz)
+                res = run(config)
                 status, detail = judge(res, ref)
                 per[config] = {"status": status, "detail": detail,
                                **{k: res.get(k) for k in ("events", "max_time", "result_sha256", "viz_sha256",
                                                           "decoder_actual", "decoder_switch", "exit_code", "wall_s")}}
                 bl.write_json(files[config], per[config])
-            shutil.rmtree(work, ignore_errors=True)
         per = {c: v for c, v in per.items() if c == "BASE" or c in configs}
         return tid, {"status": "checked", "records": t["records"], "viz_compared": viz, "configs": per, "micro": micro,
                      "byte_identity": entry.get("byte_identity")}

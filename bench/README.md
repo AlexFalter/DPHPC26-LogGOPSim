@@ -251,7 +251,8 @@ results. BASE has only wall time, ev/s and RSS; that is expected.
    BASE and NEW must agree, and the gate reports any difference.
 9. **For more than 16 ranks LogGOPSim prints only the maximum finishing time.** To still compare
    per-host results, the gate also compares the `-V` timeline (start/end of every operation; the
-   code is unchanged from upstream) byte for byte for traces up to `check.viz_max_records`.
+   code is unchanged from upstream) byte for byte for traces up to `check.viz_max_records`; in
+   `paper.json` that is every trace whose simulation is timed. It is hashed through a pipe, not stored.
 10. **Upstream crashes when a trace uses CPU or NIC 255:** `Parser::GetNumCPU/GetNumNIC` return
     `max+1` as `uint8_t`, which overflows to 0 and segfaults (found by the `wide` schema; NEW handles
     it). The `wide` schema therefore draws cpu/nic from 0–254 so that BASE stays the reference.
