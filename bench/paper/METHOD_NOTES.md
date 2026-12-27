@@ -6,9 +6,9 @@ the course template asks for a short overview of related work in the introductio
 gives the reason, the old text and the new text, ready to paste. The reasons come from the first review round (numbers such as M06 refer to
 `REVIEW.md`) and from the audit of all numbers (G16 and so on, `GAPS.md`).
 
-**N17 to N19 are open**: shorter versions of three passages of the method, for space.
+**N17 to N19 are applied** (27 Dec, approved by Joshua; `method_notes_3.diff`): shorter versions of three passages of the method, for space.
 
-`python bench/paper/apply_method_notes.py --notes N17,N18,N19 --out new.tex` applies open notes to a copy.
+`python bench/paper/apply_method_notes.py --notes N20 --out new.tex` would apply a further note to a copy.
 
 | Note | What | Kind |
 |---|---|---|
@@ -28,9 +28,9 @@ gives the reason, the old text and the new text, ready to paste. The reasons com
 | N14 | Shorten "New kinds of operations" in the limitations | space |
 | N15 | Shorten "Not changed: decoded widths" in the method | space |
 | N16 | Add a short overview of related work to the introduction | course template |
-| N17 | **Open.** Shorten "How the scan works" and the fallbacks | space |
-| N18 | **Open.** Shorten what carries over to htsim | space |
-| N19 | **Open.** Shorten the caption of the retry figure | space |
+| N17 | Shorten "How the scan works" and the fallbacks | space |
+| N18 | Shorten what carries over to htsim | space |
+| N19 | Shorten the caption of the retry figure | space |
 
 ## N01: files with ATLAHS message identities (M06)
 
