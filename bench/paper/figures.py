@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The paper's figures (pgfplots) and tables (booktabs), from raw data only.
 
-usage: figures.py --campaign DIR [--events DIR] [--sizes DIR]... [--traces-dir DIR] [--only ITEM,...]
-                  [--preview] --out DIR
+usage: figures.py --campaign DIR [--events DIR] [--sizes DIR]... [--traces-dir DIR] [--atlahs DIR]
+                  [--only ITEM,...] [--preview] --out DIR
 
 --campaign  a campaign directory of run.py with configs/paper.json (its tables are rebuilt by analyze.py
             into a temporary directory)
@@ -10,6 +10,7 @@ usage: figures.py --campaign DIR [--events DIR] [--sizes DIR]... [--traces-dir D
 --sizes     directories searched for breakdown.csv (formats/size_breakdown.py) and sizes.jsonl
             (formats/compressibility.py); may be given several times
 --traces-dir  where the legacy files are (tab-traces); default: the campaign's
+--atlahs    a results directory of atlahs/htsim_compare.py with runs.jsonl and csv/ (tab-atlahs)
 
 Writes ITEM.tex (to be used with \\input; first line: campaign, commit, command) and ITEM.caption.txt
 (the facts a caption needs) into the new directory --out. An item whose input is missing fails with a
@@ -36,6 +37,7 @@ from pathlib import Path
 BENCH = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BENCH / "lib"))
 import benchlib as bl  # noqa: E402
+import grid  # noqa: E402
 
 REPORT = BENCH.parent / "report" / "final-report"
 MOE = "moe8x8b"
@@ -172,8 +174,29 @@ class Data:
                     rows[r["trace"]] = r
         return rows
 
+    def atlahs(self, question):
+        if not self.a.atlahs or not (self.a.atlahs / "runs.jsonl").exists():
+            raise Missing("no htsim results directory with runs.jsonl (--atlahs)")
+        path = self.a.atlahs / "csv" / f"compare_{question}.csv"
+        if not path.exists():
+            raise Missing(f"no {path} (htsim_compare.py summary writes it)")
+        return read_csv(path)
+
     def header(self, source):
-        if source == "campaign":
+        if source == "breakdown":
+            commits = {r["v4_origin"].split()[-1] for r in self.breakdown().values()}
+            if len(commits) != 1:
+                raise Missing(f"breakdowns of version-4 files of different builds: {sorted(commits)}")
+            name = "+".join(sorted({p.parent.name for p in self.size_files("breakdown.csv")}))
+            commit = commits.pop()
+        elif source == "atlahs":
+            runs = jsonl(self.a.atlahs / "runs.jsonl")
+            name = self.a.atlahs.name
+            found = {v: {r["commit"][:7] for r in runs if r["version"] == v} for v in ATLAHS_VERSIONS}
+            if any(len(c) != 1 for c in found.values()):
+                raise Missing(f"runs.jsonl: not one commit per version: {found}")
+            commit = ", ".join(f"{v} = {c.pop()}" for v, c in found.items())
+        elif source == "campaign":
             name, commit = self.campaign.name, self.metadata()["builds"]["final"]["commit"]
         elif source == "events":
             name, commit = self.a.events.name, json.loads((self.a.events / "meta.json").read_text())["builds"]["final"]
@@ -445,13 +468,15 @@ def fig_conv(d):
 
 # ------------------------------------------------------------------ tables
 
-def booktabs(columns, header, rows, star=False):
+def booktabs(columns, header, rows, star=False, notes=()):
     out = [r"{\footnotesize\setlength{\tabcolsep}{4pt}", f"\\begin{{tabular}}{{{columns}}}", r"\toprule"]
     out += [" & ".join(h) + r" \\" for h in header]
     out.append(r"\midrule")
     for r in rows:
         out.append(r"\midrule" if r is None else " & ".join(r) + r" \\")
-    out += [r"\bottomrule", r"\end{tabular}}", ""]
+    out.append(r"\bottomrule")
+    out += [rf"\multicolumn{{{len(header[0])}}}{{@{{}}l}}{{{n}}} \\" for n in notes]
+    out += [r"\end{tabular}}", ""]
     return "\n".join(out)
 
 
@@ -525,11 +550,12 @@ def tab_traces(d):
 AI = "dlrm_4_rt|grok_32|llama7b_16_rt|mmada_8_rt|moe8x8b_64_rt|vllm_8_rt"
 GROUPS = [
     ("AI, recorded", rf"atlahs_({AI})-",
-     "Real training and inference: few ranks with up to 1.3 million operations each, so wide dependency indices"),
+     "Real training and inference: up to 1.3 million operations per rank and 480 thousand distinct tags"),
     ("HPC, recorded", r"atlahs_",
-     "Real applications: many message sizes and tags, ranks of unequal length"),
+     "Real applications: 2,800 to 8,000 distinct message sizes and computing times"),
     ("Stencil, extra fields", r"stencil3d-.*-(custom|wide)$",
-     "Same schedule with user-defined fields or 64-bit values: cost of wider records"),
+     "Same operations and dependencies with user-defined fields, or with standard values spread over nearly their "
+     "legacy widths: cost of wider records"),
     ("Stencil, length", r"stencil3d-p(16|64)-",
      "Only the number of operations changes: memory, conversion time and break-even size"),
     ("Stencil, ranks", r"stencil3d-",
@@ -539,16 +565,26 @@ GROUPS = [
 ]
 
 
+TRACES = 29  # the paper's trace set, that of configs/dsc.json
+CYCLIC = ("mmada_8_rt", "vllm_8_rt")  # dependency cycles inside their ranks (atlahs/README.md)
+
+
 def tab_groups(d):
-    traces = d.metadata()["traces"]
+    traces = d.breakdown()
+    if len(traces) != TRACES:
+        raise Missing(f"breakdown.csv under --sizes has {len(traces)} traces, not the {TRACES} of the paper")
+    timed = set(grid.all_traces(bl.load_config(BENCH / "configs" / "paper.json"), ["simulation", "simulation_moe"]))
+    if timed - set(traces):
+        raise Missing(f"configs/paper.json times traces that have no breakdown: {sorted(timed - set(traces))}")
+    cyclic = {t for t in traces if t.startswith(tuple(f"atlahs_{c}-" for c in CYCLIC))}
+    if len(cyclic) != len(CYCLIC) or cyclic & timed:
+        raise Missing(f"expected {len(CYCLIC)} traces with dependency cycles, none timed: {sorted(cyclic)}")
     members = {name: [] for name, _, _ in GROUPS}
-    for tid, e in traces.items():
-        if not e or "final_layout" not in e:
-            raise Missing(f"{tid}: the campaign's manifest entry has no final_layout")
+    for tid in traces:
         group = next((name for name, pattern, _ in GROUPS if re.match(pattern, tid)), None)
         if group is None:
             raise Missing(f"{tid} belongs to no group")
-        members[group].append(e)
+        members[group].append(tid)
 
     def span(values, fmt):
         lo, hi = fmt(min(values)), fmt(max(values))
@@ -559,16 +595,24 @@ def tab_groups(d):
 
     rows = []
     for name, _, why in GROUPS:
-        es = members[name]
-        if es:
-            rows.append([tex(name), str(len(es)), span([e["spec"]["ranks"] for e in es], lambda n: f"{n:,}"),
-                         span([e["generation"]["records"] for e in es], count),
-                         span([e["generation"]["edges"] / e["generation"]["records"] for e in es], lambda x: f"{x:.1f}"),
-                         span([e["final_layout"]["record_bits"] for e in es], str), why])
-    body = booktabs(r"lrrrrrp{75mm}", [["Traces", r"\#", "Ranks", "Operations", "Dep./op.", "Bits/op.", "What they test"]], rows)
-    return d.header("campaign"), body, (f"The {len(traces)} traces. Dep./op.: dependencies per operation; Bits/op.: size of a "
-                                        "record in the new format (always 312 in the legacy format). The recorded traces are "
-                                        "those of ATLAHS [cite]; the others are generated.")
+        ids = members[name]
+        if not ids:
+            raise Missing(f"no trace in the group {name}")
+        es = [traces[t] for t in ids]
+        if name.endswith("recorded"):
+            why += ". " + ", ".join(tex(short_name(t)).replace(" ", "~") + ("$^a$" if t in cyclic else "") for t in ids)
+        rows.append([tex(name), str(len(es)), f"{len(timed & set(ids))}",
+                     span([int(e["ranks"]) for e in es], lambda n: f"{n:,}"),
+                     span([int(e["operations"]) for e in es], count),
+                     span([int(e["dependency_edges"]) / int(e["operations"]) for e in es], lambda x: f"{x:.1f}"),
+                     span([int(e["record_bits"]) for e in es], str), r"\rightskip=0pt plus 2em\relax " + why])
+    body = booktabs(r"lrrrrrrp{74mm}",
+                    [["Traces", r"\#", "Timed", "Ranks", "Operations", "Dep./op.", "Bits/op.", "What they test"]], rows,
+                    notes=[r"$^a$ Dependency cycles inside its ranks: converted and sized only, no simulator can complete it."])
+    return d.header("breakdown"), body, (
+        f"The {len(traces)} traces. Timed: traces of the group whose simulation time is measured. Dep./op.: "
+        "dependencies per operation; Bits/op.: size of a record in the new format (always 312 in the legacy format). "
+        "The recorded traces are those of ATLAHS [cite]; the others are generated.")
 
 
 def tab_decode(d):
@@ -687,7 +731,7 @@ def tab_events(d):
 def tab_compress(d):
     rows = d.compressed()
     tools = ["lz4", "zstd-3", "zstd-19", "xz-6"]
-    forms = [("legacy", "Legacy"), ("v4", "ours"), ("goal", "GOAL text")]
+    forms = [("legacy", "Legacy"), ("v4", "Ours"), ("goal", "GOAL text")]
     traces = sorted({k[0] for k in rows})
     full = [t for t in traces if all((t, f, c) in rows for f, _ in forms for c in tools)]
     rest, moe = [t for t in full if MOE not in t], [t for t in full if MOE in t]
@@ -717,8 +761,93 @@ def tab_formats(d):
     raise Missing("tab-formats: the script of E8 does not exist yet; write this item when its output format is known")
 
 
+# The htsim versions tab-atlahs compares: upstream as its Makefiles build it, and the fork before and after the
+# change of the order of simultaneous events (atlahs/README.md, 'Versions').
+ATLAHS_VERSIONS = ("upstream-make", "ecb83d8", "672b8eb")
+ATLAHS_ROWS = {"binomialtreebcast": "Broadcast", "linear_alltoall": "Linear alltoall", "dlrm_4": "DLRM (rec.)",
+               "dissemination": "Dissemination", "allreduce_ring": "Ring allreduce",
+               "allreduce_recdoub": "Rec.-doubling allred.", "cloverleaf_8": "CloverLeaf (rec.)"}
+ATLAHS_LEFT_OUT = "openmx_32"  # sends to its own rank, on which every version of the fork aborts
+
+
 def tab_atlahs(d):
-    raise Missing("tab-atlahs: not written yet (atlahs/htsim_compare.py belongs to another engineer)")
+    def cases(question, before, after):
+        out = {}
+        for r in d.atlahs(question):
+            if (r["before"], r["after"]) != (before, after):
+                continue
+            if r["group"] not in ("schedgen", "recorded-ai", "recorded-hpc", "trial"):
+                raise Missing(f"compare_{question}.csv: unknown group {r['group']}")
+            if r["group"] == "trial":
+                continue
+            key = (r["trace"], r["queue_bytes"])
+            if key in out:
+                raise Missing(f"compare_{question}.csv: two rows of {key}")
+            out[key] = r
+        if not out:
+            raise Missing(f"compare_{question}.csv: no rows of {before} -> {after}")
+        return out
+
+    order = cases("tie_order", "ecb83d8", "672b8eb")
+    lost = cases("lost_messages", "upstream-make", "upstream-make-list")
+    if set(order) != set(lost):
+        raise Missing("tie_order and lost_messages do not have the same cases")
+    seeds = {int(r["common_seeds"]) for r in [*order.values(), *lost.values()]}
+    if len(seeds) != 1:
+        raise Missing(f"not the same number of seeds in every case: {sorted(seeds)}")
+    seeds = seeds.pop()
+    found = defaultdict(list)
+    for key, r in order.items():
+        workload = re.sub(r"-r\d+-d\d+$", "", key[0])
+        if workload == ATLAHS_LEFT_OUT:
+            if int(r["before_incomplete"]) != seeds or int(r["after_incomplete"]) != seeds:
+                raise Missing(f"{key}: the fork now completes runs of {workload}: it must not be left out")
+            continue
+        if workload not in ATLAHS_ROWS:
+            raise Missing(f"no row for the workload {workload}")
+        if int(r["before_incomplete"]) or int(r["after_incomplete"]):
+            raise Missing(f"{key}: a run of the fork did not complete")
+        found[workload].append((r, lost[key]))
+    if set(found) != set(ATLAHS_ROWS):
+        raise Missing(f"no cases of {sorted(set(ATLAHS_ROWS) - set(found))}")
+
+    def percent(x):
+        if x != 0 and abs(x) < 0.05:  # would be printed as 0.0
+            return f"${x:+.1g}$"
+        return f"${x:+.1f}$"
+
+    rows = []
+    for workload, pairs in found.items():
+        changes = [float(o["change_median_pct"]) for o, _ in pairs]
+        completed = sum(int(l["before_incomplete"]) == 0 for _, l in pairs)
+        outside = sum(int(o["median_outside_before_range"]) for o, _ in pairs)
+        lo, hi = percent(min(changes)), percent(max(changes))
+        affected = (completed / len(pairs), -outside / len(pairs), -max(map(abs, changes)))
+        rows.append((affected, [ATLAHS_ROWS[workload], str(len(pairs)), f"{completed}/{len(pairs)}",
+                                lo if lo == hi else f"{lo} to {hi}", f"{outside}/{len(pairs)}"]))
+    body = booktabs("lrrrr", [["", "", "Upstream", r"\multicolumn{2}{c}{Event order}"],
+                              ["Workload", "Cases", "completes", r"median [\%]", "outside"]],
+                    [r for _, r in sorted(rows)],
+                    notes=["OpenMX (sends to itself) runs in no version of the fork."]
+                    ).replace("4pt}", "3pt}")
+    generated = {re.fullmatch(r"(.+)-r(\d+)-d(\d+)", t).groups() for t, _ in order if re.search(r"-r\d+-d\d+$", t)}
+    ranks = sorted({int(r) for _, r, _ in generated})
+    sizes = sorted({int(s) for _, _, s in generated})
+    queues = sorted({int(q) for _, q in order})
+    recorded = sorted({(ATLAHS_ROWS[t].split()[0], int(r["ranks"])) for (t, _), r in order.items()
+                       if t in ATLAHS_ROWS and not re.search(r"-r\d+-d\d+$", t)})
+    caption = (
+        "htsim (NDP) of ATLAHS: simulated finishing times, not run times. A case is a trace with a number of ranks and "
+        f"a queue size ({' and '.join(f'{q:,}' for q in queues)} bytes); generated traces (Schedgen) have "
+        f"{' and '.join(f'{s // 1024:,}' for s in sizes)} KiB per message and {', '.join(map(str, ranks))} ranks "
+        "(linear alltoall: "
+        + ", ".join(sorted({r for w, r, _ in generated if w == 'linear_alltoall'}, key=int))
+        + "); recorded: " + ", ".join(f"{n} with {r} ranks" for n, r in recorded)
+        + f". {seeds} seeds per case. Upstream completes: cases in which every run of upstream (its Makefiles, without "
+        "list matching) completed. Event order: the fork before (ecb83d8) and after (672b8eb) simultaneous events "
+        "are taken in insertion order; median: change of the median finishing time, smallest to largest over the cases; outside: "
+        "cases whose new median lies outside the range over the seeds of the old order. rec.: a trace recorded from an application.")
+    return d.header("atlahs"), body, caption
 
 
 # name -> (function, width: 1 or 2 columns)
@@ -760,6 +889,7 @@ def main():
     ap.add_argument("--events", type=Path)
     ap.add_argument("--sizes", type=Path, action="append")
     ap.add_argument("--traces-dir", type=Path)
+    ap.add_argument("--atlahs", type=Path)
     ap.add_argument("--only", help="comma-separated items: " + ", ".join(ITEMS))
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--out", type=Path, required=True)

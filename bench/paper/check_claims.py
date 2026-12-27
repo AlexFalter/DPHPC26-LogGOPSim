@@ -4,19 +4,25 @@
 usage: check_claims.py [--claims claims.csv] --raw DIR... --tex FILE... [--include-test]
 
 --raw   directories searched for raw results: campaigns of run.py (metadata.json), event counts
-        (counts.jsonl), size_breakdown.py (breakdown.csv) and compressibility.py (sizes.jsonl)
+        (counts.jsonl), size_breakdown.py (breakdown.csv, fields.csv), entropy.py (entropy.csv),
+        compressibility.py (sizes.jsonl) and atlahs/htsim_compare.py (runs.jsonl, csv/)
 --tex   the .tex files the sentences must appear in
 
 claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
   campaign  name of the directory the numbers come from (several names, separated by ';', only for sizes)
-  commit    the commit of build final in that data (a prefix of at least 7 characters)
+  commit    the commit of build final in that data (a prefix of at least 7 characters). entropy.csv records
+            none: it is that of the breakdown.csv under --raw, whose record bits and operations must agree for
+            every trace. For htsim results it is the fork's (the runs of version 672b8eb): runs.jsonl does not
+            record the commit of the trace reader the fork was linked with.
   script    the script of this repository that made the data
   status    ok (checked), todo (no number yet: fails), test (checked only with --include-test)
   source    an expression over the tables: numbers, + - * / and parentheses, sum() min() max() count(),
             and table[column=value,...].column. Outside sum/min/max/count a reference must match
             exactly one row. Tables: every table of analyze.py for the campaign (rebuilt here from
             runs.jsonl into a temporary directory, never read from stored files), events (counts.jsonl,
-            method counter; params as one string), breakdown, compressed.
+            method counter; params as one string), breakdown, fields, entropy, compressed, atlahs (the stored
+            csv/compare_QUESTION.csv files, with the columns question and workload, the trace without ranks
+            and size).
 
 The value is compared at the number of decimals written in it. Fails (exit 1) with every mismatch,
 unknown source, and row with status todo.
@@ -46,6 +52,15 @@ def jsonl(path):
     return [json.loads(l) for l in text[:text.rfind("\n") + 1].splitlines() if l.strip()]
 
 
+SIZE_TABLES = {"compressed": "sizes.jsonl", "breakdown": "breakdown.csv", "fields": "fields.csv", "entropy": "entropy.csv"}
+ATLAHS = "csv/compare_tie_order.csv"  # marks a results directory of atlahs/htsim_compare.py
+
+
+def read_csv(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
 class Raw:
     def __init__(self, roots, tmp):
         self.tmp, self.built, self.dirs = tmp, {}, {}
@@ -53,7 +68,7 @@ class Raw:
             if not root.is_dir():
                 sys.exit(f"--raw {root}: not a directory")
             for d in [root, *sorted(p for p in root.rglob("*") if p.is_dir())]:
-                if any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "breakdown.csv", "sizes.jsonl")):
+                if any((d / f).exists() for f in ("metadata.json", "counts.jsonl", ATLAHS, *SIZE_TABLES.values())):
                     if d.name in self.dirs and self.dirs[d.name] != d:
                         sys.exit(f"two raw directories named {d.name}")
                     self.dirs[d.name] = d
@@ -71,27 +86,53 @@ class Raw:
             return {json.loads((d / "meta.json").read_text())["builds"]["final"]}
         if (d / "sizes.jsonl").exists():
             return {r["v4_origin"].split()[-1] for r in jsonl(d / "sizes.jsonl")}
-        with open(d / "breakdown.csv", newline="") as f:
-            return {r["v4_origin"].split()[-1] for r in csv.DictReader(f) if r["ranks"]}
+        if (d / ATLAHS).exists():
+            found = {r["commit"] for r in jsonl(d / "runs.jsonl") if r["version"] == "672b8eb"}
+            if not found:
+                raise Bad(f"{d.name}/runs.jsonl has no runs of version 672b8eb")
+            return found
+        if (d / "breakdown.csv").exists():
+            return {r["v4_origin"].split()[-1] for r in read_csv(d / "breakdown.csv") if r["ranks"]}
+        return self.entropy_commits(d)
+
+    def entropy_commits(self, d):
+        """entropy.csv records no commit: that of the breakdowns of the same files under --raw."""
+        breakdowns = [r for other in self.dirs.values() if (other / "breakdown.csv").exists()
+                      for r in read_csv(other / "breakdown.csv") if r["ranks"]]
+        commits, records = set(), [r for r in read_csv(d / "entropy.csv") if r["field"] == "(record)"]
+        if not records:
+            raise Bad(f"{d.name}/entropy.csv has no (record) rows")
+        for r in records:
+            same = [b for b in breakdowns if b["trace"] == r["trace"]]
+            if not same:
+                raise Bad(f"{d.name}: no breakdown.csv under --raw has {r['trace']}, so the commit is not known")
+            if any(b["record_bits"] != r["bits"] or b["operations"] != r["values"] for b in same):
+                raise Bad(f"{d.name}: record bits or operations of {r['trace']} differ from breakdown.csv")
+            commits |= {b["v4_origin"].split()[-1] for b in same}
+        return commits
 
     def table(self, campaigns, name):
-        if name in ("compressed", "breakdown"):
-            file = "sizes.jsonl" if name == "compressed" else "breakdown.csv"
+        if name in SIZE_TABLES:
+            file = SIZE_TABLES[name]
             rows = []
             for c in campaigns:
                 path = self.directory(c) / file
                 if path.exists():
                     if name == "compressed":
                         rows += jsonl(path)
-                    else:
-                        with open(path, newline="") as f:
-                            rows += [r for r in csv.DictReader(f) if r["ranks"]]
+                    else:  # breakdown.csv ends with rows of totals, without ranks
+                        rows += [r for r in read_csv(path) if name != "breakdown" or r["ranks"]]
             if not rows:
                 raise Bad(f"no {file} in {'; '.join(campaigns)}")
             return rows
         if len(campaigns) != 1:
             raise Bad(f"table {name}: a claim names one campaign, not {len(campaigns)}")
         d = self.directory(campaigns[0])
+        if name == "atlahs":
+            if not (d / ATLAHS).exists():
+                raise Bad(f"{d.name} has no {ATLAHS}")
+            return [{**r, "question": p.stem.removeprefix("compare_"), "workload": re.sub(r"-r\d+-d\d+$", "", r["trace"])}
+                    for p in sorted((d / "csv").glob("compare_*.csv")) for r in read_csv(p)]
         if name == "events":
             if not (d / "counts.jsonl").exists():
                 raise Bad(f"{d.name} has no counts.jsonl")
@@ -108,8 +149,7 @@ class Raw:
         path = self.built[d.name] / f"{name}.csv"
         if not path.exists():
             raise Bad(f"unknown table {name}")
-        with open(path, newline="") as f:
-            return list(csv.DictReader(f))
+        return read_csv(path)
 
 
 TOKEN = re.compile(r"\s*(?:(?P<ref>[A-Za-z_]\w*\[[^\]]*\]\.\w+)|(?P<func>sum|min|max|count)\s*\(|"

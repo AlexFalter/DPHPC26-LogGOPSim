@@ -15,7 +15,7 @@
 # Environment: BENCH_WORK (~/lgs-bench), BENCH_TRACES ($BENCH_WORK/traces), BENCH_ATLAHS,
 #   PYTHON (python3; needs numpy), PAPER_TEX (report/final-report/course_report.tex, for check_claims.py),
 #   PAPER_WAIT (900 s: how long a timed step waits for the machine to become idle),
-#   SIZES_ARGS, COMPRESSED_ARGS, SEEKABLE_ARGS, THROUGHPUT_ARGS, EVENTS_ARGS, ATLAHS_ARGS (replace that script's arguments).
+#   SIZES_ARGS, COMPRESSED_ARGS, SWEEP_ARGS, SEEKABLE_ARGS, THROUGHPUT_ARGS, EVENTS_ARGS, ATLAHS_ARGS (replace that script's arguments).
 #
 # --rehearsal  tests the driver with another --config: no check that the machine is idle, and the lock
 #   is DIR/TIMING.lock instead of ~/lgs-bench/TIMING.lock. No time measured this way is a result; refused
@@ -27,6 +27,9 @@ ALL_STEPS="build,traces,gate,sizes,campaign,compressed,formats,events,atlahs,ana
 BUILDS="base,final,final-noheap,final-nogroup,final-noprefetch,final-noall"
 REAL_LOCK="$HOME/lgs-bench/TIMING.lock"
 MIN_FREE_GB=30
+# E2(b): all 29 traces would take days. Three recorded ones from small to large and MoE 8x8B (apart in the
+# totals), the trace with the most ranks (hardest for a cache of decompressed frames) and the most regular one.
+COMPRESSED_TRACES="atlahs_openmx_32-p32-n1.38822e6-inferred atlahs_llama7b_16_rt-p4-n5.32423e6-inferred stencil3d-p32768-n1e7-inferred alltoall-p64-n1e6-inferred atlahs_cloverleaf_8-p8-n1.32846e5-inferred atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -204,11 +207,16 @@ step_compressed() {
   [ "$DRY" = 1 ] || [ -d "$zstd" ] || die "no zstd sources: git clone --depth 1 --branch v1.5.5 https://github.com/facebook/zstd.git $zstd"
   take_lock
   if [ "$DRY" = 1 ] || ! skip_if_done compressed-simulate; then
-    run "$PY" "$BENCH/formats/simulate_compressed.py" ${COMPRESSED_ARGS:---config "$CONFIG"} --out "$out"
+    run "$PY" "$BENCH/formats/simulate_compressed.py" ${COMPRESSED_ARGS:-$COMPRESSED_TRACES --modes one,parallel} --out "$out"
     mark compressed-simulate "$out"
   fi
+  # eight simulations in a row on one decompressed file; on all traces and variants it would take 6 hours
+  if [ "$DRY" = 1 ] || ! skip_if_done compressed-sweep; then
+    run "$PY" "$BENCH/formats/simulate_compressed.py" ${SWEEP_ARGS:-atlahs_llama7b_16_rt-p4-n5.32423e6-inferred --modes sweep --states warm --dests shm} --out "$out"
+    mark compressed-sweep "$out"
+  fi
   if [ "$DRY" = 1 ] || ! skip_if_done compressed-seekable; then
-    run "$PY" "$BENCH/formats/seekable_bench.py" ${SEEKABLE_ARGS:---config "$CONFIG"} --out "$out"
+    run "$PY" "$BENCH/formats/seekable_bench.py" ${SEEKABLE_ARGS:-$COMPRESSED_TRACES --convert-v4} --out "$out"
     mark compressed-seekable "$out"
   fi
   if [ "$DRY" = 1 ] || ! skip_if_done compressed-throughput; then
@@ -256,7 +264,7 @@ step_analyse() { # cheap: always done again, each time into new directories
   figures="$(next_dir "$STATE/results/figures")"
   BENCH_RESULTS="$tables" run "$PY" "$BENCH/analyze.py" "$campaign" --out-name paper || failed=1
   run "$PY" "$BENCH/paper/figures.py" --campaign "$campaign" --events "$STATE/results/events" \
-      --sizes "$STATE/results/sizes" --preview --out "$figures" || failed=1
+      --sizes "$STATE/results/sizes" --atlahs "$STATE/results/atlahs" --preview --out "$figures" || failed=1
   run "$PY" "$BENCH/paper/check_claims.py" --raw "$STATE/results" \
       --tex "${PAPER_TEX:-$ROOT/report/final-report/course_report.tex}" || failed=1
   return "$failed"
