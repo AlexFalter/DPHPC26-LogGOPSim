@@ -1,10 +1,12 @@
 # Proposed corrections to the introduction, method and related work
 
-For Mykhaylo, Alexander, Samuel and Joshua. File: `report/final-report/course_report.tex` at 294e689. **Nothing here is applied yet.** Each note
+For Mykhaylo, Alexander, Samuel and Joshua. File: `report/final-report/course_report.tex` at 294e689. **N01 to N13 are applied** (26 Dec, approved by
+Joshua; `method_notes.diff`). **N14 to N16 are open**: they shorten two paragraphs and add one, because the evaluation needs the space and the course
+template asks for a short overview of related work in the introduction. Each note
 gives the reason, the old text and the new text, ready to paste. The reasons come from the first review round (numbers such as M06 refer to
 `REVIEW.md`) and from the audit of all numbers (G16 and so on, `GAPS.md`).
 
-`python bench/paper/apply_method_notes.py --notes N01,N03 --out new.tex` applies the approved notes to a copy; without `--notes` it applies all.
+`python bench/paper/apply_method_notes.py --notes N14,N15,N16 --out new.tex` applies the open notes to a copy.
 
 | Note | What | Kind |
 |---|---|---|
@@ -21,6 +23,9 @@ gives the reason, the old text and the new text, ready to paste. The reasons com
 | N11 | "Reads the text once", "chunks of nodes" and "one thread per line" don't hold for every reader | unclear |
 | N12 | Terms without explanation | unclear |
 | N13 | Three statements without data | no data |
+| N14 | **Open.** Shorten "New kinds of operations" in the limitations | space |
+| N15 | **Open.** Shorten "Not changed: decoded widths" in the method | space |
+| N16 | **Open.** Add a short overview of related work to the introduction | course template |
 
 ## N01: files with ATLAHS message identities (M06)
 
@@ -278,6 +283,44 @@ A radix heap in place of the tree, which would also have to support cancelling e
 ```
 ```latex
 We kept the tree, as a radix heap would also have to support cancelling events.
+```
+
+## N14: new kinds of operations (space)
+
+The paragraph is the longest of the limitations, on a feature that neither the format nor a simulator has. The short version keeps the point, both references and
+the proposal, and drops the details of the extension.
+
+```latex
+\mypar{New kinds of operations} The format carries any new field, but not a new kind of operation. In-network collectives move the reduction or replication of a collective into the NICs or switches~\cite{inc-survey}: each rank hands its data to the network once and receives the result once, so the operation has no decomposition into sends and receives. An extension of ATLAHS that simulates them in htsim~\cite{atlahs-inc} adds such a collective to the legacy record by overloading fields again: the peer holds the group in 16 bits and the root above them, the tag holds a trace-wide collective ID, and group membership lives in a separate file. This is the convention problem our ATLAHS fields removed. In our format, the header could list the operation kinds a file uses, so simulators reject unknown kinds at load time; kind, root, reduction operator and data type become fields; the collective ID becomes the communicator and sequence fields that already identify messages; and a header section lists each communicator's members.
+```
+```latex
+\mypar{New kinds of operations} The format carries any new field, but not a new kind of operation. In-network collectives~\cite{inc-survey}, which NICs or switches reduce or replicate on the way, cannot be written as sends and receives. An extension of ATLAHS that simulates them~\cite{atlahs-inc} overloads the peer and tag fields again and keeps the members of each group in a separate file. Our header could list the kinds of operations a file uses, so that simulators reject unknown ones, and the members of each communicator; everything else would be named fields.
+```
+
+## N15: decoded widths (space)
+
+```latex
+\emph{Not changed: decoded widths.} The node structures keep fixed C++ widths however narrow a field is in the file. Narrowing them too would mean compiling the scheduler at run time, like the decoder, as the event loop, queue and matching code read the structures directly. We considered it and found it not worth it: only 19 of a queued operation's 64 bytes come from the trace, and the rest, such as times and stamps, must stay 64-bit.
+```
+```latex
+\emph{Not changed: decoded widths.} Decoded nodes keep fixed C++ widths: narrowing them would mean compiling the scheduler at run time, and only 19 of a queued operation's 64 bytes come from the trace.
+```
+
+## N16: related work in the introduction (course template)
+
+The template asks for "a brief overview of related work" in the introduction; ours is spread over Section 3. The paragraph goes between the motivation and Figure 1.
+
+```latex
+\begin{figure*}[t]
+\centering
+\resizebox{0.85\textwidth}
+```
+```latex
+\mypar{Related work} Chakra~\cite{chakra} and OTF2~\cite{otf2} let producers add typed attributes, but store records of variable size that are read in sequence. Parquet~\cite{parquet} packs values as tightly as we do, but decodes whole pages, while Arrow~\cite{arrow} reads single values in place at byte-aligned widths. We combine bit-packed values, access to any record by its index, and a description from which each reader generates its decoder; Section~\ref{sec:method} compares the design decisions one by one.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.85\textwidth}
 ```
 
 ## New references
