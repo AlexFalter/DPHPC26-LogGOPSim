@@ -1,0 +1,440 @@
+trace,field,per,values,distinct,bits,H0_bits
+stencil3d-p64-n1e6-inferred,depcnt,record,1000064,3,4,0.3919906080380856
+stencil3d-p64-n1e6-inferred,type,record,1000064,3,2,1.3143204867061788
+stencil3d-p64-n1e6-inferred,peer,record,1000064,64,6,5.8722256056808675
+stencil3d-p64-n1e6-inferred,size,record,1000064,3,2,1.2389012566026305
+stencil3d-p64-n1e6-inferred,tag,record,1000064,6,3,2.5654483718208256
+stencil3d-p64-n1e6-inferred,cpu,record,1000064,1,0,0.0
+stencil3d-p64-n1e6-inferred,nic,record,1000064,1,0,0.0
+stencil3d-p64-n1e6-inferred,nDep,record,1000064,3,2,0.4002080965352163
+stencil3d-p64-n1e6-inferred,depIx,record,1000064,15615,14,13.928907823848522
+stencil3d-p64-n1e6-inferred,nSDep,record,1000064,2,1,0.39124356362925566
+stencil3d-p64-n1e6-inferred,(sum of fields),record,1000064,,34,26.103245812861584
+stencil3d-p64-n1e6-inferred,(padding),record,1000064,,6,0.0
+stencil3d-p64-n1e6-inferred,(record),record,1000064,,40,26.103245812861584
+stencil3d-p64-n1e6-inferred,(dependency index),index,1845504,15625,14.0,13.023848118259636
+stencil3d-p64-n1e6-inferred,(root index),index,64,1,14.0,0.0
+stencil3d-p64-n1e7-inferred,depcnt,record,9999808,3,4,0.39133953772327357
+stencil3d-p64-n1e7-inferred,type,record,9999808,3,2,1.3143204867061788
+stencil3d-p64-n1e7-inferred,peer,record,9999808,64,6,5.8722256056808675
+stencil3d-p64-n1e7-inferred,size,record,9999808,3,2,1.2389012566026305
+stencil3d-p64-n1e7-inferred,tag,record,9999808,6,3,2.5654483718208256
+stencil3d-p64-n1e7-inferred,cpu,record,9999808,1,0,0.0
+stencil3d-p64-n1e7-inferred,nic,record,9999808,1,0,0.0
+stencil3d-p64-n1e7-inferred,nDep,record,9999808,3,2,0.3923952527574707
+stencil3d-p64-n1e7-inferred,depIx,record,9999808,156236,18,17.25319363379442
+stencil3d-p64-n1e7-inferred,nSDep,record,9999808,2,1,0.39124356362925566
+stencil3d-p64-n1e7-inferred,(sum of fields),record,9999808,,38,29.419067708714923
+stencil3d-p64-n1e7-inferred,(padding),record,9999808,,2,0.0
+stencil3d-p64-n1e7-inferred,(record),record,9999808,,40,29.419067708714923
+stencil3d-p64-n1e7-inferred,(dependency index),index,18460416,156246,18.0,16.345525049659848
+stencil3d-p64-n1e7-inferred,(root index),index,64,1,18.0,0.0
+stencil3d-p32768-n1e7-inferred,depcnt,record,9797632,3,4,0.4110911535265491
+stencil3d-p32768-n1e7-inferred,type,record,9797632,3,2,1.3143204867061788
+stencil3d-p32768-n1e7-inferred,peer,record,9797632,32768,15,14.237035199089563
+stencil3d-p32768-n1e7-inferred,size,record,9797632,3,2,1.2389012566026305
+stencil3d-p32768-n1e7-inferred,tag,record,9797632,6,3,2.5654483718208256
+stencil3d-p32768-n1e7-inferred,cpu,record,9797632,1,0,0.0
+stencil3d-p32768-n1e7-inferred,nic,record,9797632,1,0,0.0
+stencil3d-p32768-n1e7-inferred,nDep,record,9797632,3,2,0.6294146423967778
+stencil3d-p32768-n1e7-inferred,depIx,record,9797632,288,9,8.080123580523678
+stencil3d-p32768-n1e7-inferred,nSDep,record,9797632,2,1,0.39124356362925566
+stencil3d-p32768-n1e7-inferred,(sum of fields),record,9797632,,38,28.86757825429546
+stencil3d-p32768-n1e7-inferred,(padding),record,9797632,,2,0.0
+stencil3d-p32768-n1e7-inferred,(record),record,9797632,,40,28.86757825429546
+stencil3d-p32768-n1e7-inferred,(dependency index),index,17694720,298,9.0,7.324167263364933
+stencil3d-p32768-n1e7-inferred,(root index),index,32768,1,9.0,0.0
+stencil3d-p64-n1e6-custom,depcnt,record,1000064,3,4,0.3919906080380856
+stencil3d-p64-n1e6-custom,type,record,1000064,3,2,1.3143204867061788
+stencil3d-p64-n1e6-custom,peer,record,1000064,64,6,5.8722256056808675
+stencil3d-p64-n1e6-custom,size,record,1000064,3,2,1.2389012566026305
+stencil3d-p64-n1e6-custom,tag,record,1000064,6,3,2.5654483718208256
+stencil3d-p64-n1e6-custom,cpu,record,1000064,1,0,0.0
+stencil3d-p64-n1e6-custom,nic,record,1000064,1,0,0.0
+stencil3d-p64-n1e6-custom,nDep,record,1000064,3,2,0.4002080965352163
+stencil3d-p64-n1e6-custom,depIx,record,1000064,15615,14,13.928907823848522
+stencil3d-p64-n1e6-custom,nSDep,record,1000064,2,1,0.39124356362925566
+stencil3d-p64-n1e6-custom,comm_id,record,1000064,2,1,0.39124356362925566
+stencil3d-p64-n1e6-custom,gpu_id,record,1000064,8,3,3.0
+stencil3d-p64-n1e6-custom,stream_id,record,1000064,2,1,0.39124356362925566
+stencil3d-p64-n1e6-custom,channel,record,1000064,6,3,2.5654483718208256
+stencil3d-p64-n1e6-custom,(sum of fields),record,1000064,,42,32.45118131194092
+stencil3d-p64-n1e6-custom,(padding),record,1000064,,6,0.0
+stencil3d-p64-n1e6-custom,(record),record,1000064,,48,32.45118131194092
+stencil3d-p64-n1e6-custom,(dependency index),index,1845504,15625,14.0,13.023848118259636
+stencil3d-p64-n1e6-custom,(root index),index,64,1,14.0,0.0
+stencil3d-p64-n1e6-wide,depcnt,record,1000064,3,4,0.3919906080380856
+stencil3d-p64-n1e6-wide,type,record,1000064,3,2,1.3143204867061788
+stencil3d-p64-n1e6-wide,peer,record,1000064,64,6,5.8722256056808675
+stencil3d-p64-n1e6-wide,size,record,1000064,84140,17,13.470122437313817
+stencil3d-p64-n1e6-wide,tag,record,1000064,7212,13,12.220200634496804
+stencil3d-p64-n1e6-wide,cpu,record,1000064,255,8,7.994169934784956
+stencil3d-p64-n1e6-wide,nic,record,1000064,255,8,7.749131261435879
+stencil3d-p64-n1e6-wide,nDep,record,1000064,3,2,0.4002080965352163
+stencil3d-p64-n1e6-wide,depIx,record,1000064,15615,14,13.928907823848522
+stencil3d-p64-n1e6-wide,nSDep,record,1000064,2,1,0.39124356362925566
+stencil3d-p64-n1e6-wide,(sum of fields),record,1000064,,75,63.732520452469586
+stencil3d-p64-n1e6-wide,(padding),record,1000064,,5,0.0
+stencil3d-p64-n1e6-wide,(record),record,1000064,,80,63.732520452469586
+stencil3d-p64-n1e6-wide,(dependency index),index,1845504,15625,14.0,13.023848118259636
+stencil3d-p64-n1e6-wide,(root index),index,64,1,14.0,0.0
+alltoall-p64-n1e6-inferred,depcnt,record,999744,3,7,0.06688038964473154
+alltoall-p64-n1e6-inferred,type,record,999744,3,2,1.0584699595202802
+alltoall-p64-n1e6-inferred,peer,record,999744,64,6,5.997552723395539
+alltoall-p64-n1e6-inferred,size,record,999744,2,1,0.06634397526831169
+alltoall-p64-n1e6-inferred,tag,record,999744,1,0,0.0
+alltoall-p64-n1e6-inferred,cpu,record,999744,1,0,0.0
+alltoall-p64-n1e6-inferred,nic,record,999744,1,0,0.0
+alltoall-p64-n1e6-inferred,nDep,record,999744,3,2,0.13393218669721202
+alltoall-p64-n1e6-inferred,depIx,record,999744,15496,14,13.874919999334956
+alltoall-p64-n1e6-inferred,nSDep,record,999744,2,1,0.06634397526831169
+alltoall-p64-n1e6-inferred,(sum of fields),record,999744,,33,21.264443209129343
+alltoall-p64-n1e6-inferred,(padding),record,999744,,7,0.0
+alltoall-p64-n1e6-inferred,(record),record,999744,,40,21.264443209129343
+alltoall-p64-n1e6-inferred,(dependency index),index,1975680,15620,14.0,11.439517247535182
+alltoall-p64-n1e6-inferred,(root index),index,64,1,14.0,0.0
+dp_nccl-p64-n1e7-inferred,depcnt,record,10029376,4,4,0.7191979678674857
+dp_nccl-p64-n1e7-inferred,type,record,10029376,3,2,1.5361564721310137
+dp_nccl-p64-n1e7-inferred,peer,record,10029376,64,6,5.390990350035368
+dp_nccl-p64-n1e7-inferred,size,record,10029376,5,3,0.8657908606717764
+dp_nccl-p64-n1e7-inferred,tag,record,10029376,1008,10,8.573557582652164
+dp_nccl-p64-n1e7-inferred,cpu,record,10029376,1,0,0.0
+dp_nccl-p64-n1e7-inferred,nic,record,10029376,1,0,0.0
+dp_nccl-p64-n1e7-inferred,nDep,record,10029376,4,2,1.5322662050330738
+dp_nccl-p64-n1e7-inferred,depIx,record,10029376,125965,17,16.865357940256622
+dp_nccl-p64-n1e7-inferred,nSDep,record,10029376,1,0,0.0
+dp_nccl-p64-n1e7-inferred,(sum of fields),record,10029376,,44,35.483317378647506
+dp_nccl-p64-n1e7-inferred,(padding),record,10029376,,4,0.0
+dp_nccl-p64-n1e7-inferred,(record),record,10029376,,48,35.483317378647506
+dp_nccl-p64-n1e7-inferred,(dependency index),index,12028160,156708,18.0,17.18348457236325
+dp_nccl-p64-n1e7-inferred,(root index),index,64,1,18.0,0.0
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,depcnt,record,16676,5,12,0.018345358386341878
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,type,record,16676,3,2,1.5638314719482957
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,peer,record,16676,4,2,1.8769752159362654
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,size,record,16676,46,6,0.9946508473714477
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,tag,record,16676,536,10,7.551912134552944
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,cpu,record,16676,18,5,4.017715110313449
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,nic,record,16676,1,0,0.0
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,nDep,record,16676,5,3,0.018345358386341878
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,depIx,record,16676,4239,14,12.038709468717617
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,nSDep,record,16676,1,0,0.0
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,(sum of fields),record,16676,,54,28.0804849656127
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,(padding),record,16676,,2,0.0
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,(record),record,16676,,56,28.0804849656127
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,(dependency index),index,33120,4189,13.0,7.938206368824357
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred,(root index),index,4,1,13.0,0.0
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,depcnt,record,132846,6,3,0.7719040525951634
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,type,record,132846,3,2,1.4376950915271958
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,peer,record,132846,8,3,2.077322789348929
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,size,record,132846,4249,13,5.225320552110344
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,tag,record,132846,548,10,3.2682389101997416
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,cpu,record,132846,1,0,0.0
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,nic,record,132846,1,0,0.0
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,nDep,record,132846,5,3,0.19871931630253412
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,depIx,record,132846,24967,15,14.50689271119982
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,nSDep,record,132846,2,1,0.8433118598492577
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,(sum of fields),record,132846,,50,28.329405283132985
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,(padding),record,132846,,6,0.0
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,(record),record,132846,,56,28.329405283132985
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,(dependency index),index,180149,18428,14.558837406813248,14.043010130677983
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,(root index),index,8,1,14.5,0.0
+atlahs_lammps_64-p64-n1.01853e6-inferred,depcnt,record,1018528,8,3,0.6691276184188832
+atlahs_lammps_64-p64-n1.01853e6-inferred,type,record,1018528,3,2,1.3199089336244245
+atlahs_lammps_64-p64-n1.01853e6-inferred,peer,record,1018528,64,6,3.118070194050819
+atlahs_lammps_64-p64-n1.01853e6-inferred,size,record,1018528,7964,13,5.435784408369229
+atlahs_lammps_64-p64-n1.01853e6-inferred,tag,record,1018528,151,8,0.7635102733378895
+atlahs_lammps_64-p64-n1.01853e6-inferred,cpu,record,1018528,1,0,0.0
+atlahs_lammps_64-p64-n1.01853e6-inferred,nic,record,1018528,1,0,0.0
+atlahs_lammps_64-p64-n1.01853e6-inferred,nDep,record,1018528,8,3,0.06553260713645517
+atlahs_lammps_64-p64-n1.01853e6-inferred,depIx,record,1018528,19407,15,14.163886495746366
+atlahs_lammps_64-p64-n1.01853e6-inferred,nSDep,record,1018528,2,1,0.6165336205929737
+atlahs_lammps_64-p64-n1.01853e6-inferred,(sum of fields),record,1018528,,51,26.15235415127704
+atlahs_lammps_64-p64-n1.01853e6-inferred,(padding),record,1018528,,5,0.0
+atlahs_lammps_64-p64-n1.01853e6-inferred,(record),record,1018528,,56,26.15235415127704
+atlahs_lammps_64-p64-n1.01853e6-inferred,(dependency index),index,1204112,16237,14.0,13.938515528625134
+atlahs_lammps_64-p64-n1.01853e6-inferred,(root index),index,64,6,14.0,1.9375
+atlahs_openmx_32-p32-n1.38822e6-inferred,depcnt,record,1388220,16,6,0.6009951256756147
+atlahs_openmx_32-p32-n1.38822e6-inferred,type,record,1388220,3,2,1.5546858085509432
+atlahs_openmx_32-p32-n1.38822e6-inferred,peer,record,1388220,32,5,3.713268411530783
+atlahs_openmx_32-p32-n1.38822e6-inferred,size,record,1388220,6821,13,4.4332871300575
+atlahs_openmx_32-p32-n1.38822e6-inferred,tag,record,1388220,3054,12,5.310357794209628
+atlahs_openmx_32-p32-n1.38822e6-inferred,cpu,record,1388220,1,0,0.0
+atlahs_openmx_32-p32-n1.38822e6-inferred,nic,record,1388220,1,0,0.0
+atlahs_openmx_32-p32-n1.38822e6-inferred,nDep,record,1388220,7,3,0.3365967080842801
+atlahs_openmx_32-p32-n1.38822e6-inferred,depIx,record,1388220,64804,16,15.833944809890397
+atlahs_openmx_32-p32-n1.38822e6-inferred,nSDep,record,1388220,2,1,0.5341058355785816
+atlahs_openmx_32-p32-n1.38822e6-inferred,(sum of fields),record,1388220,,58,32.31724162357773
+atlahs_openmx_32-p32-n1.38822e6-inferred,(padding),record,1388220,,6,0.0
+atlahs_openmx_32-p32-n1.38822e6-inferred,(record),record,1388220,,64,32.31724162357773
+atlahs_openmx_32-p32-n1.38822e6-inferred,(dependency index),index,1793828,48550,16.0,15.377062919563576
+atlahs_openmx_32-p32-n1.38822e6-inferred,(root index),index,32,5,16.0,1.875
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,depcnt,record,1917080,34,14,0.8185444345041278
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,type,record,1917080,3,2,0.8341372404801121
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,peer,record,1917080,2,1,0.4234717494007112
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,size,record,1917080,448,9,2.214000128606431
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,tag,record,1917080,82628,17,3.4708283527372314
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,cpu,record,1917080,41,6,5.010536470983166
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,nic,record,1917080,4,2,0.75902846869433
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,nDep,record,1917080,34,6,0.8185825577551411
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,depIx,record,1917080,1279825,21,20.20565969858277
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,nSDep,record,1917080,1,0,0.0
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,(sum of fields),record,1917080,,78,34.55478910174402
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,(padding),record,1917080,,2,0.0
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,(record),record,1917080,,80,34.55478910174402
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,(dependency index),index,3122752,960657,20.0,17.77533983333597
+atlahs_mmada_8_rt-p2-n1.91708e6-inferred,(root index),index,2,1,20.0,0.0
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,depcnt,record,2317668,8,7,0.7885263359462482
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,type,record,2317668,3,2,0.7175077969823341
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,peer,record,2317668,2,1,0.36245425148173493
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,size,record,2317668,18345,15,4.609607839964089
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,tag,record,2317668,84656,17,2.8374745450913563
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,cpu,record,2317668,69,7,5.705663920545126
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,nic,record,2317668,4,2,0.611083819869178
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,nDep,record,2317668,8,3,0.7842455914060804
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,depIx,record,2317668,1536471,21,20.4701183253666
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,nSDep,record,2317668,1,0,0.0
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,(sum of fields),record,2317668,,75,36.88668242665275
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,(padding),record,2317668,,5,0.0
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,(record),record,2317668,,80,36.88668242665275
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,(dependency index),index,3481956,1158833,21.0,19.434424871376255
+atlahs_vllm_8_rt-p2-n2.31767e6-inferred,(root index),index,2,1,21.0,0.0
+atlahs_icon_64-p64-n3.09815e6-inferred,depcnt,record,3098152,14,4,0.31274896545231456
+atlahs_icon_64-p64-n3.09815e6-inferred,type,record,3098152,3,2,1.4637090575545386
+atlahs_icon_64-p64-n3.09815e6-inferred,peer,record,3098152,64,6,3.7416526356365267
+atlahs_icon_64-p64-n3.09815e6-inferred,size,record,3098152,7307,13,5.974569955329217
+atlahs_icon_64-p64-n3.09815e6-inferred,tag,record,3098152,141,8,0.13400224445185427
+atlahs_icon_64-p64-n3.09815e6-inferred,cpu,record,3098152,1,0,0.0
+atlahs_icon_64-p64-n3.09815e6-inferred,nic,record,3098152,1,0,0.0
+atlahs_icon_64-p64-n3.09815e6-inferred,nDep,record,3098152,8,3,0.013567474894938335
+atlahs_icon_64-p64-n3.09815e6-inferred,depIx,record,3098152,73706,17,16.024397197667945
+atlahs_icon_64-p64-n3.09815e6-inferred,nSDep,record,3098152,2,1,0.7761482060219069
+atlahs_icon_64-p64-n3.09815e6-inferred,(sum of fields),record,3098152,,54,28.440795737009243
+atlahs_icon_64-p64-n3.09815e6-inferred,(padding),record,3098152,,2,0.0
+atlahs_icon_64-p64-n3.09815e6-inferred,(record),record,3098152,,56,28.440795737009243
+atlahs_icon_64-p64-n3.09815e6-inferred,(dependency index),index,3817348,59493,16.0,15.703901315003883
+atlahs_icon_64-p64-n3.09815e6-inferred,(root index),index,64,6,16.0,1.9375
+atlahs_lulesh_27-p27-n3.88218e6-inferred,depcnt,record,3882181,12,5,0.8328100848416206
+atlahs_lulesh_27-p27-n3.88218e6-inferred,type,record,3882181,3,2,1.2732472847456446
+atlahs_lulesh_27-p27-n3.88218e6-inferred,peer,record,3882181,27,5,2.482320096389568
+atlahs_lulesh_27-p27-n3.88218e6-inferred,size,record,3882181,2792,12,4.496796514592639
+atlahs_lulesh_27-p27-n3.88218e6-inferred,tag,record,3882181,1004,10,1.4041033449206428
+atlahs_lulesh_27-p27-n3.88218e6-inferred,cpu,record,3882181,1,0,0.0
+atlahs_lulesh_27-p27-n3.88218e6-inferred,nic,record,3882181,1,0,0.0
+atlahs_lulesh_27-p27-n3.88218e6-inferred,nDep,record,3882181,7,3,0.42058469105514246
+atlahs_lulesh_27-p27-n3.88218e6-inferred,depIx,record,3882181,375736,19,18.046570374270324
+atlahs_lulesh_27-p27-n3.88218e6-inferred,nSDep,record,3882181,2,1,0.8812838774583939
+atlahs_lulesh_27-p27-n3.88218e6-inferred,(sum of fields),record,3882181,,57,29.837716268273976
+atlahs_lulesh_27-p27-n3.88218e6-inferred,(padding),record,3882181,,7,0.0
+atlahs_lulesh_27-p27-n3.88218e6-inferred,(record),record,3882181,,64,29.837716268273976
+atlahs_lulesh_27-p27-n3.88218e6-inferred,(dependency index),index,5486861,288161,17.854659157576616,17.445469694808867
+atlahs_lulesh_27-p27-n3.88218e6-inferred,(root index),index,27,1,17.703703703703702,0.0
+atlahs_grok_32-p32-n4.0616e6-inferred,depcnt,record,4061600,9,6,0.6470043524233559
+atlahs_grok_32-p32-n4.0616e6-inferred,type,record,4061600,3,2,1.2392101157311386
+atlahs_grok_32-p32-n4.0616e6-inferred,peer,record,4061600,32,5,2.4713318169252974
+atlahs_grok_32-p32-n4.0616e6-inferred,size,record,4061600,6909,13,2.3777274716511574
+atlahs_grok_32-p32-n4.0616e6-inferred,tag,record,4061600,149116,18,6.5163461184451945
+atlahs_grok_32-p32-n4.0616e6-inferred,cpu,record,4061600,34,6,4.585570998060215
+atlahs_grok_32-p32-n4.0616e6-inferred,nic,record,4061600,1,0,0.0
+atlahs_grok_32-p32-n4.0616e6-inferred,nDep,record,4061600,9,4,0.6470043524233559
+atlahs_grok_32-p32-n4.0616e6-inferred,depIx,record,4061600,151447,18,17.14680257481355
+atlahs_grok_32-p32-n4.0616e6-inferred,nSDep,record,4061600,1,0,0.0
+atlahs_grok_32-p32-n4.0616e6-inferred,(sum of fields),record,4061600,,72,35.63099780047326
+atlahs_grok_32-p32-n4.0616e6-inferred,(padding),record,4061600,,0,0.0
+atlahs_grok_32-p32-n4.0616e6-inferred,(record),record,4061600,,72,35.63099780047326
+atlahs_grok_32-p32-n4.0616e6-inferred,(dependency index),index,4912512,126986,17.0,16.83414451170572
+atlahs_grok_32-p32-n4.0616e6-inferred,(root index),index,128,7,17.0,2.75
+atlahs_hpcg_32-p32-n4.09482e6-inferred,depcnt,record,4094816,4,3,0.6688312576356022
+atlahs_hpcg_32-p32-n4.09482e6-inferred,type,record,4094816,3,2,1.3014994259838735
+atlahs_hpcg_32-p32-n4.09482e6-inferred,peer,record,4094816,32,5,2.661710935176292
+atlahs_hpcg_32-p32-n4.09482e6-inferred,size,record,4094816,3263,12,3.3293481437104067
+atlahs_hpcg_32-p32-n4.09482e6-inferred,tag,record,4094816,556,10,0.6529374874999344
+atlahs_hpcg_32-p32-n4.09482e6-inferred,cpu,record,4094816,1,0,0.0
+atlahs_hpcg_32-p32-n4.09482e6-inferred,nic,record,4094816,1,0,0.0
+atlahs_hpcg_32-p32-n4.09482e6-inferred,nDep,record,4094816,3,2,0.04043017534174942
+atlahs_hpcg_32-p32-n4.09482e6-inferred,depIx,record,4094816,206148,18,17.460709455926498
+atlahs_hpcg_32-p32-n4.09482e6-inferred,nSDep,record,4094816,2,1,0.6294816087163974
+atlahs_hpcg_32-p32-n4.09482e6-inferred,(sum of fields),record,4094816,,53,26.744948489990755
+atlahs_hpcg_32-p32-n4.09482e6-inferred,(padding),record,4094816,,3,0.0
+atlahs_hpcg_32-p32-n4.09482e6-inferred,(record),record,4094816,,56,26.744948489990755
+atlahs_hpcg_32-p32-n4.09482e6-inferred,(dependency index),index,4830528,185976,17.362092094280378,17.259485274166707
+atlahs_hpcg_32-p32-n4.09482e6-inferred,(root index),index,32,1,17.25,0.0
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,depcnt,record,5324230,9,10,0.826991225490891
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,type,record,5324230,3,2,0.8192492976948361
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,peer,record,5324230,4,2,0.7441997750620108
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,size,record,5324230,3018,12,4.852744111910976
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,tag,record,5324230,111430,17,3.458997052506427
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,cpu,record,5324230,41,6,5.023479032130955
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,nic,record,5324230,4,2,0.7441832960129351
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,nDep,record,5324230,9,4,0.826991225490891
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,depIx,record,5324230,1765200,22,20.650203837500094
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,nSDep,record,5324230,1,0,0.0
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,(sum of fields),record,5324230,,77,37.94703885380002
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,(padding),record,5324230,,3,0.0
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,(record),record,5324230,,80,37.94703885380002
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,(dependency index),index,8556960,1331089,21.0,19.189684362960644
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,(root index),index,4,1,21.0,0.0
+atlahs_milc_32-p32-n1.05539e7-inferred,depcnt,record,10553878,7,3,0.8313110552798458
+atlahs_milc_32-p32-n1.05539e7-inferred,type,record,10553878,3,2,1.1560423628459364
+atlahs_milc_32-p32-n1.05539e7-inferred,peer,record,10553878,32,5,2.241549953648044
+atlahs_milc_32-p32-n1.05539e7-inferred,size,record,10553878,4397,13,4.288423440212236
+atlahs_milc_32-p32-n1.05539e7-inferred,tag,record,10553878,1835,11,0.9106603608565622
+atlahs_milc_32-p32-n1.05539e7-inferred,cpu,record,10553878,1,0,0.0
+atlahs_milc_32-p32-n1.05539e7-inferred,nic,record,10553878,1,0,0.0
+atlahs_milc_32-p32-n1.05539e7-inferred,nDep,record,10553878,7,3,0.04968010710704379
+atlahs_milc_32-p32-n1.05539e7-inferred,depIx,record,10553878,417184,19,18.62885911671731
+atlahs_milc_32-p32-n1.05539e7-inferred,nSDep,record,10553878,2,1,0.7838010894272102
+atlahs_milc_32-p32-n1.05539e7-inferred,(sum of fields),record,10553878,,57,28.89032748609419
+atlahs_milc_32-p32-n1.05539e7-inferred,(padding),record,10553878,,7,0.0
+atlahs_milc_32-p32-n1.05539e7-inferred,(record),record,10553878,,64,28.89032748609419
+atlahs_milc_32-p32-n1.05539e7-inferred,(dependency index),index,13309281,330847,19.0,18.28448581673594
+atlahs_milc_32-p32-n1.05539e7-inferred,(root index),index,32,1,19.0,0.0
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,depcnt,record,11481690,13,15,0.8188526633799624
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,type,record,11481690,3,2,0.8519542244741607
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,peer,record,11481690,16,4,1.2913676525051785
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,size,record,11481690,3275,12,2.4997423450616854
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,tag,record,11481690,482582,19,4.008166464078486
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,cpu,record,11481690,57,6,5.3929677842886425
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,nic,record,11481690,4,2,0.7765956198509021
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,nDep,record,11481690,13,4,0.8188526633799624
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,depIx,record,11481690,1224472,21,19.977471696810163
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,nSDep,record,11481690,1,0,0.0
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,(sum of fields),record,11481690,,85,36.43597111382914
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,(padding),record,11481690,,3,0.0
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,(record),record,11481690,,88,36.43597111382914
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,(dependency index),index,18863384,821753,20.0,17.633737098907957
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,(root index),index,16,1,20.0,0.0
+stencil3d-p64-n5e7-inferred,depcnt,record,49999872,3,4,0.3912657302964154
+stencil3d-p64-n5e7-inferred,type,record,49999872,3,2,1.3143204867061788
+stencil3d-p64-n5e7-inferred,peer,record,49999872,64,6,5.8722256056808675
+stencil3d-p64-n5e7-inferred,size,record,49999872,3,2,1.2389012566026305
+stencil3d-p64-n5e7-inferred,tag,record,49999872,6,3,2.5654483718208256
+stencil3d-p64-n5e7-inferred,cpu,record,49999872,1,0,0.0
+stencil3d-p64-n5e7-inferred,nic,record,49999872,1,0,0.0
+stencil3d-p64-n5e7-inferred,nDep,record,49999872,3,2,0.3915095636351728
+stencil3d-p64-n5e7-inferred,depIx,record,49999872,781237,20,19.57536600062989
+stencil3d-p64-n5e7-inferred,nSDep,record,49999872,2,1,0.39124356362925566
+stencil3d-p64-n5e7-inferred,(sum of fields),record,49999872,,40,31.740280579001237
+stencil3d-p64-n5e7-inferred,(padding),record,49999872,,0,0.0
+stencil3d-p64-n5e7-inferred,(record),record,49999872,,40,31.740280579001237
+stencil3d-p64-n5e7-inferred,(dependency index),index,92306688,781247,20.0,18.66746550831721
+stencil3d-p64-n5e7-inferred,(root index),index,64,1,20.0,0.0
+stencil3d-p512-n1e7-inferred,depcnt,record,9997312,3,4,0.3918578668031665
+stencil3d-p512-n1e7-inferred,type,record,9997312,3,2,1.3143204867061788
+stencil3d-p512-n1e7-inferred,peer,record,9997312,512,9,8.686541925588848
+stencil3d-p512-n1e7-inferred,size,record,9997312,3,2,1.2389012566026305
+stencil3d-p512-n1e7-inferred,tag,record,9997312,6,3,2.5654483718208256
+stencil3d-p512-n1e7-inferred,cpu,record,9997312,1,0,0.0
+stencil3d-p512-n1e7-inferred,nic,record,9997312,1,0,0.0
+stencil3d-p512-n1e7-inferred,nDep,record,9997312,3,2,0.3986152017161857
+stencil3d-p512-n1e7-inferred,depIx,record,9997312,19515,15,14.25090562247659
+stencil3d-p512-n1e7-inferred,nSDep,record,9997312,2,1,0.39124356362925566
+stencil3d-p512-n1e7-inferred,(sum of fields),record,9997312,,38,29.23783429534368
+stencil3d-p512-n1e7-inferred,(padding),record,9997312,,2,0.0
+stencil3d-p512-n1e7-inferred,(record),record,9997312,,40,29.23783429534368
+stencil3d-p512-n1e7-inferred,(dependency index),index,18450432,19525,15.0,13.345266906770995
+stencil3d-p512-n1e7-inferred,(root index),index,512,1,15.0,0.0
+stencil3d-p4096-n1e7-inferred,depcnt,record,10010624,3,4,0.3949233672775403
+stencil3d-p4096-n1e7-inferred,type,record,10010624,3,2,1.3143204867061788
+stencil3d-p4096-n1e7-inferred,peer,record,10010624,4096,12,11.465944620464697
+stencil3d-p4096-n1e7-inferred,size,record,10010624,3,2,1.2389012566026305
+stencil3d-p4096-n1e7-inferred,tag,record,10010624,6,3,2.5654483718208256
+stencil3d-p4096-n1e7-inferred,cpu,record,10010624,1,0,0.0
+stencil3d-p4096-n1e7-inferred,nic,record,10010624,1,0,0.0
+stencil3d-p4096-n1e7-inferred,nDep,record,10010624,3,2,0.4354012074086719
+stencil3d-p4096-n1e7-inferred,depIx,record,10010624,2433,12,11.237426462613879
+stencil3d-p4096-n1e7-inferred,nSDep,record,10010624,2,1,0.39124356362925566
+stencil3d-p4096-n1e7-inferred,(sum of fields),record,10010624,,38,29.04360933652368
+stencil3d-p4096-n1e7-inferred,(padding),record,10010624,,2,0.0
+stencil3d-p4096-n1e7-inferred,(record),record,10010624,,40,29.04360933652368
+stencil3d-p4096-n1e7-inferred,(dependency index),index,18432000,2443,12.0,10.348007985744786
+stencil3d-p4096-n1e7-inferred,(root index),index,4096,1,12.0,0.0
+stencil3d-p64-n1e5-inferred,depcnt,record,99840,3,4,0.3965919980134716
+stencil3d-p64-n1e5-inferred,type,record,99840,3,2,1.3143204867061788
+stencil3d-p64-n1e5-inferred,peer,record,99840,64,6,5.8722256056808675
+stencil3d-p64-n1e5-inferred,size,record,99840,3,2,1.2389012566026305
+stencil3d-p64-n1e5-inferred,tag,record,99840,6,3,2.5654483718208256
+stencil3d-p64-n1e5-inferred,cpu,record,99840,1,0,0.0
+stencil3d-p64-n1e5-inferred,nic,record,99840,1,0,0.0
+stencil3d-p64-n1e5-inferred,nDep,record,99840,3,2,0.4554247762398477
+stencil3d-p64-n1e5-inferred,depIx,record,99840,1549,11,10.579753679128679
+stencil3d-p64-n1e5-inferred,nSDep,record,99840,2,1,0.39124356362925566
+stencil3d-p64-n1e5-inferred,(sum of fields),record,99840,,31,22.813909737821756
+stencil3d-p64-n1e5-inferred,(padding),record,99840,,1,0.0
+stencil3d-p64-n1e5-inferred,(record),record,99840,,32,22.813909737821756
+stencil3d-p64-n1e5-inferred,(dependency index),index,183552,1559,11.0,9.700847979890952
+stencil3d-p64-n1e5-inferred,(root index),index,64,1,11.0,0.0
+allreduce_rd-p64-n1e6-inferred,depcnt,record,999552,3,2,0.9006930519391787
+allreduce_rd-p64-n1e6-inferred,type,record,999552,3,2,1.5810309627563695
+allreduce_rd-p64-n1e6-inferred,peer,record,999552,64,6,4.672962814447198
+allreduce_rd-p64-n1e6-inferred,size,record,999552,3,2,1.1674367232867007
+allreduce_rd-p64-n1e6-inferred,tag,record,999552,6,3,2.2200683022340693
+allreduce_rd-p64-n1e6-inferred,cpu,record,999552,1,0,0.0
+allreduce_rd-p64-n1e6-inferred,nic,record,999552,1,0,0.0
+allreduce_rd-p64-n1e6-inferred,nDep,record,999552,3,2,0.9006930519391787
+allreduce_rd-p64-n1e6-inferred,depIx,record,999552,15618,14,13.930922097125272
+allreduce_rd-p64-n1e6-inferred,nSDep,record,999552,1,0,0.0
+allreduce_rd-p64-n1e6-inferred,(sum of fields),record,999552,,31,25.37380700372797
+allreduce_rd-p64-n1e6-inferred,(padding),record,999552,,1,0.0
+allreduce_rd-p64-n1e6-inferred,(record),record,999552,,32,25.37380700372797
+allreduce_rd-p64-n1e6-inferred,(dependency index),index,1315136,15617,14.0,13.846757208809066
+allreduce_rd-p64-n1e6-inferred,(root index),index,64,1,14.0,0.0
+allreduce_ring-p64-n1e6-inferred,depcnt,record,990976,3,2,0.7216318119165284
+allreduce_ring-p64-n1e6-inferred,type,record,990976,3,2,1.524430935765777
+allreduce_ring-p64-n1e6-inferred,peer,record,990976,64,6,5.443129226623334
+allreduce_ring-p64-n1e6-inferred,size,record,990976,3,2,0.7504795586123127
+allreduce_ring-p64-n1e6-inferred,tag,record,990976,126,7,6.250204761222491
+allreduce_ring-p64-n1e6-inferred,cpu,record,990976,1,0,0.0
+allreduce_ring-p64-n1e6-inferred,nic,record,990976,1,0,0.0
+allreduce_ring-p64-n1e6-inferred,nDep,record,990976,3,2,1.5213496501324988
+allreduce_ring-p64-n1e6-inferred,depIx,record,990976,12397,14,13.519756415077117
+allreduce_ring-p64-n1e6-inferred,nSDep,record,990976,1,0,0.0
+allreduce_ring-p64-n1e6-inferred,(sum of fields),record,990976,,35,29.730982359350058
+allreduce_ring-p64-n1e6-inferred,(padding),record,990976,,5,0.0
+allreduce_ring-p64-n1e6-inferred,(record),record,990976,,40,29.730982359350058
+allreduce_ring-p64-n1e6-inferred,(dependency index),index,1188480,15483,14.0,13.848214466228272
+allreduce_ring-p64-n1e6-inferred,(root index),index,64,1,14.0,0.0
+moe_alltoall-p32-n1e6-inferred,depcnt,record,1007872,3,6,0.11736927617531914
+moe_alltoall-p32-n1e6-inferred,type,record,1007872,3,2,1.1376986238577091
+moe_alltoall-p32-n1e6-inferred,peer,record,1007872,32,5,4.9897108299555875
+moe_alltoall-p32-n1e6-inferred,size,record,1007872,51,6,5.384137880751303
+moe_alltoall-p32-n1e6-inferred,tag,record,1007872,2,1,0.9995974498364508
+moe_alltoall-p32-n1e6-inferred,cpu,record,1007872,1,0,0.0
+moe_alltoall-p32-n1e6-inferred,nic,record,1007872,1,0,0.0
+moe_alltoall-p32-n1e6-inferred,nDep,record,1007872,3,2,0.11736927617531914
+moe_alltoall-p32-n1e6-inferred,depIx,record,1007872,31496,15,14.942880997159037
+moe_alltoall-p32-n1e6-inferred,nSDep,record,1007872,2,1,0.11684976092365493
+moe_alltoall-p32-n1e6-inferred,(sum of fields),record,1007872,,38,27.80561409483438
+moe_alltoall-p32-n1e6-inferred,(padding),record,1007872,,2,0.0
+moe_alltoall-p32-n1e6-inferred,(record),record,1007872,,40,27.80561409483438
+moe_alltoall-p32-n1e6-inferred,(dependency index),index,1976032,31495,15.0,12.948984924122033
+moe_alltoall-p32-n1e6-inferred,(root index),index,32,1,15.0,0.0
+pipeline_1f1b-p16-n1e6-inferred,depcnt,record,958272,2,1,0.00028906629743374223
+pipeline_1f1b-p16-n1e6-inferred,type,record,958272,3,2,1.584285480660153
+pipeline_1f1b-p16-n1e6-inferred,peer,record,958272,16,4,3.4042822103775396
+pipeline_1f1b-p16-n1e6-inferred,size,record,958272,3,2,1.2799376545731964
+pipeline_1f1b-p16-n1e6-inferred,tag,record,958272,32,5,4.079313970778671
+pipeline_1f1b-p16-n1e6-inferred,cpu,record,958272,1,0,0.0
+pipeline_1f1b-p16-n1e6-inferred,nic,record,958272,1,0,0.0
+pipeline_1f1b-p16-n1e6-inferred,nDep,record,958272,3,2,1.5842841193790602
+pipeline_1f1b-p16-n1e6-inferred,depIx,record,958272,53817,16,15.407013781707883
+pipeline_1f1b-p16-n1e6-inferred,nSDep,record,958272,1,0,0.0
+pipeline_1f1b-p16-n1e6-inferred,(sum of fields),record,958272,,32,27.339406283773936
+pipeline_1f1b-p16-n1e6-inferred,(padding),record,958272,,0,0.0
+pipeline_1f1b-p16-n1e6-inferred,(record),record,958272,,32,27.339406283773936
+pipeline_1f1b-p16-n1e6-inferred,(dependency index),index,958256,62495,16.0,15.92868369038705
+pipeline_1f1b-p16-n1e6-inferred,(root index),index,16,1,16.0,0.0
+dp_nccl-p16-n1e6-inferred,depcnt,record,996864,4,4,0.7071145250545174
+dp_nccl-p16-n1e6-inferred,type,record,996864,3,2,1.566949690150482
+dp_nccl-p16-n1e6-inferred,peer,record,996864,16,4,3.5981777997217588
+dp_nccl-p16-n1e6-inferred,size,record,996864,5,3,1.138357322236848
+dp_nccl-p16-n1e6-inferred,tag,record,996864,240,8,6.651084251904395
+dp_nccl-p16-n1e6-inferred,cpu,record,996864,1,0,0.0
+dp_nccl-p16-n1e6-inferred,nic,record,996864,1,0,0.0
+dp_nccl-p16-n1e6-inferred,nDep,record,996864,4,2,1.5440333639402941
+dp_nccl-p16-n1e6-inferred,depIx,record,996864,50784,16,15.557237476886701
+dp_nccl-p16-n1e6-inferred,nSDep,record,996864,1,0,0.0
+dp_nccl-p16-n1e6-inferred,(sum of fields),record,996864,,39,30.762954429894997
+dp_nccl-p16-n1e6-inferred,(padding),record,996864,,1,0.0
+dp_nccl-p16-n1e6-inferred,(record),record,996864,,40,30.762954429894997
+dp_nccl-p16-n1e6-inferred,(dependency index),index,1193456,62303,16.0,15.841111727725796
+dp_nccl-p16-n1e6-inferred,(root index),index,16,1,16.0,0.0
