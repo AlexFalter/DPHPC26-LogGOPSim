@@ -5,27 +5,28 @@ usage: check_claims.py [--claims claims.csv] --raw DIR... --tex FILE... [--inclu
 
 --raw   directories searched for raw results: campaigns of run.py (metadata.json), event counts
         (counts.jsonl), size_breakdown.py (breakdown.csv, fields.csv), entropy.py (entropy.csv),
-        compressibility.py (sizes.jsonl) and atlahs/htsim_compare.py (runs.jsonl, csv/)
+        compressibility.py (sizes.jsonl), extremes.py (extremes.csv) and atlahs/htsim_compare.py (runs.jsonl, csv/)
 --tex   the .tex files the sentences must appear in
 
 claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
   campaign  name of the directory the numbers come from (several names, separated by ';', only for sizes)
   commit    the commit of build final in that data (a prefix of at least 7 characters). entropy.csv records
             none: it is that of the breakdown.csv under --raw, whose record bits and operations must agree for
-            every trace. For htsim results it is the fork's (the runs of version 672b8eb): runs.jsonl does not
+            every trace. extremes.csv comes from the legacy files alone: any commit. For htsim results it is the fork's (the runs of version 672b8eb): runs.jsonl does not
             record the commit of the trace reader the fork was linked with.
   script    the script of this repository that made the data
-  status    ok (checked), todo (no number yet: fails), test (checked only with --include-test)
+  status    ok (checked), todo (no final number yet: fails), test (checked only with --include-test), manual (not
+            recomputed: source says in words where the number comes from; counted in the output)
   source    an expression over the tables: numbers, + - * / and parentheses, sum() min() max() count(),
             and table[column=value,...].column. Outside sum/min/max/count a reference must match
             exactly one row. Tables: every table of analyze.py for the campaign (rebuilt here from
             runs.jsonl into a temporary directory, never read from stored files), events (counts.jsonl,
-            method counter; params as one string), breakdown, fields, entropy, compressed, atlahs (the stored
+            method counter; params as one string), breakdown, fields, entropy, extremes, compressed, atlahs (the stored
             csv/compare_QUESTION.csv files, with the columns question and workload, the trace without ranks
-            and size).
+            and size). Columns and tables derived here: see derive().
 
-The value is compared at the number of decimals written in it. Fails (exit 1) with every mismatch,
-unknown source, and row with status todo.
+The sentence must appear in the .tex files, and the value in the sentence; it is compared at the number of
+decimals written in it. Fails (exit 1) with every mismatch, unknown source, and row with status todo.
 """
 from __future__ import annotations
 
@@ -52,13 +53,41 @@ def jsonl(path):
     return [json.loads(l) for l in text[:text.rfind("\n") + 1].splitlines() if l.strip()]
 
 
-SIZE_TABLES = {"compressed": "sizes.jsonl", "breakdown": "breakdown.csv", "fields": "fields.csv", "entropy": "entropy.csv"}
+SIZE_TABLES = {"compressed": "sizes.jsonl", "breakdown": "breakdown.csv", "fields": "fields.csv", "entropy": "entropy.csv",
+               "extremes": "extremes.csv"}
+PAIRS = "compressed_pairs"  # one row per trace and tool, made from table compressed
 ATLAHS = "csv/compare_tie_order.csv"  # marks a results directory of atlahs/htsim_compare.py
 
 
 def read_csv(path):
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
+
+
+def derive(name, rows):
+    """Adds columns: recorded (yes for the ATLAHS recordings) to every size table; factor (legacy_total / v4_total)
+    to breakdown; total_bits and total_H0 (over all values) to entropy. PAIRS has the compressed and uncompressed
+    bytes of the legacy file and ours, and as 0 or 1 whether the compressed legacy file is smaller than ours
+    compressed with the same tool (legacy_smaller) and than ours uncompressed (below_raw)."""
+    if name == PAIRS:
+        size = {(r["trace"], r["form"], r["tool"]): r for r in rows}
+        if len(size) != len(rows):
+            raise Bad("a trace was compressed twice with the same tool")
+        rows = []
+        for (trace, form, tool), legacy in size.items():
+            if form == "legacy":
+                ours = size[trace, "v4", tool]
+                rows.append({"trace": trace, "tool": tool,
+                             "legacy_smaller": int(legacy["compressed_bytes"] < ours["compressed_bytes"]),
+                             "below_raw": int(legacy["compressed_bytes"] < ours["bytes"])})
+    for r in rows:
+        r["recorded"] = "yes" if r["trace"].startswith("atlahs_") else "no"
+        if name == "breakdown":
+            r["factor"] = float(r["legacy_total"]) / float(r["v4_total"])
+        if name == "entropy" and r["per"] in ("record", "index"):
+            r["total_bits"] = float(r["values"]) * float(r["bits"])
+            r["total_H0"] = float(r["values"]) * float(r["H0_bits"] or "nan")
+    return rows
 
 
 class Raw:
@@ -93,6 +122,8 @@ class Raw:
             return found
         if (d / "breakdown.csv").exists():
             return {r["v4_origin"].split()[-1] for r in read_csv(d / "breakdown.csv") if r["ranks"]}
+        if (d / "extremes.csv").exists():
+            return set()
         return self.entropy_commits(d)
 
     def entropy_commits(self, d):
@@ -112,19 +143,19 @@ class Raw:
         return commits
 
     def table(self, campaigns, name):
-        if name in SIZE_TABLES:
-            file = SIZE_TABLES[name]
+        if name in SIZE_TABLES or name == PAIRS:
+            file = SIZE_TABLES["compressed" if name == PAIRS else name]
             rows = []
             for c in campaigns:
                 path = self.directory(c) / file
                 if path.exists():
-                    if name == "compressed":
+                    if name in ("compressed", PAIRS):
                         rows += jsonl(path)
                     else:  # breakdown.csv ends with rows of totals, without ranks
                         rows += [r for r in read_csv(path) if name != "breakdown" or r["ranks"]]
             if not rows:
                 raise Bad(f"no {file} in {'; '.join(campaigns)}")
-            return rows
+            return derive(name, rows)
         if len(campaigns) != 1:
             raise Bad(f"table {name}: a claim names one campaign, not {len(campaigns)}")
         d = self.directory(campaigns[0])
@@ -246,7 +277,7 @@ def plain(text):
     text = re.sub(r"(?<!\\)%.*", "", text)
     text = re.sub(r"(?<=\d)\\,(?=\d{3})", ",", text)  # 523\,239 is written 523,239
     text = text.replace("\\times", "x").replace("×", "x").replace("\\%", "%").replace("{,}", ",")
-    text = re.sub(r"\\[,;:! ]|[${}]|\\(?:textbf|emph|textit|mathrm|text)\b", "", text).replace("~", " ")
+    text = re.sub(r"\\[,;:! ]|[${}]|\\(?:textbf|emph|textit|mathrm|text|tw|texttt)\b", "", text).replace("~", " ")
     return " ".join(text.split())
 
 
@@ -254,14 +285,20 @@ def has_number(number, text):
     return re.search(rf"(?<![\d.,]){re.escape(number)}(?![\d]|[.,]\d)", text) is not None
 
 
-def check(row, raw, tex):
+def check_text(row, tex):
+    """The value; fails unless it is in the sentence and the sentence in the paper."""
     value = row["value"].strip()
     if not re.fullmatch(r"-?\d{1,3}(,\d{3})*(\.\d+)?|-?\d+(\.\d+)?", value):
         raise Bad(f"value {value!r} is not a number")
     if not has_number(value, plain(row["sentence"])):
         raise Bad(f"the value {value} is not in the sentence")
-    if not has_number(value, tex):
-        raise Bad(f"the number {value} does not occur in the .tex files")
+    if row["status"] != "test" and plain(row["sentence"]) not in tex:
+        raise Bad("the sentence is not in the .tex files")
+    return value
+
+
+def check(row, raw, tex):
+    value = check_text(row, tex)
     campaigns = [c.strip() for c in row["campaign"].split(";") if c.strip()]
     if not campaigns:
         raise Bad("no campaign")
@@ -308,7 +345,7 @@ def main():
     if len(set(ids)) != len(ids):
         sys.exit(f"{a.claims}: ids are not unique")
     tex = " ".join(plain(line) for path in a.tex for line in path.read_text(encoding="utf-8").splitlines())
-    failures, checked, skipped = [], 0, 0
+    failures, checked, skipped, manual = [], 0, 0, 0
     with tempfile.TemporaryDirectory(prefix="claims-") as tmp:
         raw = Raw(a.raw, Path(tmp))
         for row in rows:
@@ -318,7 +355,11 @@ def main():
                 continue
             try:
                 if status == "todo":
-                    raise Bad("status todo: no number yet")
+                    raise Bad("status todo: no final number yet")
+                if status == "manual":
+                    check_text(row, tex)
+                    manual += 1
+                    continue
                 if status not in ("ok", "test"):
                     raise Bad(f"unknown status {status!r}")
                 check(row, raw, tex)
@@ -327,7 +368,7 @@ def main():
                 failures.append(f"{row['id']}: {type(e).__name__ + ': ' if not isinstance(e, Bad) else ''}{e}")
     for line in failures:
         print("MISMATCH", line)
-    print(f"{checked} claims agree, {len(failures)} fail, {skipped} test rows skipped")
+    print(f"{checked} claims agree, {len(failures)} fail, {manual} not recomputed (manual), {skipped} test rows skipped")
     sys.exit(1 if failures else 0)
 
 
