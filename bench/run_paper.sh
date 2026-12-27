@@ -281,6 +281,8 @@ step_analyse() { # cheap: always done again, each time into new directories
   return "$failed"
 }
 
+# bash reads a script while it runs it: in braces and with exit at the end, an edit during a run cannot reach it
+{
 FAILED=""
 for s in ${STEPS//,/ }; do
   echo "=== step $s"
@@ -298,3 +300,5 @@ for s in ${STEPS//,/ }; do
 done
 [ -z "$FAILED" ] || die "failed steps:$FAILED"
 echo "done; state and results in $STATE"
+exit 0
+}
