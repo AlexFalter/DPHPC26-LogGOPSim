@@ -1,0 +1,1265 @@
+ignored: runs of versions that are not in the experiment: upstream, upstream-list, upstream-list-fairpull
+CSV files in csv/
+runs: 8664, cases (trace, queue): 66
+
+== builds (pull queue: the one NdpPullPacer calls, from each program's disassembly)
+upstream-make                fb51a99 PrioPullQueue  patch: operation count
+                             source='ndp.cpp' object='ndp.o' libtool=no depfile='/ndp.Po' tmpdepfile='/ndp.TPo'   g++  -Wall -std=c++11 -g -Wsign-compare -Wuninitialized -fPIE -O3  
+upstream-make-fairpull       fb51a99 FairPullQueue  patch: operation count; FairPullQueue
+                             source='ndp.cpp' object='ndp.o' libtool=no depfile='/ndp.Po' tmpdepfile='/ndp.TPo'   g++  -Wall -std=c++11 -g -Wsign-compare -Wuninitialized -fPIE -O3  
+upstream-make-list           fb51a99 PrioPullQueue  patch: operation count; -DLIST_MATCH
+                             source='ndp.cpp' object='ndp.o' libtool=no depfile='/ndp.Po' tmpdepfile='/ndp.TPo'   g++ -DLIST_MATCH -Wall -std=c++11 -g -Wsign-compare -Wuninitialized -fPIE -O3  
+upstream-make-list-fairpull  fb51a99 FairPullQueue  patch: operation count; -DLIST_MATCH; FairPullQueue
+                             source='ndp.cpp' object='ndp.o' libtool=no depfile='/ndp.Po' tmpdepfile='/ndp.TPo'   g++ -DLIST_MATCH -Wall -std=c++11 -g -Wsign-compare -Wuninitialized -fPIE -O3  
+5bae646                      5bae646 FairPullQueue  patch: none
+                             -O2 -g -std=c++23
+c4a4a3f                      c4a4a3f FairPullQueue  patch: none
+                             -O2 -g -std=c++23
+53bb414                      53bb414 FairPullQueue  patch: none
+                             -O2 -g -std=c++23
+ecb83d8-priopull             ecb83d8 PrioPullQueue  patch: PrioPullQueue
+                             -O2 -g -std=c++23
+ecb83d8                      ecb83d8 FairPullQueue  patch: none
+                             -O2 -g -std=c++23
+672b8eb-heap                 672b8eb FairPullQueue  patch: std::priority_queue instead of RadixActiveQueue
+                             -O2 -g -std=c++23
+672b8eb-priopull             672b8eb PrioPullQueue  patch: PrioPullQueue
+                             -O2 -g -std=c++23
+672b8eb                      672b8eb FairPullQueue  patch: none
+                             -O2 -g -std=c++23
+
+== status (runs per version; unmatched: runs that reported unmatched messages)
+upstream-make          {'lost_messages': 274, 'ok': 448}  unmatched: 0
+upstream-make-fairpull {'lost_messages': 274, 'ok': 448}  unmatched: 0
+upstream-make-list     {'ok': 722}  unmatched: 0
+upstream-make-list-fairpull {'ok': 722}  unmatched: 0
+5bae646                {'crash': 22, 'ok': 700}  unmatched: 0
+c4a4a3f                {'crash': 22, 'ok': 700}  unmatched: 0
+53bb414                {'crash': 22, 'ok': 700}  unmatched: 0
+ecb83d8-priopull       {'crash': 22, 'ok': 700}  unmatched: 0
+ecb83d8                {'crash': 22, 'ok': 700}  unmatched: 0
+672b8eb-heap           {'crash': 22, 'ok': 700}  unmatched: 0
+672b8eb-priopull       {'crash': 22, 'ok': 700}  unmatched: 0
+672b8eb                {'crash': 22, 'ok': 700}  unmatched: 0
+
+== same seed twice (cases and seeds that differ in status, finishing or host times)
+upstream-make          16 of 82 differ
+    binomialtreebcast-r16-d1048576 q=1000000 seed 1
+    binomialtreebcast-r16-d1048576 q=50000 seed 1
+    binomialtreebcast-r64-d1048576 q=1000000 seed 1
+    binomialtreebcast-r64-d1048576 q=50000 seed 1
+    binomialtreebcast-r256-d1048576 q=1000000 seed 1
+    binomialtreebcast-r256-d1048576 q=50000 seed 1
+    dissemination-r16-d1048576 q=1000000 seed 1
+    dissemination-r16-d1048576 q=50000 seed 1
+    dissemination-r64-d1048576 q=1000000 seed 1
+    dissemination-r64-d1048576 q=50000 seed 1
+    dissemination-r256-d1048576 q=1000000 seed 1
+    dissemination-r256-d1048576 q=50000 seed 1
+    linear_alltoall-r16-d1048576 q=1000000 seed 1
+    linear_alltoall-r16-d1048576 q=50000 seed 1
+    linear_alltoall-r64-d1048576 q=1000000 seed 1
+    linear_alltoall-r64-d1048576 q=50000 seed 1
+upstream-make-fairpull 16 of 82 differ
+    binomialtreebcast-r16-d1048576 q=1000000 seed 1
+    binomialtreebcast-r16-d1048576 q=50000 seed 1
+    binomialtreebcast-r64-d1048576 q=1000000 seed 1
+    binomialtreebcast-r64-d1048576 q=50000 seed 1
+    binomialtreebcast-r256-d1048576 q=1000000 seed 1
+    binomialtreebcast-r256-d1048576 q=50000 seed 1
+    dissemination-r16-d1048576 q=1000000 seed 1
+    dissemination-r16-d1048576 q=50000 seed 1
+    dissemination-r64-d1048576 q=1000000 seed 1
+    dissemination-r64-d1048576 q=50000 seed 1
+    dissemination-r256-d1048576 q=1000000 seed 1
+    dissemination-r256-d1048576 q=50000 seed 1
+    linear_alltoall-r16-d1048576 q=1000000 seed 1
+    linear_alltoall-r16-d1048576 q=50000 seed 1
+    linear_alltoall-r64-d1048576 q=1000000 seed 1
+    linear_alltoall-r64-d1048576 q=50000 seed 1
+upstream-make-list     16 of 82 differ
+    binomialtreebcast-r16-d1048576 q=1000000 seed 1
+    binomialtreebcast-r16-d1048576 q=50000 seed 1
+    binomialtreebcast-r64-d1048576 q=1000000 seed 1
+    binomialtreebcast-r64-d1048576 q=50000 seed 1
+    binomialtreebcast-r256-d1048576 q=1000000 seed 1
+    binomialtreebcast-r256-d1048576 q=50000 seed 1
+    dissemination-r16-d1048576 q=1000000 seed 1
+    dissemination-r16-d1048576 q=50000 seed 1
+    dissemination-r64-d1048576 q=1000000 seed 1
+    dissemination-r64-d1048576 q=50000 seed 1
+    dissemination-r256-d1048576 q=1000000 seed 1
+    dissemination-r256-d1048576 q=50000 seed 1
+    linear_alltoall-r16-d1048576 q=1000000 seed 1
+    linear_alltoall-r16-d1048576 q=50000 seed 1
+    linear_alltoall-r64-d1048576 q=1000000 seed 1
+    linear_alltoall-r64-d1048576 q=50000 seed 1
+upstream-make-list-fairpull 16 of 82 differ
+    binomialtreebcast-r16-d1048576 q=1000000 seed 1
+    binomialtreebcast-r16-d1048576 q=50000 seed 1
+    binomialtreebcast-r64-d1048576 q=1000000 seed 1
+    binomialtreebcast-r64-d1048576 q=50000 seed 1
+    binomialtreebcast-r256-d1048576 q=1000000 seed 1
+    binomialtreebcast-r256-d1048576 q=50000 seed 1
+    dissemination-r16-d1048576 q=1000000 seed 1
+    dissemination-r16-d1048576 q=50000 seed 1
+    dissemination-r64-d1048576 q=1000000 seed 1
+    dissemination-r64-d1048576 q=50000 seed 1
+    dissemination-r256-d1048576 q=1000000 seed 1
+    dissemination-r256-d1048576 q=50000 seed 1
+    linear_alltoall-r16-d1048576 q=1000000 seed 1
+    linear_alltoall-r16-d1048576 q=50000 seed 1
+    linear_alltoall-r64-d1048576 q=1000000 seed 1
+    linear_alltoall-r64-d1048576 q=50000 seed 1
+5bae646                16 of 82 differ
+    binomialtreebcast-r16-d1048576 q=1000000 seed 1
+    binomialtreebcast-r16-d1048576 q=50000 seed 1
+    binomialtreebcast-r64-d1048576 q=1000000 seed 1
+    binomialtreebcast-r64-d1048576 q=50000 seed 1
+    binomialtreebcast-r256-d1048576 q=1000000 seed 1
+    binomialtreebcast-r256-d1048576 q=50000 seed 1
+    dissemination-r16-d1048576 q=1000000 seed 1
+    dissemination-r16-d1048576 q=50000 seed 1
+    dissemination-r64-d1048576 q=1000000 seed 1
+    dissemination-r64-d1048576 q=50000 seed 1
+    dissemination-r256-d1048576 q=1000000 seed 1
+    dissemination-r256-d1048576 q=50000 seed 1
+    linear_alltoall-r16-d1048576 q=1000000 seed 1
+    linear_alltoall-r16-d1048576 q=50000 seed 1
+    linear_alltoall-r64-d1048576 q=1000000 seed 1
+    linear_alltoall-r64-d1048576 q=50000 seed 1
+c4a4a3f                0 of 82 differ
+53bb414                0 of 82 differ
+ecb83d8-priopull       0 of 82 differ
+ecb83d8                0 of 82 differ
+672b8eb-heap           0 of 82 differ
+672b8eb-priopull       0 of 82 differ
+672b8eb                0 of 82 differ
+
+== one cause at a time, seed by seed (first repetition), all runs whatever their status
+pull queue, upstream: upstream-make -> upstream-make-fairpull: 640 pairs, status or finishing time differs in 204, anything incl. host times in 215 (23 cases)
+pull queue, 672b8eb: 672b8eb-priopull -> 672b8eb: 640 pairs, status or finishing time differs in 117, anything incl. host times in 120 (16 cases)
+matching, PrioPullQueue: upstream-make -> upstream-make-list: 640 pairs, status or finishing time differs in 406, anything incl. host times in 413 (42 cases)
+matching, FairPullQueue: upstream-make-fairpull -> upstream-make-list-fairpull: 640 pairs, status or finishing time differs in 405, anything incl. host times in 415 (42 cases)
+pull queue, upstream with list matching: upstream-make-list -> upstream-make-list-fairpull: 640 pairs, status or finishing time differs in 210, anything incl. host times in 222 (25 cases)
+rest of 5bae646 (loader and scheduler): upstream-make-list-fairpull -> 5bae646: 640 pairs, status or finishing time differs in 173, anything incl. host times in 179 (18 cases)
+NDP path count: 5bae646 -> c4a4a3f: 640 pairs, status or finishing time differs in 155, anything incl. host times in 160 (16 cases)
+event-list allocator: c4a4a3f -> 53bb414: 640 pairs, status or finishing time differs in 0, anything incl. host times in 0 (0 cases)
+matching index: 53bb414 -> ecb83d8: 640 pairs, status or finishing time differs in 0, anything incl. host times in 0 (0 cases)
+order of equal times, FairPullQueue: ecb83d8 -> 672b8eb: 640 pairs, status or finishing time differs in 612, anything incl. host times in 615 (64 cases)
+order of equal times, PrioPullQueue: ecb83d8-priopull -> 672b8eb-priopull: 640 pairs, status or finishing time differs in 612, anything incl. host times in 615 (64 cases)
+radix heap: 672b8eb-heap -> 672b8eb: 640 pairs, status or finishing time differs in 0, anything incl. host times in 0 (0 cases)
+
+== runs that did not complete (a finishing time of such a run is never compared)
+upstream-make                schedgen allreduce_recdoub-r16-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 16 of 128 messages sent, 32 of 256 completions of operations
+upstream-make                schedgen allreduce_recdoub-r16-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 16 of 128 messages sent, 32 of 256 completions of operations
+upstream-make                schedgen allreduce_recdoub-r16-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 16 of 128 messages sent, 32 of 256 completions of operations
+upstream-make                schedgen allreduce_recdoub-r16-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 16 of 128 messages sent, 32 of 256 completions of operations
+upstream-make                schedgen allreduce_recdoub-r256-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 256 of 4096 messages sent, 512 of 8192 completions of operations
+upstream-make                schedgen allreduce_recdoub-r256-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 256 of 4096 messages sent, 512 of 8192 completions of operations
+upstream-make                schedgen allreduce_recdoub-r256-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 256 of 4096 messages sent, 512 of 8192 completions of operations
+upstream-make                schedgen allreduce_recdoub-r256-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 256 of 4096 messages sent, 512 of 8192 completions of operations
+upstream-make                schedgen allreduce_recdoub-r64-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 76 of 768 messages sent, 152 of 1536 completions of operations
+upstream-make                schedgen allreduce_recdoub-r64-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 76 of 768 messages sent, 152 of 1536 completions of operations
+upstream-make                schedgen allreduce_recdoub-r64-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 76 of 768 messages sent, 152 of 1536 completions of operations
+upstream-make                schedgen allreduce_recdoub-r64-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 76 of 768 messages sent, 152 of 1536 completions of operations
+upstream-make                schedgen allreduce_ring-r16-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 64 of 480 messages sent, 128 of 960 completions of operations
+upstream-make                schedgen allreduce_ring-r16-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 64 of 480 messages sent, 128 of 960 completions of operations
+upstream-make                schedgen allreduce_ring-r16-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 64 of 480 messages sent, 128 of 960 completions of operations
+upstream-make                schedgen allreduce_ring-r16-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 64 of 480 messages sent, 128 of 960 completions of operations
+upstream-make                schedgen allreduce_ring-r256-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 2048 of 130560 messages sent, 4096 of 261120 completions of operations
+upstream-make                schedgen allreduce_ring-r256-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 2048 of 130560 messages sent, 4096 of 261120 completions of operations
+upstream-make                schedgen allreduce_ring-r256-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 2048 of 130560 messages sent, 4096 of 261120 completions of operations
+upstream-make                schedgen allreduce_ring-r256-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 2048 of 130560 messages sent, 4096 of 261120 completions of operations
+upstream-make                schedgen allreduce_ring-r64-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 384 of 8064 messages sent, 768 of 16128 completions of operations
+upstream-make                schedgen allreduce_ring-r64-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 384 of 8064 messages sent, 768 of 16128 completions of operations
+upstream-make                schedgen allreduce_ring-r64-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 384 of 8064 messages sent, 768 of 16128 completions of operations
+upstream-make                schedgen allreduce_ring-r64-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 384 of 8064 messages sent, 768 of 16128 completions of operations
+upstream-make                trial allreduce_ring-r16-d65536 q=1000000: 5 of 5 seeds lost_messages; seed 1: 64 of 480 messages sent, 128 of 960 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r16-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 16 of 128 messages sent, 32 of 256 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r16-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 16 of 128 messages sent, 32 of 256 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r16-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 16 of 128 messages sent, 32 of 256 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r16-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 16 of 128 messages sent, 32 of 256 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r256-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 256 of 4096 messages sent, 512 of 8192 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r256-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 256 of 4096 messages sent, 512 of 8192 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r256-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 256 of 4096 messages sent, 512 of 8192 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r256-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 256 of 4096 messages sent, 512 of 8192 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r64-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 76 of 768 messages sent, 152 of 1536 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r64-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 76 of 768 messages sent, 152 of 1536 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r64-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 76 of 768 messages sent, 152 of 1536 completions of operations
+upstream-make-fairpull       schedgen allreduce_recdoub-r64-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 76 of 768 messages sent, 152 of 1536 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r16-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 64 of 480 messages sent, 128 of 960 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r16-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 64 of 480 messages sent, 128 of 960 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r16-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 64 of 480 messages sent, 128 of 960 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r16-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 64 of 480 messages sent, 128 of 960 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r256-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 2048 of 130560 messages sent, 4096 of 261120 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r256-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 2048 of 130560 messages sent, 4096 of 261120 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r256-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 2048 of 130560 messages sent, 4096 of 261120 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r256-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 2048 of 130560 messages sent, 4096 of 261120 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r64-d1048576 q=50000: 10 of 10 seeds lost_messages; seed 1: 384 of 8064 messages sent, 768 of 16128 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r64-d1048576 q=1000000: 10 of 10 seeds lost_messages; seed 1: 384 of 8064 messages sent, 768 of 16128 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r64-d65536 q=50000: 10 of 10 seeds lost_messages; seed 1: 384 of 8064 messages sent, 768 of 16128 completions of operations
+upstream-make-fairpull       schedgen allreduce_ring-r64-d65536 q=1000000: 10 of 10 seeds lost_messages; seed 1: 384 of 8064 messages sent, 768 of 16128 completions of operations
+upstream-make-fairpull       trial allreduce_ring-r16-d65536 q=1000000: 5 of 5 seeds lost_messages; seed 1: 64 of 480 messages sent, 128 of 960 completions of operations
+5bae646                      recorded-hpc openmx_32 q=50000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+5bae646                      recorded-hpc openmx_32 q=1000000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+c4a4a3f                      recorded-hpc openmx_32 q=50000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+c4a4a3f                      recorded-hpc openmx_32 q=1000000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+53bb414                      recorded-hpc openmx_32 q=50000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+53bb414                      recorded-hpc openmx_32 q=1000000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+ecb83d8-priopull             recorded-hpc openmx_32 q=50000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+ecb83d8-priopull             recorded-hpc openmx_32 q=1000000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+ecb83d8                      recorded-hpc openmx_32 q=50000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+ecb83d8                      recorded-hpc openmx_32 q=1000000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+672b8eb-heap                 recorded-hpc openmx_32 q=50000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+672b8eb-heap                 recorded-hpc openmx_32 q=1000000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+672b8eb-priopull             recorded-hpc openmx_32 q=50000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+672b8eb-priopull             recorded-hpc openmx_32 q=1000000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+672b8eb                      recorded-hpc openmx_32 q=50000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+672b8eb                      recorded-hpc openmx_32 q=1000000: 10 of 10 seeds crash; seed 1: 0 of 394031 messages sent
+
+== per case: finishing time in ns over the seeds, min median max (ok runs)
+change: of the median against upstream-make, where that completes. overlap: of the [min, max] ranges. LARGER: the change of the median
+exceeds upstream-make's max - min. A case with a run that is not ok is listed but not counted.
+
+recorded-ai dlrm_4 q=50000
+  upstream-make          n=10       20845038      20908124.0      21022369  nacks   116985
+  upstream-make-fairpull n=10       20811680      20935851.5      20996401  nacks   120374  change   +0.13 %  overlap yes  
+  upstream-make-list     n=10       20845038      20908124.0      21022369  nacks   116985  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10       20811680      20935851.5      20996401  nacks   120374  change   +0.13 %  overlap yes  
+  5bae646                n=10       20811680      20935851.5      20996401  nacks   120374  change   +0.13 %  overlap yes  
+  c4a4a3f                n=10       20811680      20935851.5      20996401  nacks   120374  change   +0.13 %  overlap yes  
+  53bb414                n=10       20811680      20935851.5      20996401  nacks   120374  change   +0.13 %  overlap yes  
+  ecb83d8-priopull       n=10       20845038      20908124.0      21022369  nacks   116985  change   +0.00 %  overlap yes  
+  ecb83d8                n=10       20811680      20935851.5      20996401  nacks   120374  change   +0.13 %  overlap yes  
+  672b8eb-heap           n=10       22980736      23029766.5      23092150  nacks   495844  change  +10.15 %  overlap NO   LARGER
+  672b8eb-priopull       n=10       22983319      23053152.0      23071559  nacks   496045  change  +10.26 %  overlap NO   LARGER
+  672b8eb                n=10       22980736      23029766.5      23092150  nacks   495844  change  +10.15 %  overlap NO   LARGER
+
+recorded-ai dlrm_4 q=1000000
+  upstream-make          n=10       20598941      20687806.5      20786639  nacks    61718
+  upstream-make-fairpull n=10       20682055      20729218.0      20796075  nacks    63118  change   +0.20 %  overlap yes  
+  upstream-make-list     n=10       20598941      20687806.5      20786639  nacks    61718  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10       20682055      20729218.0      20796075  nacks    63118  change   +0.20 %  overlap yes  
+  5bae646                n=10       20682055      20729218.0      20796075  nacks    63118  change   +0.20 %  overlap yes  
+  c4a4a3f                n=10       20682055      20729218.0      20796075  nacks    63118  change   +0.20 %  overlap yes  
+  53bb414                n=10       20682055      20729218.0      20796075  nacks    63118  change   +0.20 %  overlap yes  
+  ecb83d8-priopull       n=10       20598941      20687806.5      20786639  nacks    61718  change   +0.00 %  overlap yes  
+  ecb83d8                n=10       20682055      20729218.0      20796075  nacks    63118  change   +0.20 %  overlap yes  
+  672b8eb-heap           n=10       22776491      22800961.0      22853731  nacks   463310  change  +10.21 %  overlap NO   LARGER
+  672b8eb-priopull       n=10       22783007      22813167.0      22834841  nacks   463277  change  +10.27 %  overlap NO   LARGER
+  672b8eb                n=10       22776491      22800961.0      22853731  nacks   463310  change  +10.21 %  overlap NO   LARGER
+
+recorded-hpc cloverleaf_8 q=50000
+  upstream-make          n=10     5161505645    5161505645.0    5161505645  nacks        0
+  upstream-make-fairpull n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10     5161539364    5161539364.0    5161539364  nacks        0  change   +0.00 %  overlap NO   LARGER
+  672b8eb-priopull       n=10     5161539364    5161539364.0    5161539364  nacks        0  change   +0.00 %  overlap NO   LARGER
+  672b8eb                n=10     5161539364    5161539364.0    5161539364  nacks        0  change   +0.00 %  overlap NO   LARGER
+
+recorded-hpc cloverleaf_8 q=1000000
+  upstream-make          n=10     5161505645    5161505645.0    5161505645  nacks        0
+  upstream-make-fairpull n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10     5161505645    5161505645.0    5161505645  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10     5161539364    5161539364.0    5161539364  nacks        0  change   +0.00 %  overlap NO   LARGER
+  672b8eb-priopull       n=10     5161539364    5161539364.0    5161539364  nacks        0  change   +0.00 %  overlap NO   LARGER
+  672b8eb                n=10     5161539364    5161539364.0    5161539364  nacks        0  change   +0.00 %  overlap NO   LARGER
+
+recorded-hpc openmx_32 q=50000
+  upstream-make          n=10    17026011845   17026584542.5   17026882684  nacks   309720
+  upstream-make-fairpull n=10    17026312453   17026624806.0   17026844874  nacks   317513  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10    17026337384   17026510531.0   17026719632  nacks   314168  change   -0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10    17026415461   17026508640.0   17026976487  nacks   313828  change   -0.00 %  overlap yes  
+  5bae646                n= 0  NOT OK: 10 (crash)
+  c4a4a3f                n= 0  NOT OK: 10 (crash)
+  53bb414                n= 0  NOT OK: 10 (crash)
+  ecb83d8-priopull       n= 0  NOT OK: 10 (crash)
+  ecb83d8                n= 0  NOT OK: 10 (crash)
+  672b8eb-heap           n= 0  NOT OK: 10 (crash)
+  672b8eb-priopull       n= 0  NOT OK: 10 (crash)
+  672b8eb                n= 0  NOT OK: 10 (crash)
+
+recorded-hpc openmx_32 q=1000000
+  upstream-make          n=10    17023844738   17023844738.0   17023844738  nacks        0
+  upstream-make-fairpull n=10    17023844738   17023844738.0   17023844738  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10    17023844738   17023844738.0   17023844738  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10    17023844738   17023844738.0   17023844738  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n= 0  NOT OK: 10 (crash)
+  c4a4a3f                n= 0  NOT OK: 10 (crash)
+  53bb414                n= 0  NOT OK: 10 (crash)
+  ecb83d8-priopull       n= 0  NOT OK: 10 (crash)
+  ecb83d8                n= 0  NOT OK: 10 (crash)
+  672b8eb-heap           n= 0  NOT OK: 10 (crash)
+  672b8eb-priopull       n= 0  NOT OK: 10 (crash)
+  672b8eb                n= 0  NOT OK: 10 (crash)
+
+schedgen allreduce_recdoub-r16-d1048576 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10          87985         89657.0         93551  nacks       48
+  upstream-make-list-fairpull n=10          87985         89657.0         97527  nacks       56
+  5bae646                n=10          87985         89657.0         97527  nacks       56
+  c4a4a3f                n=10          87985         89657.0         97527  nacks       56
+  53bb414                n=10          87985         89657.0         97527  nacks       56
+  ecb83d8-priopull       n=10          87985         89657.0         93551  nacks       48
+  ecb83d8                n=10          87985         89657.0         97527  nacks       56
+  672b8eb-heap           n=10          88556         90351.5        111038  nacks      228
+  672b8eb-priopull       n=10          88556         90351.5        109513  nacks      194
+  672b8eb                n=10          88556         90351.5        111038  nacks      228
+
+schedgen allreduce_recdoub-r16-d1048576 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10          88598         91299.5        103102  nacks        0
+  upstream-make-list-fairpull n=10          88598         91299.5        103102  nacks        0
+  5bae646                n=10          88598         91299.5        103102  nacks        0
+  c4a4a3f                n=10          88598         91299.5        103102  nacks        0
+  53bb414                n=10          88598         91299.5        103102  nacks        0
+  ecb83d8-priopull       n=10          88598         91299.5        103102  nacks        0
+  ecb83d8                n=10          88598         91299.5        103102  nacks        0
+  672b8eb-heap           n=10          88725         91313.5         99044  nacks        0
+  672b8eb-priopull       n=10          88725         91313.5         99044  nacks        0
+  672b8eb                n=10          88725         91313.5         99044  nacks        0
+
+schedgen allreduce_recdoub-r16-d65536 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10           8337          9235.0          9979  nacks        0
+  upstream-make-list-fairpull n=10           8337          9235.0          9979  nacks        0
+  5bae646                n=10           8337          9235.0          9979  nacks        0
+  c4a4a3f                n=10           8337          9235.0          9979  nacks        0
+  53bb414                n=10           8337          9235.0          9979  nacks        0
+  ecb83d8-priopull       n=10           8337          9235.0          9979  nacks        0
+  ecb83d8                n=10           8337          9235.0          9979  nacks        0
+  672b8eb-heap           n=10           8513          9311.5          9963  nacks        0
+  672b8eb-priopull       n=10           8513          9311.5          9963  nacks        0
+  672b8eb                n=10           8513          9311.5          9963  nacks        0
+
+schedgen allreduce_recdoub-r16-d65536 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10           8337          9410.5          9976  nacks        0
+  upstream-make-list-fairpull n=10           8337          9410.5          9976  nacks        0
+  5bae646                n=10           8337          9410.5          9976  nacks        0
+  c4a4a3f                n=10           8337          9410.5          9976  nacks        0
+  53bb414                n=10           8337          9410.5          9976  nacks        0
+  ecb83d8-priopull       n=10           8337          9410.5          9976  nacks        0
+  ecb83d8                n=10           8337          9410.5          9976  nacks        0
+  672b8eb-heap           n=10           8807          9238.5          9954  nacks        0
+  672b8eb-priopull       n=10           8807          9238.5          9954  nacks        0
+  672b8eb                n=10           8807          9238.5          9954  nacks        0
+
+schedgen allreduce_recdoub-r256-d1048576 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10         136528        137488.0        156363  nacks        0
+  upstream-make-list-fairpull n=10         136528        137488.0        156363  nacks        0
+  5bae646                n=10         136528        137488.0        156363  nacks        0
+  c4a4a3f                n=10         136528        137488.0        156363  nacks        0
+  53bb414                n=10         136528        137488.0        156363  nacks        0
+  ecb83d8-priopull       n=10         136528        137488.0        156363  nacks        0
+  ecb83d8                n=10         136528        137488.0        156363  nacks        0
+  672b8eb-heap           n=10         136831        137875.5        156169  nacks       70
+  672b8eb-priopull       n=10         136831        137875.5        156169  nacks       70
+  672b8eb                n=10         136831        137875.5        156169  nacks       70
+
+schedgen allreduce_recdoub-r256-d1048576 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10         136734        137476.0        153789  nacks        0
+  upstream-make-list-fairpull n=10         136734        137476.0        153789  nacks        0
+  5bae646                n=10         136734        137476.0        153789  nacks        0
+  c4a4a3f                n=10         136734        137476.0        153789  nacks        0
+  53bb414                n=10         136734        137476.0        153789  nacks        0
+  ecb83d8-priopull       n=10         136734        137476.0        153789  nacks        0
+  ecb83d8                n=10         136734        137476.0        153789  nacks        0
+  672b8eb-heap           n=10         136724        137365.5        156339  nacks        0
+  672b8eb-priopull       n=10         136724        137365.5        156339  nacks        0
+  672b8eb                n=10         136724        137365.5        156339  nacks        0
+
+schedgen allreduce_recdoub-r256-d65536 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10          56116         56292.0         58597  nacks        0
+  upstream-make-list-fairpull n=10          56116         56292.0         58597  nacks        0
+  5bae646                n=10          56116         56292.0         58597  nacks        0
+  c4a4a3f                n=10          56116         56292.0         58597  nacks        0
+  53bb414                n=10          56116         56292.0         58597  nacks        0
+  ecb83d8-priopull       n=10          56116         56292.0         58597  nacks        0
+  ecb83d8                n=10          56116         56292.0         58597  nacks        0
+  672b8eb-heap           n=10          56116         56630.0         56978  nacks        0
+  672b8eb-priopull       n=10          56116         56630.0         56978  nacks        0
+  672b8eb                n=10          56116         56630.0         56978  nacks        0
+
+schedgen allreduce_recdoub-r256-d65536 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10          56111         56363.5         56635  nacks        0
+  upstream-make-list-fairpull n=10          56111         56363.5         56635  nacks        0
+  5bae646                n=10          56111         56363.5         56635  nacks        0
+  c4a4a3f                n=10          56111         56363.5         56635  nacks        0
+  53bb414                n=10          56111         56363.5         56635  nacks        0
+  ecb83d8-priopull       n=10          56111         56363.5         56635  nacks        0
+  ecb83d8                n=10          56111         56363.5         56635  nacks        0
+  672b8eb-heap           n=10          56105         56367.5         56628  nacks        0
+  672b8eb-priopull       n=10          56105         56367.5         56628  nacks        0
+  672b8eb                n=10          56105         56367.5         56628  nacks        0
+
+schedgen allreduce_recdoub-r64-d1048576 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10         128863        148139.5        172808  nacks      877
+  upstream-make-list-fairpull n=10         128863        148059.0        172808  nacks      814
+  5bae646                n=10         128863        148059.0        172808  nacks      814
+  c4a4a3f                n=10         128863        148059.0        172808  nacks      814
+  53bb414                n=10         128863        148059.0        172808  nacks      814
+  ecb83d8-priopull       n=10         128863        148139.5        172808  nacks      877
+  ecb83d8                n=10         128863        148059.0        172808  nacks      814
+  672b8eb-heap           n=10         128857        146618.5        165315  nacks      536
+  672b8eb-priopull       n=10         128857        149241.5        166737  nacks      536
+  672b8eb                n=10         128857        146618.5        165315  nacks      536
+
+schedgen allreduce_recdoub-r64-d1048576 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10         129103        134720.0        148239  nacks        0
+  upstream-make-list-fairpull n=10         129103        134720.0        148239  nacks        0
+  5bae646                n=10         129103        134720.0        148239  nacks        0
+  c4a4a3f                n=10         129103        134720.0        148239  nacks        0
+  53bb414                n=10         129103        134720.0        148239  nacks        0
+  ecb83d8-priopull       n=10         129103        134720.0        148239  nacks        0
+  ecb83d8                n=10         129103        134720.0        148239  nacks        0
+  672b8eb-heap           n=10         128858        131370.0        148491  nacks        0
+  672b8eb-priopull       n=10         128858        131370.0        148491  nacks        0
+  672b8eb                n=10         128858        131370.0        148491  nacks        0
+
+schedgen allreduce_recdoub-r64-d65536 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10          46585         46754.0         46927  nacks        0
+  upstream-make-list-fairpull n=10          46585         46754.0         46927  nacks        0
+  5bae646                n=10          46585         46754.0         46927  nacks        0
+  c4a4a3f                n=10          46585         46754.0         46927  nacks        0
+  53bb414                n=10          46585         46754.0         46927  nacks        0
+  ecb83d8-priopull       n=10          46585         46754.0         46927  nacks        0
+  ecb83d8                n=10          46585         46754.0         46927  nacks        0
+  672b8eb-heap           n=10          46573         46754.0         46767  nacks        0
+  672b8eb-priopull       n=10          46573         46754.0         46767  nacks        0
+  672b8eb                n=10          46573         46754.0         46767  nacks        0
+
+schedgen allreduce_recdoub-r64-d65536 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10          46585         46765.0         46767  nacks        0
+  upstream-make-list-fairpull n=10          46585         46765.0         46767  nacks        0
+  5bae646                n=10          46585         46765.0         46767  nacks        0
+  c4a4a3f                n=10          46585         46765.0         46767  nacks        0
+  53bb414                n=10          46585         46765.0         46767  nacks        0
+  ecb83d8-priopull       n=10          46585         46765.0         46767  nacks        0
+  ecb83d8                n=10          46585         46765.0         46767  nacks        0
+  672b8eb-heap           n=10          46585         46754.0         46768  nacks        0
+  672b8eb-priopull       n=10          46585         46754.0         46768  nacks        0
+  672b8eb                n=10          46585         46754.0         46768  nacks        0
+
+schedgen allreduce_ring-r16-d1048576 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10          93773         94677.5         96728  nacks        0
+  upstream-make-list-fairpull n=10          93773         94677.5         96728  nacks        0
+  5bae646                n=10          93773         94677.5         96728  nacks        0
+  c4a4a3f                n=10          93773         94677.5         96728  nacks        0
+  53bb414                n=10          93773         94677.5         96728  nacks        0
+  ecb83d8-priopull       n=10          93773         94677.5         96728  nacks        0
+  ecb83d8                n=10          93773         94677.5         96728  nacks        0
+  672b8eb-heap           n=10          93081         94764.0         97123  nacks        0
+  672b8eb-priopull       n=10          93081         94764.0         97123  nacks        0
+  672b8eb                n=10          93081         94764.0         97123  nacks        0
+
+schedgen allreduce_ring-r16-d1048576 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10          93773         94677.5         96728  nacks        0
+  upstream-make-list-fairpull n=10          93773         94677.5         96728  nacks        0
+  5bae646                n=10          93773         94677.5         96728  nacks        0
+  c4a4a3f                n=10          93773         94677.5         96728  nacks        0
+  53bb414                n=10          93773         94677.5         96728  nacks        0
+  ecb83d8-priopull       n=10          93773         94677.5         96728  nacks        0
+  ecb83d8                n=10          93773         94677.5         96728  nacks        0
+  672b8eb-heap           n=10          93081         94764.0         97123  nacks        0
+  672b8eb-priopull       n=10          93081         94764.0         97123  nacks        0
+  672b8eb                n=10          93081         94764.0         97123  nacks        0
+
+schedgen allreduce_ring-r16-d65536 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10          13889         14617.5         16921  nacks        0
+  upstream-make-list-fairpull n=10          13889         14617.5         16921  nacks        0
+  5bae646                n=10          13889         14617.5         16921  nacks        0
+  c4a4a3f                n=10          13889         14617.5         16921  nacks        0
+  53bb414                n=10          13889         14617.5         16921  nacks        0
+  ecb83d8-priopull       n=10          13889         14617.5         16921  nacks        0
+  ecb83d8                n=10          13889         14617.5         16921  nacks        0
+  672b8eb-heap           n=10          14123         14815.5         16618  nacks        0
+  672b8eb-priopull       n=10          14123         14815.5         16618  nacks        0
+  672b8eb                n=10          14123         14815.5         16618  nacks        0
+
+schedgen allreduce_ring-r16-d65536 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10          13889         14617.5         16921  nacks        0
+  upstream-make-list-fairpull n=10          13889         14617.5         16921  nacks        0
+  5bae646                n=10          13889         14617.5         16921  nacks        0
+  c4a4a3f                n=10          13889         14617.5         16921  nacks        0
+  53bb414                n=10          13889         14617.5         16921  nacks        0
+  ecb83d8-priopull       n=10          13889         14617.5         16921  nacks        0
+  ecb83d8                n=10          13889         14617.5         16921  nacks        0
+  672b8eb-heap           n=10          14123         14815.5         16618  nacks        0
+  672b8eb-priopull       n=10          14123         14815.5         16618  nacks        0
+  672b8eb                n=10          14123         14815.5         16618  nacks        0
+
+schedgen allreduce_ring-r256-d1048576 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10        1230088       1230409.0       1230739  nacks        0
+  upstream-make-list-fairpull n=10        1230088       1230409.0       1230739  nacks        0
+  5bae646                n=10        1230088       1230409.0       1230739  nacks        0
+  c4a4a3f                n=10        1230088       1230409.0       1230739  nacks        0
+  53bb414                n=10        1230088       1230409.0       1230739  nacks        0
+  ecb83d8-priopull       n=10        1230088       1230409.0       1230739  nacks        0
+  ecb83d8                n=10        1230088       1230409.0       1230739  nacks        0
+  672b8eb-heap           n=10        1230408       1230579.0       1230742  nacks        0
+  672b8eb-priopull       n=10        1230408       1230579.0       1230742  nacks        0
+  672b8eb                n=10        1230408       1230579.0       1230742  nacks        0
+
+schedgen allreduce_ring-r256-d1048576 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10        1230088       1230409.0       1230739  nacks        0
+  upstream-make-list-fairpull n=10        1230088       1230409.0       1230739  nacks        0
+  5bae646                n=10        1230088       1230409.0       1230739  nacks        0
+  c4a4a3f                n=10        1230088       1230409.0       1230739  nacks        0
+  53bb414                n=10        1230088       1230409.0       1230739  nacks        0
+  ecb83d8-priopull       n=10        1230088       1230409.0       1230739  nacks        0
+  ecb83d8                n=10        1230088       1230409.0       1230739  nacks        0
+  672b8eb-heap           n=10        1230408       1230579.0       1230742  nacks        0
+  672b8eb-priopull       n=10        1230408       1230579.0       1230742  nacks        0
+  672b8eb                n=10        1230408       1230579.0       1230742  nacks        0
+
+schedgen allreduce_ring-r256-d65536 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10        1230088       1230409.0       1230739  nacks        0
+  upstream-make-list-fairpull n=10        1230088       1230409.0       1230739  nacks        0
+  5bae646                n=10        1230088       1230409.0       1230739  nacks        0
+  c4a4a3f                n=10        1230088       1230409.0       1230739  nacks        0
+  53bb414                n=10        1230088       1230409.0       1230739  nacks        0
+  ecb83d8-priopull       n=10        1230088       1230409.0       1230739  nacks        0
+  ecb83d8                n=10        1230088       1230409.0       1230739  nacks        0
+  672b8eb-heap           n=10        1230408       1230579.0       1230742  nacks        0
+  672b8eb-priopull       n=10        1230408       1230579.0       1230742  nacks        0
+  672b8eb                n=10        1230408       1230579.0       1230742  nacks        0
+
+schedgen allreduce_ring-r256-d65536 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10        1230088       1230409.0       1230739  nacks        0
+  upstream-make-list-fairpull n=10        1230088       1230409.0       1230739  nacks        0
+  5bae646                n=10        1230088       1230409.0       1230739  nacks        0
+  c4a4a3f                n=10        1230088       1230409.0       1230739  nacks        0
+  53bb414                n=10        1230088       1230409.0       1230739  nacks        0
+  ecb83d8-priopull       n=10        1230088       1230409.0       1230739  nacks        0
+  ecb83d8                n=10        1230088       1230409.0       1230739  nacks        0
+  672b8eb-heap           n=10        1230408       1230579.0       1230742  nacks        0
+  672b8eb-priopull       n=10        1230408       1230579.0       1230742  nacks        0
+  672b8eb                n=10        1230408       1230579.0       1230742  nacks        0
+
+schedgen allreduce_ring-r64-d1048576 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10         398327        399443.0        400403  nacks        0
+  upstream-make-list-fairpull n=10         398327        399443.0        400403  nacks        0
+  5bae646                n=10         398327        399443.0        400403  nacks        0
+  c4a4a3f                n=10         398327        399443.0        400403  nacks        0
+  53bb414                n=10         398327        399443.0        400403  nacks        0
+  ecb83d8-priopull       n=10         398327        399443.0        400403  nacks        0
+  ecb83d8                n=10         398327        399443.0        400403  nacks        0
+  672b8eb-heap           n=10         397732        399166.0        400037  nacks        0
+  672b8eb-priopull       n=10         397732        399166.0        400037  nacks        0
+  672b8eb                n=10         397732        399166.0        400037  nacks        0
+
+schedgen allreduce_ring-r64-d1048576 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10         398327        399443.0        400403  nacks        0
+  upstream-make-list-fairpull n=10         398327        399443.0        400403  nacks        0
+  5bae646                n=10         398327        399443.0        400403  nacks        0
+  c4a4a3f                n=10         398327        399443.0        400403  nacks        0
+  53bb414                n=10         398327        399443.0        400403  nacks        0
+  ecb83d8-priopull       n=10         398327        399443.0        400403  nacks        0
+  ecb83d8                n=10         398327        399443.0        400403  nacks        0
+  672b8eb-heap           n=10         397732        399166.0        400037  nacks        0
+  672b8eb-priopull       n=10         397732        399166.0        400037  nacks        0
+  672b8eb                n=10         397732        399166.0        400037  nacks        0
+
+schedgen allreduce_ring-r64-d65536 q=50000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10         332647        332736.5        333168  nacks        0
+  upstream-make-list-fairpull n=10         332647        332736.5        333168  nacks        0
+  5bae646                n=10         332647        332736.5        333168  nacks        0
+  c4a4a3f                n=10         332647        332736.5        333168  nacks        0
+  53bb414                n=10         332647        332736.5        333168  nacks        0
+  ecb83d8-priopull       n=10         332647        332736.5        333168  nacks        0
+  ecb83d8                n=10         332647        332736.5        333168  nacks        0
+  672b8eb-heap           n=10         332646        332816.5        333148  nacks        0
+  672b8eb-priopull       n=10         332646        332816.5        333148  nacks        0
+  672b8eb                n=10         332646        332816.5        333148  nacks        0
+
+schedgen allreduce_ring-r64-d65536 q=1000000
+  upstream-make          n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 10 (lost_messages)
+  upstream-make-list     n=10         332647        332736.5        333168  nacks        0
+  upstream-make-list-fairpull n=10         332647        332736.5        333168  nacks        0
+  5bae646                n=10         332647        332736.5        333168  nacks        0
+  c4a4a3f                n=10         332647        332736.5        333168  nacks        0
+  53bb414                n=10         332647        332736.5        333168  nacks        0
+  ecb83d8-priopull       n=10         332647        332736.5        333168  nacks        0
+  ecb83d8                n=10         332647        332736.5        333168  nacks        0
+  672b8eb-heap           n=10         332646        332816.5        333148  nacks        0
+  672b8eb-priopull       n=10         332646        332816.5        333148  nacks        0
+  672b8eb                n=10         332646        332816.5        333148  nacks        0
+
+schedgen binomialtreebcast-r16-d1048576 q=50000
+  upstream-make          n=10         257302        257308.5        257472  nacks        0
+  upstream-make-fairpull n=10         257302        257319.0        257623  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10         257305        257311.0        257472  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10         257305        257312.5        257472  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10         257305        257316.0        257463  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10         257300        257307.0        257463  nacks        0  change   -0.00 %  overlap yes  
+  53bb414                n=10         257300        257307.0        257463  nacks        0  change   -0.00 %  overlap yes  
+  ecb83d8-priopull       n=10         257300        257307.0        257463  nacks        0  change   -0.00 %  overlap yes  
+  ecb83d8                n=10         257300        257307.0        257463  nacks        0  change   -0.00 %  overlap yes  
+  672b8eb-heap           n=10         176951        178180.0        179703  nacks      911  change  -30.75 %  overlap NO   LARGER
+  672b8eb-priopull       n=10         176951        178180.0        179703  nacks      911  change  -30.75 %  overlap NO   LARGER
+  672b8eb                n=10         176951        178180.0        179703  nacks      911  change  -30.75 %  overlap NO   LARGER
+
+schedgen binomialtreebcast-r16-d1048576 q=1000000
+  upstream-make          n=10         257302        257310.0        257463  nacks        0
+  upstream-make-fairpull n=10         257302        257305.0        257463  nacks        0  change   -0.00 %  overlap yes  
+  upstream-make-list     n=10         257302        257308.0        257487  nacks        0  change   -0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10         257302        257310.5        257463  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10         257305        257312.0        257476  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10         257302        257312.5        257487  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10         257302        257312.5        257487  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10         257302        257312.5        257487  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10         257302        257312.5        257487  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10         177075        180760.5        214710  nacks        0  change  -29.75 %  overlap NO   LARGER
+  672b8eb-priopull       n=10         177075        180760.5        214710  nacks        0  change  -29.75 %  overlap NO   LARGER
+  672b8eb                n=10         177075        180760.5        214710  nacks        0  change  -29.75 %  overlap NO   LARGER
+
+schedgen binomialtreebcast-r16-d65536 q=50000
+  upstream-make          n=10          17681         17684.0         17847  nacks        0
+  upstream-make-fairpull n=10          17681         17684.0         17847  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          17681         17684.0         17847  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          17681         17684.0         17847  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10          17681         17684.0         17847  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          17681         17684.0         17847  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10          17681         17684.0         17847  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          17681         17684.0         17847  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          17681         17684.0         17847  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          12872         13523.0         13856  nacks        2  change  -23.53 %  overlap NO   LARGER
+  672b8eb-priopull       n=10          12872         13523.0         13856  nacks        2  change  -23.53 %  overlap NO   LARGER
+  672b8eb                n=10          12872         13523.0         13856  nacks        2  change  -23.53 %  overlap NO   LARGER
+
+schedgen binomialtreebcast-r16-d65536 q=1000000
+  upstream-make          n=10          17681         17685.0         17839  nacks        0
+  upstream-make-fairpull n=10          17681         17685.0         17839  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          17681         17685.0         17839  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          17681         17685.0         17839  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10          17681         17685.0         17839  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          17681         17685.0         17839  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10          17681         17685.0         17839  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          17681         17685.0         17839  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          17681         17685.0         17839  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          13020         13530.0         14991  nacks        0  change  -23.49 %  overlap NO   LARGER
+  672b8eb-priopull       n=10          13020         13530.0         14991  nacks        0  change  -23.49 %  overlap NO   LARGER
+  672b8eb                n=10          13020         13530.0         14991  nacks        0  change  -23.49 %  overlap NO   LARGER
+
+schedgen binomialtreebcast-r256-d1048576 q=50000
+  upstream-make          n=10         661172        702680.5        786960  nacks        0
+  upstream-make-fairpull n=10         661329        745302.5        786804  nacks        0  change   +6.07 %  overlap yes  
+  upstream-make-list     n=10         659668        746213.5        786960  nacks        0  change   +6.20 %  overlap yes  
+  upstream-make-list-fairpull n=10         659184        703530.0        788956  nacks        0  change   +0.12 %  overlap yes  
+  5bae646                n=10         696930        763232.0        790971  nacks        0  change   +8.62 %  overlap yes  
+  c4a4a3f                n=10         696942        702790.0        829566  nacks        0  change   +0.02 %  overlap yes  
+  53bb414                n=10         696942        702790.0        829566  nacks        0  change   +0.02 %  overlap yes  
+  ecb83d8-priopull       n=10         696942        702790.0        829566  nacks        0  change   +0.02 %  overlap yes  
+  ecb83d8                n=10         696942        702790.0        829566  nacks        0  change   +0.02 %  overlap yes  
+  672b8eb-heap           n=10         378705        391017.0        400912  nacks    19962  change  -44.35 %  overlap NO   LARGER
+  672b8eb-priopull       n=10         378705        391017.0        400912  nacks    19962  change  -44.35 %  overlap NO   LARGER
+  672b8eb                n=10         378705        391017.0        400912  nacks    19962  change  -44.35 %  overlap NO   LARGER
+
+schedgen binomialtreebcast-r256-d1048576 q=1000000
+  upstream-make          n=10         696924        701683.0        831563  nacks        0
+  upstream-make-fairpull n=10         659038        743047.5        789131  nacks        0  change   +5.90 %  overlap yes  
+  upstream-make-list     n=10         654325        701532.0        784622  nacks        0  change   -0.02 %  overlap yes  
+  upstream-make-list-fairpull n=10         661709        721811.0        790973  nacks        0  change   +2.87 %  overlap yes  
+  5bae646                n=10         663830        704016.0        829567  nacks        0  change   +0.33 %  overlap yes  
+  c4a4a3f                n=10         698926        744209.0        829567  nacks        0  change   +6.06 %  overlap yes  
+  53bb414                n=10         698926        744209.0        829567  nacks        0  change   +6.06 %  overlap yes  
+  ecb83d8-priopull       n=10         698926        744209.0        829567  nacks        0  change   +6.06 %  overlap yes  
+  ecb83d8                n=10         698926        744209.0        829567  nacks        0  change   +6.06 %  overlap yes  
+  672b8eb-heap           n=10         379145        392249.0        405756  nacks        0  change  -44.10 %  overlap NO   LARGER
+  672b8eb-priopull       n=10         379145        392249.0        405756  nacks        0  change  -44.10 %  overlap NO   LARGER
+  672b8eb                n=10         379145        392249.0        405756  nacks        0  change  -44.10 %  overlap NO   LARGER
+
+schedgen binomialtreebcast-r256-d65536 q=50000
+  upstream-make          n=10          59797         62468.5         67945  nacks        0
+  upstream-make-fairpull n=10          59797         62468.5         67945  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          59797         62468.5         67945  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          59797         62468.5         67945  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10          59797         62468.5         67945  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          59797         62468.5         67945  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10          59797         62468.5         67945  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          59797         62468.5         67945  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          59797         62468.5         67945  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          46329         46995.0         48323  nacks        9  change  -24.77 %  overlap NO   LARGER
+  672b8eb-priopull       n=10          46329         46995.0         48323  nacks        9  change  -24.77 %  overlap NO   LARGER
+  672b8eb                n=10          46329         46995.0         48323  nacks        9  change  -24.77 %  overlap NO   LARGER
+
+schedgen binomialtreebcast-r256-d65536 q=1000000
+  upstream-make          n=10          61790         64873.5         65307  nacks        0
+  upstream-make-fairpull n=10          61790         64873.5         65307  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          61790         64873.5         65307  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          61790         64873.5         65307  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10          61790         64873.5         65307  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          61790         64873.5         65307  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10          61790         64873.5         65307  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          61790         64873.5         65307  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          61790         64873.5         65307  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          46488         47079.0         47846  nacks        0  change  -27.43 %  overlap NO   LARGER
+  672b8eb-priopull       n=10          46488         47079.0         47846  nacks        0  change  -27.43 %  overlap NO   LARGER
+  672b8eb                n=10          46488         47079.0         47846  nacks        0  change  -27.43 %  overlap NO   LARGER
+
+schedgen binomialtreebcast-r64-d1048576 q=50000
+  upstream-make          n=10         400773        402866.5        440339  nacks      100
+  upstream-make-fairpull n=10         400911        438334.0        440340  nacks       94  change   +8.80 %  overlap yes  
+  upstream-make-list     n=10         400686        402596.5        440340  nacks       88  change   -0.07 %  overlap yes  
+  upstream-make-list-fairpull n=10         400753        438417.5        442691  nacks       88  change   +8.82 %  overlap yes  
+  5bae646                n=10         401078        438336.5        440669  nacks      103  change   +8.80 %  overlap yes  
+  c4a4a3f                n=10         400938        401270.0        440340  nacks       89  change   -0.40 %  overlap yes  
+  53bb414                n=10         400938        401270.0        440340  nacks       89  change   -0.40 %  overlap yes  
+  ecb83d8-priopull       n=10         400938        401270.0        440340  nacks       89  change   -0.40 %  overlap yes  
+  ecb83d8                n=10         400938        401270.0        440340  nacks       89  change   -0.40 %  overlap yes  
+  672b8eb-heap           n=10         288174        292417.5        312904  nacks     4405  change  -27.42 %  overlap NO   LARGER
+  672b8eb-priopull       n=10         288174        292417.5        312904  nacks     4405  change  -27.42 %  overlap NO   LARGER
+  672b8eb                n=10         288174        292417.5        312904  nacks     4405  change  -27.42 %  overlap NO   LARGER
+
+schedgen binomialtreebcast-r64-d1048576 q=1000000
+  upstream-make          n=10         400774        438335.0        438337  nacks        0
+  upstream-make-fairpull n=10         400765        402013.5        438342  nacks        0  change   -8.29 %  overlap yes  
+  upstream-make-list     n=10         400763        438335.0        438345  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10         400592        401194.5        438338  nacks        0  change   -8.47 %  overlap yes  
+  5bae646                n=10         400765        402247.0        440340  nacks        0  change   -8.23 %  overlap yes  
+  c4a4a3f                n=10         400946        438335.0        440340  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10         400946        438335.0        440340  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10         400946        438335.0        440340  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10         400946        438335.0        440340  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10         290090        311272.5        321035  nacks        0  change  -28.99 %  overlap NO   LARGER
+  672b8eb-priopull       n=10         290090        311272.5        321035  nacks        0  change  -28.99 %  overlap NO   LARGER
+  672b8eb                n=10         290090        311272.5        321035  nacks        0  change  -28.99 %  overlap NO   LARGER
+
+schedgen binomialtreebcast-r64-d65536 q=50000
+  upstream-make          n=10          38985         39669.5         41634  nacks        0
+  upstream-make-fairpull n=10          38985         39669.5         41634  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          38985         39669.5         41634  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          38985         39669.5         41634  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10          38985         39669.5         41634  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          38985         39669.5         41634  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10          38985         39669.5         41634  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          38985         39669.5         41634  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          38985         39669.5         41634  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          37318         37579.0         37842  nacks        1  change   -5.27 %  overlap NO   
+  672b8eb-priopull       n=10          37318         37579.0         37842  nacks        1  change   -5.27 %  overlap NO   
+  672b8eb                n=10          37318         37579.0         37842  nacks        1  change   -5.27 %  overlap NO   
+
+schedgen binomialtreebcast-r64-d65536 q=1000000
+  upstream-make          n=10          38817         40566.5         40988  nacks        0
+  upstream-make-fairpull n=10          38817         40566.5         40988  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          38817         40566.5         40988  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          38817         40566.5         40988  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10          38817         40566.5         40988  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          38817         40566.5         40988  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10          38817         40566.5         40988  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          38817         40566.5         40988  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          38817         40566.5         40988  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          36842         37334.5         38003  nacks        0  change   -7.97 %  overlap NO   LARGER
+  672b8eb-priopull       n=10          36842         37334.5         38003  nacks        0  change   -7.97 %  overlap NO   LARGER
+  672b8eb                n=10          36842         37334.5         38003  nacks        0  change   -7.97 %  overlap NO   LARGER
+
+schedgen dissemination-r16-d1048576 q=50000
+  upstream-make          n=10         182081        183621.0        292718  nacks     2543
+  upstream-make-fairpull n=10         181697        184561.5        292412  nacks     2517  change   +0.51 %  overlap yes  
+  upstream-make-list     n=10         182401        259505.5        290040  nacks     2593  change  +41.33 %  overlap yes  
+  upstream-make-list-fairpull n=10         182102        201894.0        292672  nacks     2577  change   +9.95 %  overlap yes  
+  5bae646                n=10         182095        183703.0        289392  nacks     2428  change   +0.04 %  overlap yes  
+  c4a4a3f                n=10         182038        183397.0        293740  nacks     2495  change   -0.12 %  overlap yes  
+  53bb414                n=10         182038        183397.0        293740  nacks     2495  change   -0.12 %  overlap yes  
+  ecb83d8-priopull       n=10         182038        183397.0        293746  nacks     2486  change   -0.12 %  overlap yes  
+  ecb83d8                n=10         182038        183397.0        293740  nacks     2495  change   -0.12 %  overlap yes  
+  672b8eb-heap           n=10         182899        183770.5        291971  nacks     2499  change   +0.08 %  overlap yes  
+  672b8eb-priopull       n=10         182899        183770.5        291455  nacks     2503  change   +0.08 %  overlap yes  
+  672b8eb                n=10         182899        183770.5        291971  nacks     2499  change   +0.08 %  overlap yes  
+
+schedgen dissemination-r16-d1048576 q=1000000
+  upstream-make          n=10         185341        206991.0        282837  nacks        0
+  upstream-make-fairpull n=10         183956        188788.5        285824  nacks        0  change   -8.79 %  overlap yes  
+  upstream-make-list     n=10         185274        187155.5        286443  nacks        0  change   -9.58 %  overlap yes  
+  upstream-make-list-fairpull n=10         183783        189778.5        285897  nacks        0  change   -8.32 %  overlap yes  
+  5bae646                n=10         183439        187856.5        282954  nacks        0  change   -9.24 %  overlap yes  
+  c4a4a3f                n=10         184928        191568.0        285762  nacks        0  change   -7.45 %  overlap yes  
+  53bb414                n=10         184928        191568.0        285762  nacks        0  change   -7.45 %  overlap yes  
+  ecb83d8-priopull       n=10         184928        191568.0        283947  nacks        0  change   -7.45 %  overlap yes  
+  ecb83d8                n=10         184928        191568.0        285762  nacks        0  change   -7.45 %  overlap yes  
+  672b8eb-heap           n=10         185082        189225.0        284565  nacks        0  change   -8.58 %  overlap yes  
+  672b8eb-priopull       n=10         185082        189225.0        285715  nacks        0  change   -8.58 %  overlap yes  
+  672b8eb                n=10         185082        189225.0        284565  nacks        0  change   -8.58 %  overlap yes  
+
+schedgen dissemination-r16-d65536 q=50000
+  upstream-make          n=10          14548         15983.5         19278  nacks        2
+  upstream-make-fairpull n=10          14548         15983.5         19278  nacks        2  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          14548         15983.5         19278  nacks        2  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          14548         15983.5         19278  nacks        2  change   +0.00 %  overlap yes  
+  5bae646                n=10          14548         15983.5         19278  nacks        2  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          14548         15983.5         19278  nacks        2  change   +0.00 %  overlap yes  
+  53bb414                n=10          14548         15983.5         19278  nacks        2  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          14548         15983.5         19278  nacks        2  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          14548         15983.5         19278  nacks        2  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          14717         17531.5         19001  nacks        1  change   +9.68 %  overlap yes  
+  672b8eb-priopull       n=10          14717         17531.5         19001  nacks        1  change   +9.68 %  overlap yes  
+  672b8eb                n=10          14717         17531.5         19001  nacks        1  change   +9.68 %  overlap yes  
+
+schedgen dissemination-r16-d65536 q=1000000
+  upstream-make          n=10          14581         16398.5         19138  nacks        0
+  upstream-make-fairpull n=10          14581         16398.5         19138  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          14581         16398.5         19138  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          14581         16398.5         19138  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10          14581         16398.5         19138  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          14581         16398.5         19138  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10          14581         16398.5         19138  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          14581         16398.5         19138  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          14581         16398.5         19138  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          14404         17145.0         18930  nacks        0  change   +4.55 %  overlap yes  
+  672b8eb-priopull       n=10          14404         17145.0         18930  nacks        0  change   +4.55 %  overlap yes  
+  672b8eb                n=10          14404         17145.0         18930  nacks        0  change   +4.55 %  overlap yes  
+
+schedgen dissemination-r256-d1048576 q=50000
+  upstream-make          n=10         613355        695540.5        781095  nacks    78444
+  upstream-make-fairpull n=10         623552        697845.0        836230  nacks    75032  change   +0.33 %  overlap yes  
+  upstream-make-list     n=10         629557        689247.5        747713  nacks    82246  change   -0.90 %  overlap yes  
+  upstream-make-list-fairpull n=10         663152        691627.5        780182  nacks    81222  change   -0.56 %  overlap yes  
+  5bae646                n=10         682449        718695.5        800396  nacks    75889  change   +3.33 %  overlap yes  
+  c4a4a3f                n=10         573501        693735.0        767292  nacks    76944  change   -0.26 %  overlap yes  
+  53bb414                n=10         573501        693735.0        767292  nacks    76944  change   -0.26 %  overlap yes  
+  ecb83d8-priopull       n=10         600949        684172.5        764956  nacks    74842  change   -1.63 %  overlap yes  
+  ecb83d8                n=10         573501        693735.0        767292  nacks    76944  change   -0.26 %  overlap yes  
+  672b8eb-heap           n=10         634213        695544.5        725196  nacks    68382  change   +0.00 %  overlap yes  
+  672b8eb-priopull       n=10         583624        689398.0        747313  nacks    63614  change   -0.88 %  overlap yes  
+  672b8eb                n=10         634213        695544.5        725196  nacks    68382  change   +0.00 %  overlap yes  
+
+schedgen dissemination-r256-d1048576 q=1000000
+  upstream-make          n=10         596115        721891.5        757025  nacks        0
+  upstream-make-fairpull n=10         540053        693259.0        755047  nacks        0  change   -3.97 %  overlap yes  
+  upstream-make-list     n=10         561718        709477.5        777365  nacks        0  change   -1.72 %  overlap yes  
+  upstream-make-list-fairpull n=10         673489        707602.0        723889  nacks        0  change   -1.98 %  overlap yes  
+  5bae646                n=10         665989        713411.5        791097  nacks        0  change   -1.17 %  overlap yes  
+  c4a4a3f                n=10         564716        700681.5        827926  nacks        0  change   -2.94 %  overlap yes  
+  53bb414                n=10         564716        700681.5        827926  nacks        0  change   -2.94 %  overlap yes  
+  ecb83d8-priopull       n=10         579546        719258.5        793678  nacks        0  change   -0.36 %  overlap yes  
+  ecb83d8                n=10         564716        700681.5        827926  nacks        0  change   -2.94 %  overlap yes  
+  672b8eb-heap           n=10         559034        574355.0        596615  nacks        0  change  -20.44 %  overlap yes  
+  672b8eb-priopull       n=10         556360        572355.0        616166  nacks        0  change  -20.71 %  overlap yes  
+  672b8eb                n=10         559034        574355.0        596615  nacks        0  change  -20.44 %  overlap yes  
+
+schedgen dissemination-r256-d65536 q=50000
+  upstream-make          n=10          52558         54668.5         56817  nacks       44
+  upstream-make-fairpull n=10          52558         54668.5         56817  nacks       44  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          52558         54668.5         56817  nacks       44  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          52558         54668.5         56817  nacks       44  change   +0.00 %  overlap yes  
+  5bae646                n=10          52558         54668.5         56817  nacks       44  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          52558         54668.5         56817  nacks       44  change   +0.00 %  overlap yes  
+  53bb414                n=10          52558         54668.5         56817  nacks       44  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          52558         54668.5         56817  nacks       44  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          52558         54668.5         56817  nacks       44  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          51796         53671.0         54504  nacks       40  change   -1.82 %  overlap yes  
+  672b8eb-priopull       n=10          51796         53671.0         54504  nacks       40  change   -1.82 %  overlap yes  
+  672b8eb                n=10          51796         53671.0         54504  nacks       40  change   -1.82 %  overlap yes  
+
+schedgen dissemination-r256-d65536 q=1000000
+  upstream-make          n=10          51668         52447.0         53204  nacks        0
+  upstream-make-fairpull n=10          51668         52447.0         53204  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          51668         52447.0         53204  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          51668         52447.0         53204  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10          51668         52447.0         53204  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          51668         52447.0         53204  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10          51668         52447.0         53204  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          51668         52447.0         53204  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          51668         52447.0         53204  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          51965         52586.5         52787  nacks        0  change   +0.27 %  overlap yes  
+  672b8eb-priopull       n=10          51965         52586.5         52787  nacks        0  change   +0.27 %  overlap yes  
+  672b8eb                n=10          51965         52586.5         52787  nacks        0  change   +0.27 %  overlap yes  
+
+schedgen dissemination-r64-d1048576 q=50000
+  upstream-make          n=10         295476        376972.5        446822  nacks    12308
+  upstream-make-fairpull n=10         295500        377955.5        507721  nacks    13033  change   +0.26 %  overlap yes  
+  upstream-make-list     n=10         296017        438326.5        513921  nacks    15933  change  +16.28 %  overlap yes  
+  upstream-make-list-fairpull n=10         295269        371057.5        430694  nacks    13766  change   -1.57 %  overlap yes  
+  5bae646                n=10         384733        452105.0        517127  nacks    15786  change  +19.93 %  overlap yes  
+  c4a4a3f                n=10         357812        437612.0        512039  nacks    15507  change  +16.09 %  overlap yes  
+  53bb414                n=10         357812        437612.0        512039  nacks    15507  change  +16.09 %  overlap yes  
+  ecb83d8-priopull       n=10         357812        435681.0        507876  nacks    15109  change  +15.57 %  overlap yes  
+  ecb83d8                n=10         357812        437612.0        512039  nacks    15507  change  +16.09 %  overlap yes  
+  672b8eb-heap           n=10         296077        384230.0        510466  nacks    13045  change   +1.93 %  overlap yes  
+  672b8eb-priopull       n=10         296077        378729.5        509152  nacks    13081  change   +0.47 %  overlap yes  
+  672b8eb                n=10         296077        384230.0        510466  nacks    13045  change   +1.93 %  overlap yes  
+
+schedgen dissemination-r64-d1048576 q=1000000
+  upstream-make          n=10         304309        364490.0        432223  nacks        0
+  upstream-make-fairpull n=10         303564        394596.5        495761  nacks        0  change   +8.26 %  overlap yes  
+  upstream-make-list     n=10         317157        371092.0        482046  nacks        0  change   +1.81 %  overlap yes  
+  upstream-make-list-fairpull n=10         377392        434399.0        492449  nacks        0  change  +19.18 %  overlap yes  
+  5bae646                n=10         304759        433667.5        492571  nacks        0  change  +18.98 %  overlap yes  
+  c4a4a3f                n=10         302704        429644.0        493506  nacks        0  change  +17.88 %  overlap yes  
+  53bb414                n=10         302704        429644.0        493506  nacks        0  change  +17.88 %  overlap yes  
+  ecb83d8-priopull       n=10         302704        434965.5        492753  nacks        0  change  +19.34 %  overlap yes  
+  ecb83d8                n=10         302704        429644.0        493506  nacks        0  change  +17.88 %  overlap yes  
+  672b8eb-heap           n=10         304004        386178.0        485275  nacks        0  change   +5.95 %  overlap yes  
+  672b8eb-priopull       n=10         304004        379016.5        495951  nacks        0  change   +3.99 %  overlap yes  
+  672b8eb                n=10         304004        386178.0        485275  nacks        0  change   +5.95 %  overlap yes  
+
+schedgen dissemination-r64-d65536 q=50000
+  upstream-make          n=10          41071         42448.5         43926  nacks        3
+  upstream-make-fairpull n=10          41071         42448.5         43926  nacks        3  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          41071         42448.5         43926  nacks        3  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          41071         42448.5         43926  nacks        3  change   +0.00 %  overlap yes  
+  5bae646                n=10          41071         42448.5         43926  nacks        3  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          41071         42448.5         43926  nacks        3  change   +0.00 %  overlap yes  
+  53bb414                n=10          41071         42448.5         43926  nacks        3  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          41071         42448.5         43926  nacks        3  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          41071         42448.5         43926  nacks        3  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          41122         41952.5         42913  nacks        0  change   -1.17 %  overlap yes  
+  672b8eb-priopull       n=10          41122         41952.5         42913  nacks        0  change   -1.17 %  overlap yes  
+  672b8eb                n=10          41122         41952.5         42913  nacks        0  change   -1.17 %  overlap yes  
+
+schedgen dissemination-r64-d65536 q=1000000
+  upstream-make          n=10          41678         42375.5         42723  nacks        0
+  upstream-make-fairpull n=10          41678         42375.5         42723  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          41678         42375.5         42723  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          41678         42375.5         42723  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10          41678         42375.5         42723  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          41678         42375.5         42723  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10          41678         42375.5         42723  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          41678         42375.5         42723  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          41678         42375.5         42723  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          41271         42428.0         42684  nacks        0  change   +0.12 %  overlap yes  
+  672b8eb-priopull       n=10          41271         42428.0         42684  nacks        0  change   +0.12 %  overlap yes  
+  672b8eb                n=10          41271         42428.0         42684  nacks        0  change   +0.12 %  overlap yes  
+
+schedgen linear_alltoall-r16-d1048576 q=50000
+  upstream-make          n=10         860906        904364.0        967112  nacks    87431
+  upstream-make-fairpull n=10         845564        892016.0        969999  nacks    86531  change   -1.37 %  overlap yes  
+  upstream-make-list     n=10         842189        898277.0        971760  nacks    87288  change   -0.67 %  overlap yes  
+  upstream-make-list-fairpull n=10         854662        885357.5        914951  nacks    85792  change   -2.10 %  overlap yes  
+  5bae646                n=10         842382        876796.0        960770  nacks    85890  change   -3.05 %  overlap yes  
+  c4a4a3f                n=10         854712        894756.0        975805  nacks    87601  change   -1.06 %  overlap yes  
+  53bb414                n=10         854712        894756.0        975805  nacks    87601  change   -1.06 %  overlap yes  
+  ecb83d8-priopull       n=10         835654        871417.0        917460  nacks    86347  change   -3.64 %  overlap yes  
+  ecb83d8                n=10         854712        894756.0        975805  nacks    87601  change   -1.06 %  overlap yes  
+  672b8eb-heap           n=10         674427        676948.5        678469  nacks    17118  change  -25.15 %  overlap NO   LARGER
+  672b8eb-priopull       n=10         674079        676797.5        680962  nacks    17031  change  -25.16 %  overlap NO   LARGER
+  672b8eb                n=10         674427        676948.5        678469  nacks    17118  change  -25.15 %  overlap NO   LARGER
+
+schedgen linear_alltoall-r16-d1048576 q=1000000
+  upstream-make          n=10         821374        832880.5        906930  nacks    14576
+  upstream-make-fairpull n=10         806984        859417.5        927925  nacks    14758  change   +3.19 %  overlap yes  
+  upstream-make-list     n=10         833548        858701.0        925244  nacks    15141  change   +3.10 %  overlap yes  
+  upstream-make-list-fairpull n=10         828291        845863.0        872131  nacks    13985  change   +1.56 %  overlap yes  
+  5bae646                n=10         855737        882054.0        904417  nacks    13146  change   +5.90 %  overlap yes  
+  c4a4a3f                n=10         822300        855877.5        901404  nacks    14223  change   +2.76 %  overlap yes  
+  53bb414                n=10         822300        855877.5        901404  nacks    14223  change   +2.76 %  overlap yes  
+  ecb83d8-priopull       n=10         805163        824178.0        885836  nacks    12900  change   -1.04 %  overlap yes  
+  ecb83d8                n=10         822300        855877.5        901404  nacks    14223  change   +2.76 %  overlap yes  
+  672b8eb-heap           n=10         666478        667990.5        671696  nacks        0  change  -19.80 %  overlap NO   LARGER
+  672b8eb-priopull       n=10         666478        667990.5        671696  nacks        0  change  -19.80 %  overlap NO   LARGER
+  672b8eb                n=10         666478        667990.5        671696  nacks        0  change  -19.80 %  overlap NO   LARGER
+
+schedgen linear_alltoall-r16-d65536 q=50000
+  upstream-make          n=10          54417         57552.0         59859  nacks     8381
+  upstream-make-fairpull n=10          53852         56630.0         59540  nacks     8332  change   -1.60 %  overlap yes  
+  upstream-make-list     n=10          54417         57552.0         59859  nacks     8381  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          53852         56630.0         59540  nacks     8332  change   -1.60 %  overlap yes  
+  5bae646                n=10          53852         56630.0         59540  nacks     8332  change   -1.60 %  overlap yes  
+  c4a4a3f                n=10          53852         56630.0         59540  nacks     8332  change   -1.60 %  overlap yes  
+  53bb414                n=10          53852         56630.0         59540  nacks     8332  change   -1.60 %  overlap yes  
+  ecb83d8-priopull       n=10          54417         57552.0         59859  nacks     8381  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          53852         56630.0         59540  nacks     8332  change   -1.60 %  overlap yes  
+  672b8eb-heap           n=10          44334         44729.5         45054  nacks      493  change  -22.28 %  overlap NO   LARGER
+  672b8eb-priopull       n=10          44371         44620.0         45077  nacks      503  change  -22.47 %  overlap NO   LARGER
+  672b8eb                n=10          44334         44729.5         45054  nacks      493  change  -22.28 %  overlap NO   LARGER
+
+schedgen linear_alltoall-r16-d65536 q=1000000
+  upstream-make          n=10          51794         53661.5         58921  nacks        0
+  upstream-make-fairpull n=10          51794         53661.5         58921  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10          51794         53661.5         58921  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10          51794         53661.5         58921  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10          51794         53661.5         58921  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10          51794         53661.5         58921  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10          51794         53661.5         58921  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10          51794         53661.5         58921  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10          51794         53661.5         58921  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10          44775         44873.5         45435  nacks        0  change  -16.38 %  overlap NO   LARGER
+  672b8eb-priopull       n=10          44775         44873.5         45435  nacks        0  change  -16.38 %  overlap NO   LARGER
+  672b8eb                n=10          44775         44873.5         45435  nacks        0  change  -16.38 %  overlap NO   LARGER
+
+schedgen linear_alltoall-r64-d1048576 q=50000
+  upstream-make          n=10        3317163       3394167.5       3474023  nacks  1241098
+  upstream-make-fairpull n=10        3323459       3341560.5       3572657  nacks  1238204  change   -1.55 %  overlap yes  
+  upstream-make-list     n=10        3311816       3370822.5       3414677  nacks  1240919  change   -0.69 %  overlap yes  
+  upstream-make-list-fairpull n=10        3330375       3392211.5       3535877  nacks  1250892  change   -0.06 %  overlap yes  
+  5bae646                n=10        3331875       3413860.0       3563213  nacks  1246612  change   +0.58 %  overlap yes  
+  c4a4a3f                n=10        3317584       3376899.5       3437028  nacks  1249464  change   -0.51 %  overlap yes  
+  53bb414                n=10        3317584       3376899.5       3437028  nacks  1249464  change   -0.51 %  overlap yes  
+  ecb83d8-priopull       n=10        3300518       3409098.0       3573522  nacks  1246411  change   +0.44 %  overlap yes  
+  ecb83d8                n=10        3317584       3376899.5       3437028  nacks  1249464  change   -0.51 %  overlap yes  
+  672b8eb-heap           n=10        2867100       2875278.5       2887398  nacks   395590  change  -15.29 %  overlap NO   LARGER
+  672b8eb-priopull       n=10        2869922       2876011.0       2884011  nacks   393503  change  -15.27 %  overlap NO   LARGER
+  672b8eb                n=10        2867100       2875278.5       2887398  nacks   395590  change  -15.29 %  overlap NO   LARGER
+
+schedgen linear_alltoall-r64-d1048576 q=1000000
+  upstream-make          n=10        3268446       3307387.5       3458447  nacks   606338
+  upstream-make-fairpull n=10        3243347       3283526.0       3376797  nacks   593934  change   -0.72 %  overlap yes  
+  upstream-make-list     n=10        3247299       3312300.5       3382155  nacks   596424  change   +0.15 %  overlap yes  
+  upstream-make-list-fairpull n=10        3244572       3311632.5       3332227  nacks   579355  change   +0.13 %  overlap yes  
+  5bae646                n=10        3248367       3303305.0       3366194  nacks   577256  change   -0.12 %  overlap yes  
+  c4a4a3f                n=10        3191842       3295082.5       3375220  nacks   589749  change   -0.37 %  overlap yes  
+  53bb414                n=10        3191842       3295082.5       3375220  nacks   589749  change   -0.37 %  overlap yes  
+  ecb83d8-priopull       n=10        3254223       3288636.5       3355300  nacks   597910  change   -0.57 %  overlap yes  
+  ecb83d8                n=10        3191842       3295082.5       3375220  nacks   589749  change   -0.37 %  overlap yes  
+  672b8eb-heap           n=10        2803241       2814556.0       2838498  nacks      962  change  -14.90 %  overlap NO   LARGER
+  672b8eb-priopull       n=10        2802926       2814584.0       2838498  nacks      999  change  -14.90 %  overlap NO   LARGER
+  672b8eb                n=10        2803241       2814556.0       2838498  nacks      962  change  -14.90 %  overlap NO   LARGER
+
+schedgen linear_alltoall-r64-d65536 q=50000
+  upstream-make          n=10         222920        228079.0        241274  nacks   108403
+  upstream-make-fairpull n=10         217423        227275.5        230574  nacks   107725  change   -0.35 %  overlap yes  
+  upstream-make-list     n=10         222920        228079.0        241274  nacks   108403  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10         217423        227275.5        230574  nacks   107725  change   -0.35 %  overlap yes  
+  5bae646                n=10         217423        227275.5        230574  nacks   107725  change   -0.35 %  overlap yes  
+  c4a4a3f                n=10         217423        227275.5        230574  nacks   107725  change   -0.35 %  overlap yes  
+  53bb414                n=10         217423        227275.5        230574  nacks   107725  change   -0.35 %  overlap yes  
+  ecb83d8-priopull       n=10         222920        228079.0        241274  nacks   108403  change   +0.00 %  overlap yes  
+  ecb83d8                n=10         217423        227275.5        230574  nacks   107725  change   -0.35 %  overlap yes  
+  672b8eb-heap           n=10         187650        188950.0        190421  nacks    25399  change  -17.16 %  overlap NO   LARGER
+  672b8eb-priopull       n=10         187281        188400.5        189893  nacks    25483  change  -17.40 %  overlap NO   LARGER
+  672b8eb                n=10         187650        188950.0        190421  nacks    25399  change  -17.16 %  overlap NO   LARGER
+
+schedgen linear_alltoall-r64-d65536 q=1000000
+  upstream-make          n=10         203682        211446.5        216980  nacks        0
+  upstream-make-fairpull n=10         203682        211446.5        216980  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n=10         203682        211446.5        216980  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n=10         203682        211446.5        216980  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n=10         203682        211446.5        216980  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n=10         203682        211446.5        216980  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n=10         203682        211446.5        216980  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n=10         203682        211446.5        216980  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n=10         203682        211446.5        216980  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n=10         185784        186377.5        187330  nacks        0  change  -11.86 %  overlap NO   LARGER
+  672b8eb-priopull       n=10         185784        186377.5        187330  nacks        0  change  -11.86 %  overlap NO   LARGER
+  672b8eb                n=10         185784        186377.5        187330  nacks        0  change  -11.86 %  overlap NO   LARGER
+
+trial allreduce_ring-r16-d65536 q=1000000
+  upstream-make          n= 0  NOT OK: 5 (lost_messages)
+  upstream-make-fairpull n= 0  NOT OK: 5 (lost_messages)
+  upstream-make-list     n= 5          30816         31532.0         31951  nacks        0
+  upstream-make-list-fairpull n= 5          30816         31532.0         31951  nacks        0
+  5bae646                n= 5          30816         31532.0         31951  nacks        0
+  c4a4a3f                n= 5          30816         31532.0         31951  nacks        0
+  53bb414                n= 5          30816         31532.0         31951  nacks        0
+  ecb83d8-priopull       n= 5          30816         31532.0         31951  nacks        0
+  ecb83d8                n= 5          30816         31532.0         31951  nacks        0
+  672b8eb-heap           n= 5          30456         30851.0         31614  nacks        0
+  672b8eb-priopull       n= 5          30456         30851.0         31614  nacks        0
+  672b8eb                n= 5          30456         30851.0         31614  nacks        0
+
+trial binomialtreebcast-r16-d65536 q=1000000
+  upstream-make          n= 5          19995         20348.0         20348  nacks        0
+  upstream-make-fairpull n= 5          19995         20348.0         20348  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n= 5          19995         20348.0         20348  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n= 5          19995         20348.0         20348  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n= 5          19995         20348.0         20348  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n= 5          19995         20348.0         20348  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n= 5          19995         20348.0         20348  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n= 5          19995         20348.0         20348  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n= 5          19995         20348.0         20348  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n= 5          16124         16723.0         18176  nacks        0  change  -17.82 %  overlap NO   LARGER
+  672b8eb-priopull       n= 5          16124         16723.0         18176  nacks        0  change  -17.82 %  overlap NO   LARGER
+  672b8eb                n= 5          16124         16723.0         18176  nacks        0  change  -17.82 %  overlap NO   LARGER
+
+trial dissemination-r16-d65536 q=1000000
+  upstream-make          n= 5          17838         18931.0         19760  nacks        0
+  upstream-make-fairpull n= 5          17838         18931.0         19760  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list     n= 5          17838         18931.0         19760  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n= 5          17838         18931.0         19760  nacks        0  change   +0.00 %  overlap yes  
+  5bae646                n= 5          17838         18931.0         19760  nacks        0  change   +0.00 %  overlap yes  
+  c4a4a3f                n= 5          17838         18931.0         19760  nacks        0  change   +0.00 %  overlap yes  
+  53bb414                n= 5          17838         18931.0         19760  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8-priopull       n= 5          17838         18931.0         19760  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n= 5          17838         18931.0         19760  nacks        0  change   +0.00 %  overlap yes  
+  672b8eb-heap           n= 5          17959         18965.0         19990  nacks        0  change   +0.18 %  overlap yes  
+  672b8eb-priopull       n= 5          17959         18965.0         19990  nacks        0  change   +0.18 %  overlap yes  
+  672b8eb                n= 5          17959         18965.0         19990  nacks        0  change   +0.18 %  overlap yes  
+
+trial linear_alltoall-r16-d65536 q=1000000
+  upstream-make          n= 5          56706         58115.0         62499  nacks        0
+  upstream-make-fairpull n= 5          57740         58417.0         63884  nacks        0  change   +0.52 %  overlap yes  
+  upstream-make-list     n= 5          56706         58115.0         62499  nacks        0  change   +0.00 %  overlap yes  
+  upstream-make-list-fairpull n= 5          57740         58417.0         63884  nacks        0  change   +0.52 %  overlap yes  
+  5bae646                n= 5          57740         58417.0         63884  nacks        0  change   +0.52 %  overlap yes  
+  c4a4a3f                n= 5          57740         58417.0         63884  nacks        0  change   +0.52 %  overlap yes  
+  53bb414                n= 5          57740         58417.0         63884  nacks        0  change   +0.52 %  overlap yes  
+  ecb83d8-priopull       n= 5          56706         58115.0         62499  nacks        0  change   +0.00 %  overlap yes  
+  ecb83d8                n= 5          57740         58417.0         63884  nacks        0  change   +0.52 %  overlap yes  
+  672b8eb-heap           n= 5          49097         49833.0         53731  nacks        0  change  -14.25 %  overlap NO   LARGER
+  672b8eb-priopull       n= 5          49097         49473.0         52281  nacks        0  change  -14.87 %  overlap NO   LARGER
+  672b8eb                n= 5          49097         49833.0         53731  nacks        0  change  -14.25 %  overlap NO   LARGER
+
+== counts per version against upstream-make (only cases that it completes)
+upstream-make -> upstream-make-fairpull [trial]    3 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.52 %; excluded (not every run ok): 1
+upstream-make -> upstream-make-fairpull [schedgen] 32 cases: median changed in 18, larger than the range before in 0, ranges do not overlap in 0; change of the median from -8.79 to +8.80 %; excluded (not every run ok): 24
+upstream-make -> upstream-make-fairpull [recorded-ai] 2 cases: median changed in 2, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.13 to +0.20 %; excluded (not every run ok): 0
+upstream-make -> upstream-make-fairpull [recorded-hpc] 4 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+upstream-make -> upstream-make-list [trial]        3 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 1
+upstream-make -> upstream-make-list [schedgen]     32 cases: median changed in 15, larger than the range before in 0, ranges do not overlap in 0; change of the median from -9.58 to +41.33 %; excluded (not every run ok): 24
+upstream-make -> upstream-make-list [recorded-ai]  2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+upstream-make -> upstream-make-list [recorded-hpc] 4 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from -0.00 to +0.00 %; excluded (not every run ok): 0
+upstream-make -> upstream-make-list-fairpull [trial] 3 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.52 %; excluded (not every run ok): 1
+upstream-make -> upstream-make-list-fairpull [schedgen] 32 cases: median changed in 18, larger than the range before in 0, ranges do not overlap in 0; change of the median from -8.47 to +19.18 %; excluded (not every run ok): 24
+upstream-make -> upstream-make-list-fairpull [recorded-ai] 2 cases: median changed in 2, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.13 to +0.20 %; excluded (not every run ok): 0
+upstream-make -> upstream-make-list-fairpull [recorded-hpc] 4 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from -0.00 to +0.00 %; excluded (not every run ok): 0
+upstream-make -> 5bae646 [trial]                   3 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.52 %; excluded (not every run ok): 1
+upstream-make -> 5bae646 [schedgen]                32 cases: median changed in 18, larger than the range before in 0, ranges do not overlap in 0; change of the median from -9.24 to +19.93 %; excluded (not every run ok): 24
+upstream-make -> 5bae646 [recorded-ai]             2 cases: median changed in 2, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.13 to +0.20 %; excluded (not every run ok): 0
+upstream-make -> 5bae646 [recorded-hpc]            2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+upstream-make -> c4a4a3f [trial]                   3 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.52 %; excluded (not every run ok): 1
+upstream-make -> c4a4a3f [schedgen]                32 cases: median changed in 17, larger than the range before in 0, ranges do not overlap in 0; change of the median from -7.45 to +17.88 %; excluded (not every run ok): 24
+upstream-make -> c4a4a3f [recorded-ai]             2 cases: median changed in 2, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.13 to +0.20 %; excluded (not every run ok): 0
+upstream-make -> c4a4a3f [recorded-hpc]            2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+upstream-make -> 53bb414 [trial]                   3 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.52 %; excluded (not every run ok): 1
+upstream-make -> 53bb414 [schedgen]                32 cases: median changed in 17, larger than the range before in 0, ranges do not overlap in 0; change of the median from -7.45 to +17.88 %; excluded (not every run ok): 24
+upstream-make -> 53bb414 [recorded-ai]             2 cases: median changed in 2, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.13 to +0.20 %; excluded (not every run ok): 0
+upstream-make -> 53bb414 [recorded-hpc]            2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+upstream-make -> ecb83d8-priopull [trial]          3 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 1
+upstream-make -> ecb83d8-priopull [schedgen]       32 cases: median changed in 15, larger than the range before in 0, ranges do not overlap in 0; change of the median from -7.45 to +19.34 %; excluded (not every run ok): 24
+upstream-make -> ecb83d8-priopull [recorded-ai]    2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+upstream-make -> ecb83d8-priopull [recorded-hpc]   2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+upstream-make -> ecb83d8 [trial]                   3 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.52 %; excluded (not every run ok): 1
+upstream-make -> ecb83d8 [schedgen]                32 cases: median changed in 17, larger than the range before in 0, ranges do not overlap in 0; change of the median from -7.45 to +17.88 %; excluded (not every run ok): 24
+upstream-make -> ecb83d8 [recorded-ai]             2 cases: median changed in 2, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.13 to +0.20 %; excluded (not every run ok): 0
+upstream-make -> ecb83d8 [recorded-hpc]            2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+upstream-make -> 672b8eb-heap [trial]              3 cases: median changed in 3, larger than the range before in 2, ranges do not overlap in 2; change of the median from -17.82 to +0.18 %; excluded (not every run ok): 1
+upstream-make -> 672b8eb-heap [schedgen]           32 cases: median changed in 32, larger than the range before in 19, ranges do not overlap in 20; change of the median from -44.35 to +9.68 %; excluded (not every run ok): 24
+upstream-make -> 672b8eb-heap [recorded-ai]        2 cases: median changed in 2, larger than the range before in 2, ranges do not overlap in 2; change of the median from +10.15 to +10.21 %; excluded (not every run ok): 0
+upstream-make -> 672b8eb-heap [recorded-hpc]       2 cases: median changed in 2, larger than the range before in 2, ranges do not overlap in 2; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+upstream-make -> 672b8eb-priopull [trial]          3 cases: median changed in 3, larger than the range before in 2, ranges do not overlap in 2; change of the median from -17.82 to +0.18 %; excluded (not every run ok): 1
+upstream-make -> 672b8eb-priopull [schedgen]       32 cases: median changed in 32, larger than the range before in 19, ranges do not overlap in 20; change of the median from -44.35 to +9.68 %; excluded (not every run ok): 24
+upstream-make -> 672b8eb-priopull [recorded-ai]    2 cases: median changed in 2, larger than the range before in 2, ranges do not overlap in 2; change of the median from +10.26 to +10.27 %; excluded (not every run ok): 0
+upstream-make -> 672b8eb-priopull [recorded-hpc]   2 cases: median changed in 2, larger than the range before in 2, ranges do not overlap in 2; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+upstream-make -> 672b8eb [trial]                   3 cases: median changed in 3, larger than the range before in 2, ranges do not overlap in 2; change of the median from -17.82 to +0.18 %; excluded (not every run ok): 1
+upstream-make -> 672b8eb [schedgen]                32 cases: median changed in 32, larger than the range before in 19, ranges do not overlap in 20; change of the median from -44.35 to +9.68 %; excluded (not every run ok): 24
+upstream-make -> 672b8eb [recorded-ai]             2 cases: median changed in 2, larger than the range before in 2, ranges do not overlap in 2; change of the median from +10.15 to +10.21 %; excluded (not every run ok): 0
+upstream-make -> 672b8eb [recorded-hpc]            2 cases: median changed in 2, larger than the range before in 2, ranges do not overlap in 2; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+
+== cause alone: pull queue, upstream (upstream-make -> upstream-make-fairpull); 'range before' is that of upstream-make
+upstream-make -> upstream-make-fairpull [trial]    3 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.52 %; excluded (not every run ok): 1
+upstream-make -> upstream-make-fairpull [schedgen] 32 cases: median changed in 18, larger than the range before in 0, ranges do not overlap in 0; change of the median from -8.79 to +8.80 %; excluded (not every run ok): 24
+upstream-make -> upstream-make-fairpull [recorded-ai] 2 cases: median changed in 2, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.13 to +0.20 %; excluded (not every run ok): 0
+upstream-make -> upstream-make-fairpull [recorded-hpc] 4 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+
+== cause alone: pull queue, 672b8eb (672b8eb-priopull -> 672b8eb); 'range before' is that of 672b8eb-priopull
+672b8eb-priopull -> 672b8eb [trial]                4 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.73 %; excluded (not every run ok): 0
+672b8eb-priopull -> 672b8eb [schedgen]             56 cases: median changed in 10, larger than the range before in 0, ranges do not overlap in 0; change of the median from -1.76 to +1.89 %; excluded (not every run ok): 0
+672b8eb-priopull -> 672b8eb [recorded-ai]          2 cases: median changed in 2, larger than the range before in 0, ranges do not overlap in 0; change of the median from -0.10 to -0.05 %; excluded (not every run ok): 0
+672b8eb-priopull -> 672b8eb [recorded-hpc]         2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+
+== cause alone: matching, PrioPullQueue (upstream-make -> upstream-make-list); 'range before' is that of upstream-make
+upstream-make -> upstream-make-list [trial]        3 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 1
+upstream-make -> upstream-make-list [schedgen]     32 cases: median changed in 15, larger than the range before in 0, ranges do not overlap in 0; change of the median from -9.58 to +41.33 %; excluded (not every run ok): 24
+upstream-make -> upstream-make-list [recorded-ai]  2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+upstream-make -> upstream-make-list [recorded-hpc] 4 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from -0.00 to +0.00 %; excluded (not every run ok): 0
+
+== cause alone: matching, FairPullQueue (upstream-make-fairpull -> upstream-make-list-fairpull); 'range before' is that of upstream-make-fairpull
+upstream-make-fairpull -> upstream-make-list-fairpull [trial] 3 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 1
+upstream-make-fairpull -> upstream-make-list-fairpull [schedgen] 32 cases: median changed in 16, larger than the range before in 0, ranges do not overlap in 0; change of the median from -5.60 to +10.09 %; excluded (not every run ok): 24
+upstream-make-fairpull -> upstream-make-list-fairpull [recorded-ai] 2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+upstream-make-fairpull -> upstream-make-list-fairpull [recorded-hpc] 4 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from -0.00 to +0.00 %; excluded (not every run ok): 0
+
+== cause alone: pull queue, upstream with list matching (upstream-make-list -> upstream-make-list-fairpull); 'range before' is that of upstream-make-list
+upstream-make-list -> upstream-make-list-fairpull [trial] 4 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.52 %; excluded (not every run ok): 0
+upstream-make-list -> upstream-make-list-fairpull [schedgen] 56 cases: median changed in 19, larger than the range before in 0, ranges do not overlap in 0; change of the median from -22.20 to +17.06 %; excluded (not every run ok): 0
+upstream-make-list -> upstream-make-list-fairpull [recorded-ai] 2 cases: median changed in 2, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.13 to +0.20 %; excluded (not every run ok): 0
+upstream-make-list -> upstream-make-list-fairpull [recorded-hpc] 4 cases: median changed in 1, larger than the range before in 0, ranges do not overlap in 0; change of the median from -0.00 to +0.00 %; excluded (not every run ok): 0
+
+== cause alone: rest of 5bae646 (loader and scheduler) (upstream-make-list-fairpull -> 5bae646); 'range before' is that of upstream-make-list-fairpull
+upstream-make-list-fairpull -> 5bae646 [trial]     4 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+upstream-make-list-fairpull -> 5bae646 [schedgen]  56 cases: median changed in 16, larger than the range before in 0, ranges do not overlap in 0; change of the median from -9.01 to +21.84 %; excluded (not every run ok): 0
+upstream-make-list-fairpull -> 5bae646 [recorded-ai] 2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+upstream-make-list-fairpull -> 5bae646 [recorded-hpc] 2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+
+== cause alone: NDP path count (5bae646 -> c4a4a3f); 'range before' is that of 5bae646
+5bae646 -> c4a4a3f [trial]                         4 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+5bae646 -> c4a4a3f [schedgen]                      56 cases: median changed in 16, larger than the range before in 0, ranges do not overlap in 0; change of the median from -8.46 to +8.97 %; excluded (not every run ok): 0
+5bae646 -> c4a4a3f [recorded-ai]                   2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+5bae646 -> c4a4a3f [recorded-hpc]                  2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+
+== cause alone: event-list allocator (c4a4a3f -> 53bb414); 'range before' is that of c4a4a3f
+c4a4a3f -> 53bb414 [trial]                         4 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+c4a4a3f -> 53bb414 [schedgen]                      56 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+c4a4a3f -> 53bb414 [recorded-ai]                   2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+c4a4a3f -> 53bb414 [recorded-hpc]                  2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+
+== cause alone: matching index (53bb414 -> ecb83d8); 'range before' is that of 53bb414
+53bb414 -> ecb83d8 [trial]                         4 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+53bb414 -> ecb83d8 [schedgen]                      56 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+53bb414 -> ecb83d8 [recorded-ai]                   2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+53bb414 -> ecb83d8 [recorded-hpc]                  2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+
+== cause alone: order of equal times, FairPullQueue (ecb83d8 -> 672b8eb); 'range before' is that of ecb83d8
+ecb83d8 -> 672b8eb [trial]                         4 cases: median changed in 4, larger than the range before in 2, ranges do not overlap in 2; change of the median from -17.82 to +0.18 %; excluded (not every run ok): 0
+ecb83d8 -> 672b8eb [schedgen]                      56 cases: median changed in 55, larger than the range before in 19, ranges do not overlap in 20; change of the median from -47.29 to +9.68 %; excluded (not every run ok): 0
+ecb83d8 -> 672b8eb [recorded-ai]                   2 cases: median changed in 2, larger than the range before in 2, ranges do not overlap in 2; change of the median from +9.99 to +10.00 %; excluded (not every run ok): 0
+ecb83d8 -> 672b8eb [recorded-hpc]                  2 cases: median changed in 2, larger than the range before in 2, ranges do not overlap in 2; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+
+== cause alone: order of equal times, PrioPullQueue (ecb83d8-priopull -> 672b8eb-priopull); 'range before' is that of ecb83d8-priopull
+ecb83d8-priopull -> 672b8eb-priopull [trial]       4 cases: median changed in 4, larger than the range before in 2, ranges do not overlap in 2; change of the median from -17.82 to +0.18 %; excluded (not every run ok): 0
+ecb83d8-priopull -> 672b8eb-priopull [schedgen]    56 cases: median changed in 55, larger than the range before in 19, ranges do not overlap in 20; change of the median from -47.29 to +9.68 %; excluded (not every run ok): 0
+ecb83d8-priopull -> 672b8eb-priopull [recorded-ai] 2 cases: median changed in 2, larger than the range before in 2, ranges do not overlap in 2; change of the median from +10.26 to +10.27 %; excluded (not every run ok): 0
+ecb83d8-priopull -> 672b8eb-priopull [recorded-hpc] 2 cases: median changed in 2, larger than the range before in 2, ranges do not overlap in 2; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
+
+== cause alone: radix heap (672b8eb-heap -> 672b8eb); 'range before' is that of 672b8eb-heap
+672b8eb-heap -> 672b8eb [trial]                    4 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+672b8eb-heap -> 672b8eb [schedgen]                 56 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+672b8eb-heap -> 672b8eb [recorded-ai]              2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 0
+672b8eb-heap -> 672b8eb [recorded-hpc]             2 cases: median changed in 0, larger than the range before in 0, ranges do not overlap in 0; change of the median from +0.00 to +0.00 %; excluded (not every run ok): 2
