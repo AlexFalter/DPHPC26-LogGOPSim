@@ -2,7 +2,7 @@
 """The paper's figures (pgfplots) and tables (booktabs), from raw data only.
 
 usage: figures.py --campaign DIR [--events DIR] [--sizes DIR]... [--traces-dir DIR] [--atlahs DIR]
-                  [--only ITEM,...] [--preview] --out DIR
+                  [--formats DIR] [--only ITEM,...] [--preview] --out DIR
 
 --campaign  a campaign directory of run.py with configs/paper.json (its tables are rebuilt by analyze.py
             into a temporary directory)
@@ -11,6 +11,7 @@ usage: figures.py --campaign DIR [--events DIR] [--sizes DIR]... [--traces-dir D
             (formats/compressibility.py); may be given several times
 --traces-dir  where the legacy files are (tab-traces); default: the campaign's
 --atlahs    a results directory of atlahs/htsim_compare.py with runs.jsonl and csv/ (tab-atlahs)
+--formats   searched for the one results directory of formats/formats_access.py (tab-formats)
 
 Writes ITEM.tex (to be used with \\input; first line: campaign, commit, command) and ITEM.caption.txt
 (the facts a caption needs) into the new directory --out. An item whose input is missing fails with a
@@ -182,6 +183,13 @@ class Data:
             raise Missing(f"no {path} (htsim_compare.py summary writes it)")
         return read_csv(path)
 
+    def formats(self):
+        """The directory of formats_access.py, its sizes and its cells."""
+        found = sorted(p.parent for p in self.a.formats.rglob("cells.csv")) if self.a.formats else []
+        if len(found) != 1:
+            raise Missing(f"--formats: {len(found)} directories with cells.csv, not one")
+        return found[0], read_csv(found[0] / "sizes.csv"), read_csv(found[0] / "cells.csv")
+
     def header(self, source):
         if source == "breakdown":
             commits = {r["v4_origin"].split()[-1] for r in self.breakdown().values()}
@@ -198,6 +206,9 @@ class Data:
             commit = ", ".join(f"{v} = {c.pop()}" for v, c in found.items())
         elif source == "campaign":
             name, commit = self.campaign.name, self.metadata()["builds"]["final"]["commit"]
+        elif source == "formats":
+            name = self.formats()[0].name
+            commit = json.loads((self.formats()[0] / "metadata.json").read_text())["build"]["commit"]
         elif source == "events":
             name, commit = self.a.events.name, json.loads((self.a.events / "meta.json").read_text())["builds"]["final"]
         else:
@@ -475,7 +486,7 @@ def booktabs(columns, header, rows, star=False, notes=()):
     for r in rows:
         out.append(r"\midrule" if r is None else " & ".join(r) + r" \\")
     out.append(r"\bottomrule")
-    out += [rf"\multicolumn{{{len(header[0])}}}{{@{{}}l}}{{{n}}} \\" for n in notes]
+    out += [rf"\multicolumn{{{len(header[-1])}}}{{@{{}}l}}{{{n}}} \\" for n in notes]
     out += [r"\end{tabular}}", ""]
     return "\n".join(out)
 
@@ -751,8 +762,55 @@ def tab_compress(d):
                                      + (f" Not all sizes yet, left out: {'; '.join(short_name(t) for t in left)}." if left else ""))
 
 
+# (name, file in sizes.csv, variant in cells.csv). Of the compressed files only the fastest reader: it keeps
+# the blocks it has decoded; hdf5-64k keeps one chunk of every field and rank.
+FORMATS = [("Legacy", "legacy", "legacy"), (r"Ours, \texttt{jit}", "v4", "v4-jit"), (r"Ours, \texttt{plan}", "v4", "v4-plan"),
+           ("Arrow IPC", "arrow", "arrow"), ("Arrow IPC, zstd", "arrow-zstd-64k", "arrow-zstd-64k (cache all)"),
+           ("Parquet, zstd", "parquet-zstd-64k", "parquet-zstd-64k (cache all)"), ("HDF5", "hdf5-64k", "hdf5-64k (cache rank)"),
+           ("HDF5, gzip", "hdf5-gzip-64k", "hdf5-gzip-64k (cache all)"), ("Chakra", "chakra", "chakra"),
+           ("OTF2$^a$", "otf2 (no dependencies, cpu, nic)", None)]
+
+
 def tab_formats(d):
-    raise Missing("tab-formats: the script of E8 does not exist yet; write this item when its output format is known")
+    _, sizes, cells = d.formats()
+    traces = sorted({r["trace"] for r in cells} - {t for t in {r["trace"] for r in cells} if MOE in t})
+    if not traces:
+        raise Missing("cells.csv has no trace besides MoE 8x8B")
+    size = {(r["trace"], r["variant"]): r for r in sizes}
+    # the longest order a variant was read in; traces weigh the same, so a mean is a total over equally many records
+    longest = {}
+    for r in cells:
+        key = (r["trace"], r["order"], r["variant"])
+        if key not in longest or int(r["records"]) > int(longest[key]["records"]):
+            longest[key] = r
+
+    def mean(order, variant, column):
+        found = [longest.get((t, order, variant)) for t in traces]
+        if any(r is None for r in found):
+            raise Missing(f"no {order} order of {variant} on every trace")
+        return sum(float(r[column]) for r in found) / len(found)
+
+    def ns(value):
+        return num(value if value < 1000 else float(f"{value:.2g}"), 2)
+
+    out = []
+    for name, file, variant in FORMATS:
+        if any((t, file) not in size for t in traces):
+            raise Missing(f"no size of {file} on every trace")
+        per_op = sum(int(size[t, file]["bytes"]) for t in traces) / sum(int(size[t, file]["operations"]) for t in traces)
+        out.append([name, f"{per_op:.1f}"] + ([ns(mean("topo", variant, "ns_per_record")), ns(mean("random", variant, "ns_per_record")),
+                                               num(mean("topo", variant, "anon_mb"), 2)] if variant else ["--"] * 3))
+    runs = {int(r["runs"]) for r in cells}
+    wide = [f"{r['variant']} {r['order']} {short_name(r['trace'])}" for r in longest.values() if r["trace"] in traces
+            and r["variant"] in {f[2] for f in FORMATS}
+            and max(float(r["ns_high"]) - float(r["ns_per_record"]), float(r["ns_per_record"]) - float(r["ns_low"])) > 0.05 * float(r["ns_per_record"])]
+    body = booktabs("lrrrr", [["", "Bytes", r"\multicolumn{2}{c}{ns per record}", "Mem."],
+                              ["Format", "per op.", "dep.", "random", "MB"]], out, notes=["$^a$ Without dependencies, CPU and NIC."])
+    return d.header("formats"), body, (
+        f"Sizes and time to read single records in place, over {len(traces)} trace(s) ({', '.join(short_name(t) for t in traces)}); times: mean over the "
+        f"traces of the median of {min(runs)}" + (f" to {max(runs)}" if len(runs) > 1 else "") + " processes, in dependency order "
+        f"and in random order, file in the page cache. Mem.: anonymous memory of the reader in dependency order, with its decoded blocks. "
+        f"Cells whose interval is wider than 5% of the median: {len(wide)}" + (f" ({'; '.join(wide)})" if wide else "") + ".")
 
 
 # The htsim versions tab-atlahs compares: upstream as its Makefiles build it, and the fork before and after the
@@ -859,11 +917,11 @@ def preview(out: Path, made: dict, tmp: Path):
     for name, caption in made.items():
         env = ("figure" if name.startswith("fig") else "table") + ("*" if ITEMS[name][1] == 2 else "")
         shutil.copyfile(out / f"{name}.tex", build / f"{name}.tex")
-        text = caption.replace("95% ", "95\\% ").replace("10^6", "$10^6$").replace("_", r"\_")
+        text = re.sub(r"(?<!\\)%", r"\\%", caption).replace("10^6", "$10^6$").replace("_", r"\_")
         body.append(f"\\begin{{{env}}}[t]\\centering\n\\input{{{name}.tex}}\n\\caption{{{name}: {text}}}\n\\end{{{env}}}")
     filler = "\\newcommand\\filler{Text of the paper, for the width of a column. }\n"
     (build / "preview.tex").write_text(
-        "\\documentclass[letterpaper]{article}\n\\usepackage{spconf,amsmath,amssymb,graphicx}\n\\usepackage{booktabs}\n"
+        "\\documentclass[letterpaper]{article}\n\\usepackage{spconf,amsmath,amssymb,graphicx}\n\\IfFileExists{pcrr7t.tfm}{}{\\renewcommand{\\ttdefault}{cmtt}}\n\\usepackage{booktabs}\n"
         "\\usepackage{tikz}\n\\usepackage{pgfplots}\n\\pgfplotsset{compat=1.17}\n" + filler
         + "\\begin{document}\n\\title{Preview}\n\\name{figures.py}\n\\address{}\n\\maketitle\n"
         + "\n\\filler\\filler\\filler\n".join(body) + "\n\\end{document}\n")
@@ -884,6 +942,7 @@ def main():
     ap.add_argument("--sizes", type=Path, action="append")
     ap.add_argument("--traces-dir", type=Path)
     ap.add_argument("--atlahs", type=Path)
+    ap.add_argument("--formats", type=Path)
     ap.add_argument("--only", help="comma-separated items: " + ", ".join(ITEMS))
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--out", type=Path, required=True)

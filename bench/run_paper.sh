@@ -171,7 +171,7 @@ step_sizes() {
   local out="$STATE/results/sizes" script config="$CONFIG"
   # the 29 traces; paper.json adds more sizes of one stencil for the break-even point, which would count twice in totals
   [ "$CONFIG" != "$BENCH/configs/paper.json" ] || config="$BENCH/configs/dsc.json"
-  for script in size_breakdown entropy compressibility; do
+  for script in size_breakdown entropy extremes compressibility; do
     if [ "$DRY" = 0 ] && skip_if_done "sizes-$script"; then continue; fi
     local extra=(); [ "$script" = compressibility ] && extra=(--jobs 4)
     run "$PY" "$BENCH/formats/$script.py" ${SIZES_ARGS:---config "$config"} "${extra[@]}" --out "$out"
@@ -264,7 +264,7 @@ step_analyse() { # cheap: always done again, each time into new directories
   figures="$(next_dir "$STATE/results/figures")"
   BENCH_RESULTS="$tables" run "$PY" "$BENCH/analyze.py" "$campaign" --out-name paper || failed=1
   run "$PY" "$BENCH/paper/figures.py" --campaign "$campaign" --events "$STATE/results/events" \
-      --sizes "$STATE/results/sizes" --atlahs "$STATE/results/atlahs" --preview --out "$figures" || failed=1
+      --sizes "$STATE/results/sizes" --atlahs "$STATE/results/atlahs" --formats "$STATE/results/formats" --preview --out "$figures" || failed=1
   run "$PY" "$BENCH/paper/check_claims.py" --raw "$STATE/results" \
       --tex "${PAPER_TEX:-$ROOT/report/final-report/course_report.tex}" || failed=1
   return "$failed"
