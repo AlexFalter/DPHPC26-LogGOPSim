@@ -48,8 +48,9 @@ python3 bench/run.py --config bench/configs/quick.json --dry-run
 | `FINAL-new-notiming`, `FINAL-plain-new` | | instrumentation overhead |
 
 **`auto` and the cache.** `auto` uses a cached `jit` library from the first record if there is one. Otherwise it
-starts with `plan` and compiles in the background, with ORC if the build has LLVM; ORC writes nothing to disk, so
-repeating a default run never makes it "warm". `FINAL-new` therefore has its own empty cache and measures what a
+starts with `plan` and, since `b432b73`, compiles in the background as soon as the file is opened, but only if the
+header promises enough operations: 65,536 for ORC (if the build has LLVM), 1,048,576 for the C compiler. ORC writes
+nothing to disk, so repeating a default run never makes it "warm". `FINAL-new` therefore has its own empty cache and measures what a
 user gets by default with LLVM. Without LLVM `auto` compiles with the C compiler, which does fill the cache: there a
 user's later runs behave like `FINAL-new-auto-cached`. `FINAL-new-auto-cached` belongs to the decoder comparison
 only. Every run records `decoder_switch` (to what, after how many records; "never switched" for short runs).
@@ -57,8 +58,8 @@ only. Every run records `decoder_switch` (to what, after how many records; "neve
 **Cores.** `sim_cpus` in a config is the number of physical cores a simulation is pinned to (`quick.json`: 2, for
 all configs), because `auto`'s compiler thread would otherwise take turns with the simulator on one core.
 
-**Phases.** Times use `CLOCK_MONOTONIC_RAW`. For `auto`, `auto_start` and `auto_poll` (and other `auto_*`) are
-foreground time inside `simulate`; `bg_*` is the background thread, not part of any foreground phase; notes
+**Phases.** Times use `CLOCK_MONOTONIC_RAW`. For `auto`, `auto_start` (inside `decoder_select`)
+and `auto_poll` (inside `simulate`) are foreground time; `bg_*` is the background thread, not part of any foreground phase; notes
 `auto_active`, `auto_switch_records`, `auto_switch_ns` record the switch.
 
 **Decode checksums** (`micro/decode_bench.cpp`) ignore peer, tag and nic of `calc` operations: a field that an

@@ -31,15 +31,14 @@ Notes: runner (actual plan runner), jit_cache (hit|miss).
 
 The new layout has the same phases in reading/ and simulators/ (load_roots covers the whole
 schedule setup, so with --lazy-decoding the roots are decoded inside "simulate"), plus, for the
-default decoder auto:
-  auto_start     starting the background compilation, inside "simulate"          AdaptiveRunner.cpp
+default decoder auto (since b432b73 it starts compiling when the file is opened, not in the event loop):
+  auto_start     starting the background compilation, inside "decoder_select"    AdaptiveRunner.cpp
   auto_poll      every check whether it is done, including switching, inside "simulate"
-  auto_*         any other phase reached from such a check (e.g. auto_jit_load: dlopen of a
-                 finished C compilation on the simulator's thread)
+  auto_*         any other phase reached from the start or a check (e.g. auto_jit_generate)
   bg_jit_compile compile time of the background compilation: ORC on its thread, or the C compiler
-  bg_jit_load    process, from its start until a poll finds it finished. Runs beside the simulator,
-                 never part of the foreground phases. bg_jit_killed: a C compiler still running at
-                 exit.
+  bg_jit_load    process from its start until it exits, and loading the result, both on a thread
+                 beside the simulator, never part of the foreground phases. bg_jit_killed: a C
+                 compiler still running at exit (or one that could not be started).
 Notes: runner is "auto"; auto_active (the decoder switched to), auto_switch_records (records
 decoded before the switch), auto_switch_ns (ns after main started). No auto_switch_* notes: the run
 never switched.
@@ -172,9 +171,9 @@ EDITS_NEW = [
      '    if (dependency_indices_validated_) return;\n    const phase_timing::Scope phase_scope("validate_deps");\n'),
     (DECODER, "    : fields_(resolve_required_fields(layout, requirements)),",
      '    : fields_(phase_timing::timed("validate", [&] { return resolve_required_fields(layout, requirements); })),'),
-    (DECODER, "    auto plan = DecodePlan::create(fields_, destinations);\n    runner_ = create_runner(plan);\n",
+    (DECODER, "    auto plan = DecodePlan::create(fields_, destinations);\n    runner_ = create_runner(plan, record_count);\n",
      '    auto plan = phase_timing::timed("plan_build", [&] { return DecodePlan::create(fields_, destinations); });\n'
-     '    runner_ = phase_timing::timed("decoder_select", [&] { return create_runner(plan); });\n'
+     '    runner_ = phase_timing::timed("decoder_select", [&] { return create_runner(plan, record_count); });\n'
      '    phase_timing::note("runner", std::string(runner_->get_name()));\n'),
     # C compiler: generation and cache lookup (jit, and auto's look for a cached library), loading,
     # and the compiler process (foreground for jit, background for auto).
@@ -189,31 +188,34 @@ EDITS_NEW = [
      "    auto code = found ? load(entry.library) : CompiledCode{};\n"
      '    phase_timing::note("jit_cache", code ? "hit" : "miss");\n'
      "    return code;\n"),
+    # The compiler is waited for and its library loaded on a thread. jit waits for that thread, so its
+    # phases count as foreground (no prefix); auto does not wait (bg_).
     (CC, "    explicit CCompilation(CacheEntry entry) : entry_(std::move(entry)) {\n",
-     "    explicit CCompilation(CacheEntry entry) : entry_(std::move(entry)) {\n"
-     "        phase_started_ = phase_timing::start();\n"),
-    (CC, "            waitpid(child_, &status, 0);\n            finish(false);\n",
-     '            waitpid(child_, &status, 0);\n            phase_name_ = "bg_jit_killed";\n            finish(false);\n'),
-    (CC, "    [[nodiscard]] CompiledCode wait() { return *wait_for_child(0); }\n",
-     '    [[nodiscard]] CompiledCode wait() {\n        phase_name_ = "jit_compile";\n        return *wait_for_child(0);\n    }\n'),
+     '    explicit CCompilation(CacheEntry entry, const char* phase_prefix = "bg_")\n'
+     "        : entry_(std::move(entry)), phase_prefix_(phase_prefix), phase_started_(phase_timing::start()) {\n"),
     (CC, "        std::error_code error;\n        std::filesystem::remove(source_path_, error);\n",
-     "        {\n            const phase_timing::Prefix unprefixed(\"\"); // the name below says where it ran\n"
-     "            phase_timing::add(phase_name_, phase_started_);\n        }\n"
+     "        const phase_timing::Prefix phase_prefix(phase_prefix_);\n"
+     '        phase_timing::add(compiled || load_library ? "jit_compile" : "jit_killed", phase_started_);\n'
      "        std::error_code error;\n        std::filesystem::remove(source_path_, error);\n"),
     (CC, "    CacheEntry entry_;\n    std::filesystem::path source_path_, temporary_;\n",
-     '    CacheEntry entry_;\n    const char* phase_name_ = "bg_jit_compile";\n    std::uint64_t phase_started_ = 0;\n'
+     "    CacheEntry entry_;\n    const char* phase_prefix_;\n    std::uint64_t phase_started_;\n"
      "    std::filesystem::path source_path_, temporary_;\n"),
+    (CC, "    return CCompilation(std::move(*entry)).wait();\n", '    return CCompilation(std::move(*entry), "").wait();\n'),
     (ORC, "            void* handle = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);\n",
      '            void* handle = phase_timing::timed("jit_load", [&] { return dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL); });\n'),
     (ORC, "    if (!compile(&plan, &code)) return {};\n",
      '    if (!phase_timing::timed("jit_compile", [&] { return compile(&plan, &code); })) return {};\n'),
     (BACKGROUND, "              result_ = compile();\n",
      '              const phase_timing::Prefix background("bg_");\n              result_ = compile();\n'),
-    (ADAPTIVE, "    decoded_ += countdown_period_;\n    if (!compilation_) {\n",
+    (ADAPTIVE, "compilation_(start ? start(plan_) : nullptr),\n",
+     'compilation_(start ? phase_timing::timed("auto_start", [&] {\n'
+     '          const phase_timing::Prefix foreground("auto_");\n'
+     "          return start(plan_);\n      }) : nullptr),\n"),
+    (ADAPTIVE, "    decoded_ += countdown_period_;\n    const auto result = compilation_->poll();\n",
      "    decoded_ += countdown_period_;\n"
-     '    const phase_timing::Scope phase_scope(compilation_ ? "auto_poll" : "auto_start");\n'
+     '    const phase_timing::Scope phase_scope("auto_poll");\n'
      '    const phase_timing::Prefix foreground("auto_");\n'
-     "    if (!compilation_) {\n"),
+     "    const auto result = compilation_->poll();\n"),
     (ADAPTIVE, "    if (compiled_) active_ = compiled_.get();\n",
      "    if (compiled_) {\n        active_ = compiled_.get();\n"
      '        phase_timing::note("auto_active", std::string(active_->get_name()));\n'
