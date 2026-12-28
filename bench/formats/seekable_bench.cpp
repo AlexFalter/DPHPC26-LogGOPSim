@@ -24,8 +24,8 @@
 // simulator makes. plan interprets the layout. jit: the decoder is compiled with the C compiler into the
 // empty --jit-cache before the timed part; compile_ns = opening with the empty cache minus opening again
 // with the filled one, setup_ns = the latter. auto: every repetition opens a new reader, which starts as
-// plan and compiles in the background (LLVM ORC) after 65,536 records, so runs of fewer records are plan
-// with a counter.
+// plan and, for traces of at least 65,536 records, compiles in the background (LLVM ORC) from the start;
+// smaller traces stay plan.
 //
 // Frame cache: whole decompressed frames in fixed slots; a slot holds the last frame put into it.
 //   one      1 slot          two      1 slot for records, 1 for dependency lists

@@ -7,9 +7,11 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <thread>
 
 using namespace traceschema;
 
@@ -22,6 +24,7 @@ protected:
         script << R"SH(#!/bin/sh
 printf 'compile\n' >> "$LOGGOPSIM_TEST_COMPILER_LOG"
 if [ "$LOGGOPSIM_TEST_COMPILER_MODE" = fail ]; then exit 1; fi
+if [ "$LOGGOPSIM_TEST_COMPILER_MODE" = slow ]; then sleep 30; fi
 output=
 source=
 previous=
@@ -46,10 +49,13 @@ fi
         return create_packed_schema({{std::string{"value"}, FieldType::UnsignedInteger, 7, 0,
                                       OffsetEncoding{FieldValue{base}, 85}}});
     }
-    std::unique_ptr<CompiledRunner> compile(std::uint64_t base = 42) const {
+    DecodePlan plan(std::uint64_t base = 42) const {
         const std::array destinations{FieldDestination{OutputStruct::Node, 0, 8, 0}};
-        const auto plan = DecodePlan::create(layout(base).fields, destinations);
-        return CompiledRunner::create(plan, compile_with_c(plan), "jit");
+        return DecodePlan::create(layout(base).fields, destinations);
+    }
+    std::unique_ptr<CompiledRunner> compile(std::uint64_t base = 42) const {
+        const auto compiled_plan = plan(base);
+        return CompiledRunner::create(compiled_plan, compile_with_c(compiled_plan), "jit");
     }
     void expect_value(const CompiledRunner& runner, std::uint64_t value) const {
         std::array<std::byte, 16> record{};
@@ -98,6 +104,36 @@ TEST_F(JitCache, CompilesColdAndReusesWarmEntry) {
     EXPECT_EQ(invocations(), 1) << "warm cache launched the compiler";
     EXPECT_EQ(std::filesystem::last_write_time(library), timestamp);
     EXPECT_EQ(std::distance(std::filesystem::directory_iterator(cache_), std::filesystem::directory_iterator{}), 1);
+}
+
+// In the background, the compiler is waited for and its library loaded off the reader's thread;
+// poll only reports the result.
+TEST_F(JitCache, PollsABackgroundCompilationUntilItsLibraryIsLoaded) {
+    const auto background_plan = plan();
+    const auto compilation = start_c_compilation(background_plan);
+    ASSERT_NE(compilation, nullptr);
+    std::optional<CompiledCode> code;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+    while (!(code = compilation->poll()) && std::chrono::steady_clock::now() < deadline)
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    ASSERT_TRUE(code.has_value()) << "the compilation did not finish";
+    const auto runner = CompiledRunner::create(background_plan, *code, "jit");
+    ASSERT_NE(runner, nullptr);
+    expect_value(*runner, 45);
+    EXPECT_EQ(libraries().size(), 1u);
+}
+
+// A run that ends first stops the compiler at once and leaves no temporary file behind.
+TEST_F(JitCache, StopsARunningCompilationWithoutWaiting) {
+    const test_helpers::ScopedEnvironment slow{"LOGGOPSIM_TEST_COMPILER_MODE", "slow"};
+    const auto start = std::chrono::steady_clock::now();
+    {
+        const auto compilation = start_c_compilation(plan());
+        ASSERT_NE(compilation, nullptr);
+        EXPECT_FALSE(compilation->poll().has_value());
+    }
+    EXPECT_LT(std::chrono::steady_clock::now() - start, std::chrono::seconds(10));
+    EXPECT_TRUE(std::filesystem::is_empty(cache_)) << "temporary files left in the cache";
 }
 
 TEST_F(JitCache, ReadersShareTheLoadedLibraryAndReleaseItWhenUnused) {

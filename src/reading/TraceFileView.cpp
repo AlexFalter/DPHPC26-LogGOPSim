@@ -55,6 +55,11 @@ DependencyListView TraceFileView::get_dependents(
 }
 
 std::uint32_t TraceFileView::get_node_count(std::uint32_t rank) const { return ranks_.at(rank).entry.node_count; }
+std::uint64_t TraceFileView::get_total_node_count() const {
+    std::uint64_t total = 0;
+    for (const auto& rank : ranks_) total += rank.entry.node_count;
+    return total;
+}
 std::uint32_t TraceFileView::get_root_count(std::uint32_t rank) const { return ranks_.at(rank).entry.root_count; }
 std::uint32_t TraceFileView::read_root(std::uint32_t rank, std::uint32_t index) const {
     const auto& sections = ranks_.at(rank);

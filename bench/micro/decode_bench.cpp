@@ -18,7 +18,8 @@
 // an absent field to the field's smallest value), which LogGOPSim ignores. "checksum_raw" covers
 // every decoded value and may differ between a legacy and a self-describing file for that reason.
 //
-// auto starts interpreting and compiles in the background after 65,536 records, so every
+// auto starts interpreting and, for traces of at least 65,536 records (ORC) or 1,048,576 (C
+// compiler), compiles in the background from the start, so every
 // repetition opens a new reader with a new, empty jit cache and LOGGOPSIM_ORC_REUSE=0: what a
 // run of the simulator does. Times are CLOCK_MONOTONIC_RAW. The CPU caches are emptied before every
 // repetition.

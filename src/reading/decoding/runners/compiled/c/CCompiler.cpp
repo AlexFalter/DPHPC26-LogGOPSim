@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <bit>
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <dlfcn.h>
@@ -15,6 +16,7 @@
 #include <sstream>
 #include <string>
 #include <sys/wait.h>
+#include <thread>
 #include <unistd.h>
 #include <unordered_map>
 
@@ -167,6 +169,10 @@ CompiledCode load_if_cached(const CacheEntry& entry) {
 // the cache entry and replaces it atomically only after successful compilation, so a stale,
 // truncated or incompatible entry never permanently disables the compiler, and an interrupted
 // compilation never leaves a half-written entry.
+//
+// A thread waits for the compiler and loads the library, so the reader never blocks: loading a
+// library the process has not loaded before can take long (macOS checks a new file first, up to
+// a few hundred milliseconds), and the reader only polls whether everything is done.
 class CCompilation final : public BackgroundCompilation {
 public:
     explicit CCompilation(CacheEntry entry) : entry_(std::move(entry)) {
@@ -187,37 +193,58 @@ public:
         const int spawned =
             posix_spawnp(&child_, entry_.compiler, nullptr, &attributes, const_cast<char**>(argv), environ);
         posix_spawnattr_destroy(&attributes);
-        if (spawned != 0) finish(false);
+        if (spawned != 0) {
+            finish(false, false);
+            done_.store(true, std::memory_order_release);
+            return;
+        }
+        waiter_ = std::thread([this] { wait_and_load(); });
     }
     CCompilation(const CCompilation&) = delete;
     CCompilation& operator=(const CCompilation&) = delete;
-    // A compilation still running when the run ends is not needed any more.
+    // A compilation still running when the run ends is not needed any more: the compiler is
+    // stopped, and a library it has just finished is cached but not loaded.
     ~CCompilation() override {
-        if (!result_) {
-            kill(-child_, SIGKILL); // the whole process group, see the constructor
-            int status;
-            waitpid(child_, &status, 0);
-            finish(false);
+        {
+            const std::lock_guard lock(mutex_);
+            cancelled_ = true;
+            if (!exited_) kill(-child_, SIGKILL); // the whole process group, see the constructor
         }
+        if (waiter_.joinable()) waiter_.join();
     }
 
-    [[nodiscard]] std::optional<CompiledCode> poll() override { return wait_for_child(WNOHANG); }
-    [[nodiscard]] std::string_view get_name() const override { return "jit"; }
-
-    // Waits until the compiler has finished.
-    [[nodiscard]] CompiledCode wait() { return *wait_for_child(0); }
-
-private:
-    std::optional<CompiledCode> wait_for_child(int options) {
-        if (result_) return result_;
-        int status;
-        const pid_t waited = waitpid(child_, &status, options);
-        if (waited == 0) return std::nullopt; // still compiling
-        finish(waited == child_ && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+    [[nodiscard]] std::optional<CompiledCode> poll() override {
+        if (!done_.load(std::memory_order_acquire)) return std::nullopt; // still compiling or loading
         return result_;
     }
+    [[nodiscard]] std::string_view get_name() const override { return "jit"; }
 
-    void finish(bool compiled) {
+    // Waits until the compiler has finished and the library is loaded.
+    [[nodiscard]] CompiledCode wait() {
+        if (waiter_.joinable()) waiter_.join();
+        return *result_;
+    }
+
+private:
+    void wait_and_load() {
+        // Waits without reaping the compiler, so that its process ID, and with it the process
+        // group the destructor kills, cannot be reused before exited_ is set.
+        siginfo_t info{};
+        while (waitid(P_PID, child_, &info, WEXITED | WNOWAIT) == -1 && errno == EINTR) {}
+        bool load_library;
+        {
+            const std::lock_guard lock(mutex_);
+            exited_ = true;
+            load_library = !cancelled_;
+        }
+        int status = 0;
+        pid_t waited;
+        while ((waited = waitpid(child_, &status, 0)) == -1 && errno == EINTR) {}
+        finish(waited == child_ && WIFEXITED(status) && WEXITSTATUS(status) == 0, load_library);
+        done_.store(true, std::memory_order_release);
+    }
+
+    void finish(bool compiled, bool load_library) {
         std::error_code error;
         std::filesystem::remove(source_path_, error);
         if (compiled) std::filesystem::rename(temporary_, entry_.library, error);
@@ -226,13 +253,18 @@ private:
             result_ = CompiledCode{};
             return;
         }
-        result_ = load(entry_.library);
+        result_ = load_library ? load(entry_.library) : CompiledCode{};
     }
 
     CacheEntry entry_;
     std::filesystem::path source_path_, temporary_;
     pid_t child_ = 0;
-    std::optional<CompiledCode> result_; // set once the compiler has finished
+    std::optional<CompiledCode> result_; // written by the waiter before done_ is set
+    std::atomic<bool> done_{false};
+    std::mutex mutex_;       // orders the destructor's kill against the compiler's exit
+    bool exited_ = false;    // the compiler has exited; its process group must not be killed
+    bool cancelled_ = false; // the destructor runs: do not load the library
+    std::thread waiter_;     // last: starts after the members it uses are initialized
 };
 
 } // namespace

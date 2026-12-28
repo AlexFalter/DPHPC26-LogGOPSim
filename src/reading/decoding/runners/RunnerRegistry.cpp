@@ -25,7 +25,7 @@ const RunnerInfo runners[] = {
         .name = "plan",
         .description = "interprets the decode plan's steps in a loop",
         .is_available = always,
-        .create = [](const DecodePlan& plan) -> std::unique_ptr<const PlanRunner> {
+        .create = [](const DecodePlan& plan, std::uint64_t) -> std::unique_ptr<const PlanRunner> {
             return std::make_unique<InterpretedRunner>(plan);
         },
     },
@@ -33,7 +33,7 @@ const RunnerInfo runners[] = {
         .name = "jit",
         .description = "compiles the plan with the system C compiler and caches the library",
         .is_available = has_c_compiler,
-        .create = [](const DecodePlan& plan) -> std::unique_ptr<const PlanRunner> {
+        .create = [](const DecodePlan& plan, std::uint64_t) -> std::unique_ptr<const PlanRunner> {
             return CompiledRunner::create(plan, compile_with_c(plan), "jit");
         },
     },
@@ -41,7 +41,7 @@ const RunnerInfo runners[] = {
         .name = "orc",
         .description = "compiles the plan in-process with LLVM ORC",
         .is_available = has_orc_compiler,
-        .create = [](const DecodePlan& plan) -> std::unique_ptr<const PlanRunner> {
+        .create = [](const DecodePlan& plan, std::uint64_t) -> std::unique_ptr<const PlanRunner> {
             return CompiledRunner::create(plan, compile_with_orc(plan), "orc");
         },
     },

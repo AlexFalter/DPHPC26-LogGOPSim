@@ -13,12 +13,13 @@ namespace traceschema {
 namespace {
 
 // ORC compiles in milliseconds, without a process or a file; the C compiler takes a few hundred
-// milliseconds but needs no LLVM. ORC is tried first, and the C compiler if ORC is not in this
-// build or fails, for example because its plugin cannot be loaded.
+// milliseconds but needs no LLVM. ORC is tried first, and the C compiler, if allowed, if ORC
+// fails, for example because its plugin cannot be loaded.
 class FastestCompilation final : public BackgroundCompilation {
 public:
-    explicit FastestCompilation(const DecodePlan& plan) : plan_(plan), current_(start_orc_compilation(plan)) {
-        if (!current_) start_c();
+    FastestCompilation(const DecodePlan& plan, bool allow_c)
+        : plan_(plan), current_(start_orc_compilation(plan)), tried_c_(!allow_c) {
+        if (!current_ && !tried_c_) start_c();
     }
 
     [[nodiscard]] std::optional<CompiledCode> poll() override {
@@ -38,38 +39,42 @@ private:
 
     DecodePlan plan_;
     std::unique_ptr<BackgroundCompilation> current_;
-    bool tried_c_ = false;
+    bool tried_c_;
 };
 
-std::unique_ptr<BackgroundCompilation> start_fastest_compilation(const DecodePlan& plan) {
-    return std::make_unique<FastestCompilation>(plan);
+std::unique_ptr<BackgroundCompilation> start_orc_then_c(const DecodePlan& plan) {
+    return std::make_unique<FastestCompilation>(plan, true);
+}
+std::unique_ptr<BackgroundCompilation> start_orc_only(const DecodePlan& plan) {
+    return std::make_unique<FastestCompilation>(plan, false);
+}
+std::unique_ptr<BackgroundCompilation> start_c(const DecodePlan& plan) {
+    return has_c_compiler() ? start_c_compilation(plan) : nullptr;
 }
 
 } // namespace
 
-std::unique_ptr<const PlanRunner> AdaptiveRunner::create(const DecodePlan& plan) {
+std::unique_ptr<const PlanRunner> AdaptiveRunner::create(const DecodePlan& plan, std::uint64_t record_count) {
     if (auto cached = CompiledRunner::create(plan, load_cached_c(plan), "jit"))
         return std::unique_ptr<const PlanRunner>(new AdaptiveRunner(plan, std::move(cached)));
-    return std::make_unique<AdaptiveRunner>(plan, start_fastest_compilation, Schedule{});
+    const bool use_c = record_count >= c_minimum_records;
+    StartCompilation start = nullptr;
+    if (has_orc_compiler() && record_count >= orc_minimum_records) start = use_c ? start_orc_then_c : start_orc_only;
+    else if (use_c) start = start_c;
+    return std::make_unique<AdaptiveRunner>(plan, start, Schedule{});
 }
 
 AdaptiveRunner::AdaptiveRunner(const DecodePlan& plan, StartCompilation start, Schedule schedule)
     : PlanRunner(plan), interpreted_(std::make_unique<InterpretedRunner>(plan)), active_(interpreted_.get()),
-      start_(start), schedule_(schedule), countdown_(start ? schedule.start_after : 0), countdown_period_(countdown_) {
-    if (countdown_ == 0 && start_) advance(); // start_after 0: compile at once
-}
+      schedule_(schedule), compilation_(start ? start(plan_) : nullptr),
+      countdown_(compilation_ ? schedule.poll_interval : 0), countdown_period_(countdown_) {}
 
 AdaptiveRunner::AdaptiveRunner(const DecodePlan& plan, std::unique_ptr<const PlanRunner> compiled)
     : PlanRunner(plan), interpreted_(std::make_unique<InterpretedRunner>(plan)), compiled_(std::move(compiled)),
-      active_(compiled_.get()), start_(nullptr), schedule_{}, countdown_(0), countdown_period_(0) {}
+      active_(compiled_.get()), schedule_{}, countdown_(0), countdown_period_(0) {}
 
 void AdaptiveRunner::advance() const {
     decoded_ += countdown_period_;
-    if (!compilation_) {
-        compilation_ = start_(plan_);
-        countdown_ = countdown_period_ = compilation_ ? schedule_.poll_interval : 0;
-        return;
-    }
     const auto result = compilation_->poll();
     if (!result) {
         countdown_ = schedule_.poll_interval;
