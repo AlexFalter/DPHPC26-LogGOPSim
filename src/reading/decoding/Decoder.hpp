@@ -6,6 +6,7 @@
 #include "format/RecordLayout.hpp"
 
 #include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <span>
 #include <stdexcept>
@@ -18,9 +19,11 @@ namespace traceschema {
 // The selected runner handles decoding and mapping boundaries.
 class Decoder final {
 public:
-    // Each requirement has one destination in an output struct.
+    // Each requirement has one destination in an output struct. record_count: how many records
+    // the reader will decode, from which auto decides whether to compile; 0 if unknown, which
+    // auto treats as too few.
     Decoder(const RecordLayout& layout, const FieldRequirements& requirements,
-            std::span<const FieldDestination> destinations);
+            std::span<const FieldDestination> destinations, std::uint64_t record_count = 0);
     Decoder(const Decoder&) = delete;
     Decoder& operator=(const Decoder&) = delete;
 

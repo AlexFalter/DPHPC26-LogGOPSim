@@ -34,7 +34,7 @@ public:
     template<class Output>
     SelfDescribingTraceReader(std::span<std::byte> file, std::vector<FieldBinding<Output>> bindings,
                               std::type_identity_t<std::function<void(const Output&)>> validate_node = {})
-        : file_(file), decoder_(create_node_decoder<Output>(file_.get_layout(), bindings)),
+        : file_(file), decoder_(create_node_decoder<Output>(file_, bindings)),
           validator_(std::move(validate_node)) {
         check_peer_range();
         validate_bindings<Output>(bindings);
@@ -114,7 +114,8 @@ private:
     // nodes by the dependency count and the positions of the dependency lists.
     template<class Output>
     [[nodiscard]] static Decoder create_node_decoder(
-        const RecordLayout& layout, std::span<const FieldBinding<Output>> bindings) {
+        const TraceFileView& file, std::span<const FieldBinding<Output>> bindings) {
+        const auto& layout = file.get_layout();
         FieldRequirements requirements;
         std::vector<FieldDestination> destinations;
         const auto add = [&]<class Target>(OutputStruct target, std::span<const FieldBinding<Target>> targets) {
@@ -131,7 +132,7 @@ private:
             const auto lists = DependencyGraph::get_list_bindings(layout);
             add(OutputStruct::DependencyLists, std::span(lists));
         }
-        return Decoder(layout, requirements, destinations);
+        return Decoder(layout, requirements, destinations, file.get_total_node_count());
     }
 
     // Checks wildcard representations against the fields selected for the bindings, in the same

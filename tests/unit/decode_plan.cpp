@@ -187,7 +187,7 @@ TEST_P(AnyPlanRunner, MatchesExactDecoderOnRandomLayouts) {
         const auto layout = random.layout();
         const auto destinations = word_destinations(layout.fields.size(), random);
         const Decoder decoder(layout, require_all(layout), destinations);
-        const auto runner = info.create(DecodePlan::create(decoder.get_selected_fields(), destinations));
+        const auto runner = info.create(DecodePlan::create(decoder.get_selected_fields(), destinations), 0);
         ASSERT_NE(runner, nullptr) << "compilation failed";
         EXPECT_EQ(runner->get_name(), info.name);
         for (std::size_t sample = 0; sample < records_per_layout; ++sample)
@@ -304,7 +304,7 @@ TEST_P(AnyPlanRunner, MixedDestinationSizesPreserveNeighbouringBytes) {
         SCOPED_TRACE("destinations " + std::to_string(index));
         const auto destinations = mixed_destinations(random);
         const Decoder decoder(fixed_layout, require_all(fixed_layout), destinations);
-        const auto runner = info.create(DecodePlan::create(decoder.get_selected_fields(), destinations));
+        const auto runner = info.create(DecodePlan::create(decoder.get_selected_fields(), destinations), 0);
         ASSERT_NE(runner, nullptr);
         for (int sample = 0; sample < 2000; ++sample)
             ASSERT_NO_FATAL_FAILURE(expect_mixed_stores(*runner, decoder, fixed_layout, random.record(fixed_layout)));
@@ -381,11 +381,10 @@ protected:
     test_helpers::ScopedEnvironment cache_environment_{"LOGGOPSIM_JIT_CACHE", cache_.path().string()};
 };
 
-constexpr AdaptiveRunner::Schedule test_schedule{.start_after = 50, .poll_interval = 7};
-// The record from which the compiled decoder decodes: compiling starts after start_after records,
-// and the compilation is ready at the poll after polls_before_ready unsuccessful ones.
-constexpr std::size_t switch_record =
-    test_schedule.start_after + (DelayedCompilation::polls_before_ready + 1) * test_schedule.poll_interval;
+constexpr AdaptiveRunner::Schedule test_schedule{.poll_interval = 7};
+// The record from which the compiled decoder decodes: compiling starts with the runner, and the
+// compilation is ready at the poll after polls_before_ready unsuccessful ones.
+constexpr std::size_t switch_record = (DelayedCompilation::polls_before_ready + 1) * test_schedule.poll_interval;
 
 } // namespace
 
@@ -422,6 +421,31 @@ TEST_F(AdaptiveRunnerTest, KeepsTheInterpreterWhenCompilationFails) {
     EXPECT_EQ(runner.get_active_name(), "plan");
 }
 
+// The header's node count decides whether a compiler starts. The C compiler writes its source
+// into the jit cache when it starts; ORC writes nothing, so with ORC only the absence is checked.
+TEST_F(AdaptiveRunnerTest, StartsACompilerOnlyForEnoughRecords) {
+    if (!has_c_compiler()) GTEST_SKIP() << "no C compiler";
+    RandomTraces random(20261228);
+    const auto layout = random.layout();
+    const auto destinations = word_destinations(layout.fields.size(), random);
+    const Decoder decoder(layout, require_all(layout), destinations);
+    const auto plan = DecodePlan::create(decoder.get_selected_fields(), destinations);
+    const auto cache_is_empty = [&] { return std::filesystem::is_empty(cache_.path()); };
+    {
+        const auto runner = AdaptiveRunner::create(plan, AdaptiveRunner::orc_minimum_records - 1);
+        EXPECT_TRUE(cache_is_empty());
+        EXPECT_EQ(dynamic_cast<const AdaptiveRunner&>(*runner).get_active_name(), "plan");
+    }
+    if (has_orc_compiler()) return;
+    {
+        const auto runner = AdaptiveRunner::create(plan, AdaptiveRunner::c_minimum_records - 1);
+        EXPECT_TRUE(cache_is_empty());
+    }
+    const auto runner = AdaptiveRunner::create(plan, AdaptiveRunner::c_minimum_records);
+    EXPECT_FALSE(cache_is_empty());
+    EXPECT_EQ(dynamic_cast<const AdaptiveRunner&>(*runner).get_active_name(), "plan");
+}
+
 TEST_F(AdaptiveRunnerTest, UsesACachedJitDecoderFromTheFirstRecord) {
     if (!has_c_compiler()) GTEST_SKIP() << "no C compiler";
     RandomTraces random(20261222);
@@ -429,10 +453,10 @@ TEST_F(AdaptiveRunnerTest, UsesACachedJitDecoderFromTheFirstRecord) {
     const auto destinations = word_destinations(layout.fields.size(), random);
     const Decoder decoder(layout, require_all(layout), destinations);
     const auto plan = DecodePlan::create(decoder.get_selected_fields(), destinations);
-    const auto uncached = AdaptiveRunner::create(plan);
+    const auto uncached = AdaptiveRunner::create(plan, 0);
     EXPECT_EQ(dynamic_cast<const AdaptiveRunner&>(*uncached).get_active_name(), "plan");
     ASSERT_TRUE(compile_with_c(plan)); // fills the cache
-    const auto cached = AdaptiveRunner::create(plan);
+    const auto cached = AdaptiveRunner::create(plan, 0);
     EXPECT_EQ(dynamic_cast<const AdaptiveRunner&>(*cached).get_active_name(), "jit");
     for (std::size_t sample = 0; sample < 200; ++sample)
         ASSERT_NO_FATAL_FAILURE(expect_same_as_exact(*cached, decoder, layout, random.record(layout)));

@@ -19,6 +19,8 @@ public:
     [[nodiscard]] const RecordLayout& get_layout() const { return header_.layout; }
     [[nodiscard]] std::uint32_t get_rank_count() const { return header_.rank_count; }
     [[nodiscard]] std::uint32_t get_node_count(std::uint32_t rank) const;
+    // Nodes of all ranks: how many records a run decodes, as each node is decoded once.
+    [[nodiscard]] std::uint64_t get_total_node_count() const;
     [[nodiscard]] std::uint32_t get_root_count(std::uint32_t rank) const;
     [[nodiscard]] std::uint32_t read_root(std::uint32_t rank, std::uint32_t index) const;
     [[nodiscard]] std::span<std::byte> get_node_record_bytes(std::uint32_t rank, std::uint32_t index) const;

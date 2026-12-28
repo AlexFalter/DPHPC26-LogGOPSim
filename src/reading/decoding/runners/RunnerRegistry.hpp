@@ -4,6 +4,7 @@
 #include "reading/decoding/DecodePlan.hpp"
 #include "reading/decoding/runners/PlanRunner.hpp"
 
+#include <cstdint>
 #include <memory>
 #include <span>
 #include <string_view>
@@ -19,7 +20,8 @@ struct RunnerInfo {
     // Whether this build and system have what create needs, such as a compiler.
     bool (*is_available)();
     // The runner for the plan; nothing if it is unavailable, for example if compiling failed.
-    std::unique_ptr<const PlanRunner> (*create)(const DecodePlan& plan);
+    // record_count: how many records it will decode (0 if unknown); only auto uses it.
+    std::unique_ptr<const PlanRunner> (*create)(const DecodePlan& plan, std::uint64_t record_count);
 };
 
 // Every registered runner; list order does not determine the default.
