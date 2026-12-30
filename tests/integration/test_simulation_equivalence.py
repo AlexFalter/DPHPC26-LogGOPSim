@@ -189,6 +189,15 @@ l2 requires l1
         assert times["0"] == "1000100", f"{format}: the sender's calculation did not wait for the receive"
 
 
+def test_timeline_keeps_large_message_sizes(converter, simulate, tmp_path):
+    size = 2**31 + 1  # used to be printed as a negative number
+    text = f"num_ranks 2\nrank 0 {{\nl1: send {size}b to 1 tag 5\n}}\nrank 1 {{\nl1: recv {size}b from 0 tag 5\n}}\n"
+    simulate(converter.convert_text(text, tmp_path, "large.bin"), "-V", tmp_path / "timeline")
+    transmissions = [line.split() for line in (tmp_path / "timeline").read_text().splitlines()
+                     if line.startswith("transmission")]
+    assert [line[5] for line in transmissions] == [str(size)]
+
+
 # Upstream exits with 0 for all of these; the output stays the same, but scripts can now tell.
 @pytest.mark.parametrize("operations, message", [
     (("l1: send 8b to 1 tag 1", "l1: recv 8b from 0 tag 2"), "never matched"),

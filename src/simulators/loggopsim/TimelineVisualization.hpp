@@ -91,7 +91,7 @@ class TimelineVisualization {
 
   }
 
-  void add_transmission(int source, int dest, uint64_t starttime, uint64_t endtime, int size, int G, float r=0.0, float g=0.0, float b=1.0) {
+  void add_transmission(int source, int dest, uint64_t starttime, uint64_t endtime, uint64_t size, int G, float r=0.0, float g=0.0, float b=1.0) {
     if(!enable) return;
     
     std::stringstream os;
