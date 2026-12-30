@@ -26,7 +26,7 @@ set -euo pipefail
 BENCH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$BENCH")"
 ALL_STEPS="build,traces,gate,sizes,campaign,compressed,formats,events,atlahs,analyse"
-BUILDS="base,final,final-noheap,final-nogroup,final-noprefetch,final-noall"
+BUILDS="base,final,final-noheap,final-nogroup,final-noprefetch,final-noall,final-readbits"
 REAL_LOCK="$HOME/lgs-bench/TIMING.lock"
 MIN_FREE_GB=30
 # E2(b): all 29 traces would take days. Three recorded ones from small to large and MoE 8x8B (apart in the

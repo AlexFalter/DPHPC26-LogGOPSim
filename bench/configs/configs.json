@@ -18,6 +18,8 @@
     "ABL-noprefetch-new":      {"build": "final-noprefetch", "file": "final", "decoder": "plan", "phase_timing": true},
     "ABL-noall-legacy":        {"build": "final-noall", "file": "legacy", "phase_timing": true},
     "ABL-noall-new":           {"build": "final-noall", "file": "final", "decoder": "plan", "phase_timing": true},
+    "READBITS-new-plan":       {"build": "final-readbits", "file": "final", "decoder": "plan", "phase_timing": true},
+    "READBITS-new":            {"build": "final-readbits", "file": "final", "decoder": "auto", "jit_cache": "cold", "phase_timing": true},
     "FINAL-new-jit-cold":      {"build": "final", "file": "final", "decoder": "jit", "jit_cache": "cold", "phase_timing": true},
     "FINAL-new-jit-warm":      {"build": "final", "file": "final", "decoder": "jit", "jit_cache": "warm", "phase_timing": true},
     "FINAL-new-orc":           {"build": "final", "file": "final", "decoder": "orc", "phase_timing": true},

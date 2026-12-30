@@ -84,6 +84,18 @@
      "traces": {"records": [10000.0, 100000.0, 1000000.0, 2000000.0, 5000000.0, 10000000.0, 20000000.0]},
      "configs": ["FINAL-legacy", "FINAL-new-plan", "FINAL-new-jit-cold", "FINAL-new-jit-warm", "FINAL-new-orc", "FINAL-new"],
      "cache": ["warm"]},
+    {
+      "name": "reader_load",
+      "kind": "e2e",
+      "_doc": "How much of the time that version 4 costs comes from how our reader loads bit fields (build final-readbits, not submitted), not from the format.",
+      "traces": [
+        {"records": [1e6, 1e7]},
+        {"workload": "atlahs:icon_64", "ranks": 64, "records": 3098152},
+        {"workload": "atlahs:llama7b_16_rt", "ranks": 4, "records": 5324230}
+      ],
+      "configs": ["FINAL-legacy", "FINAL-new-plan", "READBITS-new-plan", "FINAL-new", "READBITS-new"],
+      "cache": ["warm"]
+    },
     {"name": "memory_sweep_convert",
      "kind": "convert",
      "_doc": "Worst-case memory, converter: one dimension scaled at a time (memory_dimensions). Only the points that no other experiment measures: the others come from convert and convert_limit. 1e8 operations has no GOAL text, so no conversion point.",

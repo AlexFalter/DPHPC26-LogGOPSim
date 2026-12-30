@@ -57,24 +57,24 @@
       "description": "--lazy-decoding (ready nodes as indices, dependency counters in memory, trace never written); includes omp-first-pass"
     },
     "final": {
-      "ref": "294e689816e89cf1578779902760192cce3794a6",
-      "branch": "final-submission",
+      "ref": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "branch": "final-code: final-submission (294e689), auto decided from the header (dd48207) and seven fixes",
       "kind": "new",
       "instrument": true,
       "gpu_scan": true,
       "targets": ["LogGOPSim", "txt2bin", "schedgen", "bench_decode_micro"],
-      "description": "Submitted code, a CANDIDATE until the freeze: format version 4, auto decoder (plan, then ORC/C in the background), --lazy-decoding in the same binary, txt2bin --read/--encoding/--memory-limit"
+      "description": "Submitted code, frozen on 30 December 2026 (branch final-code): format version 4, auto decoder (plan, then ORC/C in the background), --lazy-decoding in the same binary, txt2bin --read/--encoding/--memory-limit"
     },
     "final-plain": {
-      "ref": "294e689816e89cf1578779902760192cce3794a6",
+      "ref": "52351b22750808fc330cbab9d9e541df0f3d56a3",
       "kind": "new",
       "instrument": false,
       "gpu_scan": true,
       "targets": ["LogGOPSim", "txt2bin"],
-      "description": "final without phase-timing hooks (candidate until the freeze): checks that the instrumentation changes nothing"
+      "description": "final without phase-timing hooks: checks that the instrumentation changes nothing"
     },
     "final-noheap": {
-      "ref": "294e689816e89cf1578779902760192cce3794a6",
+      "ref": "52351b22750808fc330cbab9d9e541df0f3d56a3",
       "kind": "new",
       "instrument": true,
       "gpu_scan": true,
@@ -84,7 +84,7 @@
       "description": "final with a binary heap (std::priority_queue) instead of the radix heap (instrumentation/apply_ablation.py)"
     },
     "final-nogroup": {
-      "ref": "294e689816e89cf1578779902760192cce3794a6",
+      "ref": "52351b22750808fc330cbab9d9e541df0f3d56a3",
       "kind": "new",
       "instrument": true,
       "gpu_scan": true,
@@ -94,7 +94,7 @@
       "description": "final with no grouping of waiting operations (instrumentation/apply_ablation.py)"
     },
     "final-noprefetch": {
-      "ref": "294e689816e89cf1578779902760192cce3794a6",
+      "ref": "52351b22750808fc330cbab9d9e541df0f3d56a3",
       "kind": "new",
       "instrument": true,
       "gpu_scan": true,
@@ -104,7 +104,7 @@
       "description": "final with no prefetch of the next event's trace record (instrumentation/apply_ablation.py)"
     },
     "final-noall": {
-      "ref": "294e689816e89cf1578779902760192cce3794a6",
+      "ref": "52351b22750808fc330cbab9d9e541df0f3d56a3",
       "kind": "new",
       "instrument": true,
       "gpu_scan": true,
@@ -112,6 +112,15 @@
       "ablation_of": "final",
       "targets": ["LogGOPSim"],
       "description": "final with all three changes off (instrumentation/apply_ablation.py)"
+    },
+    "final-readbits": {
+      "ref": "865cfc6e27c3e0178a921d4957f45986d58cd35e",
+      "branch": "final-readbits: final-code and one more commit",
+      "kind": "new",
+      "instrument": true,
+      "gpu_scan": true,
+      "targets": ["LogGOPSim"],
+      "description": "final whose reader fetches a bit field with one 64-bit load (not submitted): how much of the time the format costs is our reader's code"
     }
   }
 }
