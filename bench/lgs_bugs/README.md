@@ -26,6 +26,10 @@ random valid programs through every reader, encoding, decoder and mode, compared
 readers must agree) and to binary files (an error, never a crash), with the address and undefined-behaviour sanitizers.
 With the patch of 9, OpenMX and ICON run to the end.
 
+**Cost of fix 2:** the check runs once per record of a legacy file. In a test on a PC in use (7 alternating pinned runs, median CPU time)
+the simulation of the legacy file took 1.0% longer with it on Llama 7B and 0.4% longer on the stencil with 10^7 operations. The
+self-describing reader takes these limits from the ranges in the header when it opens the file, so comparisons of the two files favour ours by about that much.
+
 **Known and not fixed:**
 * A damaged version-4 header can claim billions of empty ranks. The simulator then runs out of memory or takes long; it does not
   read outside its arrays.
