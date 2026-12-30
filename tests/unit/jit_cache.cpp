@@ -217,6 +217,19 @@ TEST_F(JitCache, CompilerFailureLeavesNoEntryAndCanBeRetried) {
     EXPECT_EQ(invocations(), 2);
 }
 
+// Destroying the failed compilation used to call kill(-0, SIGKILL), which kills the process group
+// of the caller: this test itself, and the program that started it.
+TEST_F(JitCache, CompilerThatCannotBeStartedLeavesTheProcessGroupAlone) {
+    test_helpers::ScopedEnvironment missing("LOGGOPSIM_JIT_CC", (directory_.path() / "no-such-compiler").string());
+    EXPECT_EXIT(
+        {
+            ::setpgid(0, 0); // so that a regression kills only this child
+            const auto runner = compile();
+            std::exit(runner ? 1 : 0);
+        },
+        testing::ExitedWithCode(0), "");
+}
+
 TEST_F(JitCache, UnusableCachePathFallsBackToTheInterpreter) {
     // A file where the directory should be is deterministic even when run as root.
     std::ofstream(cache_) << "leave this file intact";

@@ -194,6 +194,7 @@ public:
             posix_spawnp(&child_, entry_.compiler, nullptr, &attributes, const_cast<char**>(argv), environ);
         posix_spawnattr_destroy(&attributes);
         if (spawned != 0) {
+            exited_ = true; // there is no compiler to stop; kill(-0) would hit this process's own group
             finish(false, false);
             done_.store(true, std::memory_order_release);
             return;

@@ -5,6 +5,7 @@
 #include "format/BinaryIO.hpp"
 
 #include <gmock/gmock.h>
+#include <unistd.h>
 
 #include <algorithm>
 #include <atomic>
@@ -30,8 +31,8 @@ inline auto RejectsWith(std::string text) {
     return testing::ThrowsMessage<std::invalid_argument>(testing::HasSubstr(std::move(text)));
 }
 
-// A file in GoogleTest's temporary directory, named after the running test and removed when the
-// object goes out of scope. Pass contents to create it, or leave it for the code under test.
+// A file in GoogleTest's temporary directory, named after the running test and process, and removed
+// when the object goes out of scope. Pass contents to create it, or leave it for the code under test.
 class TestFile {
 public:
     explicit TestFile(const std::string& contents = {}, bool create = true) : path_(make_path()) {
@@ -55,7 +56,7 @@ private:
         const auto* test = testing::UnitTest::GetInstance()->current_test_info();
         auto name = test ? std::string(test->test_suite_name()) + "." + test->name() : std::string("global");
         std::ranges::replace(name, '/', '_'); // parameterized tests have names like Suite/Test/0
-        return testing::TempDir() + name + "." + std::to_string(sequence++);
+        return testing::TempDir() + name + "." + std::to_string(::getpid()) + "." + std::to_string(sequence++);
     }
 
     std::string path_;

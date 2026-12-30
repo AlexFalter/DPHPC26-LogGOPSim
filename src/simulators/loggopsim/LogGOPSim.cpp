@@ -56,7 +56,8 @@ gengetopt_args_info args_info;
 typedef struct {
   // TODO: src and tag can go in case of hashmap matching
   btime_t starttime; // only for visualization
-  uint32_t size, src, tag, node_index;
+  uint64_t size;
+  uint32_t src, tag, node_index;
 } ruqelem_t;
 
 typedef unsigned int uint;
@@ -443,6 +444,7 @@ int main(int argc, char **argv) try {
           }
           if(print) printf("-- not found in local UQ -- add to RQ\n");
           ruqelem_t nelem; 
+          nelem.starttime = elem.time; // when it was posted
           nelem.size = elem.size;
           nelem.src = elem.target;
           nelem.tag = elem.tag;
@@ -636,7 +638,8 @@ int main(int argc, char **argv) try {
 #endif
 
   }
-  
+  const bool all_matched = ok;
+
   if (ok) {
     if(p <= 16 && !args_info.batchmode_given) { // print all hosts
       printf("Times: \n");
@@ -790,7 +793,19 @@ int main(int argc, char **argv) try {
       uq_miss_file.close();
     }
   }
-  return EXIT_SUCCESS;
+  // The output above is upstream's, which also exits with 0 when the simulation got stuck.
+  if (!all_matched)
+    fprintf(stderr, "LogGOPSim: some messages or receives were never matched, so the simulation is incomplete\n");
+#ifdef STRICT_ORDER
+  // aqtime counts the operations and messages that entered the queue, num_events all there are.
+  const bool all_executed = aqtime == num_events;
+  if (!all_executed)
+    fprintf(stderr, "LogGOPSim: %llu operations never became ready, so the simulation is incomplete\n",
+            (unsigned long long)(num_events - aqtime));
+#else
+  const bool all_executed = true;
+#endif
+  return all_matched && all_executed ? EXIT_SUCCESS : EXIT_FAILURE;
 }
  catch (const std::exception& error) {
   std::fprintf(stderr, "LogGOPSim: %s\n", error.what());
