@@ -12,15 +12,15 @@ Each simulation maps the trace privately, so dependency-counter updates never re
 
 ## Source
 
-This folder holds only our side of the integration: the adapter, the build and reference scripts, an example and this README. ATLAHS itself is a separate repository, the fork [mgman03/atlahs](https://github.com/mgman03/atlahs/tree/packed-trace-integration), branch `packed-trace-integration`, forked from [spcl/atlahs](https://github.com/spcl/atlahs) at commit `fb51a99f908e550318056ebb3e084f3d2fff55bd`. The fork uses this repository's trace reader and adapter; it does not use the LogGOPSim simulator. Upstream licenses and documentation are unchanged.
+This folder holds only our side of the integration: the adapter, the build and reference scripts, an example and this README. ATLAHS itself is a separate repository, the fork [mgman03/atlahs](https://github.com/mgman03/atlahs/tree/loggopsim-trace-reader), branch `loggopsim-trace-reader`, forked from [spcl/atlahs](https://github.com/spcl/atlahs) at commit `fb51a99f908e550318056ebb3e084f3d2fff55bd`. The fork uses this repository's trace reader and adapter; it does not use the LogGOPSim simulator. Upstream licenses and documentation are unchanged.
 
 From the LogGOPSim root, clone the fork next to this repository:
 
 ```sh
-git clone --branch packed-trace-integration https://github.com/mgman03/atlahs.git ../atlahs
+git clone --branch loggopsim-trace-reader https://github.com/mgman03/atlahs.git ../atlahs
 ```
 
-ATLAHS's own application submodules are not needed. The changes are in `goal_gen/ai/nccl_goal_generator/` (generator) and in `sim/htsim-backend/sim/lgs/` and `datacenter/` (loader and scheduler). To see all of them, look at the [comparison with upstream](https://github.com/spcl/atlahs/compare/main...mgman03:atlahs:packed-trace-integration), or run:
+ATLAHS's own application submodules are not needed. The changes are in `goal_gen/ai/nccl_goal_generator/` (generator) and in `sim/htsim-backend/sim/lgs/` and `datacenter/` (loader and scheduler). To see all of them, look at the [comparison with upstream](https://github.com/spcl/atlahs/compare/main...mgman03:atlahs:loggopsim-trace-reader), or run:
 
 ```sh
 git -C ../atlahs diff fb51a99f908e550318056ebb3e084f3d2fff55bd
