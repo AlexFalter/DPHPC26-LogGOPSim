@@ -189,6 +189,21 @@ l2 requires l1
         assert times["0"] == "1000100", f"{format}: the sender's calculation did not wait for the receive"
 
 
+# Upstream exits with 0 for all of these; the output stays the same, but scripts can now tell.
+@pytest.mark.parametrize("operations, message", [
+    (("l1: send 8b to 1 tag 1", "l1: recv 8b from 0 tag 2"), "never matched"),
+    (("l1: calc 1", "l1: recv 8b from 0 tag 2"), "never matched"),
+    (("l1: calc 1", "l1: calc 1\nl2: calc 1\nl3: calc 1\nl2 requires l3\nl3 requires l2"), "2 operations never became ready"),
+], ids=["other tag", "no message", "cycle"])
+@pytest.mark.parametrize("mode", [[], ["--lazy-decoding"]], ids=["eager", "lazy"])
+def test_incomplete_simulations_fail(converter, simulate, tmp_path, operations, message, mode):
+    text = "num_ranks 2\nrank 0 {{\n{}\n}}\nrank 1 {{\n{}\n}}\n".format(*operations)
+    for format in ["legacy", "self-describing"]:
+        result = simulate(converter.convert_text(text, tmp_path, f"stuck.{format}", format=format), *mode, check=False)
+        assert result.returncode == 1, format
+        assert message in result.stderr
+
+
 PARAMETER_SETS = [[], ["-S", "100"], ["-L", "0", "-o", "0", "-g", "0", "-G", "0"],
                   ["-L", "7", "-o", "3", "-g", "11", "-G", "2", "-O", "1"]]
 
@@ -210,8 +225,11 @@ def test_random_schedules_simulate_identically(converter, simulate, custom_field
               converter.convert_text(custom_text, tmp_path, "random.renumber", "--encoding", "renumber", config=custom_fields)]
     mask_tags = lambda output: [re.sub(r"tag: -?\d+", "tag: <tag>", line) for line in output]
     for parameters in PARAMETER_SETS:
-        *outputs, renumbered = [[line for line in simulate(trace, *parameters).stdout.splitlines()
-                              if not line.startswith("PERFORMANCE")] for trace in traces]
+        # Wildcards may leave messages unmatched, which exits with 1.
+        results = [simulate(trace, *parameters, check=False) for trace in traces]
+        assert {result.returncode for result in results} in ({0}, {1}), f"parameters {parameters}, schedule:\n{text}"
+        *outputs, renumbered = [[line for line in result.stdout.splitlines()
+                              if not line.startswith("PERFORMANCE")] for result in results]
         assert all(output == outputs[0] for output in outputs), f"parameters {parameters}, schedule:\n{text}"
         assert mask_tags(renumbered) == mask_tags(outputs[0]), f"renumbered, parameters {parameters}, schedule:\n{text}"
 

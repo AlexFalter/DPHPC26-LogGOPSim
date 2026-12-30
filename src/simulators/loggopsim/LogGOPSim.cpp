@@ -638,7 +638,8 @@ int main(int argc, char **argv) try {
 #endif
 
   }
-  
+  const bool all_matched = ok;
+
   if (ok) {
     if(p <= 16 && !args_info.batchmode_given) { // print all hosts
       printf("Times: \n");
@@ -792,7 +793,19 @@ int main(int argc, char **argv) try {
       uq_miss_file.close();
     }
   }
-  return EXIT_SUCCESS;
+  // The output above is upstream's, which also exits with 0 when the simulation got stuck.
+  if (!all_matched)
+    fprintf(stderr, "LogGOPSim: some messages or receives were never matched, so the simulation is incomplete\n");
+#ifdef STRICT_ORDER
+  // aqtime counts the operations and messages that entered the queue, num_events all there are.
+  const bool all_executed = aqtime == num_events;
+  if (!all_executed)
+    fprintf(stderr, "LogGOPSim: %llu operations never became ready, so the simulation is incomplete\n",
+            (unsigned long long)(num_events - aqtime));
+#else
+  const bool all_executed = true;
+#endif
+  return all_matched && all_executed ? EXIT_SUCCESS : EXIT_FAILURE;
 }
  catch (const std::exception& error) {
   std::fprintf(stderr, "LogGOPSim: %s\n", error.what());
