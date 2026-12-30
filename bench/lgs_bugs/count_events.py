@@ -149,8 +149,10 @@ def simulate(binary, trace: Path, params) -> tuple[dict, str]:
     wait_for_timing()
     p = subprocess.run([str(binary), "-f", str(trace), *params], capture_output=True, text=True)
     res = bl.parse_loggopsim(p.stdout, p.stderr)
-    if p.returncode != 0 or not any(l.startswith(("Host ", "Maximum finishing", "unexpected queue", "receive queue"))
-                                    for l in res["result_lines"]):
+    # The final build exits with 1 if messages stay unmatched (upstream with 0): still a result, marked incomplete.
+    failed = p.returncode != 0 and not (p.returncode == 1 and "simulation is incomplete" in p.stderr)
+    if failed or not any(l.startswith(("Host ", "Maximum finishing", "unexpected queue", "receive queue"))
+                         for l in res["result_lines"]):
         sys.exit(f"{binary} -f {trace} {params}: exit {p.returncode}, no result: {p.stderr[-500:]}")
     return res, p.stderr
 
@@ -169,7 +171,7 @@ def count_verbose(binary, trace: Path, params) -> dict:
                     taken[m.group(1)] += 1
             elif line.endswith(b"-- reinserting\n"):
                 put_back += 1
-    if p.returncode != 0 or not sum(taken.values()):
+    if p.returncode not in (0, 1) or not sum(taken.values()):  # 1: messages stayed unmatched, see simulate
         sys.exit(f"{binary} -v: exit {p.returncode}, {sum(taken.values())} 'found' lines")
     return {"taken": sum(taken.values()), "put_back": put_back}
 

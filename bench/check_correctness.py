@@ -15,8 +15,8 @@ For each trace a campaign uses and each runtime config used with it:
     the config is "unavailable" for that trace (e.g. templated_schema without a compiled-in schema,
     orc without LLVM) and gets no numbers;
   * phase timing must print exactly when requested.
-LogGOPSim exits with 0 even when messages stay unmatched and then prints "queue on host" lines. A
-config that prints them fails. A trace on which BASE itself prints them is invalid for simulation:
+Upstream exits with 0 even when messages stay unmatched and then prints "queue on host" lines (the final
+build prints them, too, and exits with 1). A config that prints them fails. A trace on which BASE itself prints them is invalid for simulation:
 every config, BASE included, gets the status invalid_workload (no timings), and the report lists it
 with the reason.
 Also: a jit cache that was meant to be empty or filled must have been (jit_cache note of the phase
@@ -111,14 +111,15 @@ def simulate(ctx, config, tid, viz):
 
 
 def judge(res, ref):
+    # First: on such a trace the final build exits with 1, upstream with 0.
+    if ref is not None and ref.get("incomplete"):
+        return "invalid_workload", "BASE ends with unmatched messages (deadlock): the trace is not a valid benchmark"
     if res["exit_code"] != 0:
         return "error", f"exit {res['exit_code']}: {res['error']}"
     if res["expected_decoder"] and res["decoder_actual"] != res["expected_decoder"]:
         return "unavailable", f"requested {res['expected_decoder']}, ran {res['decoder_actual']}"
     if res["phase_timing"] != res["has_phases"]:
         return "fail", f"phase timing requested={res['phase_timing']} printed={res['has_phases']}"
-    if ref is not None and ref.get("incomplete"):
-        return "invalid_workload", "BASE ends with unmatched messages (deadlock): the trace is not a valid benchmark"
     if res.get("incomplete"):
         return "fail", "ends with unmatched messages ('queue on host') while BASE does not"
     if res.get("jit_cache_wanted") and res["phase_timing"] and res.get("jit_cache_note") != res["jit_cache_wanted"]:
@@ -252,8 +253,9 @@ def validation_tests(ctx, tmp: Path, sd_plain: Path | None, sd_custom: Path | No
         out = tmp / f"unmatched.{label}.{fmt}.bin"
         extra = [] if fmt is None else ["--format", fmt, fields_flag, none]
         run_cmd([writer, "-i", goal, "-o", out] + extra)
-        expect(f"{label} {fmt or 'legacy'}: an unmatched receive prints 'queue on host' (exit status 0)",
-               [sim, "-f", out], False, "queue on host")
+        fails = label == "NEW" and build == "final"
+        expect(f"{label} {fmt or 'legacy'}: an unmatched receive prints 'queue on host' (exit status {int(fails)})",
+               [sim, "-f", out], fails, "queue on host")
     if sd_plain:
         cut = tmp / "truncated.sd.bin"
         data = sd_plain.read_bytes()
