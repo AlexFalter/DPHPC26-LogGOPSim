@@ -121,6 +121,30 @@ TEST(LegacyReader, RejectsTruncatedOrOutOfRangeSectionsAndLists) {
     EXPECT_THROW((void)reader.read_node<Node>(1, 0), std::invalid_argument) << "rank outside the schedule";
 }
 
+TEST(LegacyReader, RejectsValuesBeyondTheHeadersLimits) {
+    // Node 1's record starts at byte 81: type at 85, peer at 86, CPU at 102, NIC at 103.
+    const auto read = [](auto change) {
+        auto bytes = fixture();
+        change(bytes.data());
+        return LegacyTraceReader(bytes, bindings()).read_node<Node>(0, 1);
+    };
+    constexpr std::uint8_t send = 1, receive = 2;
+    EXPECT_THROW(read([](std::byte* file) { write_native(file + 102, std::uint8_t{3}); }), std::invalid_argument) << "CPU";
+    EXPECT_THROW(read([](std::byte* file) { write_native(file + 103, std::uint8_t{2}); }), std::invalid_argument) << "NIC";
+    EXPECT_NO_THROW(read([](std::byte* file) { write_native(file + 86, std::uint32_t{1}); })) << "unused by a calculation";
+    for (const auto type : {send, receive}) {
+        const auto with_peer = [type](std::uint32_t peer) {
+            return [type, peer](std::byte* file) { write_native(file + 85, type); write_native(file + 86, peer); };
+        };
+        EXPECT_NO_THROW(read(with_peer(0)));
+        EXPECT_THROW(read(with_peer(1)), std::invalid_argument) << "the schedule has one rank";
+    }
+    const auto any = std::numeric_limits<std::uint32_t>::max();
+    EXPECT_NO_THROW(read([&](std::byte* file) { write_native(file + 85, receive); })) << "receive from ANY";
+    EXPECT_THROW(read([&](std::byte* file) { write_native(file + 85, send); write_native(file + 86, any); }),
+                 std::invalid_argument) << "send to ANY";
+}
+
 TEST(TraceReaderDispatch, DetectsTheFormatFromTheMagicNumber) {
     auto bytes = fixture();
     EXPECT_EQ(detect_trace_format(bytes), TraceFormat::Legacy);

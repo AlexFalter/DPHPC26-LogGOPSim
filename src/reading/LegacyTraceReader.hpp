@@ -137,6 +137,7 @@ public:
         const auto& validate = validator_.get<Output>();
         const auto& view = get_rank(rank);
         const auto record = view.record(index);
+        check_header_limits(record);
         Output output{};
         std::byte* const targets[] = {reinterpret_cast<std::byte*>(&output)};
         for (const auto& copy : copies_) copy.store(record, targets);
@@ -197,6 +198,20 @@ private:
             destination.store(targets, value);
         }
     };
+
+    // The simulators index their arrays of ranks, CPUs and NICs with these values. Nothing else in a
+    // legacy file limits them; a self-describing header does. A calculation's peer is not used.
+    void check_header_limits(std::span<const std::byte> record) const {
+        const auto cpu = std::to_integer<std::uint8_t>(record[legacy_format::cpu_field_offset]);
+        const auto nic = std::to_integer<std::uint8_t>(record[legacy_format::nic_field_offset]);
+        if (cpu >= cpu_count_ || nic >= nic_count_)
+            throw std::invalid_argument("Legacy node uses a CPU or NIC beyond the header's largest");
+        const auto type = static_cast<OperationType>(record[legacy_format::type_offset]);
+        const auto peer = read_native<std::uint32_t>(record.data() + legacy_format::peer_offset);
+        const bool any = type == OperationType::Receive && peer == std::numeric_limits<std::uint32_t>::max();
+        if (type != OperationType::Calculation && peer >= ranks_.size() && !any)
+            throw std::invalid_argument("Legacy node's peer is outside the schedule");
+    }
 
     // Where each standard field lies in a legacy record. Peer and tag store ANY as ~0.
     template<class Output>

@@ -51,6 +51,8 @@ inline graph_node_properties to_event(const LogGOPSimNode& node) {
     case traceschema::OperationType::Calculation: event.type = OP_LOCOP; break;
     default: throw std::invalid_argument("Invalid schedule operation type");
     }
+    if (event.type == OP_SEND && event.target == ANY_SOURCE)
+        throw std::invalid_argument("A send needs one receiver, not ANY");
     event.node_index = node.node_index;
     return event;
 }
