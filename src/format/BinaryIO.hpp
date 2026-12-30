@@ -135,6 +135,14 @@ inline void write_bits(std::span<std::byte> bytes, std::uint64_t bit_offset,
     std::span<const std::byte> bytes, std::uint64_t bit_offset, std::uint32_t bit_count) {
     auto byte_index = bit_offset / bits_per_byte;
     const auto first_bit = static_cast<std::uint32_t>(bit_offset % bits_per_byte);
+    // One word holds the whole field: a single load, shift and mask.
+    if (first_bit + bit_count <= 64 && bytes.size() >= sizeof(std::uint64_t) &&
+        byte_index <= bytes.size() - sizeof(std::uint64_t)) [[likely]] {
+        std::uint64_t word;
+        std::memcpy(&word, bytes.data() + byte_index, sizeof(word));
+        if constexpr (std::endian::native == std::endian::big) word = std::byteswap(word);
+        return (word >> first_bit) & low_bit_mask(bit_count);
+    }
     std::uint64_t code = 0;
     std::uint32_t copied_bits = 0;
     if (first_bit != 0 && bit_count != 0) {
