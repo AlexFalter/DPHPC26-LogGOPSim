@@ -168,6 +168,27 @@ l2 requires l1
     assert sender_times[0] == sender_times[1], "a larger receive buffer changed the eager sender's finish time"
 
 
+# Regression: the queue of unexpected messages kept only the low 32 bits of the size, so that a
+# rendezvous message of 4 GiB and more was taken for an eager one and never released its sender.
+@pytest.mark.parametrize("size", [2**32 - 1, 2**32 + 1], ids=["below 4 GiB", "above 4 GiB"])
+def test_rendezvous_sender_is_released_for_large_messages(converter, simulate, tmp_path, size):
+    text = f"""num_ranks 2
+rank 0 {{
+l1: send {size}b to 1 tag 5
+l2: calc 100
+l2 requires l1
+}}
+rank 1 {{
+l1: calc 1000000
+l2: recv {size}b from 0 tag 5
+l2 requires l1
+}}
+"""
+    for format in ["legacy", "self-describing"]:
+        times = host_times(simulate(converter.convert_text(text, tmp_path, f"large.{format}", format=format)).stdout)
+        assert times["0"] == "1000100", f"{format}: the sender's calculation did not wait for the receive"
+
+
 PARAMETER_SETS = [[], ["-S", "100"], ["-L", "0", "-o", "0", "-g", "0", "-G", "0"],
                   ["-L", "7", "-o", "3", "-g", "11", "-G", "2", "-O", "1"]]
 

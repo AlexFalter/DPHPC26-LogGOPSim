@@ -56,7 +56,8 @@ gengetopt_args_info args_info;
 typedef struct {
   // TODO: src and tag can go in case of hashmap matching
   btime_t starttime; // only for visualization
-  uint32_t size, src, tag, node_index;
+  uint64_t size;
+  uint32_t src, tag, node_index;
 } ruqelem_t;
 
 typedef unsigned int uint;
@@ -443,6 +444,7 @@ int main(int argc, char **argv) try {
           }
           if(print) printf("-- not found in local UQ -- add to RQ\n");
           ruqelem_t nelem; 
+          nelem.starttime = elem.time; // when it was posted
           nelem.size = elem.size;
           nelem.src = elem.target;
           nelem.tag = elem.tag;
