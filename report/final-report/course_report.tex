@@ -230,6 +230,8 @@ On a GPU, where copying the file over PCIe dominates, the smaller file is read \
 
 \mypar{Standard fields not every simulator needs} We kept the GOAL text format, so every operation has a CPU and a NIC and every message a tag, given or 0 by default, and every file stores them, though not every simulator needs them. ATLAHS's traces, whose messages are identified by custom fields, thus still carry a tag of 0 that LogGOPSim would match on; its adapter recognizes such traces only by convention, by their field names and that tag. If the converter left out standard fields that no statement gives, a simulator could reject such a file at startup, as it does any file that lacks a field it binds.
 
+\mypar{Building the ATLAHS integration} htsim includes our reader and the ATLAHS adapter from LogGOPSim's source tree, and LogGOPSim's build compiles and tests htsim, so neither repository builds the integration alone. The reader should become an installed library that ATLAHS uses at a fixed version, with the adapter in ATLAHS's repository.
+
 \mypar{New kinds of operations} The format carries any new field, but not a new kind of operation. In-network collectives~\cite{inc-survey}, which NICs or switches reduce or replicate on the way, cannot be written as sends and receives. An extension of ATLAHS that simulates them~\cite{atlahs-inc} overloads the peer and tag fields again and keeps the members of each group in a separate file. Our header could list the kinds of operations a file uses, so that simulators reject unknown ones, and the members of each communicator; everything else would be named fields.
 
 \section{Conclusions}\label{sec:conclusions}
