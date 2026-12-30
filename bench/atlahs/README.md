@@ -4,6 +4,7 @@
 |---|---|
 | `fetch.sh` | Fetches ATLAHS's recorded GOAL traces; renumbers tags above 32 bits (`renumber_tags.py`). |
 | `check_goal.py`, `renumber_tags.py` | Checks and rewrites GOAL files. |
+| `self_messages.patch` | Fix for the fork (672b8eb): executes a message to the own rank once (`git apply` in the fork). |
 | `htsim_compare.sh` | Builds htsim of upstream ATLAHS and of each commit of the fork. |
 | `htsim_compare.py`, `htsim_experiment.json` | Runs them on the same traces and seeds; summarises. |
 

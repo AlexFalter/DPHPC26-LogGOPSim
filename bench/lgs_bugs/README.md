@@ -1,4 +1,39 @@
-# LogGOPSim timing bugs (found 2026-12-14)
+# LogGOPSim bugs
+
+Two lists: what was wrong in **our** code and was fixed before the final measurements, and the timing bugs
+**inherited from upstream** (found 2026-12-14), most of which we keep on purpose.
+
+## Fixed on 30 December 2026 (branch `final-code`, commit 52351b2)
+
+The final measurements use this commit: the submission 294e689, Mykhaylo's change to `auto` (dd48207) and
+the fixes below. None of them changes a finishing time of a trace that simulates to the end, except for
+rendezvous messages of 4 GiB and more (fix 3).
+
+| # | Bug | Effect | From | Commit |
+|---|---|---|---|---|
+| 1 | If the C compiler could not be started, stopping the "compilation" called `kill(-0, SIGKILL)`. | The simulator killed itself and every process of its group, for example the script that started it. | ours (dd48207) | 8b77250 |
+| 2 | The legacy reader did not check a record's peer, CPU and NIC against the header. Sends to ANY were not rejected in either format. | A damaged legacy file made the simulator read and write outside its arrays. | ours and upstream | 2474ec0 |
+| 3 | The queue of unexpected messages kept sizes in 32 bits (bug 5 below). | A rendezvous message of 4 GiB and more could count as eager; its sender's dependents never ran. | upstream | 9dc058b |
+| 4 | `--qstat` read the start time of posted receives without setting it. | An uninitialised value, not written to any file. | upstream | 9dc058b |
+| 5 | Exit status 0 although messages stayed unmatched or operations never became ready. | A stuck simulation looked like a success; a dependency cycle was not reported at all. Now exit status 1 and a line on standard error; standard output is still upstream's. | upstream | 8bd57ad |
+| 6 | The timeline file (`-V`) printed message sizes in 32 bits. | Sizes of 2 GiB and more were negative. | upstream | 52351b2 |
+| 7 | The unit test `GoalReader.ReadsCustomValuesAt64BitLimits` used nodes of a destroyed rank; temporary files of the unit tests had fixed names. | The test crashed with g++ 13; two test runs at the same time broke each other. | ours | 34abe73 |
+| 8 | README and CMake named an old branch of the ATLAHS fork. | Following them gave a version without the final changes. | ours | 3fff839 |
+| 9 | ATLAHS: an operation whose peer is its own rank was executed twice. | Upstream starts its dependents too early and reports nothing; the fork (672b8eb) aborts with "Dependency counter is already zero", for example on OpenMX (303 such messages) and ICON (8). | upstream ATLAHS | **not in this repository**: `bench/atlahs/self_messages.patch` for the fork |
+
+**Tests:** all 263 unit tests that apply to a build without CUDA; the integration tests (the scan tests with a CUDA build);
+random valid programs through every reader, encoding, decoder and mode, compared with upstream; random damage to GOAL files (all
+readers must agree) and to binary files (an error, never a crash), with the address and undefined-behaviour sanitizers.
+With the patch of 9, OpenMX and ICON run to the end.
+
+**Known and not fixed:**
+* A damaged version-4 header can claim billions of empty ranks. The simulator then runs out of memory or takes long; it does not
+  read outside its arrays.
+* A self-receive in ATLAHS completes without waiting for its self-send (upstream's model).
+* Timing bugs 1 to 4 below: upstream's behaviour. Fixing them changes simulated times, and the results would no
+  longer be comparable with upstream.
+
+# Timing bugs inherited from upstream (found 2026-12-14)
 
 Small GOAL programs that show where LogGOPSim's event loop
 (`src/LogGOPSim/simulators/loggopsim/LogGOPSim.cpp`) does not follow the LogGOPS model. Each
@@ -24,6 +59,8 @@ wrong:
 
 The controls (`t1_same_cpu`, `t2_recv_same_cpu`, `t4_rndv_uq_cpu0`, `t5_rndv_uq_4gib_minus`)
 give the expected times.
+
+In the final code (52351b2), 4 of 10 are wrong: `t5_rndv_uq_4gib` is fixed.
 
 ## The bugs
 
@@ -115,7 +152,7 @@ fixes 1 (completion times passed to `MarkNodeAsDone`, ready time
 spcl/LogGOPSim (master) has all of them. Not checked: whether ATLAHS's queue elements still store
 32-bit sizes (5).
 
-## Suggested fix (not applied)
+## Suggested fixes (only 5 is applied)
 
 * 1: release dependents at the predecessor's end, not its start: push a completion event at
   `elem.time + size + noise` (calc), `+ o + (s-1)O` (eager send, receive), and call
@@ -126,5 +163,5 @@ spcl/LogGOPSim (master) has all of them. Not checked: whether ATLAHS's queue ele
 * 4: `std::max<uint64_t>(size, 1) - 1`.
 * 5: `uint64_t size` in `ruqelem_t`; and count executed nodes and fail if any did not run.
 
-None of this is changed in the repository: the fixes change the simulated times, which the whole
-team's results depend on, so they are the team's decision.
+5 is fixed (see above). 1 to 4 are not: the fixes change the simulated times, and the comparison with upstream
+needs equal results.
