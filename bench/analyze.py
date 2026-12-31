@@ -448,7 +448,20 @@ def time_row(cells, boot, over, config):
 # E3: the experiments of each page-cache state; MoE is reported apart and is in no total.
 E3 = {"warm": ("simulation", "simulation_moe"), "cold": ("simulation_disk",)}
 APART = ("simulation_moe",)
-STEPS = (("simulator", "BASE", "FINAL-legacy"), ("format", "FINAL-legacy", "FINAL-new"), ("both", "BASE", "FINAL-new"))
+STEPS = (("simulator", "BASE", "FINAL-legacy"), ("format", "FINAL-legacy", "FINAL-new"), ("both", "BASE", "FINAL-new"),
+         ("format_lazy", "FINAL-legacy-lazy", "FINAL-new-lazy"))
+HPC = ("cloverleaf", "hpcg", "icon", "lammps", "lulesh", "milc", "openmx")  # recorded HPC applications
+
+
+def totals(complete):
+    """Which traces each total covers: all, and all of a kind if the campaign has both kinds."""
+    recorded = [t for t in complete if t.startswith("atlahs_")]
+    parts = {"total recorded": recorded, "total generated": [t for t in complete if t not in recorded],
+             "total recorded HPC": [t for t in recorded if t.startswith(tuple(f"atlahs_{a}_" for a in HPC))],
+             "total recorded AI": [t for t in recorded if not t.startswith(tuple(f"atlahs_{a}_" for a in HPC))]}
+    if not complete:
+        return {}
+    return {"total": complete, **{k: v for k, v in parts.items() if v and len(v) < len(complete)}}
 
 
 def e3_rows(runs, state):
@@ -466,8 +479,9 @@ def e3_rows(runs, state):
         excluded += [f"{host}, {t}: no successful runs of {', '.join(c for c in configs if (t, c) not in cells)}"
                      for t in traces if t not in complete]
         boot = resampled_medians(cells)
-        for trace in traces + (["total"] if complete and exp not in APART else []):
-            over = complete if trace == "total" else [trace]
+        sums = totals(complete) if exp not in APART else {}
+        for trace in [*traces, *sums]:
+            over = sums.get(trace, [trace])
             head = {"host": host, "experiment": exp, "trace": trace}
             for config in configs:
                 if all((t, config) in cells for t in over):
@@ -521,8 +535,9 @@ def ablation_rows(runs, catalog):
         excluded += [f"{host}, {t}: no successful runs of {', '.join(sorted(c for c in variants.values() if (t, c) not in cells))}"
                      for t in traces if t not in complete]
         boot = resampled_medians(cells)
-        for trace in traces + (["total"] if complete and exp not in APART else []):
-            over = complete if trace == "total" else [trace]
+        sums = totals(complete) if exp not in APART else {}
+        for trace in [*traces, *sums]:
+            over = sums.get(trace, [trace])
             for file, build in order:
                 config = variants[(file, build)]
                 if any((t, config) not in cells for t in over):
@@ -1049,15 +1064,15 @@ def main():
         label = {"warm": "page cache warm", "cold": "trace file not in the page cache"}[state]
         note = ("Wall time of the whole LogGOPSim process, " + label + "; 95% CIs (per trace: order statistics of the "
                 "median; totals, differences, ratios: percentile bootstrap). total = sum of the per-trace medians over "
-                "the traces that have every configuration; MoE 8x8B (simulation_moe) is in no total. Excluded from the "
-                "totals: " + ("; ".join(excluded) or "none") + ".")
+                "the traces that have every configuration (or those of one kind); MoE 8x8B (simulation_moe) is in no total. "
+                "Excluded from the totals: " + ("; ".join(excluded) or "none") + ".")
         write_table(tables, f"e3_{state}_times", times, ["host", "experiment", "trace", "config", "traces", "n",
                                                          "time_ms", "ci_lo_ms", "ci_hi_ms", "ci_method"],
                     f"E3, {label}: simulation time", note)
         write_table(tables, f"e3_{state}_steps", steps,
                     ["host", "experiment", "trace", "step", "from", "to", "traces", "from_ms", "to_ms", "diff_ms",
                      "diff_ci_lo_ms", "diff_ci_hi_ms", "ratio", "ratio_ci_lo", "ratio_ci_hi"],
-                    f"E3, {label}: the simulator step, the format step and both",
+                    f"E3, {label}: the steps from one configuration to another",
                     note + " diff_ms = to - from (negative: faster); ratio = from / to (above 1: faster).")
         for reason in excluded:
             print(f"WARNING: e3 {state} totals leave out {reason}", file=sys.stderr)

@@ -235,7 +235,7 @@ def coords(points):
 
 
 def fig_size(d):
-    wanted = [r"atlahs_moe8x8b_64_rt-", r"atlahs_llama7b_16_rt-", r"atlahs_icon_64-", r"atlahs_lammps_64-",
+    wanted = [r"atlahs_moe8x8b_64_rt-", r"atlahs_llama7b_16_rt-", r"atlahs_icon_64-",
               r"stencil3d-p64-n1e7-inferred$", r"stencil3d-p32768-n1e7-inferred$", r"alltoall-p64-n1e6-inferred$"]
     rows, compressed = d.breakdown(), d.compressed()
     traces = []
@@ -273,10 +273,10 @@ def fig_size(d):
     ticks = ",".join(str(y[i, "v4"] + 0.5) for i in range(len(traces)))
     labels = ",".join("{" + tex(short_name(t)) + "}" for t in traces)
     body = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[xbar stacked, width=0.9\columnwidth, height=62mm, xmin=0, bar width=2.4mm, {AXIS},
+\begin{{axis}}[xbar stacked, width=0.9\columnwidth, height=48mm, xmin=0, bar width=2.4mm, {AXIS},
   xlabel={{bytes per operation (upper bar: legacy, lower: ours)}}, ytick={{{ticks}}}, yticklabels={{{labels}}},
   y tick style={{draw=none}}, ymin=-1, ymax={3 * len(traces) - 1}, xmajorgrids,
-  legend style={{at={{(0.5,1.02)}}, anchor=south}}, legend columns=3]
+  legend style={{at={{(0.46,1.02)}}, anchor=south, column sep=1pt}}, legend columns=3]
 {chr(10).join(plots)}
 \end{{axis}}
 \end{{tikzpicture}}
@@ -287,27 +287,30 @@ def fig_size(d):
 
 
 def fig_sim(d):
-    """One row per trace, speedup on a logarithmic axis: a ratio of 2 and one of 1/2 are equally far from 1."""
+    """One row per trace, recorded ones first; speedup on a logarithmic axis: a ratio of 2 and one of 1/2 are
+    equally far from 1. The totals are in tab-sim."""
     steps = d.table("e3_warm_steps")
     times = d.table("e3_warm_times")
     by = {(r["experiment"], r["trace"], r["step"]): r for r in steps}
     main = [r for r in times if r["experiment"] == "simulation" and r["config"] == "BASE"]
-    traces = sorted((r for r in main if r["trace"] != "total"), key=lambda r: float(r["time_ms"]))
-    total = [r for r in main if r["trace"] == "total"]
+    traces = sorted((r for r in main if not r["trace"].startswith("total")), key=lambda r: float(r["time_ms"]))
     moe = [r for r in times if r["experiment"] == "simulation_moe" and r["config"] == "BASE"]
-    if not traces or not total or not moe:
-        raise Missing("e3_warm_times needs BASE of the single traces, their total and MoE 8x8B")
+    if not traces or not moe:
+        raise Missing("e3_warm_times needs BASE of the single traces and of MoE 8x8B")
 
     def label(name, ms):
         return "{" + f"{tex(name)}, {num(float(ms) / 1000, 2)} s" + "}"
 
-    rows = [("simulation", r["trace"], label(short_name(r["trace"]), r["time_ms"])) for r in traces]
-    rows.append(("simulation", "total", label(f"All {total[0]['traces']}", total[0]["time_ms"])))
-    rows.append(("simulation_moe", moe[0]["trace"], label(short_name(moe[0]["trace"]), moe[0]["time_ms"])))
-    # from top to bottom; a gap before the total and one before MoE 8x8B, which is in no total
+    rows, gaps = [], []  # gaps: the rows that a line separates from the row above
+    for recorded in (True, False):
+        rows += [("simulation", r["trace"], label(short_name(r["trace"]), r["time_ms"])) for r in traces
+                 if r["trace"].startswith("atlahs_") == recorded]
+        if recorded:
+            rows.append(("simulation_moe", moe[0]["trace"], label(short_name(moe[0]["trace"]), moe[0]["time_ms"])))
+            gaps.append(len(rows))
     y, at = [], 0.0
-    for i in range(len(rows)):
-        at -= 1.0 if i < len(traces) else 1.5
+    for i in range(len(rows)):  # from top to bottom
+        at -= 1.5 if i in gaps else 1.0
         y.append(at)
     low, high, plots = 1.0, 1.0, []
     for config, step, shift in (("FINAL-legacy", "simulator", 0.17), ("FINAL-new", "both", -0.17)):
@@ -325,9 +328,9 @@ def fig_sim(d):
                      f"\\addlegendentry{{{name}}}")
     ticks = [t for t in (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200) if low / 1.15 <= t <= high * 1.15]
     rules = " ".join(f"\\draw[black!40] (axis cs:{low / 1.15:.4g},{p:g}) -- (axis cs:{high * 1.15:.4g},{p:g});"
-                     for p in (y[-2] + 0.75, y[-1] + 0.75))
+                     for p in (y[i] + 0.75 for i in gaps))
     body = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[xmode=log, log ticks with fixed point, width=0.56\columnwidth, height={3.0 * -at + 6:.0f}mm, scale only axis,
+\begin{{axis}}[xmode=log, log ticks with fixed point, width=0.56\columnwidth, height={2.6 * -at + 4:.0f}mm, scale only axis,
   xmin={low / 1.15:.4g}, xmax={high * 1.15:.4g}, xtick={{{",".join(f"{t:g}" for t in ticks)}}}, xmajorgrids,
   ymin={at - 0.7:g}, ymax=-0.3, ytick={{{",".join(f"{p:g}" for p in y)}}}, yticklabels={{{",".join(r[2] for r in rows)}}},
   y tick style={{draw=none}}, xlabel={{speedup over upstream (log scale)}}, {AXIS},
@@ -340,9 +343,28 @@ def fig_sim(d):
 """
     n = min(int(r["n"]) for r in times if r["experiment"] in ("simulation", "simulation_moe"))
     caption = (f"Speedup over upstream (upstream's time / ours) with a warm page cache; right of 1 is faster. After each "
-               f"name: upstream's time. All {total[0]['traces']}: ratio of the summed times, without MoE 8x8B. Medians of at "
+               f"name: upstream's time. Medians of at "
                f"least {n} runs, 95% CIs (bootstrap); CIs smaller than a marker are hidden by it.")
     return d.header("campaign"), body, caption
+
+
+def tab_sim(d):
+    """Total times per kind of trace, every configuration."""
+    by = {(r["experiment"], r["trace"], r["config"]): r for r in d.table("e3_warm_times")}
+    configs = ["BASE", "FINAL-legacy", "FINAL-new", "FINAL-legacy-lazy", "FINAL-new-lazy"]
+    moe = next((t for e, t, _ in by if e == "simulation_moe"), None)
+    out = []
+    for name, exp, trace in (("Recorded", "simulation", "total recorded"), ("\\quad HPC", "simulation", "total recorded HPC"),
+                             ("\\quad AI", "simulation", "total recorded AI"), ("Generated", "simulation", "total generated"),
+                             ("MoE 8x8B", "simulation_moe", moe)):
+        rows = [by.get((exp, trace, c)) for c in configs]
+        if None in rows:
+            raise Missing(f"{trace} lacks a configuration in e3_warm_times")
+        count = f" ({rows[0]['traces']})" if exp == "simulation" else ""
+        out.append([name + count] + [f"{float(r['time_ms']) / 1000:.{1 if float(r['time_ms']) >= 1e5 else 2}f}" for r in rows])
+    body = booktabs("lrrrrr", [["", "Up-", "Ours,", "Ours,", r"\multicolumn{2}{c}{Ours, lazy}"],
+                               ["Traces", "stream", "legacy", "new", "legacy", "new"]], out)
+    return d.header("campaign"), body, "Total simulation time [s] by kind of trace, files in the page cache; medians."
 
 
 def memory_point(rs):
@@ -358,10 +380,6 @@ def fig_mem(d):
     size = defaultdict(list)
     for r in d.runs("memory"):
         size[r["config"], r["records"]].append(r)
-    conc = defaultdict(list)
-    for r in d.runs("concurrency"):
-        if r["k"] == 8:
-            conc[r["config"], r["trace"]].append(r)
     lines, ns, exact = [], [], True
     short = []
     for config, (name, color, mark, fill) in STYLE.items():
@@ -378,40 +396,15 @@ def fig_mem(d):
             pts.append(f"({records},{coord(m, 4)}) += (0,{coord(max(hi - m, 0), 3)}) -= (0,{coord(max(m - lo, 0), 3)})")
         lines.append(f"\\addplot[mark={mark}, color={color}, mark options={{fill={fill}}}, error bars/.cd, "
                      f"y dir=both, y explicit]\n  coordinates {{{' '.join(pts)}}};\n\\addlegendentry{{{name}}}")
-    traces = sorted({k[1] for k in conc})
-    if not traces:
-        raise Missing("concurrency: no runs with 8 processes")
-    bars = []
-    fills = {"BASE": "black", "FINAL-legacy": "blue!70!black", "FINAL-new": "orange!90!black",
-             "FINAL-legacy-lazy": "blue!25", "FINAL-new-lazy": "orange!25"}
-    for config, (name, *_) in STYLE.items():
-        pts = []
-        for i, t in enumerate(traces):
-            if (config, t) not in conc:
-                raise Missing(f"concurrency: no run of {config} on {t}")
-            values = [r["sum_peak_rss_anon_kb"] * 1024 / 1e6 for r in conc[config, t]]
-            m, lo, hi, ex = bl.median_ci(values)
-            exact &= ex
-            pts.append(f"({i},{coord(m, 4)}) += (0,{coord(max(hi - m, 0), 3)}) -= (0,{coord(max(m - lo, 0), 3)})")
-        bars.append(f"\\addplot[fill={fills[config]}, draw=black, error bars/.cd, y dir=both, y explicit]\n"
-                    f"  coordinates {{{' '.join(pts)}}};")
-    ticks = ",".join(map(str, range(len(traces))))
-    labels = ",".join("{" + tex(short_name(t)) + "}" for t in traces)
     body = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[name=size, xmode=log, ymode=log, width=0.97\columnwidth, height=42mm, xlabel={{operations}},
-  ylabel={{peak anonymous memory [MB]}}, grid=major, {AXIS},
-  legend style={{at={{(0.5,1.02)}}, anchor=south}}, legend columns=2]
+\begin{{axis}}[xmode=log, ymode=log, width=0.97\columnwidth, height=38mm, xlabel={{operations}},
+  ylabel={{memory [MB]}}, grid=major, {AXIS},
+  legend style={{at={{(0.46,1.02)}}, anchor=south, column sep=1pt}}, legend columns=3, legend image post style={{scale=0.7}}]
 {chr(10).join(lines)}
-\end{{axis}}
-\begin{{axis}}[at={{(size.below south west)}}, anchor=north west, yshift=-3mm, ybar, ymin=0, width=0.97\columnwidth,
-  height=33mm, bar width=2.4mm, xtick={{{ticks}}}, xticklabels={{{labels}}}, enlarge x limits={{abs=0.5}},
-  ylabel={{8 at once [MB]}}, ymajorgrids, {AXIS}]
-{chr(10).join(bars)}
 \end{{axis}}
 \end{{tikzpicture}}
 """
-    caption = ("Top: peak anonymous memory of one simulation of the stencil with 64 ranks. Bottom: sum of the "
-               "peaks of eight simulations of one file at once (same order as the legend). Medians of "
+    caption = ("Peak anonymous memory of one simulation of the stencil with 64 ranks. Medians of "
                f"{min(ns)} or more runs, " + ("95% CIs" if exact else "range over the runs")
                + "; mapped file pages not included."
                + (" Some runs took under 60 ms (their peaks are lower bounds): at "
@@ -576,7 +569,7 @@ GROUPS = [
     ("Stencil, ranks", r"stencil3d-",
      "Cost per rank, in the file and in the queues"),
     ("Collectives", r"(alltoall|allreduce_rd|allreduce_ring|moe_alltoall|pipeline_1f1b|dp_nccl)-",
-     "Load on the event and message queues, from chains to all pairs"),
+     "Load on the event and message queues, from chains to all pairs; DP NCCL is data-parallel training"),
 ]
 
 
@@ -912,7 +905,7 @@ def tab_atlahs(d):
 
 
 # name -> (function, width: 1 or 2 columns)
-ITEMS = {"fig-size": (fig_size, 1), "fig-sim": (fig_sim, 1), "fig-mem": (fig_mem, 1), "fig-conv": (fig_conv, 1),
+ITEMS = {"fig-size": (fig_size, 1), "fig-sim": (fig_sim, 1), "tab-sim": (tab_sim, 1), "fig-mem": (fig_mem, 1), "fig-conv": (fig_conv, 1),
          "tab-conv": (tab_conv, 1), "tab-groups": (tab_groups, 2), "tab-traces": (tab_traces, 2), "tab-decode": (tab_decode, 1),
          "tab-ablation": (tab_ablation, 1), "tab-ablation-both": (tab_ablation_both, 2), "tab-events": (tab_events, 1), "tab-compress": (tab_compress, 1),
          "tab-formats": (tab_formats, 1), "tab-atlahs": (tab_atlahs, 1)}

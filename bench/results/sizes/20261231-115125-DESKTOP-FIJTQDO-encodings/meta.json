@@ -1,0 +1,9 @@
+{
+ "commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+ "encodings": [
+  "offset",
+  "auto",
+  "auto-renumber"
+ ],
+ "breakdown": "bench/results/sizes/20261227-015603-DESKTOP-FIJTQDO-size-breakdown/breakdown.csv"
+}

@@ -14,7 +14,7 @@ CAMPAIGN=$R/raw/20261230-123325-DESKTOP-FIJTQDO-paper
 EVENTS=$R/event-counts/20261230-52351b2
 ATLAHS=$R/atlahs-compare/20261226-DESKTOP-FIJTQDO
 FORMATS=$R/formats/20261231-091328-DESKTOP-FIJTQDO-formats-access
-ITEMS="fig-size fig-sim fig-mem tab-groups tab-compress tab-formats"
+ITEMS="fig-size fig-sim fig-mem tab-sim tab-groups tab-compress tab-formats"
 export PYTHONDONTWRITEBYTECODE=1
 
 python3 bench/paper/figures.py --campaign $CAMPAIGN --sizes $R/sizes --events $EVENTS --atlahs $ATLAHS \
@@ -30,5 +30,5 @@ done
 python3 bench/paper/check_claims.py --tex report/final-report/course_report.tex report/final-report/tab-*.tex \
   --raw $R/sizes $ATLAHS $R/atlahs-compare/20261227-DESKTOP-FIJTQDO-order \
   $R/atlahs-compare/20261231-DESKTOP-FIJTQDO-openmx $EVENTS $CAMPAIGN $R/compressed $R/formats \
-  $R/gpu/20261230-123225-DESKTOP-FIJTQDO-legacy-vs-new || status=1
+  $R/gpu/20261230-123225-DESKTOP-FIJTQDO-legacy-vs-new $R/instructions/20261231-DESKTOP-FIJTQDO || status=1
 exit $status

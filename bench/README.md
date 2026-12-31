@@ -522,6 +522,7 @@ bench/
   instrumentation/  PhaseTiming.hpp + apply_phase_timing.py
   workloads/        goalgen.py + custom-field declarations
   lib/              benchlib (stats, metadata, cache control, measured runs), grid, runner, memlimit
+  instructions/     count_instructions.py: instructions by group (allocation, libraries, simulator) with callgrind
   env/              no-root toolchain (setup_env.sh, activate.sh)
   cluster/          submit.sh, job.sbatch, toolchain.sh; GPU jobs: submit_gpu_compare.sh, submit_gb10_followup.sh
   results/

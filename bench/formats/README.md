@@ -141,6 +141,7 @@ python3 bench/formats/compressibility.py --config bench/configs/dsc.json --jobs 
 python3 bench/formats/extremes.py       --config bench/configs/dsc.json   # largest ranks and counts, sends to the own rank
 python3 bench/formats/distances.py      --config bench/configs/dsc.json   # dependency lists as distances (computed only)
 python3 bench/formats/aligned_records.py --config bench/configs/dsc.json  # do whole-byte fields compress better? (30 min)
+python3 bench/formats/encoding_sizes.py --breakdown BREAKDOWN.csv --out DIR   # file sizes without dictionaries, with renumbering
 # Speeds: a timed run, so only on a quiet machine.
 python3 bench/formats/compressibility.py --throughput TRACE_ID ...
 ```

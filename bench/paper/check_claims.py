@@ -24,8 +24,9 @@ claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
             method counter; params as one string), breakdown, fields, entropy, extremes, distances, aligned, compressed, atlahs (the stored
             csv/compare_QUESTION.csv files, with the columns question and workload, the trace without ranks
             and size), and medians over the runs of the scripts that make them (see MEASURED): stored
-            (simulate_compressed.py), seekable (seekable.py), formats (formats_access.py) and gpu
-            (gpu/legacy_vs_new.py), format_sizes (sizes.csv of formats_access.py) and gate (the campaign's
+            (simulate_compressed.py), seekable and seekable_best (seekable_bench.py), formats (formats_access.py) and gpu
+            (gpu/legacy_vs_new.py), format_sizes (sizes.csv of formats_access.py), encodings (encoding_sizes.py),
+            instructions (instructions/count_instructions.py) and gate (the campaign's
             correctness.json: one row per simulation of our builds). Columns and tables derived here: see derive().
 
 The sentence must appear in the .tex files, and the value in the sentence; it is compared at the number of
@@ -75,18 +76,34 @@ def median_rows(rows, keys, values):
 
 def stored(rows):
     """From the stored file to the simulation result. MB = 10^6 bytes; cached_mb: page cache or tmpfs taken by
-    the stored and the unpacked file."""
+    the stored and the unpacked file; with_file_mb: anonymous memory and the file the simulator reads."""
     rows = [{**r, "dest": r["dest"] or "-"} for r in rows if r.get("warmup") is False]
     return median_rows(rows, ("trace", "variant", "dest", "state", "mode"), {
         "total_s": lambda r: r["total_ns"] / 1e9, "decompress_s": lambda r: r["decompress_ns"] / 1e9,
         "anon_mb": lambda r: r["anon_kb"] * 1024 / 1e6, "stored_mb": lambda r: r["stored_bytes"] / 1e6,
         "unpacked_mb": lambda r: r["cached_decompressed_bytes"] / 1e6,
-        "all_mb": lambda r: (r["anon_kb"] * 1024 + r["cached_decompressed_bytes"]) / 1e6})
+        "with_file_mb": lambda r: (r["anon_kb"] * 1024 + (r["cached_decompressed_bytes"] or r["stored_bytes"])) / 1e6})
 
 
 def seekable(rows):
     return median_rows([r for r in rows if "decode_ns" in r], ("trace", "order", "variant", "records"),
                        {"ns": lambda r: r["decode_ns"] / r["records"]})
+
+
+def seekable_best(rows):
+    """Per trace, the longest dependency order all readers were run in: the legacy file in zstd -3 blocks with two
+    blocks kept per rank (block size with the lowest time), and ours with auto."""
+    rows = [r for r in seekable(rows) if r["order"] == "topo"]
+    out = []
+    for trace in sorted({r["trace"] for r in rows}):
+        times = {}
+        for r in rows:
+            if r["trace"] == trace:
+                times.setdefault(int(r["records"]), {})[r["variant"]] = r["ns"]
+        blocks = {n: [ns for v, ns in t.items() if v.endswith("K zstd -3 tworank")] for n, t in times.items()}
+        n = max(n for n, t in times.items() if blocks[n] and "v4-auto" in t)
+        out.append({"trace": trace, "records": n, "legacy_ns": min(blocks[n]), "ours_ns": times[n]["v4-auto"]})
+    return out
 
 
 def gpu(rows):
@@ -111,6 +128,7 @@ def formats(rows):
 
 # table: (function from the lines of runs.jsonl to rows, end of the name of the directories that have it)
 MEASURED = {"stored": (stored, "-simulate-compressed"), "seekable": (seekable, "-seekable"),
+            "seekable_best": (seekable_best, "-seekable"),
             "formats": (formats, "-formats-access"), "gpu": (gpu, "-legacy-vs-new")}
 
 
@@ -149,14 +167,19 @@ def derive(name, rows):
 
 
 def derive_campaign(name, rows):
-    """Columns added to the tables of analyze.py."""
+    """Columns added to the tables of analyze.py. convert: slower, and over_nosync (the tool's time over that of
+    upstream's converter without sync()) with slower_nosync."""
+    if name == "convert":
+        nosync = {(r["experiment"], r["trace"]): float(r["median_ms"]) for r in rows if r["tool"] == "base-legacy-nosync"}
+        for r in rows:
+            before = nosync.get((r["experiment"], r["trace"]))
+            r["over_nosync"] = float(r["median_ms"]) / before if before else ""
+            r["slower_nosync"] = str(int(float(r["median_ms"]) > before)) if before else ""
     for r in rows:
         if name == "decode":
             r["total_ns"] = float(r["ns_per_record"]) * int(r["records"])
         if name == "convert" and r["speedup_vs_base_txt2bin"]:
             r["slower"] = str(int(float(r["speedup_vs_base_txt2bin"]) < 1))
-        if name == "memory_sweep":
-            r["large"] = str(int(int(r["operations"]) >= 10**6))
         if name in ("e3_warm_steps", "e3_cold_steps"):
             r["not_faster"] = str(int(float(r["ratio"]) < 1.005))  # 1.00 or less when written with two decimals
     return rows
@@ -177,7 +200,7 @@ class Raw:
             if not root.is_dir():
                 sys.exit(f"--raw {root}: not a directory")
             for d in [root, *sorted(p for p in root.rglob("*") if p.is_dir())]:
-                if any((d / f).exists() for f in ("metadata.json", "counts.jsonl", ATLAHS, *SIZE_TABLES.values())):
+                if any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", ATLAHS, *SIZE_TABLES.values())):
                     if d.name in self.dirs and self.dirs[d.name] != d:
                         sys.exit(f"two raw directories named {d.name}")
                     self.dirs[d.name] = d
@@ -198,6 +221,8 @@ class Raw:
             return set()  # legacy_vs_new.py: a program for an earlier version of the format, only its hash is known
         if (d / "counts.jsonl").exists():
             return {json.loads((d / "meta.json").read_text())["builds"]["final"]}
+        if d.name.endswith("-encodings"):
+            return {json.loads((d / "meta.json").read_text())["commit"]}
         if (d / "sizes.jsonl").exists():
             return {r["v4_origin"].split()[-1] for r in jsonl(d / "sizes.jsonl")}
         if (d / ATLAHS).exists():
@@ -253,8 +278,10 @@ class Raw:
             if not d.name.endswith(ending):
                 raise Bad(f"{d.name}: table {name} needs a directory *{ending}")
             return function(jsonl(d / "runs.jsonl"))
-        if name == "format_sizes":
-            return read_csv(d / "sizes.csv")
+        if name in ("format_sizes", "encodings"):
+            return derive(name, read_csv(d / "sizes.csv")) if name == "encodings" else read_csv(d / "sizes.csv")
+        if name == "instructions":
+            return [{k: v for k, v in r.items()} for r in jsonl(d / "counts.jsonl")]
         if name == "gate":
             return gate(d / "correctness" / "correctness.json")
         if name == "atlahs":
