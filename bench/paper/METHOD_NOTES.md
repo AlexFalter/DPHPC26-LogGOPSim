@@ -8,7 +8,7 @@ gives the reason, the old text and the new text, ready to paste. The reasons com
 
 **N17 to N19 are applied** (27 Dec, approved by Joshua; `method_notes_3.diff`): shorter versions of three passages of the method, for space.
 
-`python bench/paper/apply_method_notes.py --notes N20 --out new.tex` would apply a further note to a copy.
+**N20 to N29 are proposals** (31 Dec, second review round), at the end of this file. They are not applied yet.
 
 | Note | What | Kind |
 |---|---|---|
@@ -414,3 +414,311 @@ Checked with Crossref on 26 December. `ndr` and `datablocks` were opened; of `fo
 - **Prior work on files that carry their decoder (M20).** AnyBlox (PVLDB 18(11), 2025, opened) bundles WebAssembly decoders with the data; F3 (Proc. ACM Manag. Data 3(4), 2025) does the same, but only its abstract was read.
   One sentence if there is space.
 - **Reference [16] (M28).** "Costantino" or "Cristian" Fraschetti? The paper isn't online. Timo is a co-author and can say.
+
+---
+
+# Second round: N20 to N29
+
+**Not applied yet.** The reasons come from the second review round (31 Dec; ids such as F1, R8, H5 refer to `reviews/2-*.md` and to the round 2 tables in `REVIEW.md`). File: `course_report.tex` at 9224765.
+Everything was checked in the frozen code (52351b2) or in the cited document.
+
+| Note | What | Kind |
+|---|---|---|
+| N20 | Abstract and motivation: what the old file hides, what the header says, why MoE 8x8B takes 7.1 minutes | overclaim, unclear |
+| N21 | Renumbering is never chosen automatically; the GPU leaves the contributions | wrong |
+| N22 | Grouped retries: which operations are in the queue, and when "at most once" holds | wrong |
+| N23 | Name the eleven fields and say where every byte of the format is specified | cannot be rebuilt |
+| N24 | ATLAHS: name the five parts of a message's identity, cut statements without a measurement | unclear, no data |
+| N25 | Lazy decoding is an option; shorter paragraph on prefetching | unclear, space |
+| N26 | Limits of the rejection and of "byte-identical" | overclaim |
+| N27 | Related work: Common Trace Format, ScalaTrace, RAW; title of the Arrow reference | related work |
+| N28 | One-line openings of Sections 2 and 5, shorter one for Section 3 | course template |
+| N29 | Shorten "Building the ATLAHS integration" (added on 30 Dec), "Choosing a reader", "Traces the scan cannot read" | space |
+
+## N20: abstract and motivation (F3, F15, H16, F2)
+
+A field's meaning stays a convention in our format, too, so the abstract must not suggest otherwise. "Every field takes only the bits its values need" is wrong for MoE 8x8B, where a few large values
+set the width for all. The GPU error was not a wrong use of a field but a missing one: the record has no place for the receiver's GPU.
+
+```latex
+hide it in fields meant for something else, and the file cannot say what its values mean. We replace it with a self-describing format: the header names every field and gives its type, encoding and bit width, producers add fields without changing the format, and a simulator rejects a file that lacks a field it needs. Every field takes only the bits its values need, yet any operation
+```
+```latex
+hide it in fields meant for something else, and nothing in the file says so. We replace it with a self-describing format: the header lists every field with its type, encoding and bit width, producers add fields by name without changing the format, and a simulator rejects a file that lacks a field it needs. Each field is only as wide as its values require, yet any operation
+```
+
+```latex
+Nothing in the file records such conventions, so a mismatch between producer and simulator silently gives wrong results, as we found in ATLAHS (Section~\ref{sec:atlahs}).
+```
+```latex
+Nothing in the file records such conventions or what is missing: as the record has no field for the receiver's GPU, ATLAHS silently used the sender's index (Section~\ref{sec:atlahs}).
+```
+
+```latex
+and upstream needs 7.1 minutes to simulate it once.
+```
+```latex
+and the original simulator (\emph{upstream}) needs 7.1 minutes to simulate it once, mostly retrying waiting operations.
+```
+
+## N21: encodings and GPU in the contributions (H3, R13, R14, F12)
+
+`auto` never picks renumbering (`TraceAnalysis.cpp`, `config/txt2bin.toml`: "Auto never picks renumber; auto-renumber does"). The GPU scan is slower than eight CPU threads (22.3 against 15.6 s).
+The shorter first sentence makes room for N27 on page 1.
+
+```latex
+The tool chain has three parts: generators write GOAL text, \tw{txt2bin} converts it once into a binary trace, and every simulation run reads that trace (Figure~\ref{fig:arch} shows our version of the last two). We change all three while keeping GOAL's operations and dependencies:
+```
+```latex
+We change the converter \tw{txt2bin}, the trace and the simulator (Figure~\ref{fig:arch}), and keep GOAL's operations and dependencies:
+```
+
+```latex
+\item \emph{per-field encodings} (frame of reference, dictionary, renumbering) chosen automatically, with a layout that keeps every record readable by its index;
+\item a \emph{parallel converter} that infers the layout in passes and scans the text on all CPU cores or the GPU;
+```
+```latex
+\item \emph{per-field encodings} (frame of reference or dictionary) chosen automatically, with a layout that keeps every record readable by its index;
+\item a \emph{parallel converter} that infers the layout in passes and scans the text on all CPU cores;
+```
+
+```latex
+\item explicit ATLAHS metadata as custom fields, read by its htsim simulator through the same reader, which also fixes its GPU routing and message matching;
+```
+```latex
+\item \emph{ATLAHS metadata as custom fields}, which also fixes its GPU routing and message matching;
+```
+
+```latex
+\emph{Renumbering} stores the same index without the list, so it is allowed only for fields
+```
+```latex
+\emph{Renumbering}, available on request, stores the same index without the list, so it is allowed only for fields
+```
+
+## N22: grouped retries (H5, R20)
+
+`WaitingOperations.hpp`: a group is one host, kind of operation, CPU and NIC. It can have several members in the queue, because an operation that joins with an earlier key goes straight back into the
+queue. Sends, receives and calculations form different groups that share a CPU, so a member can lose the CPU to another group and fail again. The sentence about other simulators has no source.
+
+```latex
+Discrete-event simulators usually avoid such polling by letting operations wait at the busy resource; we do the same while keeping upstream's order of attempts exactly. We group a rank's operations that wait for the same resources and give each group
+```
+```latex
+An alternative is to let operations wait at the busy resource; we do this while keeping upstream's order of attempts exactly. We group a rank's operations of one kind that wait for the same resources and give each group
+```
+
+```latex
+Only the group's earliest member, by time and sequence number, is in the queue; the others are held back in the group and not tried. Whenever that member is taken from the queue, the next one takes its place. Each then fails at most once, so $2k-1$ attempts remain.
+```
+```latex
+Only the group's earliest member, by time and sequence number, and any that was earliest when it joined are in the queue; the others are held back in the group and not tried. Once no member in the queue is earlier than the first one held back, that one enters. Unless other groups take the same resource, each then fails at most once, so $2k-1$ attempts remain.
+```
+
+## N23: the eleven fields (H2)
+
+The paper never names them, and a reader cannot rebuild the format without `doc/binary_header.md`. In the descriptor of a custom field, the four bytes of the ID hold the length of its name.
+
+```latex
+Every record holds the same eleven fields at full width, whatever values occur, and has no place for further information.
+```
+```latex
+Every record holds the same eleven fields at full width, whatever values occur: type, peer, size, tag, CPU, NIC, the number of prerequisites, and the length and start of its two dependency lists. It has no place for further information.
+```
+
+```latex
+the values are an example, and the descriptor's parts are not in file order. Dashed parts are present only for custom or dictionary-encoded fields.}
+```
+```latex
+the values are an example, and the descriptor's parts are not in file order. Dashed parts are present only for custom or dictionary-encoded fields; a custom field's ID is the length of its name. Our repository specifies every byte (\tw{doc/binary\_header.md}).}
+```
+
+## N24: ATLAHS (H12, H16, F22, R11)
+
+The five parts are never named; the order is the one of upstream's generator (`in_gpu_dependency.py`: chunk, channel, sequence number, kind, communicator, padded to a smallest width but without a
+largest one). "Neither" referred to the wrong pair. No run time of htsim is measured anywhere, so statements about its performance have no support in the paper.
+
+```latex
+\mypar{ATLAHS}\label{sec:atlahs} ATLAHS's generator for NCCL now writes the local and peer GPU, the stream and the five message-identity components as eight custom fields. htsim reads them by name through the shared reader. This removed two problems of the overloaded encoding. First, upstream delivered every message on the receiving host to the GPU with the \emph{sender's} index instead of the receiver's. Second, the tag joins the five components as decimal digits
+```
+```latex
+\mypar{ATLAHS}\label{sec:atlahs} ATLAHS's generator for NCCL, NVIDIA's communication library, now writes eight custom fields: the local and the peer GPU, the stream and the five parts of a message's identity (chunk, channel, sequence number, kind and communicator). ATLAHS's packet-level simulator, htsim, reads them by name through the shared reader. This removed two problems of the old encoding. First, a record has no field for the receiver's GPU, so upstream delivered every message to the GPU with the \emph{sender's} index. Second, the tag joins the five parts as decimal digits
+```
+
+```latex
+many tags also exceed 32 bits, which upstream's converter truncates silently; neither caused a wrong match there.
+```
+```latex
+many tags also exceed 32 bits, which upstream's converter truncates silently. Neither equal nor truncated tags caused a wrong match there.
+```
+
+```latex
+With ties ordered, the radix heap replaces its scheduler's queue. Most of ATLAHS's time, however, goes to htsim's own packet events, kept in a balanced search tree, which now takes its nodes from a pool instead of allocating each one. Prefetching, lazy decoding and grouped retries do not carry over: htsim keeps decoded operations in its queue, and a failed attempt has visible effects.
+```
+```latex
+The other simulator changes do not carry over: htsim keeps decoded operations in its queue, and a failed attempt has visible effects.
+```
+
+## N25: lazy decoding is an option; prefetching (H14, F5, R1)
+
+The counters array, the read-only mapping and the ready list exist only with `--lazy-decoding`; by default, our simulator still counts inside its private mapping, as upstream does. Prefetching saves nothing
+measurable with the legacy file (E3b), so it gets less space.
+
+```latex
+\emph{Lazy decoding.} LogGOPSim decremented the dependency counters inside its private mapping of the file, so the operating system copied every page written. Counters now live in one array
+```
+```latex
+\emph{Lazy decoding.} LogGOPSim decrements the dependency counters inside its private mapping of the file, so the operating system copies every page written. With the option \tw{-{}-lazy-decoding}, they live in one array
+```
+
+```latex
+so a round touches no state of ranks without work.
+```
+```latex
+so ranks without work are not touched.
+```
+
+```latex
+\emph{Prefetching.} With many ranks, consecutive operations lie far apart in the file. After taking an operation, the simulator asks the processor to load the next one's record, so the load overlaps with the current event. A message waits in its receiver's queue but is a node of its sender's schedule, so its sender's record is the one to load.
+```
+```latex
+\emph{Prefetching.} With many ranks, consecutive operations lie far apart in the file. After taking an operation, the simulator asks the processor to load the next one's record, so the load overlaps with the current event.
+```
+
+## N26: what is rejected, and "byte-identical" (R9, F3, H18)
+
+LogGOPSim rejects traces with ATLAHS's message fields ("LogGOPSim's tag matcher cannot consume explicit ATLAHS message identities"), but only because its adapter knows their names. The memory for exact
+dictionary values is divided by the number of threads (`limit_collection`), so near the limit the choice of encoding, and thus the file, depends on it.
+
+```latex
+thus still carry a tag of 0 that LogGOPSim would match on; its adapter recognizes such traces only by convention, by their field names and that tag. If the converter left out standard fields that no statement gives, a simulator could reject such a file at startup, as it does any file that lacks a field it binds.
+```
+```latex
+thus still carry a tag of 0 that LogGOPSim would match on. Its adapter rejects such traces, but recognizes them only by convention, by their field names and that tag. A flag for fields that every reader must understand would solve this in general, as would leaving out standard fields that no statement gives.
+```
+
+```latex
+but write byte-identical files, for any thread count.
+```
+```latex
+but write byte-identical files, for any thread count, unless a dictionary exceeds the memory limit.
+```
+
+## N27: related work (R8, F13, R19, H19)
+
+The Common Trace Format already declares fields of any bit width in the file, ScalaTrace compresses MPI traces by storing loops, and RAW generates code that reads raw files. All three documents were opened: the CTF
+specification 1.8.3, the first pages of RAW, and the open version of the ScalaTrace paper (LLNL-JRNL-403992, Sections 1 and 2).
+
+```latex
+Chakra~\cite{chakra} and OTF2~\cite{otf2} let producers add typed attributes, but their records vary in size, so an index does not say where a record lies.
+```
+```latex
+In Chakra~\cite{chakra}, OTF2~\cite{otf2} and the Common Trace Format~\cite{ctf}, producers can add typed fields, in the last even of any bit width, but records vary in size, so an index does not say where one lies. ScalaTrace~\cite{scalatrace} stores repeated communication as loops, for replay in order.
+```
+
+```latex
+and a description from which each reader derives its decoder (details in Section~\ref{sec:method}).
+```
+```latex
+and a description from which each reader derives its decoder.
+```
+
+```latex
+as query compilers such as HyPer~\cite{hyper} do for query plans; \tw{orc}
+```
+```latex
+as HyPer~\cite{hyper} does for query plans and RAW~\cite{raw} for reading raw data files; \tw{orc}
+```
+
+In `course_report.bib`, the title of `arrow` becomes "Apache {Arrow} Columnar Format": extension types have nothing to do with the sentences that cite it. The three SC papers get the short names "Proc. SC" and
+"Proc. SC Workshops", so that the references end on page 9.
+
+## N28: openings of Sections 2, 3 and 5 (F21)
+
+The course template asks for a very short summary at the start of every section.
+
+```latex
+\section{Background}\label{sec:background}
+
+```
+```latex
+\section{Background}\label{sec:background}
+
+We introduce GOAL schedules, their simulation and traces.
+
+```
+
+```latex
+We first describe the file, then how it is written and read (Figure~\ref{fig:arch}), then the simulator changes, and the ATLAHS integration.
+```
+```latex
+We describe the file, how it is written and read (Figure~\ref{fig:arch}), the simulator changes, and the ATLAHS integration.
+```
+
+```latex
+\section{Limitations and future work}\label{sec:limitations}
+
+```
+```latex
+\section{Limitations and future work}\label{sec:limitations}
+
+We list what our tool chain cannot do yet, and why.
+
+```
+
+## N29: three shorter passages (space)
+
+The other notes need about ten lines. The points stay; what goes is the detail of the two builds and what is said twice (when the scan falls back).
+
+```latex
+htsim includes our reader and the ATLAHS adapter from LogGOPSim's source tree, and LogGOPSim's build compiles and tests htsim, so neither repository builds the integration alone. The reader should become an installed library that ATLAHS uses at a fixed version, with the adapter in ATLAHS's repository.
+```
+```latex
+LogGOPSim and htsim need each other's sources, so neither repository builds the integration alone. The reader should become an installed library that ATLAHS uses at a fixed version.
+```
+
+```latex
+By default, \tw{txt2bin} chooses the reader itself. It starts with the scan, and each reader falls back to the next when it cannot work: the scan on two statements in one line or on block comments, and parsing once when its temporary file cannot be created or written, for example on a full disk.
+```
+```latex
+By default, \tw{txt2bin} starts with the scan, and each reader falls back to the next when it cannot work: the scan on two statements in one line or on block comments, and parsing once when it cannot write to disk.
+```
+
+```latex
+The scan expects one statement per line and no block comments. Other valid GOAL text falls back to the parser, which reads each rank sequentially, so a trace with a few large ranks converts on few cores. A scan that understood more of GOAL's syntax would avoid this fallback.
+```
+```latex
+Valid GOAL text with block comments or two statements in one line falls back to the parser, which reads each rank sequentially, so a trace with a few large ranks converts on few cores.
+```
+
+## New references for N27
+
+CTF: the specification names version 1.8.3 and its author. RAW: PVLDB's page and the first pages of the PDF. ScalaTrace: Crossref and the open version.
+
+```bibtex
+@misc{ctf,
+  author       = {Mathieu Desnoyers},
+  title        = {Common Trace Format ({CTF}) Specification, v1.8.3},
+  howpublished = {\url{https://github.com/efficios/ctf}}
+}
+
+@article{scalatrace,
+  author  = {Michael Noeth and Prasun Ratn and Frank Mueller and Martin Schulz and Bronis R. de Supinski},
+  title   = {{ScalaTrace}: Scalable compression and replay of communication traces for high-performance computing},
+  journal = {Journal of Parallel and Distributed Computing},
+  volume  = {69},
+  number  = {8},
+  pages   = {696--710},
+  year    = {2009}
+}
+
+@article{raw,
+  author  = {Manos Karpathiotakis and Miguel Branco and Ioannis Alagiannis and Anastasia Ailamaki},
+  title   = {Adaptive Query Processing on {RAW} Data},
+  journal = {Proceedings of the VLDB Endowment},
+  volume  = {7},
+  number  = {12},
+  pages   = {1119--1130},
+  year    = {2014}
+}
+```
