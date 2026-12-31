@@ -33,7 +33,7 @@ MIN_FREE_GB=30
 # totals), the trace with the most ranks (hardest for a cache of decompressed frames) and the most regular one.
 COMPRESSED_TRACES="atlahs_openmx_32-p32-n1.38822e6-inferred atlahs_llama7b_16_rt-p4-n5.32423e6-inferred stencil3d-p32768-n1e7-inferred alltoall-p64-n1e6-inferred atlahs_cloverleaf_8-p8-n1.32846e5-inferred atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred"
 # E8: the same traces and LULESH.
-FORMATS_TRACES="$COMPRESSED_TRACES atlahs_lulesh_27-p27-n3.88218e6-inferred"
+FORMATS_TRACES="${COMPRESSED_TRACES/ atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred/} atlahs_lulesh_27-p27-n3.88218e6-inferred"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -243,7 +243,8 @@ step_formats() {
   fi
   take_lock
   PYTHONPATH="$env/site:$otf2/site" LD_LIBRARY_PATH="$otf2/otf2/usr/lib/x86_64-linux-gnu" \
-    run "$python" "$BENCH/formats/formats_access.py" ${FORMATS_ARGS:-$FORMATS_TRACES --convert-v4} \
+    run "$python" "$BENCH/formats/formats_access.py" ${FORMATS_ARGS:-$FORMATS_TRACES --convert-v4 --orders topo,random --long-records 1000000000 \
+        --caches all --variants arrow,arrow-zstd-64k,parquet-64k,parquet-zstd-64k,hdf5-gzip-64k,chakra} \
         --otf2 "$otf2/goal_to_otf2" --env "$env" --out "$out"
   release_lock
   mark formats "$out"

@@ -225,6 +225,7 @@ def main():
     ap.add_argument("--cross-check", default="", help="comma-separated trace names to count a second way")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--traces-dir", type=Path)
+    ap.add_argument("--params", action="append", help="LogGOPSim options used instead of each trace's own, e.g. \"-L 500 -G 1\"; may be repeated")
     a = ap.parse_args()
     out = (a.out or bl.results_dir() / "event-counts" / f"{time.strftime('%Y%m%d-%H%M%S')}-{bl.machine_info()['hostname']}").resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -251,6 +252,8 @@ def main():
         directory = (a.traces_dir or bl.traces_dir()).resolve()
         traces.update({n: {**s, "set": "default"} for n, s in default_traces(directory).items()})
     cross = [n for n in a.cross_check.split(",") if n]
+    if a.params:
+        traces = {n: {**s, "params": [p.split() for p in a.params]} for n, s in traces.items()}
     only = a.only.split(",") if a.only else list(traces)
     unknown = (set(only) | set(cross)) - set(traces)
     if unknown:

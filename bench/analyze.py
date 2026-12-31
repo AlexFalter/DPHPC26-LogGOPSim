@@ -187,6 +187,7 @@ def memory_columns(rs):
     row = {"peak_anon_mb": peak("peak_rss_anon_kb")}
     if any("rss_samples" in r for r in rs):  # absent in campaigns of older harness versions
         row["peak_file_mb"] = peak("peak_rss_file_kb")
+        row["peak_total_mb"] = peak("peak_vmrss_kb")  # peak_rss_mb without the image of the harness it is forked from
         row["rss_samples"] = bl.median([r.get("rss_samples") or 0 for r in rs])
     row["lower_bound"] = "yes" if any(r["wall_ns"] < LOWER_BOUND_MS * 1e6 for r in rs) else "no"
     return row
@@ -1061,7 +1062,7 @@ def main():
                 ["host", "experiment", "workload", "records", "ranks", "schema", "cache", "config", "n", "median_ms",
                  "ci_lo_ms", "ci_hi_ms", "ci_halfwidth_pct", "base_median_ms", "speedup_vs_base", "speedup_ci_lo",
                  "speedup_ci_hi", "events_per_s", "loop_events_per_s", "peak_rss_mb", "peak_anon_mb", "majflt", "noisy_runs", "correctness",
-                 "matches_reference"] + present(summary, ["peak_file_mb", "rss_samples", "decoder_switch"]),
+                 "matches_reference"] + present(summary, ["peak_file_mb", "peak_total_mb", "rss_samples", "decoder_switch"]),
                 "End-to-end summary (TASK.md 7, table 7)",
                 "Wall time of the whole LogGOPSim process. speedup_vs_base = median(BASE) / median(config) on the same "
                 "trace (BASE reads the equivalent legacy file), CI by percentile bootstrap. correctness = gate result "

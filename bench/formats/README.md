@@ -109,11 +109,18 @@ Final campaign (quiet machine; `BENCH_WORK`, `BENCH_TRACES` as above, from the r
 ```sh
 export PYTHONPATH=$HOME/e8-env/site:$HOME/lgs-bench/formats-env/site
 export LD_LIBRARY_PATH=$HOME/lgs-bench/formats-env/otf2/usr/lib/x86_64-linux-gnu    # for OTF2's writer
-T="atlahs_openmx_32-p32-n1.38822e6-inferred atlahs_llama7b_16_rt-p4-n5.32423e6-inferred stencil3d-p32768-n1e7-inferred alltoall-p64-n1e6-inferred atlahs_cloverleaf_8-p8-n1.32846e5-inferred atlahs_lulesh_27-p27-n3.88218e6-inferred atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred"
-~/venvs/ezgatr/bin/python -B bench/formats/formats_access.py $T --convert-v4 --otf2 ~/lgs-bench/formats-env/goal_to_otf2
+T="atlahs_openmx_32-p32-n1.38822e6-inferred atlahs_llama7b_16_rt-p4-n5.32423e6-inferred stencil3d-p32768-n1e7-inferred alltoall-p64-n1e6-inferred atlahs_cloverleaf_8-p8-n1.32846e5-inferred atlahs_lulesh_27-p27-n3.88218e6-inferred"
+~/venvs/ezgatr/bin/python -B bench/formats/formats_access.py $T --convert-v4 --otf2 ~/lgs-bench/formats-env/goal_to_otf2 \
+  --orders topo,random --long-records 1000000000 --caches all \
+  --variants arrow,arrow-zstd-64k,parquet-64k,parquet-zstd-64k,hdf5-gzip-64k,chakra
 ```
 
-`bench/run_paper.sh --steps formats` runs this command.
+`bench/run_paper.sh --steps formats` runs this command (18 minutes). Results: `bench/results/formats/20261231-234803-*`, the
+paper's Table 3. It reads whole traces in dependency order. The first campaign (`20261231-091328-*`) read only
+the first 200,000 operations of each trace. A process unpacks every block it touches once, so these few
+operations carried the unpacking of most of the file: compressed Arrow took 193 ns per operation and Parquet 555,
+against 120 and 143 over whole traces. The random order still reads 20,000 operations and has the same effect,
+and HDF5 stays at 200,000 (`--hdf5-records`), as it calls the library for every value.
 
 What the times contain: every process reads its operations once to have the pages mapped (compressed files, whose
 decoded blocks are dropped again, are read once only), then the CPU caches are emptied and the same operations
@@ -124,7 +131,7 @@ favours the other formats: `seekable_bench.py` reads the legacy file both ways (
 the difference is the cost of the interface.
 
 Output: `sizes.csv`, `cells.csv`, `runs.jsonl`, `summary.md` in a new campaign directory (columns at the top
-of `formats_access.py`). No times are given here: none has been measured on a quiet machine.
+of `formats_access.py`).
 
 ## Where the bytes go, and how compressible the files are
 

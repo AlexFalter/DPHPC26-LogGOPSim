@@ -11,8 +11,8 @@ goal_to_chakra.py as Chakra ET (needs the GOAL text) and, with --otf2, goal_to_o
 it cannot hold dependencies, cpu or nic). Every file but OTF2 is read back and compared with the legacy
 file. formats_access.cpp then reads single operations in place, in three orders:
 
-  N = --records operations in random order; --long-records in seq and topo order (HDF5 without a chunk
-  cache stays at --records in topo order), all if the trace has fewer. Legacy and version 4 run with every N.
+  N = --records operations in random order; --long-records in seq and topo order (HDF5: at most
+  --hdf5-records; without a chunk cache --records in topo order), all if the trace has fewer. Legacy and version 4 run with every N.
   A compressed format keeps one decoded block per rank ("cache rank") or as many as fit into
   --max-cache-mb ("cache all"; anon MB shows what that costs).
 
@@ -177,15 +177,17 @@ def run_trace(a, item, v4, program, micro, tmp, work, log, rng, sizes, excluded)
             subprocess.run([str(program), "--file", str(legacy), "--write-order", str(sequence), "--order", order],
                            check=True)
             base = [program, "--order", order, "--order-file", sequence, "--max-cache-mb", a.max_cache_mb]
-            short, long = a.records, a.records if order == "random" else a.long_records
+            short, whole_order = a.records, a.records if order == "random" else a.long_records
             variants = {}  # (kind, cache or decoder) -> its N
             for kind in files:
                 uncompressed = kind in (*UNCOMPRESSED, "chakra")
+                long = min(whole_order, a.hdf5_records) if kind.startswith("hdf5") else whole_order
                 fits = uncompressed or ranks * fw.BLOCKS[kind.rsplit("-", 1)[1]] * 16 <= a.max_cache_mb * 1e6
-                variants[kind, "rank"] = long if fits else short
-                if not uncompressed:
+                if uncompressed or "rank" in a.caches:
+                    variants[kind, "rank"] = long if fits else short
+                if not uncompressed and "all" in a.caches:
                     variants[kind, "all"] = long
-                elif kind.startswith("hdf5"):
+                elif kind.startswith("hdf5") and "one" in a.caches:
                     variants[kind, "one"] = long if order == "seq" else short
             lengths = sorted({min(n, operations) for n in (short, *variants.values())})
             plain = [("legacy", "-")] + ([("v4", d) for d in a.decoders] if v4 else [])
@@ -318,8 +320,11 @@ def main():
     ap.add_argument("--rounds", type=int, default=6)
     ap.add_argument("--orders", type=names, default=list(ORDERS))
     ap.add_argument("--records", type=int, default=20000)
-    ap.add_argument("--long-records", type=int, default=200000)
+    ap.add_argument("--long-records", type=int, default=200000, help="more than the traces have: the whole trace")
+    ap.add_argument("--hdf5-records", type=int, default=200000, help="at most so many for HDF5 (a library call per value)")
     ap.add_argument("--variants", type=names, default=list(VARIANTS))
+    ap.add_argument("--caches", type=names, default=["rank", "all", "one"], help="unpacked blocks kept in memory: "
+                    "one per rank, all of them, a single one")
     ap.add_argument("--decoders", type=names, default=["plan", "jit"])
     ap.add_argument("--convert-v4", action="store_true")
     ap.add_argument("--max-cache-mb", type=float, default=1024)
@@ -328,8 +333,8 @@ def main():
     ap.set_defaults(scratch=Path("/dev/shm"))
     a = ap.parse_args()
     if set(a.orders) - set(ORDERS) or set(a.variants) - set(VARIANTS) or set(a.decoders) - {"plan", "jit"} \
-            or min(a.rounds, a.records, a.long_records) < 1:
-        ap.error("bad --orders/--variants/--decoders/--rounds/--records")
+            or set(a.caches) - {"rank", "all", "one"} or min(a.rounds, a.records, a.long_records) < 1:
+        ap.error("bad --orders/--variants/--caches/--decoders/--rounds/--records")
     inputs, excluded = sb.select_inputs(a)
     out = bl.new_campaign_dir(a.out or bl.results_dir(), "formats-access")
     (bl.work_dir() / "scratch").mkdir(parents=True, exist_ok=True)

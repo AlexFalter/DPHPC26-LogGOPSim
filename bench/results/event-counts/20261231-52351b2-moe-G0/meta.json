@@ -1,0 +1,104 @@
+{
+  "argv": [
+    "bench/lgs_bugs/count_events.py",
+    "--sets",
+    "default",
+    "--builds",
+    "base,final",
+    "--only",
+    "atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred",
+    "--params",
+    "-L 500 -o 200 -g 50 -G 0",
+    "--traces-dir",
+    "/home/joshua/lgs-bench-final/traces",
+    "--out",
+    "bench/results/event-counts/20261231-52351b2-moe-G0"
+  ],
+  "builds": {
+    "base": "76451de16546c7ea39651c183cbc532f4a3457c0",
+    "final": "52351b22750808fc330cbab9d9e541df0f3d56a3"
+  },
+  "retry_traces": {
+    "alltoall-p256": {
+      "args": [
+        "-p",
+        "linear_alltoall",
+        "-s",
+        "256"
+      ],
+      "params": [
+        [
+          "-o",
+          "0",
+          "-g",
+          "5"
+        ],
+        []
+      ]
+    },
+    "pipelinedringdep-4cpu": {
+      "args": [
+        "-p",
+        "pipelinedringdep",
+        "-s",
+        "8",
+        "-d",
+        "16384",
+        "--segmentsize",
+        "1"
+      ],
+      "cpus": 4,
+      "params": [
+        [
+          "-g",
+          "0",
+          "-o",
+          "3"
+        ]
+      ]
+    },
+    "pipelinedringdep-4cpu-4nic": {
+      "args": [
+        "-p",
+        "pipelinedringdep",
+        "-s",
+        "8",
+        "-d",
+        "16384",
+        "--segmentsize",
+        "1"
+      ],
+      "cpus": 4,
+      "nics": 4,
+      "params": [
+        [
+          "-g",
+          "0",
+          "-o",
+          "3"
+        ]
+      ]
+    },
+    "ring-p8-16k": {
+      "args": [
+        "-p",
+        "pipelinedring",
+        "-s",
+        "8",
+        "-d",
+        "16384",
+        "--segmentsize",
+        "1"
+      ],
+      "params": [
+        [],
+        [
+          "-o",
+          "0",
+          "-g",
+          "5"
+        ]
+      ]
+    }
+  }
+}
