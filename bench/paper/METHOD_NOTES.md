@@ -723,7 +723,7 @@ CTF: the specification names version 1.8.3 and its author. RAW: PVLDB's page and
 }
 ```
 
-# Third round: N30 and N31 (proposals, not applied)
+# Third round: N30 and N31 (applied 31 Dec, approved by Joshua; `method_notes_5.diff`)
 
 ## N30: Section 4 does not measure what the method section says (round 3, m2)
 
