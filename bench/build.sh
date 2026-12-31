@@ -15,7 +15,8 @@
 #
 # BASE (kind "upstream") is built with upstream's own CMake files and is never modified. NEW builds
 # get the phase-timing hooks (bench/instrumentation) when instrument=true; builds with "ablate" also have
-# those simulator changes switched off (instrumentation/apply_ablation.py). Afterwards the compile
+# those simulator changes switched off (instrumentation/apply_ablation.py); cxx23=true builds upstream as C++23
+# without changing its files (instrumentation/upstream_cxx23.cmake). Afterwards the compile
 # command of LogGOPSim.cpp of every build is compared: all optimization/code-generation flags must
 # be identical (only -std differs: upstream sets C++11, NEW needs C++23); the result goes to
 # $BENCH_WORK/build/flags-check.json (flags-check-<time>.json if that exists) and a mismatch fails.
@@ -131,6 +132,10 @@ for name in "${NAMES[@]}"; do
         # partially installed libclang-*-dev ships a CMake package that aborts configuration.
         -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON)
   if [ -n "${GRAPHVIZ_ROOT:-}" ]; then args+=("-DGRAPHVIZ_ROOT=$GRAPHVIZ_ROOT"); fi
+  if [ "$(build_field "$name" cxx23)" = "True" ]; then
+    [ "$kind" = "upstream" ] || { echo "ERROR: build '$name': cxx23 is for upstream (ours is C++23 already)" >&2; exit 2; }
+    args+=("-DCMAKE_PROJECT_LogGOPSim_INCLUDE=$BENCH/instrumentation/upstream_cxx23.cmake")
+  fi
   if [ "$kind" = "new" ]; then
     args+=(-DBUILD_TESTING=OFF "-DLOGGOPSIM_BUILD_BENCHMARKS=$GBENCH" -DBUILD_ATLAHS=OFF "${LLVM_ARGS[@]}")
     case " $targets " in *" bench_decode_micro "*) args+=("-DCMAKE_PROJECT_LogGOPSim_INCLUDE=$BENCH/micro/inject.cmake") ;; esac

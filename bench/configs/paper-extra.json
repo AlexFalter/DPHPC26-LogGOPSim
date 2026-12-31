@@ -1,0 +1,25 @@
+{
+  "_doc": "Three questions of the second review round that paper.json leaves open; same machine, traces and measured commit. (1) Is a part of our speedup the C++ standard? Upstream sets C++11, our code needs C++23 (build base-cxx23). (2) How much of the format's cost is our reader's code, on all 17 traces instead of four (build final-readbits)? (3) How long does MoE 8x8B take without grouped retries? About 1.5 h.",
+  "include": ["builds.json", "configs.json"],
+  "require_all_traces": true,
+  "repetitions": {"warmup": 1, "min": 6, "max": 20, "ci_rel": 0.05, "confidence": 0.95, "caps": [{"min_records": 5000000.0, "min": 6, "max": 10}, {"min_records": 30000000.0, "min": 6, "max": 8}]},
+  "environment": {"pin": true, "membind": true, "env_padding": true, "sim_cpus": 2, "noisy_loadavg_per_cpu": 0.25, "timeout_s": 3600, "cache_method": "auto"},
+  "check": {"viz_max_records": 12000000, "byte_identity_max_records": 1100000, "jobs": 4},
+  "trace_defaults": {"workload": "stencil3d", "ranks": 64, "records": 1000000.0, "schema": "inferred"},
+  "experiments": [
+    {"name": "simulation_extra",
+     "kind": "e2e",
+     "_doc": "The 17 traces of the experiment 'simulation'. BASE and FINAL-* run again: only runs of one campaign are compared.",
+     "traces": [{"records": [1000000.0, 10000000.0]}, {"ranks": 32768, "records": 10000000.0}, {"schema": ["custom", "wide"]}, {"workload": "alltoall"}, {"workload": "dp_nccl", "records": 10000000.0}, {"workload": "atlahs:dlrm_4_rt", "ranks": 4, "records": 16676}, {"workload": "atlahs:cloverleaf_8", "ranks": 8, "records": 132846}, {"workload": "atlahs:lammps_64", "ranks": 64, "records": 1018528}, {"workload": "atlahs:openmx_32", "ranks": 32, "records": 1388220}, {"workload": "atlahs:icon_64", "ranks": 64, "records": 3098152}, {"workload": "atlahs:lulesh_27", "ranks": 27, "records": 3882181}, {"workload": "atlahs:grok_32", "ranks": 32, "records": 4061600}, {"workload": "atlahs:hpcg_32", "ranks": 32, "records": 4094816}, {"workload": "atlahs:llama7b_16_rt", "ranks": 4, "records": 5324230}, {"workload": "atlahs:milc_32", "ranks": 32, "records": 10553878}],
+     "configs": ["BASE", "BASE-cxx23", "FINAL-legacy", "FINAL-new", "READBITS-new", "FINAL-legacy-lazy", "FINAL-new-lazy", "READBITS-new-lazy"],
+     "cache": ["warm"]},
+    {"name": "simulation_moe_extra",
+     "kind": "e2e",
+     "_doc": "MoE 8x8B without grouped retries, and with all three changes off: minutes per run, so 3 repetitions and a range instead of an interval.",
+     "traces": [{"workload": "atlahs:moe8x8b_64_rt", "ranks": 16, "records": 11481690}],
+     "configs": ["FINAL-legacy", "FINAL-new", "READBITS-new", "ABL-nogroup-legacy", "ABL-noall-legacy", "BASE-cxx23"],
+     "cache": ["warm"],
+     "max_reps": 3,
+     "warmup_by_config": {"ABL-nogroup-legacy": 0, "ABL-noall-legacy": 0, "BASE-cxx23": 0}}
+  ]
+}

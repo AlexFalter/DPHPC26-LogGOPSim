@@ -3,6 +3,7 @@
   "params": {"L": 2500, "o": 1500, "g": 1000, "G": 6, "O": 0, "S": 65535},
   "configs": {
     "BASE":                {"build": "base",   "file": "legacy"},
+    "BASE-cxx23":              {"build": "base-cxx23", "file": "legacy"},
     "FINAL-legacy":            {"build": "final", "file": "legacy", "phase_timing": true},
     "FINAL-new":               {"build": "final", "file": "final", "decoder": "auto", "jit_cache": "cold", "phase_timing": true},
     "FINAL-legacy-lazy":       {"build": "final", "file": "legacy", "args": ["--lazy-decoding"], "phase_timing": true},
@@ -20,6 +21,7 @@
     "ABL-noall-new":           {"build": "final-noall", "file": "final", "decoder": "plan", "phase_timing": true},
     "READBITS-new-plan":       {"build": "final-readbits", "file": "final", "decoder": "plan", "phase_timing": true},
     "READBITS-new":            {"build": "final-readbits", "file": "final", "decoder": "auto", "jit_cache": "cold", "phase_timing": true},
+    "READBITS-new-lazy":       {"build": "final-readbits", "file": "final", "decoder": "auto", "jit_cache": "cold", "args": ["--lazy-decoding"], "phase_timing": true},
     "FINAL-new-jit-cold":      {"build": "final", "file": "final", "decoder": "jit", "jit_cache": "cold", "phase_timing": true},
     "FINAL-new-jit-warm":      {"build": "final", "file": "final", "decoder": "jit", "jit_cache": "warm", "phase_timing": true},
     "FINAL-new-orc":           {"build": "final", "file": "final", "decoder": "orc", "phase_timing": true},

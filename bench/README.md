@@ -436,7 +436,7 @@ new builds (`BENCH_WORK` in a fresh directory), the traces of `gen_traces.py` wi
 and, before that, the version-4 file of stencil3d with 1e8 operations, whose GOAL text is not kept:
 
 ```sh
-bash bench/build.sh --builds base,final,final-noheap,final-nogroup,final-noprefetch,final-noall
+bash bench/build.sh --builds base,final,final-noheap,final-nogroup,final-noprefetch,final-noall,final-readbits
 python3 bench/lib/pipe_final.py --trace stencil3d-p64-n1e8-inferred
 python3 bench/gen_traces.py --config bench/configs/paper.json
 python3 bench/run.py --config bench/configs/paper.json          # --dry-run lists the cells
@@ -458,6 +458,11 @@ earlier report of the campaign has checked.
 | `decode`, `breakeven` | decoders by read order; full simulations by size (E6) | `decode`, `breakeven` |
 
 `exclusions.md` lists every failed run, every pair that did not pass the gate and every cell that was left out.
+
+`configs/paper-extra.json` (about 1.5 h, same traces) answers what the campaign leaves open: upstream compiled as
+C++23 like our code (build `base-cxx23`, upstream's files unchanged), the variant of our reader with one memory access
+per bit field on all 17 traces (`final-readbits`), and MoE 8x8B without grouped retries. It repeats `BASE` and
+`FINAL-*`, because only runs of one campaign are compared.
 
 E7, the operations taken from the event queue, is deterministic and not timed:
 

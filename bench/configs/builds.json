@@ -8,6 +8,14 @@
       "targets": ["LogGOPSim", "txt2bin", "schedgen"],
       "description": "Unmodified upstream spcl/LogGOPSim: the last upstream commit before this project (merge of PR #18)"
     },
+    "base-cxx23": {
+      "ref": "76451de16546c7ea39651c183cbc532f4a3457c0",
+      "kind": "upstream",
+      "instrument": false,
+      "cxx23": true,
+      "targets": ["LogGOPSim"],
+      "description": "Upstream, unmodified, compiled as C++23 like our code (instrumentation/upstream_cxx23.cmake): does the standard explain a part of the speedup?"
+    },
     "master": {
       "ref": "d7b342d7517ccadf5e2eb350faeda191d10a9927",
       "branch": "master before the parallel conversion (PR #3)",
