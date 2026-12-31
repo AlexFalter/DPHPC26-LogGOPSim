@@ -1,4 +1,4 @@
-% campaign: 20261231-091328-DESKTOP-FIJTQDO-formats-access; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --sizes bench/results/sizes --events bench/results/event-counts/20261230-52351b2 --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --formats bench/results/formats/20261231-091328-DESKTOP-FIJTQDO-formats-access --only fig-size,fig-sim,fig-mem,tab-sim,tab-groups,tab-compress,tab-formats --out /dev/shm/figs5-r2h
+% campaign: 20261231-091328-DESKTOP-FIJTQDO-formats-access; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --sizes bench/results/sizes --events bench/results/event-counts/20261230-52351b2 --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --formats bench/results/formats/20261231-091328-DESKTOP-FIJTQDO-formats-access --only fig-size,fig-sim,fig-mem,tab-sim,tab-groups,tab-compress,tab-formats --out /dev/shm/reb-r4a
 {\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrr}
 \toprule
@@ -13,8 +13,8 @@ Arrow IPC, zstd & 2.9 & 193 & 2,100 & 69 \\
 Parquet, zstd & 1.0 & 601 & 7,600 & 96 \\
 HDF5 & 23.1 & 10,000 & 76,000 & 29 \\
 HDF5, gzip & 0.4 & 8,800 & 15,000 & 72 \\
-Chakra & 43.6 & 95 & 716 & 0.46 \\
+Chakra$^b$ & 43.6 & 95 & 716 & 0.46 \\
 OTF2$^a$ & 11.6 & -- & -- & -- \\
 \bottomrule
-\multicolumn{5}{@{}l}{$^a$ Without dependencies, CPU and NIC.} \\
+\multicolumn{5}{@{}l}{\rlap{$^a$ Without dependencies, CPU and NIC. $^b$ Only counts them.}} \\
 \end{tabular}}

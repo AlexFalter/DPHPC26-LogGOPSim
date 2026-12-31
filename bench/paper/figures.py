@@ -765,7 +765,7 @@ def tab_compress(d):
 FORMATS = [("Legacy", "legacy", "legacy"), (r"Ours, \texttt{jit}", "v4", "v4-jit"), (r"Ours, \texttt{plan}", "v4", "v4-plan"),
            ("Arrow IPC", "arrow", "arrow"), ("Arrow IPC, zstd", "arrow-zstd-64k", "arrow-zstd-64k (cache all)"),
            ("Parquet, zstd", "parquet-zstd-64k", "parquet-zstd-64k (cache all)"), ("HDF5", "hdf5-64k", "hdf5-64k (cache rank)"),
-           ("HDF5, gzip", "hdf5-gzip-64k", "hdf5-gzip-64k (cache all)"), ("Chakra", "chakra", "chakra"),
+           ("HDF5, gzip", "hdf5-gzip-64k", "hdf5-gzip-64k (cache all)"), ("Chakra$^b$", "chakra", "chakra"),
            ("OTF2$^a$", "otf2 (no dependencies, cpu, nic)", None)]
 
 
@@ -807,7 +807,7 @@ def tab_formats(d):
             and r["variant"].replace("(cache one)", "(cache rank)") in {f[2] for f in FORMATS}
             and max(float(r["ns_high"]) - float(r["ns_per_record"]), float(r["ns_per_record"]) - float(r["ns_low"])) > 0.05 * float(r["ns_per_record"])]
     body = booktabs("lrrrr", [["", "Bytes", r"\multicolumn{2}{c}{ns per record}", "Mem."],
-                              ["Format", "per op.", "dep.", "random", "MB"]], out, notes=["$^a$ Without dependencies, CPU and NIC."])
+                              ["Format", "per op.", "dep.", "random", "MB"]], out, notes=[r"\rlap{$^a$ Without dependencies, CPU and NIC. $^b$ Only counts them.}"])
     return d.header("formats"), body, (
         f"Sizes and time to read single records in place, over {len(traces)} trace(s) ({', '.join(short_name(t) for t in traces)}); times: mean over the "
         f"traces of the median of {min(runs)}" + (f" to {max(runs)}" if len(runs) > 1 else "") + " processes, in dependency order "
