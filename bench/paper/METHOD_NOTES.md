@@ -8,7 +8,7 @@ gives the reason, the old text and the new text, ready to paste. The reasons com
 
 **N17 to N19 are applied** (27 Dec, approved by Joshua; `method_notes_3.diff`): shorter versions of three passages of the method, for space.
 
-**N20 to N29 are proposals** (31 Dec, second review round), at the end of this file. They are not applied yet.
+**N20 to N29 are applied** (31 Dec, approved by Joshua; `method_notes_4.diff`): the second review round, at the end of this file.
 
 | Note | What | Kind |
 |---|---|---|
@@ -419,7 +419,7 @@ Checked with Crossref on 26 December. `ndr` and `datablocks` were opened; of `fo
 
 # Second round: N20 to N29
 
-**Not applied yet.** The reasons come from the second review round (31 Dec; ids such as F1, R8, H5 refer to `reviews/2-*.md` and to the round 2 tables in `REVIEW.md`). File: `course_report.tex` at 9224765.
+**Applied on 31 December.** The reasons come from the second review round (31 Dec; ids such as F1, R8, H5 refer to `reviews/2-*.md` and to the round 2 tables in `REVIEW.md`). File: `course_report.tex` at 9224765.
 Everything was checked in the frozen code (52351b2) or in the cited document.
 
 | Note | What | Kind |
