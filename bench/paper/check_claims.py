@@ -24,7 +24,7 @@ claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
             method counter; params as one string), breakdown, fields, entropy, extremes, distances, aligned, compressed, atlahs (the stored
             csv/compare_QUESTION.csv files, with the columns question and workload, the trace without ranks
             and size), and medians over the runs of the scripts that make them (see MEASURED): stored
-            (simulate_compressed.py), seekable and seekable_best (seekable_bench.py), formats (formats_access.py) and gpu
+            (simulate_compressed.py), seekable and seekable_best (seekable_bench.py), formats, formats_ci (formats_access.py) and gpu
             (gpu/legacy_vs_new.py), format_sizes (sizes.csv of formats_access.py), encodings (encoding_sizes.py),
             instructions (instructions/count_instructions.py) and gate (the campaign's
             correctness.json: one row per simulation of our builds). Columns and tables derived here: see derive().
@@ -38,6 +38,7 @@ import argparse
 import csv
 import json
 import os
+import random
 import re
 import statistics
 import subprocess
@@ -126,10 +127,35 @@ def formats(rows):
     return list(longest.values())
 
 
+def formats_ci(rows):
+    """95% CIs of the times in tab-formats, as fractions of the value: of the average over the traces without
+    MoE 8x8B (bootstrap over the runs of each trace, fixed seed), and the widest of a single trace (6 runs: their range)."""
+    rng = random.Random(1)
+    runs = {}
+    for r in rows:
+        if "decode_ns" in r and "moe8x8b" not in r["trace"]:
+            runs.setdefault((r["order"], r["variant"], r["trace"], r["records"]), []).append(r["decode_ns"] / r["records"])
+    cells = {}
+    for (order, variant, trace, records), ns in sorted(runs.items(), key=lambda kv: int(kv[0][3])):
+        cells.setdefault((order, variant), {})[trace] = ns  # the longest order last
+    for (order, variant), of in list(cells.items()):
+        if "(cache one)" in variant and (order, variant.replace("(cache one)", "(cache rank)")) in cells:
+            for trace, ns in of.items():
+                cells[order, variant.replace("(cache one)", "(cache rank)")].setdefault(trace, ns)
+    out = []
+    for (order, variant), of in cells.items():
+        mean = statistics.mean(statistics.median(ns) for ns in of.values())
+        means = sorted(statistics.mean(statistics.median(rng.choices(ns, k=len(ns))) for ns in of.values()) for _ in range(4000))
+        single = [(abs(x / statistics.median(ns) - 1), len(ns)) for ns in of.values() for x in (min(ns), max(ns))]
+        out.append({"order": order, "variant": variant, "traces": len(of), "ns": mean, "lo": means[100] / mean - 1,
+                    "hi": means[3899] / mean - 1, "single": max(single)[0], "runs": min(n for _, n in single)})
+    return out
+
+
 # table: (function from the lines of runs.jsonl to rows, end of the name of the directories that have it)
 MEASURED = {"stored": (stored, "-simulate-compressed"), "seekable": (seekable, "-seekable"),
             "seekable_best": (seekable_best, "-seekable"),
-            "formats": (formats, "-formats-access"), "gpu": (gpu, "-legacy-vs-new")}
+            "formats": (formats, "-formats-access"), "formats_ci": (formats_ci, "-formats-access"), "gpu": (gpu, "-legacy-vs-new")}
 
 
 def read_csv(path):

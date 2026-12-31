@@ -164,7 +164,7 @@ The legacy file takes 39 bytes per operation and 4 per dependency, plus roots, r
 \begin{figure}[!t]
 \centering
 \input{fig-size.tex}
-\caption{Bytes per operation by part of the file, for 6 of the 29 traces; diamonds: after \tw{zstd -3}.}
+\caption{Bytes per operation, for 6 of the 29 traces (exact sizes). Roots, header and rank table take under 0.1 bytes; diamonds: after \tw{zstd -3}.}
 \label{fig:size}
 \end{figure}
 \myq{What saves the space?} Of the 35.6 bytes saved per operation, 74\% come from varying fields stored in the bits their values need, 11\% from not storing the start of the second dependency list, which follows from the first, 8\% from $w_p$-bit instead of 32-bit dependency indices and 8\% from constant fields, which take no bits; padding to bytes costs 1\%. Records take 4 to 11 bytes instead of 39, so dependency lists are now 36\% of the file. Without dictionaries, which \tw{auto} chooses for the message size on all 29 traces, the files would take 2,039\,MB. MoE 8x8B shrinks least, with 88 bits per record, 15 of them for the number of prerequisites: 99.96\% of the operations have at most 7, but a few of up to 22,656 set the width.
@@ -182,7 +182,7 @@ The legacy file takes 39 bytes per operation and 4 per dependency, plus roots, r
 \label{tab:compress}
 \vspace{\floatsep}
 \input{tab-formats.tex}
-\caption{Size, time to read an operation and the reader's memory, averaged over OpenMX, Llama~7B, CloverLeaf, LULESH, alltoall and the stencil with 32,768 ranks (medians of 6 runs, warm page cache, cold CPU caches; blocks of 65,536 rows, pyarrow 26.0.1, h5py 3.16.0).}
+\caption{Size, time to read an operation and the reader's memory, averaged over OpenMX, Llama~7B, CloverLeaf, LULESH, alltoall and the stencil with 32,768 ranks (medians of 6 runs, 95\% CIs up to $+$14\% for averages and $+$64\% for one trace; warm page cache, cold CPU caches; blocks of 65,536 rows, pyarrow 26.0.1, h5py 3.16.0).}
 \label{tab:formats}
 \end{table}
 
@@ -201,7 +201,7 @@ The legacy file takes 39 bytes per operation and 4 per dependency, plus roots, r
 \begin{table}[!t]
 \centering
 \input{tab-sim.tex}
-\caption{Total simulation time [s], sums of medians.}
+\caption{Total simulation time [s], sums of medians; 95\% CIs within 3.0\%.}
 \label{tab:sim}
 \end{table}
 

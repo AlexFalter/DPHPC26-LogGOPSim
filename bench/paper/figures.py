@@ -33,6 +33,7 @@ import subprocess
 import sys
 import tempfile
 from collections import defaultdict
+from math import ceil, floor
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent.parent
@@ -90,7 +91,7 @@ def num(x, digits=3):
     """digits significant digits, no exponent, thousands separated."""
     if x == 0:
         return "0"
-    from math import floor, log10
+    from math import log10
     decimals = max(0, digits - 1 - floor(log10(abs(x))))
     return f"{round(x, decimals):,.{decimals}f}"
 
@@ -244,8 +245,9 @@ def fig_size(d):
         if len(found) != 1:
             raise Missing(f"size_breakdown has {len(found)} traces for {pattern}")
         traces.append(found[0])
-    parts = [("records", ("records",), "black!75"), ("dependencies", ("dependencies",), "black!45"),
-             ("roots", ("roots",), "black!20"), ("header and rank table", ("header", "rank_table"), "white")]
+    # Colours: not those of STYLE, which stand for the configurations; they differ in lightness, also when printed grey.
+    parts = [("records", ("records",), "4a3aa7"), ("dependencies", ("dependencies",), "1baf7a"),
+             (None, ("roots", "header", "rank_table"), "777777")]  # under 0.1 bytes, too small to see: no legend entry
     y = {}  # trace index, form -> position: two bars per trace, ours below
     for i, t in enumerate(traces):
         base = (len(traces) - 1 - i) * 3
@@ -257,7 +259,9 @@ def fig_size(d):
             r = rows[t]
             for form in ("legacy", "v4"):
                 pts.append((num(sum(int(r[f"{form}_{k}"]) for k in keys) / int(r["operations"]), 5), y[i, form]))
-        plots.append(f"\\addplot[fill={fill}, draw=black] coordinates {{{coords(pts)}}};\n\\addlegendentry{{{label}}}")
+        plots.append(f"\\definecolor{{part{len(plots)}}}{{HTML}}{{{fill.upper()}}}\n\\addplot[fill=part{len(plots)}, draw=none"
+                     + ("" if label else ", forget plot") + f"] coordinates {{{coords(pts)}}};"
+                     + (f"\n\\addlegendentry{{{label}}}" if label else ""))
     marks = []
     for i, t in enumerate(traces):
         for form in ("legacy", "v4"):
@@ -272,23 +276,27 @@ def fig_size(d):
                  "\\addlegendentry{after zstd -3}")
     ticks = ",".join(str(y[i, "v4"] + 0.5) for i in range(len(traces)))
     labels = ",".join("{" + tex(short_name(t)) + "}" for t in traces)
+    totals = "\n".join(f"\\node[anchor=west, inner sep=1.5pt, font=\\scriptsize] at (axis cs:{v:.4g},{y[i, form]}) {{{v:.1f}}};"
+                       for i, t in enumerate(traces) for form in ("legacy", "v4")
+                       for v in [int(rows[t][f"{form}_total"]) / int(rows[t]["operations"])])
     body = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[xbar stacked, width=0.9\columnwidth, height=48mm, xmin=0, bar width=2.4mm, {AXIS},
+\begin{{axis}}[xbar stacked, width=0.9\columnwidth, height=51mm, xmin=0, xmax=53, bar width=1.9mm, {AXIS},
   xlabel={{bytes per operation (upper bar: legacy, lower: ours)}}, ytick={{{ticks}}}, yticklabels={{{labels}}},
   y tick style={{draw=none}}, ymin=-1, ymax={3 * len(traces) - 1}, xmajorgrids,
   legend style={{at={{(0.46,1.02)}}, anchor=south, column sep=1pt}}, legend columns=3]
 {chr(10).join(plots)}
+{totals}
 \end{{axis}}
 \end{{tikzpicture}}
 """
     caption = ("Bytes per operation of the legacy file (upper bar of each pair) and of ours (lower), by part; "
-               "diamonds: size after zstd -3. Deterministic sizes, no error bars.")
+               "roots, header and rank table take under 0.1 bytes; diamonds: size after zstd -3. Exact sizes, no error bars.")
     return d.header("sizes"), body, caption
 
 
 def fig_sim(d):
-    """One row per trace, recorded ones first; speedup on a logarithmic axis: a ratio of 2 and one of 1/2 are
-    equally far from 1. The totals are in tab-sim."""
+    """One row per trace, recorded ones first; speedup on a linear axis with a gap, so that the intervals show.
+    The totals are in tab-sim."""
     steps = d.table("e3_warm_steps")
     times = d.table("e3_warm_times")
     by = {(r["experiment"], r["trace"], r["step"]): r for r in steps}
@@ -312,39 +320,53 @@ def fig_sim(d):
     for i in range(len(rows)):  # from top to bottom
         at -= 1.5 if i in gaps else 1.0
         y.append(at)
-    low, high, plots = 1.0, 1.0, []
+    # Two linear panels with a gap: on one axis up to 20, the intervals would be thinner than the markers.
+    split, panels, ends = 3.0, ([], []), ([1.0], [])
     for config, step, shift in (("FINAL-legacy", "simulator", 0.17), ("FINAL-new", "both", -0.17)):
         name, color, mark, fill = STYLE[config]
-        pts = []
+        pts = ([], [])
         for (exp, trace, _), pos in zip(rows, y):
             r = by.get((exp, trace, step))
             if r is None:
                 raise Missing(f"no step {step} of {trace} in e3_warm_steps")
             v, lo, hi = (float(r[k]) for k in ("ratio", "ratio_ci_lo", "ratio_ci_hi"))
-            low, high = min(low, lo), max(high, hi)
-            pts.append(f"({num(v, 4)},{pos + shift:g}) += ({num(max(hi - v, 0), 3)},0) -= ({num(max(v - lo, 0), 3)},0)")
-        plots.append(f"\\addplot[only marks, mark={mark}, mark size=1.7pt, color={color}, mark options={{fill={fill}}}, "
-                     f"error bars/.cd, x dir=both, x explicit]\n  coordinates {{{' '.join(pts)}}};\n"
-                     f"\\addlegendentry{{{name}}}")
-    ticks = [t for t in (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200) if low / 1.15 <= t <= high * 1.15]
-    rules = " ".join(f"\\draw[black!40] (axis cs:{low / 1.15:.4g},{p:g}) -- (axis cs:{high * 1.15:.4g},{p:g});"
-                     for p in (y[i] + 0.75 for i in gaps))
+            if (lo < split) != (hi < split):
+                raise Missing(f"the interval of {trace} crosses the gap of the axis at {split}")
+            side = int(v > split)
+            ends[side].extend((lo, hi))
+            pts[side].append(f"({num(v, 4)},{pos + shift:g}) += ({num(max(hi - v, 0), 3)},0) -= ({num(max(v - lo, 0), 3)},0)")
+        for side in (0, 1):
+            panels[side].append(
+                f"\\addplot[only marks, mark={mark}, mark size=1.2pt, color={color}, mark options={{fill={fill}}}, "
+                f"error bars/.cd, x dir=both, x explicit, error mark options={{mark size=1.3pt, line width=0.5pt, rotate=90}}, "
+                f"error bar style={{line width=0.5pt}}]\n  coordinates {{{' '.join(pts[side])}}};"
+                + (f"\n\\addlegendentry{{{name}}}" if side == 0 else ""))
+    left = (floor(min(ends[0]) * 10) / 10, ceil(max(ends[0]) * 10) / 10)
+    right = (floor(min(ends[1])), ceil(max(ends[1])))
+    rules = ["\n".join(f"\\draw[black!50] (axis cs:{x[0]:g},{p:g}) -- (axis cs:{x[1]:g},{p:g});" for p in (y[i] + 0.75 for i in gaps))
+             for x in (left, right)]
+    common = rf"""height={2.6 * -at + 4:.0f}mm, scale only axis, ymin={at - 0.7:g}, ymax=-0.3, ytick={{{",".join(f"{p:g}" for p in y)}}},
+  xmajorgrids, ymajorgrids, y grid style={{black!8}}, y tick style={{draw=none}}, {AXIS}"""
     body = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[xmode=log, log ticks with fixed point, width=0.56\columnwidth, height={2.6 * -at + 4:.0f}mm, scale only axis,
-  xmin={low / 1.15:.4g}, xmax={high * 1.15:.4g}, xtick={{{",".join(f"{t:g}" for t in ticks)}}}, xmajorgrids,
-  ymin={at - 0.7:g}, ymax=-0.3, ytick={{{",".join(f"{p:g}" for p in y)}}}, yticklabels={{{",".join(r[2] for r in rows)}}},
-  y tick style={{draw=none}}, xlabel={{speedup over upstream (log scale)}}, {AXIS},
-  legend style={{at={{(0.5,1.01)}}, anchor=south}}, legend columns=2]
+\begin{{axis}}[name=left, width=0.41\columnwidth, xmin={left[0]:g}, xmax={left[1]:g}, xtick distance=0.2, {common},
+  yticklabels={{{",".join(r[2] for r in rows)}}},
+  xlabel={{speedup over upstream (axis broken)}}, xlabel style={{xshift=0.07\columnwidth}},
+  legend style={{at={{(0.6,1.01)}}, anchor=south}}, legend columns=2]
 \draw[dashed] (axis cs:1,{at - 0.7:g}) -- (axis cs:1,-0.3);
-{rules}
-{chr(10).join(plots)}
+{rules[0]}
+{chr(10).join(panels[0])}
+\end{{axis}}
+\begin{{axis}}[at={{(left.south east)}}, anchor=south west, xshift=1.5mm, width=0.14\columnwidth, xmin={right[0]:g}, xmax={right[1]:g},
+  xtick={{{",".join(str(t) for t in (5, 10, 20, 50, 100) if right[0] <= t <= right[1])}}}, {common}, yticklabels={{}}]
+{rules[1]}
+{chr(10).join(panels[1])}
 \end{{axis}}
 \end{{tikzpicture}}
 """
     n = min(int(r["n"]) for r in times if r["experiment"] in ("simulation", "simulation_moe"))
     caption = (f"Speedup over upstream (upstream's time / ours) with a warm page cache; right of 1 is faster. After each "
                f"name: upstream's time. Medians of at "
-               f"least {n} runs, 95% CIs (bootstrap); CIs smaller than a marker are hidden by it.")
+               f"least {n} runs, 95% CIs (bootstrap). The axis has a gap and two scales.")
     return d.header("campaign"), body, caption
 
 
@@ -394,8 +416,8 @@ def fig_mem(d):
             if any(r["wall_ns"] < 60e6 for r in rs):
                 short.append(records)
             pts.append(f"({records},{coord(m, 4)}) += (0,{coord(max(hi - m, 0), 3)}) -= (0,{coord(max(m - lo, 0), 3)})")
-        lines.append(f"\\addplot[mark={mark}, color={color}, mark options={{fill={fill}}}, error bars/.cd, "
-                     f"y dir=both, y explicit]\n  coordinates {{{' '.join(pts)}}};\n\\addlegendentry{{{name}}}")
+        lines.append(f"\\addplot[mark={mark}, mark size=1.4pt, color={color}, mark options={{fill={fill}}}, error bars/.cd, "
+                     f"y dir=both, y explicit, error mark options={{mark size=1.8pt, line width=0.5pt, rotate=90}}]\n  coordinates {{{' '.join(pts)}}};\n\\addlegendentry{{{name}}}")
     body = rf"""\begin{{tikzpicture}}
 \begin{{axis}}[xmode=log, ymode=log, width=0.97\columnwidth, height=38mm, xlabel={{operations}},
   ylabel={{memory [MB]}}, grid=major, {AXIS},
@@ -659,7 +681,7 @@ ABLATIONS = [("final", "all changes"), ("final-noheap", "no radix heap"), ("fina
 
 def interval(v, lo, hi):
     """v [lo, hi], all with the decimals that show the interval's width with two digits."""
-    from math import floor, log10
+    from math import log10
     width = max(hi - lo, abs(v) * 1e-3)
     decimals = max(0, 1 - floor(log10(width))) if width > 0 else 0
     v, lo, hi = (f"${round(x, decimals) + 0.0:+,.{decimals}f}$".replace(",", "{,}") for x in (v, lo, hi))
