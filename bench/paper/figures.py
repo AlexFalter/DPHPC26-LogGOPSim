@@ -95,6 +95,11 @@ def num(x, digits=3):
     return f"{round(x, decimals):,.{decimals}f}"
 
 
+def coord(x, digits=3):
+    """Like num, but as pgfplots reads it: without thousands separators."""
+    return num(x, digits).replace(",", "")
+
+
 def read_csv(path):
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
@@ -370,7 +375,7 @@ def fig_mem(d):
             exact &= ex
             if any(r["wall_ns"] < 60e6 for r in rs):
                 short.append(records)
-            pts.append(f"({records},{num(m, 4)}) += (0,{num(max(hi - m, 0), 3)}) -= (0,{num(max(m - lo, 0), 3)})")
+            pts.append(f"({records},{coord(m, 4)}) += (0,{coord(max(hi - m, 0), 3)}) -= (0,{coord(max(m - lo, 0), 3)})")
         lines.append(f"\\addplot[mark={mark}, color={color}, mark options={{fill={fill}}}, error bars/.cd, "
                      f"y dir=both, y explicit]\n  coordinates {{{' '.join(pts)}}};\n\\addlegendentry{{{name}}}")
     traces = sorted({k[1] for k in conc})
@@ -387,7 +392,7 @@ def fig_mem(d):
             values = [r["sum_peak_rss_anon_kb"] * 1024 / 1e6 for r in conc[config, t]]
             m, lo, hi, ex = bl.median_ci(values)
             exact &= ex
-            pts.append(f"({i},{num(m, 4)}) += (0,{num(max(hi - m, 0), 3)}) -= (0,{num(max(m - lo, 0), 3)})")
+            pts.append(f"({i},{coord(m, 4)}) += (0,{coord(max(hi - m, 0), 3)}) -= (0,{coord(max(m - lo, 0), 3)})")
         bars.append(f"\\addplot[fill={fills[config]}, draw=black, error bars/.cd, y dir=both, y explicit]\n"
                     f"  coordinates {{{' '.join(pts)}}};")
     ticks = ",".join(map(str, range(len(traces))))

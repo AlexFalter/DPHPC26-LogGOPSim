@@ -1,0 +1,8092 @@
+{
+  "breakeven|e2e|FINAL-legacy|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      7199800,
+      7673500
+    ],
+    "median": 7456000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-legacy|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      41502600,
+      42408600
+    ],
+    "median": 41805900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-legacy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      328295400,
+      339931800
+    ],
+    "median": 332161300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-legacy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3180060500,
+      3334257400
+    ],
+    "median": 3220863700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-legacy|stencil3d-p64-n2e6-inferred|warm": {
+    "ci": [
+      631375100,
+      652910700
+    ],
+    "median": 643698450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-legacy|stencil3d-p64-n2e7-inferred|warm": {
+    "ci": [
+      6354246100,
+      6463734500
+    ],
+    "median": 6453567550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-legacy|stencil3d-p64-n5e6-inferred|warm": {
+    "ci": [
+      1577839100,
+      1613822600
+    ],
+    "median": 1596961300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-cold|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      182994100,
+      199472800
+    ],
+    "median": 192308950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-cold|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      227203100,
+      233720000
+    ],
+    "median": 229231500,
+    "metric": "wall_ns",
+    "n": 17,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-cold|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      575092300,
+      589040700
+    ],
+    "median": 582442600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-cold|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3977291200,
+      4117085400
+    ],
+    "median": 4029188950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-cold|stencil3d-p64-n2e6-inferred|warm": {
+    "ci": [
+      936252200,
+      977002800
+    ],
+    "median": 958812550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-cold|stencil3d-p64-n2e7-inferred|warm": {
+    "ci": [
+      7720460800,
+      7841042200
+    ],
+    "median": 7755031800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-cold|stencil3d-p64-n5e6-inferred|warm": {
+    "ci": [
+      2055602600,
+      2160997000
+    ],
+    "median": 2080747400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-warm|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      7540900,
+      8040600
+    ],
+    "median": 7668500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-warm|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      42964800,
+      45153000
+    ],
+    "median": 44202750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-warm|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      361914000,
+      382918900
+    ],
+    "median": 366505800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-warm|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3523214200,
+      3584238000
+    ],
+    "median": 3540802600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-warm|stencil3d-p64-n2e6-inferred|warm": {
+    "ci": [
+      704272600,
+      735337600
+    ],
+    "median": 726455800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-warm|stencil3d-p64-n2e7-inferred|warm": {
+    "ci": [
+      7003769100,
+      7170565500
+    ],
+    "median": 7035686250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-jit-warm|stencil3d-p64-n5e6-inferred|warm": {
+    "ci": [
+      1743884800,
+      1828939700
+    ],
+    "median": 1763380000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-orc|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      22540200,
+      23254600
+    ],
+    "median": 22952800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-orc|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      58353500,
+      60759900
+    ],
+    "median": 59850650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-orc|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      378114200,
+      393762100
+    ],
+    "median": 384208950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-orc|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3599280600,
+      3666714500
+    ],
+    "median": 3639201900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-orc|stencil3d-p64-n2e6-inferred|warm": {
+    "ci": [
+      727002500,
+      742923800
+    ],
+    "median": 736680550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-orc|stencil3d-p64-n2e7-inferred|warm": {
+    "ci": [
+      7095593300,
+      7282691100
+    ],
+    "median": 7220597400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-orc|stencil3d-p64-n5e6-inferred|warm": {
+    "ci": [
+      1779145100,
+      1871070500
+    ],
+    "median": 1820849050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-plan|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      7801500,
+      8075600
+    ],
+    "median": 7908000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-plan|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      45691800,
+      48717700
+    ],
+    "median": 46574450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-plan|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      386946000,
+      409156600
+    ],
+    "median": 395387400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-plan|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3770614900,
+      3854990900
+    ],
+    "median": 3818774850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-plan|stencil3d-p64-n2e6-inferred|warm": {
+    "ci": [
+      744301700,
+      784727100
+    ],
+    "median": 767714400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-plan|stencil3d-p64-n2e7-inferred|warm": {
+    "ci": [
+      7551887300,
+      7697980400
+    ],
+    "median": 7623007000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new-plan|stencil3d-p64-n5e6-inferred|warm": {
+    "ci": [
+      1867156800,
+      1951615700
+    ],
+    "median": 1896910550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new|stencil3d-p64-n1e4-inferred|warm": {
+    "ci": [
+      7720800,
+      8235100
+    ],
+    "median": 8072500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      48590100,
+      50446900
+    ],
+    "median": 49024700.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      369884700,
+      394211100
+    ],
+    "median": 384067850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3625391400,
+      3672525200
+    ],
+    "median": 3640681800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new|stencil3d-p64-n2e6-inferred|warm": {
+    "ci": [
+      731297100,
+      754597300
+    ],
+    "median": 747891000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new|stencil3d-p64-n2e7-inferred|warm": {
+    "ci": [
+      7187175200,
+      7275461500
+    ],
+    "median": 7256627750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "breakeven|e2e|FINAL-new|stencil3d-p64-n5e6-inferred|warm": {
+    "ci": [
+      1799994900,
+      1847292900
+    ],
+    "median": 1822153300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|BASE|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm|k1": {
+    "ci": [
+      2268489600,
+      2341043500
+    ],
+    "median": 2304183250.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|BASE|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm|k8": {
+    "ci": [
+      3139350300,
+      3234870400
+    ],
+    "median": 3204924350.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|BASE|stencil3d-p64-n1e7-inferred|warm|k1": {
+    "ci": [
+      4736660100,
+      4894469600
+    ],
+    "median": 4778532650.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|BASE|stencil3d-p64-n1e7-inferred|warm|k8": {
+    "ci": [
+      6510911000,
+      6587556600
+    ],
+    "median": 6558242300.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-legacy-lazy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm|k1": {
+    "ci": [
+      1344823300,
+      1410503500
+    ],
+    "median": 1372311550.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-legacy-lazy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm|k8": {
+    "ci": [
+      1855000200,
+      1955650200
+    ],
+    "median": 1905672800.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e7-inferred|warm|k1": {
+    "ci": [
+      2805395500,
+      2921484400
+    ],
+    "median": 2875620550.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e7-inferred|warm|k8": {
+    "ci": [
+      4019009400,
+      4232404400
+    ],
+    "median": 4148784800.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm|k1": {
+    "ci": [
+      1448511400,
+      1532117400
+    ],
+    "median": 1459752500,
+    "metric": "makespan_ns",
+    "n": 7,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm|k8": {
+    "ci": [
+      1956116100,
+      2067613800
+    ],
+    "median": 1999116750.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-legacy|stencil3d-p64-n1e7-inferred|warm|k1": {
+    "ci": [
+      3161559900,
+      3299933600
+    ],
+    "median": 3189203100.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-legacy|stencil3d-p64-n1e7-inferred|warm|k8": {
+    "ci": [
+      4474460500,
+      4613131500
+    ],
+    "median": 4502857750.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-new-lazy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm|k1": {
+    "ci": [
+      1725188100,
+      1765369300
+    ],
+    "median": 1738591250.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-new-lazy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm|k8": {
+    "ci": [
+      2340609600,
+      2486941300
+    ],
+    "median": 2416410850.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-new-lazy|stencil3d-p64-n1e7-inferred|warm|k1": {
+    "ci": [
+      3545996800,
+      3642797300
+    ],
+    "median": 3581086600.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-new-lazy|stencil3d-p64-n1e7-inferred|warm|k8": {
+    "ci": [
+      5091434700,
+      5165404200
+    ],
+    "median": 5135467500.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-new|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm|k1": {
+    "ci": [
+      1740594500,
+      1774756200
+    ],
+    "median": 1762922350.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-new|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm|k8": {
+    "ci": [
+      2391641800,
+      2456306200
+    ],
+    "median": 2414809350.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-new|stencil3d-p64-n1e7-inferred|warm|k1": {
+    "ci": [
+      3604575400,
+      3691068300
+    ],
+    "median": 3650073800.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "concurrency|e2e|FINAL-new|stencil3d-p64-n1e7-inferred|warm|k8": {
+    "ci": [
+      5012622900,
+      5183488800
+    ],
+    "median": 5083453900.0,
+    "metric": "makespan_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|base-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      6131709300,
+      6427340600
+    ],
+    "median": 6294995150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|base-legacy|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      13027835900,
+      14037077200
+    ],
+    "median": 13410012200,
+    "metric": "wall_ns",
+    "n": 7,
+    "state": "converged"
+  },
+  "convert_limit|convert|base-legacy|stencil3d-p64-n5e7-inferred": {
+    "ci": [
+      57268789600,
+      62057608200
+    ],
+    "median": 58374924950.0,
+    "metric": "wall_ns",
+    "n": 8,
+    "state": "max_reps"
+  },
+  "convert_limit|convert|final-auto-t8-m1G|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      1199533400,
+      1271684900
+    ],
+    "median": 1220992300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-auto-t8-m1G|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      2942867200,
+      3121114300
+    ],
+    "median": 3042016650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-auto-t8-m1G|stencil3d-p64-n5e7-inferred": {
+    "ci": [
+      13739008600,
+      14308185800
+    ],
+    "median": 13995713150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-auto-t8-m256M|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      1416390300,
+      1469294400
+    ],
+    "median": 1444849900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-auto-t8-m256M|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      3044529900,
+      3259579200
+    ],
+    "median": 3119941300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-auto-t8-m256M|stencil3d-p64-n5e7-inferred": {
+    "ci": [
+      13384922700,
+      13591636900
+    ],
+    "median": 13519507850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-auto-t8|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      1214721700,
+      1299870100
+    ],
+    "median": 1239637750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-auto-t8|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      2423460700,
+      2521114300
+    ],
+    "median": 2487403050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-auto-t8|stencil3d-p64-n5e7-inferred": {
+    "ci": [
+      13982590000,
+      14468707600
+    ],
+    "median": 14114092050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-parse-each-pass-t8|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      6792909600,
+      7217496900
+    ],
+    "median": 6992881950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-parse-each-pass-t8|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      11811488700,
+      12451738200
+    ],
+    "median": 12138330750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-parse-each-pass-t8|stencil3d-p64-n5e7-inferred": {
+    "ci": [
+      39551964000,
+      40693634300
+    ],
+    "median": 40127889650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-parse-once-t8-m256M|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      7846240300,
+      8069254900
+    ],
+    "median": 8019568500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-parse-once-t8-m256M|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      15685464500,
+      16218261700
+    ],
+    "median": 15917947000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert_limit|convert|final-parse-once-t8-m256M|stencil3d-p64-n5e7-inferred": {
+    "ci": [
+      72456328800,
+      74082755300
+    ],
+    "median": 72869939400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      796004500,
+      842703700
+    ],
+    "median": 802656300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      99820300,
+      106836000
+    ],
+    "median": 101792600.0,
+    "metric": "wall_ns",
+    "n": 18,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      15217300,
+      15921200
+    ],
+    "median": 15464600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      3435047800,
+      3575118500
+    ],
+    "median": 3462480500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      3414061500,
+      3493710100
+    ],
+    "median": 3454547600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      2313244900,
+      2397541900
+    ],
+    "median": 2349222650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      683525300,
+      733254400
+    ],
+    "median": 707030200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      5820866100,
+      6145573000
+    ],
+    "median": 5938857600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      3505253200,
+      3623974100
+    ],
+    "median": 3553907650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      9333623000,
+      9664410000
+    ],
+    "median": 9494768100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      2100938000,
+      2240812600
+    ],
+    "median": 2138520850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      12512219800,
+      13132017200
+    ],
+    "median": 12711858600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      1021080700,
+      1092654400
+    ],
+    "median": 1055248150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      2479293500,
+      2528446300
+    ],
+    "median": 2495301900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      8247386700,
+      8576735600
+    ],
+    "median": 8298663400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      7177048300,
+      7325881900
+    ],
+    "median": 7232700950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      886255400,
+      975811100
+    ],
+    "median": 932069300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      806806000,
+      850763200
+    ],
+    "median": 822208800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      856549200,
+      914905800
+    ],
+    "median": 871893350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy-nosync|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      10387389400,
+      10934033500
+    ],
+    "median": 10538265550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      826544200,
+      885408600
+    ],
+    "median": 862708350.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      112842800,
+      128096300
+    ],
+    "median": 120447600.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "convert|convert|base-legacy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      20854200,
+      24839900
+    ],
+    "median": 21420900.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "convert|convert|base-legacy|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      3506049700,
+      3648945700
+    ],
+    "median": 3592663800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      3430300000,
+      3718942200
+    ],
+    "median": 3565551400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      2371178700,
+      2568798100
+    ],
+    "median": 2461910500,
+    "metric": "wall_ns",
+    "n": 7,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      677795900,
+      710910600
+    ],
+    "median": 700354000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      6060428300,
+      6189726600
+    ],
+    "median": 6078276200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      3694888300,
+      3798702800
+    ],
+    "median": 3771653700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      9763399400,
+      10300531000
+    ],
+    "median": 9875093900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      2160208300,
+      2291081900
+    ],
+    "median": 2248256800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      12948656200,
+      13477135300
+    ],
+    "median": 13035678200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      1078258100,
+      1133892900
+    ],
+    "median": 1104808500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      2519408400,
+      2609320500
+    ],
+    "median": 2570827300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      8423841500,
+      8694443500
+    ],
+    "median": 8630862600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      7401113300,
+      7772354500
+    ],
+    "median": 7520182600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      927784000,
+      978809200
+    ],
+    "median": 945267700.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      869696600,
+      920464100
+    ],
+    "median": 892735400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      911141300,
+      955251400
+    ],
+    "median": 930475000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|base-legacy|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      10824809900,
+      11479438400
+    ],
+    "median": 10910748550.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "max_reps"
+  },
+  "convert|convert|final-auto-t1|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      882049800,
+      945350100
+    ],
+    "median": 901684600,
+    "metric": "wall_ns",
+    "n": 7,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      105652000,
+      109934500
+    ],
+    "median": 108258550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      20229400,
+      21853500
+    ],
+    "median": 20853650.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      3414219800,
+      3535465100
+    ],
+    "median": 3479112150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      3135709800,
+      3222166700
+    ],
+    "median": 3214155850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      2333148100,
+      2414210000
+    ],
+    "median": 2384471250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      733974800,
+      757420800
+    ],
+    "median": 747876500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      4766237900,
+      4914606700
+    ],
+    "median": 4811578400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      3159684500,
+      3264175200
+    ],
+    "median": 3193467700,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      8208445700,
+      8409775500
+    ],
+    "median": 8261976400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      1836011200,
+      1896474800
+    ],
+    "median": 1848561500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      10177066900,
+      10327959400
+    ],
+    "median": 10243196650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      1147845100,
+      1209218400
+    ],
+    "median": 1188806100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      1996006900,
+      2049361700
+    ],
+    "median": 2011381500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      8407391500,
+      8640569300
+    ],
+    "median": 8536268100,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      8597005800,
+      8796515400
+    ],
+    "median": 8647778700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      1228378300,
+      1288804100
+    ],
+    "median": 1248094900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      899511900,
+      957577100
+    ],
+    "median": 917349350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      1151722500,
+      1190930800
+    ],
+    "median": 1180459400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t1|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      9451754600,
+      9739687500
+    ],
+    "median": 9473323700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      249355100,
+      272061300
+    ],
+    "median": 262428500,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      49432800,
+      53967600
+    ],
+    "median": 51970600.0,
+    "metric": "wall_ns",
+    "n": 18,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      18396300,
+      19743300
+    ],
+    "median": 19179000,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      857107600,
+      896290200
+    ],
+    "median": 878191950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      812626800,
+      880029000
+    ],
+    "median": 840072650.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      605590500,
+      636999700
+    ],
+    "median": 616496650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      215578600,
+      228933700
+    ],
+    "median": 222218200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      1227207600,
+      1277623300
+    ],
+    "median": 1252824800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      780782200,
+      811529600
+    ],
+    "median": 796444600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      2080115500,
+      2230861800
+    ],
+    "median": 2115733050.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "max_reps"
+  },
+  "convert|convert|final-auto-t8|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      486094600,
+      511673500
+    ],
+    "median": 495929500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      2478703200,
+      2568456500
+    ],
+    "median": 2513649050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      321104600,
+      349279600
+    ],
+    "median": 335982400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      523832700,
+      561149300
+    ],
+    "median": 538973450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      1972323700,
+      2060692300
+    ],
+    "median": 2013374150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      1950664300,
+      2028097600
+    ],
+    "median": 1989987400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      332811600,
+      364679900
+    ],
+    "median": 349114350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      238913400,
+      259563700
+    ],
+    "median": 250584750.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      309847600,
+      331425300
+    ],
+    "median": 316242400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-auto-t8|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      2194858700,
+      2286878400
+    ],
+    "median": 2242222850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      619054800,
+      665045700
+    ],
+    "median": 637860800,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      87643900,
+      103488900
+    ],
+    "median": 94936900.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "convert|convert|final-legacy-t1|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      24829500,
+      38776700
+    ],
+    "median": 33785050.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "convert|convert|final-legacy-t1|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      3351473500,
+      3453432300
+    ],
+    "median": 3361598900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      3270460000,
+      3394758400
+    ],
+    "median": 3307012650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      1865532000,
+      1986034900
+    ],
+    "median": 1900677950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      516062000,
+      536810100
+    ],
+    "median": 528249650.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      6315088700,
+      6565591400
+    ],
+    "median": 6397062300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      3304533100,
+      3505990300
+    ],
+    "median": 3425222400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      9380695200,
+      9875777100
+    ],
+    "median": 9639491850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      2345766400,
+      2446651100
+    ],
+    "median": 2413607850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      12820351000,
+      13298074200
+    ],
+    "median": 12906471550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      866867700,
+      902018500
+    ],
+    "median": 875454700,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      2716162100,
+      2883767100
+    ],
+    "median": 2799523350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      7959164000,
+      8257464400
+    ],
+    "median": 8039211250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      5716168600,
+      5966306100
+    ],
+    "median": 5806771150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      626514300,
+      662462600
+    ],
+    "median": 640237500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      603633000,
+      643898400
+    ],
+    "median": 630348850.0,
+    "metric": "wall_ns",
+    "n": 14,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      741949600,
+      810155800
+    ],
+    "median": 771613500,
+    "metric": "wall_ns",
+    "n": 7,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t1|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      9041308200,
+      9395101900
+    ],
+    "median": 9113057900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      285096300,
+      306747800
+    ],
+    "median": 299064600.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      130486000,
+      137733300
+    ],
+    "median": 132886350.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      22283800,
+      36327100
+    ],
+    "median": 26014450.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "convert|convert|final-legacy-t8|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      1919642900,
+      2075937500
+    ],
+    "median": 1998024000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      1820912700,
+      1960740500
+    ],
+    "median": 1882464600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      1041311000,
+      1085911600
+    ],
+    "median": 1062148700,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      277589800,
+      300794900
+    ],
+    "median": 287476200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      2547312500,
+      2820185400
+    ],
+    "median": 2616424050.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "max_reps"
+  },
+  "convert|convert|final-legacy-t8|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      1818119300,
+      1988820000
+    ],
+    "median": 1901533700,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      4923704500,
+      5199836100
+    ],
+    "median": 5032635400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      1607753500,
+      1713465600
+    ],
+    "median": 1670529900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      7204151000,
+      7691049900
+    ],
+    "median": 7496309200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      597806600,
+      636632100
+    ],
+    "median": 621543900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      1880180400,
+      1982277100
+    ],
+    "median": 1928652000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      3487170200,
+      3631964000
+    ],
+    "median": 3567327500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      1829385000,
+      1972967000
+    ],
+    "median": 1881151100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      274674400,
+      300773700
+    ],
+    "median": 284198800.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "convert|convert|final-legacy-t8|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      278617600,
+      299676500
+    ],
+    "median": 289207100,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      297137400,
+      315757800
+    ],
+    "median": 307628100.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-legacy-t8|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      3750352200,
+      4094240700
+    ],
+    "median": 3860170350.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "max_reps"
+  },
+  "convert|convert|final-parse-each-pass-t1|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      1735216500,
+      1796085200
+    ],
+    "median": 1763006400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      214837300,
+      226786900
+    ],
+    "median": 222003300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      37614600,
+      39663700
+    ],
+    "median": 39427300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      9918335700,
+      10385829900
+    ],
+    "median": 10064613550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      9247117700,
+      9581470200
+    ],
+    "median": 9389335550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      5385745800,
+      5630260000
+    ],
+    "median": 5495029150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      1447340700,
+      1500678400
+    ],
+    "median": 1486472950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      18344118400,
+      18884112500
+    ],
+    "median": 18705128900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      9647812000,
+      9933873100
+    ],
+    "median": 9815910300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      27321306900,
+      28484931300
+    ],
+    "median": 27636964850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      6747414500,
+      6941597500
+    ],
+    "median": 6848538700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      36968915900,
+      38112863500
+    ],
+    "median": 37790550700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      2492746000,
+      2564209000
+    ],
+    "median": 2519716850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      7882018000,
+      8090976000
+    ],
+    "median": 7984709250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      22028806400,
+      23298032100
+    ],
+    "median": 23098349000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      16614701500,
+      17069542400
+    ],
+    "median": 16810521150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      2755183400,
+      2959142100
+    ],
+    "median": 2849689300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      1798226800,
+      1886275000
+    ],
+    "median": 1823766000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      2363999900,
+      2456563700
+    ],
+    "median": 2405016100,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t1|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      25957413100,
+      26721385300
+    ],
+    "median": 26211030900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      478567600,
+      511872300
+    ],
+    "median": 491327600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      157919800,
+      169974000
+    ],
+    "median": 164073300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      23263400,
+      24937900
+    ],
+    "median": 23997300,
+    "metric": "wall_ns",
+    "n": 17,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      3126379600,
+      3294326400
+    ],
+    "median": 3200956450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      3005973100,
+      3118198500
+    ],
+    "median": 3040375850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      1830631400,
+      1862081400
+    ],
+    "median": 1839774100,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      439434000,
+      474765100
+    ],
+    "median": 452913800,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      6802796200,
+      7106932700
+    ],
+    "median": 6989992200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      3102797400,
+      3257398900
+    ],
+    "median": 3211649700,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      8139413400,
+      8368004800
+    ],
+    "median": 8223295350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      4039706600,
+      4394060800
+    ],
+    "median": 4235355000,
+    "metric": "wall_ns",
+    "n": 7,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      11938904400,
+      12291899900
+    ],
+    "median": 12027458850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      1000125000,
+      1020785500
+    ],
+    "median": 1007073850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      4760343300,
+      4915013500
+    ],
+    "median": 4857582300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      6205798500,
+      6448834600
+    ],
+    "median": 6383824250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      3040465600,
+      3161989100
+    ],
+    "median": 3133515400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      748553300,
+      784910200
+    ],
+    "median": 756033800,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      492213200,
+      515335300
+    ],
+    "median": 508119800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      597972800,
+      624969100
+    ],
+    "median": 612132550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-each-pass-t8|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      6936606700,
+      7099628000
+    ],
+    "median": 7019580650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      1208452600,
+      1280047400
+    ],
+    "median": 1251511650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      155393300,
+      167434800
+    ],
+    "median": 163127900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      29252300,
+      30288100
+    ],
+    "median": 29406600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      5743832800,
+      5900355800
+    ],
+    "median": 5800563500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      5486681800,
+      5664819600
+    ],
+    "median": 5546148900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      3604860400,
+      3771069900
+    ],
+    "median": 3679721200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      1091026000,
+      1151088100
+    ],
+    "median": 1111990650.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      9494728000,
+      9625055700
+    ],
+    "median": 9568957850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      5495765700,
+      5629474300
+    ],
+    "median": 5572265600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      15315784100,
+      15503186100
+    ],
+    "median": 15382050000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      3430151700,
+      3559516400
+    ],
+    "median": 3466635450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      19680501400,
+      20056748300
+    ],
+    "median": 19870410600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      1786798700,
+      1856238700
+    ],
+    "median": 1800793400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      4075185100,
+      4226327500
+    ],
+    "median": 4083413600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      13851232200,
+      14318177200
+    ],
+    "median": 14181785650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      11942803500,
+      12347196400
+    ],
+    "median": 12118641150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      1768970000,
+      1903693800
+    ],
+    "median": 1814143900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      1285258500,
+      1330957400
+    ],
+    "median": 1300649150.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      1617057300,
+      1723605600
+    ],
+    "median": 1655483050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t1|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      15442114900,
+      15724686300
+    ],
+    "median": 15630219300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      371322700,
+      390422200
+    ],
+    "median": 384661000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      144258100,
+      151848100
+    ],
+    "median": 147258600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      24218900,
+      25864300
+    ],
+    "median": 24831900,
+    "metric": "wall_ns",
+    "n": 17,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      1956088100,
+      2030093100
+    ],
+    "median": 1983758050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      1850782800,
+      1926651700
+    ],
+    "median": 1913608500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      1189715900,
+      1245211800
+    ],
+    "median": 1195375700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      353922200,
+      365451400
+    ],
+    "median": 359857450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      3012840700,
+      3202361300
+    ],
+    "median": 3159424050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      1858499800,
+      2010460400
+    ],
+    "median": 1934301950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      4866157600,
+      5045378500
+    ],
+    "median": 4944746650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      1733686100,
+      1807954800
+    ],
+    "median": 1755686000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      7189554000,
+      7689039400
+    ],
+    "median": 7454029300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      694351400,
+      740991300
+    ],
+    "median": 715707500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      2085584000,
+      2125138900
+    ],
+    "median": 2107542400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      3849897400,
+      3936552900
+    ],
+    "median": 3920424400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      2315380800,
+      2413248800
+    ],
+    "median": 2354100500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      527849800,
+      559040700
+    ],
+    "median": 545259200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      374295000,
+      398471500
+    ],
+    "median": 385197650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      436601100,
+      477716700
+    ],
+    "median": 455798450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-parse-once-t8|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      4188319400,
+      4310973700
+    ],
+    "median": 4233037150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      942207800,
+      977275600
+    ],
+    "median": 951195600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      113423100,
+      123182700
+    ],
+    "median": 118703450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      22649600,
+      23872400
+    ],
+    "median": 23264100,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      3468207000,
+      3600814500
+    ],
+    "median": 3533189950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      3214655400,
+      3315529200
+    ],
+    "median": 3232984050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      2495463600,
+      2529705500
+    ],
+    "median": 2520315200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      789729300,
+      846554700
+    ],
+    "median": 815009500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      5385648800,
+      5503122700
+    ],
+    "median": 5465505600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      3268090000,
+      3325885000
+    ],
+    "median": 3297256050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      8722300600,
+      9010164700
+    ],
+    "median": 8791875350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      1923966200,
+      1985968000
+    ],
+    "median": 1966029800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      11322226700,
+      11482972500
+    ],
+    "median": 11460265650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      1211010800,
+      1258711400
+    ],
+    "median": 1223891100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      2220112500,
+      2281829600
+    ],
+    "median": 2258811800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      8630503900,
+      8865207900
+    ],
+    "median": 8696502750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      8777595700,
+      8942431200
+    ],
+    "median": 8863858400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      1279489000,
+      1323914000
+    ],
+    "median": 1296073300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      950772800,
+      995691800
+    ],
+    "median": 973727000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      1200415000,
+      1225577500
+    ],
+    "median": 1208292250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t1|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      9892958600,
+      10161803200
+    ],
+    "median": 9939526650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      276127200,
+      290857400
+    ],
+    "median": 283014150.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      54269300,
+      60250700
+    ],
+    "median": 57073800.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      19899300,
+      21250200
+    ],
+    "median": 20362750.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      939545500,
+      988041300
+    ],
+    "median": 968614900,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      897000300,
+      968688200
+    ],
+    "median": 932645500,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      655715500,
+      690700800
+    ],
+    "median": 673494100.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      235169700,
+      252644500
+    ],
+    "median": 247069700,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      1395251500,
+      1468421400
+    ],
+    "median": 1435567450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      868112600,
+      916910400
+    ],
+    "median": 890969250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      2386377100,
+      2622243800
+    ],
+    "median": 2498807600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      562845900,
+      585377600
+    ],
+    "median": 577605600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      2972143400,
+      3031125400
+    ],
+    "median": 3006938050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      351978800,
+      369560600
+    ],
+    "median": 365552700.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      647467800,
+      667485300
+    ],
+    "median": 659321000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      2351354800,
+      2496785100
+    ],
+    "median": 2411627100,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      2120569200,
+      2212645000
+    ],
+    "median": 2162133550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      373658900,
+      402466800
+    ],
+    "median": 383358900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      281771200,
+      293170800
+    ],
+    "median": 289270800.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      332950000,
+      358646500
+    ],
+    "median": 343436300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-disk-t8|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      2566170400,
+      2675493300
+    ],
+    "median": 2661064250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|alltoall-p64-n1e6-inferred": {
+    "ci": [
+      679998500,
+      705200900
+    ],
+    "median": 691732050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+    "ci": [
+      490404300,
+      518049500
+    ],
+    "median": 501269400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+    "ci": [
+      454430200,
+      468423300
+    ],
+    "median": 464730200.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_grok_32-p32-n4.0616e6-inferred": {
+    "ci": [
+      1181587700,
+      1257318600
+    ],
+    "median": 1209869300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+    "ci": [
+      1098403400,
+      1180328200
+    ],
+    "median": 1127512200.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_icon_64-p64-n3.09815e6-inferred": {
+    "ci": [
+      1012140500,
+      1055803600
+    ],
+    "median": 1028363050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_lammps_64-p64-n1.01853e6-inferred": {
+    "ci": [
+      655220600,
+      675758300
+    ],
+    "median": 663858750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+    "ci": [
+      1424990900,
+      1469526000
+    ],
+    "median": 1443645450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+    "ci": [
+      1141932100,
+      1172785900
+    ],
+    "median": 1160786050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_milc_32-p32-n1.05539e7-inferred": {
+    "ci": [
+      2315590600,
+      2453550300
+    ],
+    "median": 2406548000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_mmada_8_rt-p2-n1.91708e6-inferred": {
+    "ci": [
+      830802900,
+      864287300
+    ],
+    "median": 849071500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+    "ci": [
+      2543522800,
+      2589020500
+    ],
+    "median": 2560408050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_openmx_32-p32-n1.38822e6-inferred": {
+    "ci": [
+      758443500,
+      778262800
+    ],
+    "median": 766078250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|atlahs_vllm_8_rt-p2-n2.31767e6-inferred": {
+    "ci": [
+      884195700,
+      928349200
+    ],
+    "median": 906548150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|dp_nccl-p64-n1e7-inferred": {
+    "ci": [
+      2135056100,
+      2219162400
+    ],
+    "median": 2176284850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|stencil3d-p32768-n1e7-inferred": {
+    "ci": [
+      2227905300,
+      2307205800
+    ],
+    "median": 2276956050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|stencil3d-p64-n1e6-custom": {
+    "ci": [
+      746640200,
+      799509700
+    ],
+    "median": 781017100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|stencil3d-p64-n1e6-inferred": {
+    "ci": [
+      667211000,
+      696922900
+    ],
+    "median": 686752350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|stencil3d-p64-n1e6-wide": {
+    "ci": [
+      710926600,
+      755863100
+    ],
+    "median": 739295450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "convert|convert|final-scan-gpu-t8|stencil3d-p64-n1e7-inferred": {
+    "ci": [
+      2347998400,
+      2481036300
+    ],
+    "median": 2416511050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert_5e7|convert|final-auto-t1|stencil3d-p64-n5e7-inferred": {
+    "ci": [
+      55174160000,
+      56311383800
+    ],
+    "median": 55372664350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert_5e7|convert|final-parse-once-t8|stencil3d-p64-n5e7-inferred": {
+    "ci": [
+      21971126600,
+      22338813600
+    ],
+    "median": 22231608150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|base-legacy|allreduce_rd-p64-n1e6-inferred": {
+    "ci": [
+      717478300,
+      750263100
+    ],
+    "median": 733872500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|base-legacy|allreduce_ring-p64-n1e6-inferred": {
+    "ci": [
+      704798900,
+      763671200
+    ],
+    "median": 733307100,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|base-legacy|dp_nccl-p16-n1e6-inferred": {
+    "ci": [
+      800349500,
+      864064800
+    ],
+    "median": 825887900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|base-legacy|moe_alltoall-p32-n1e6-inferred": {
+    "ci": [
+      920808200,
+      954248600
+    ],
+    "median": 938331050.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|base-legacy|pipeline_1f1b-p16-n1e6-inferred": {
+    "ci": [
+      699636900,
+      758922400
+    ],
+    "median": 734879450.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|base-legacy|stencil3d-p4096-n1e7-inferred": {
+    "ci": [
+      7920158000,
+      8256359200
+    ],
+    "median": 8075419350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|base-legacy|stencil3d-p512-n1e7-inferred": {
+    "ci": [
+      8499243400,
+      8903277600
+    ],
+    "median": 8760639500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|base-legacy|stencil3d-p64-n1e5-inferred": {
+    "ci": [
+      88402100,
+      101838500
+    ],
+    "median": 91420850.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "memory_sweep_convert|convert|final-auto-t1|allreduce_rd-p64-n1e6-inferred": {
+    "ci": [
+      776725400,
+      836808800
+    ],
+    "median": 801693800,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t1|allreduce_ring-p64-n1e6-inferred": {
+    "ci": [
+      743469800,
+      797935400
+    ],
+    "median": 764817250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t1|dp_nccl-p16-n1e6-inferred": {
+    "ci": [
+      812072800,
+      835701000
+    ],
+    "median": 828178050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t1|moe_alltoall-p32-n1e6-inferred": {
+    "ci": [
+      965504100,
+      1009166100
+    ],
+    "median": 985316600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t1|pipeline_1f1b-p16-n1e6-inferred": {
+    "ci": [
+      660095400,
+      679767500
+    ],
+    "median": 672632700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t1|stencil3d-p4096-n1e7-inferred": {
+    "ci": [
+      8939354500,
+      9159643300
+    ],
+    "median": 9023807250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t1|stencil3d-p512-n1e7-inferred": {
+    "ci": [
+      9044943000,
+      9420669000
+    ],
+    "median": 9188446800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t1|stencil3d-p64-n1e5-inferred": {
+    "ci": [
+      87356900,
+      91727500
+    ],
+    "median": 90964200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t8|allreduce_rd-p64-n1e6-inferred": {
+    "ci": [
+      212470600,
+      229389400
+    ],
+    "median": 219352100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t8|allreduce_ring-p64-n1e6-inferred": {
+    "ci": [
+      214288800,
+      227315700
+    ],
+    "median": 224037000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t8|dp_nccl-p16-n1e6-inferred": {
+    "ci": [
+      241285000,
+      257443900
+    ],
+    "median": 253838700,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t8|moe_alltoall-p32-n1e6-inferred": {
+    "ci": [
+      281438700,
+      307350100
+    ],
+    "median": 293618100.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t8|pipeline_1f1b-p16-n1e6-inferred": {
+    "ci": [
+      196171900,
+      205123900
+    ],
+    "median": 199779200.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t8|stencil3d-p4096-n1e7-inferred": {
+    "ci": [
+      2094498500,
+      2183604700
+    ],
+    "median": 2121895200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t8|stencil3d-p512-n1e7-inferred": {
+    "ci": [
+      2159236900,
+      2326389200
+    ],
+    "median": 2228109350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-auto-t8|stencil3d-p64-n1e5-inferred": {
+    "ci": [
+      41940100,
+      47739300
+    ],
+    "median": 43918050.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "memory_sweep_convert|convert|final-parse-once-t8|allreduce_rd-p64-n1e6-inferred": {
+    "ci": [
+      363981000,
+      375390300
+    ],
+    "median": 367565000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-parse-once-t8|allreduce_ring-p64-n1e6-inferred": {
+    "ci": [
+      327309000,
+      342423000
+    ],
+    "median": 333622600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-parse-once-t8|dp_nccl-p16-n1e6-inferred": {
+    "ci": [
+      613285900,
+      644158100
+    ],
+    "median": 633462850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-parse-once-t8|moe_alltoall-p32-n1e6-inferred": {
+    "ci": [
+      497551900,
+      538667400
+    ],
+    "median": 518056400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-parse-once-t8|pipeline_1f1b-p16-n1e6-inferred": {
+    "ci": [
+      581294700,
+      617982000
+    ],
+    "median": 599080200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-parse-once-t8|stencil3d-p4096-n1e7-inferred": {
+    "ci": [
+      2518872400,
+      2611285000
+    ],
+    "median": 2577871500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-parse-once-t8|stencil3d-p512-n1e7-inferred": {
+    "ci": [
+      2764113800,
+      2817609900
+    ],
+    "median": 2790315050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_convert|convert|final-parse-once-t8|stencil3d-p64-n1e5-inferred": {
+    "ci": [
+      49246000,
+      55893800
+    ],
+    "median": 52333250.0,
+    "metric": "wall_ns",
+    "n": 20,
+    "state": "max_reps"
+  },
+  "memory_sweep_simulate|e2e|BASE|allreduce_rd-p64-n1e6-inferred|warm": {
+    "ci": [
+      273828600,
+      287123500
+    ],
+    "median": 279627200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|BASE|allreduce_ring-p64-n1e6-inferred|warm": {
+    "ci": [
+      292968100,
+      298330100
+    ],
+    "median": 297746550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|BASE|dp_nccl-p16-n1e6-inferred|warm": {
+    "ci": [
+      545557600,
+      587450200
+    ],
+    "median": 566496100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|BASE|moe_alltoall-p32-n1e6-inferred|warm": {
+    "ci": [
+      1318338300,
+      1366303000
+    ],
+    "median": 1332349300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|BASE|pipeline_1f1b-p16-n1e6-inferred|warm": {
+    "ci": [
+      250998600,
+      262306000
+    ],
+    "median": 256093750.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|BASE|stencil3d-p4096-n1e7-inferred|warm": {
+    "ci": [
+      7376759100,
+      7477992500
+    ],
+    "median": 7436160250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|BASE|stencil3d-p512-n1e7-inferred|warm": {
+    "ci": [
+      5810877600,
+      5967512000
+    ],
+    "median": 5865232750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|BASE|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      49034700,
+      52353000
+    ],
+    "median": 50002700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy-lazy|allreduce_rd-p64-n1e6-inferred|warm": {
+    "ci": [
+      156982400,
+      165932300
+    ],
+    "median": 161136950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy-lazy|allreduce_ring-p64-n1e6-inferred|warm": {
+    "ci": [
+      167906800,
+      175135500
+    ],
+    "median": 172859250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy-lazy|dp_nccl-p16-n1e6-inferred|warm": {
+    "ci": [
+      332091900,
+      351970500
+    ],
+    "median": 337266650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy-lazy|moe_alltoall-p32-n1e6-inferred|warm": {
+    "ci": [
+      405049100,
+      417217800
+    ],
+    "median": 412459950.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy-lazy|pipeline_1f1b-p16-n1e6-inferred|warm": {
+    "ci": [
+      203034200,
+      210050300
+    ],
+    "median": 208149900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy-lazy|stencil3d-p4096-n1e7-inferred|warm": {
+    "ci": [
+      4888976400,
+      5046689100
+    ],
+    "median": 4962809550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy-lazy|stencil3d-p512-n1e7-inferred|warm": {
+    "ci": [
+      3815357600,
+      3946806300
+    ],
+    "median": 3887947300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      36155100,
+      38600400
+    ],
+    "median": 37573900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy|allreduce_rd-p64-n1e6-inferred|warm": {
+    "ci": [
+      193375700,
+      203223000
+    ],
+    "median": 197977150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy|allreduce_ring-p64-n1e6-inferred|warm": {
+    "ci": [
+      203544200,
+      215102800
+    ],
+    "median": 208041150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy|dp_nccl-p16-n1e6-inferred|warm": {
+    "ci": [
+      340224300,
+      363792000
+    ],
+    "median": 357288100,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy|moe_alltoall-p32-n1e6-inferred|warm": {
+    "ci": [
+      456961100,
+      481785700
+    ],
+    "median": 466040700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy|pipeline_1f1b-p16-n1e6-inferred|warm": {
+    "ci": [
+      222776700,
+      234383700
+    ],
+    "median": 227772300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy|stencil3d-p4096-n1e7-inferred|warm": {
+    "ci": [
+      4928930800,
+      5107814000
+    ],
+    "median": 4973662950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy|stencil3d-p512-n1e7-inferred|warm": {
+    "ci": [
+      3829833300,
+      3900931300
+    ],
+    "median": 3861885650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-legacy|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      40004200,
+      41498000
+    ],
+    "median": 40968250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new-lazy|allreduce_rd-p64-n1e6-inferred|warm": {
+    "ci": [
+      216068800,
+      223148300
+    ],
+    "median": 219064300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new-lazy|allreduce_ring-p64-n1e6-inferred|warm": {
+    "ci": [
+      224741700,
+      232679300
+    ],
+    "median": 231341900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new-lazy|dp_nccl-p16-n1e6-inferred|warm": {
+    "ci": [
+      390084400,
+      421652100
+    ],
+    "median": 409161900.0,
+    "metric": "wall_ns",
+    "n": 8,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new-lazy|moe_alltoall-p32-n1e6-inferred|warm": {
+    "ci": [
+      488853300,
+      508737100
+    ],
+    "median": 494095650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new-lazy|pipeline_1f1b-p16-n1e6-inferred|warm": {
+    "ci": [
+      253415500,
+      260058800
+    ],
+    "median": 257959050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new-lazy|stencil3d-p4096-n1e7-inferred|warm": {
+    "ci": [
+      5130215900,
+      5194962300
+    ],
+    "median": 5150019300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new-lazy|stencil3d-p512-n1e7-inferred|warm": {
+    "ci": [
+      4460302300,
+      4550037300
+    ],
+    "median": 4528930300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new-lazy|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      46189500,
+      48006300
+    ],
+    "median": 47570950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new|allreduce_rd-p64-n1e6-inferred|warm": {
+    "ci": [
+      217462800,
+      230021800
+    ],
+    "median": 222789800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new|allreduce_ring-p64-n1e6-inferred|warm": {
+    "ci": [
+      226492700,
+      238882300
+    ],
+    "median": 233202050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new|dp_nccl-p16-n1e6-inferred|warm": {
+    "ci": [
+      390485100,
+      416908600
+    ],
+    "median": 406544700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new|moe_alltoall-p32-n1e6-inferred|warm": {
+    "ci": [
+      492957000,
+      514124100
+    ],
+    "median": 497124100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new|pipeline_1f1b-p16-n1e6-inferred|warm": {
+    "ci": [
+      247585300,
+      256716000
+    ],
+    "median": 252504500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new|stencil3d-p4096-n1e7-inferred|warm": {
+    "ci": [
+      4895846600,
+      5016633900
+    ],
+    "median": 4920159250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new|stencil3d-p512-n1e7-inferred|warm": {
+    "ci": [
+      4182250700,
+      4244888100
+    ],
+    "median": 4211528150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory_sweep_simulate|e2e|FINAL-new|stencil3d-p64-n1e5-inferred|warm": {
+    "ci": [
+      47702700,
+      49598900
+    ],
+    "median": 48242300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory|e2e|BASE|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      473609900,
+      487189200
+    ],
+    "median": 480678200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|BASE|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      4765843700,
+      4936218900
+    ],
+    "median": 4834600400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|BASE|stencil3d-p64-n1e8-inferred|warm": {
+    "ci": [
+      47874877700,
+      54924491100
+    ],
+    "median": 48194866350.0,
+    "metric": "wall_ns",
+    "n": 8,
+    "state": "max_reps"
+  },
+  "memory|e2e|BASE|stencil3d-p64-n5e7-inferred|warm": {
+    "ci": [
+      23835511400,
+      24128625100
+    ],
+    "median": 23954461500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      291329000,
+      306959900
+    ],
+    "median": 299157200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2840965100,
+      2929594800
+    ],
+    "median": 2889171900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e8-inferred|warm": {
+    "ci": [
+      28020226200,
+      29137176300
+    ],
+    "median": 28386925950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-legacy-lazy|stencil3d-p64-n5e7-inferred|warm": {
+    "ci": [
+      13980077300,
+      14274475200
+    ],
+    "median": 14094262500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-legacy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      319450200,
+      343467100
+    ],
+    "median": 331333400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-legacy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3151809100,
+      3371049300
+    ],
+    "median": 3261415150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-legacy|stencil3d-p64-n1e8-inferred|warm": {
+    "ci": [
+      31575941900,
+      33469404500
+    ],
+    "median": 32332309050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-legacy|stencil3d-p64-n5e7-inferred|warm": {
+    "ci": [
+      15935397100,
+      16609488000
+    ],
+    "median": 16043186600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new-lazy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      371391400,
+      386786100
+    ],
+    "median": 378141200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new-lazy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3529658700,
+      3586031100
+    ],
+    "median": 3570227550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new-lazy|stencil3d-p64-n1e8-inferred|warm": {
+    "ci": [
+      35481324100,
+      36226913400
+    ],
+    "median": 35831052800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new-lazy|stencil3d-p64-n5e7-inferred|warm": {
+    "ci": [
+      17646188300,
+      18042472100
+    ],
+    "median": 17728181500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new-plan-lazy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      376244500,
+      402751600
+    ],
+    "median": 383837900,
+    "metric": "wall_ns",
+    "n": 7,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new-plan-lazy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3745590500,
+      3866755900
+    ],
+    "median": 3781180100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new-plan-lazy|stencil3d-p64-n1e8-inferred|warm": {
+    "ci": [
+      37183663400,
+      37909179400
+    ],
+    "median": 37596669150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new-plan-lazy|stencil3d-p64-n5e7-inferred|warm": {
+    "ci": [
+      18578711500,
+      18771594400
+    ],
+    "median": 18735213000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      365363100,
+      390268800
+    ],
+    "median": 380150750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3594784400,
+      3650179600
+    ],
+    "median": 3633072350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new|stencil3d-p64-n1e8-inferred|warm": {
+    "ci": [
+      35976664900,
+      36674544900
+    ],
+    "median": 36049639750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "memory|e2e|FINAL-new|stencil3d-p64-n5e7-inferred|warm": {
+    "ci": [
+      17917493800,
+      18123051100
+    ],
+    "median": 18029433700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-legacy|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      814135300,
+      845672300
+    ],
+    "median": 829168350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1453547600,
+      1473188700
+    ],
+    "median": 1460157050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-legacy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      327284400,
+      344212200
+    ],
+    "median": 337628700,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-legacy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3176166700,
+      3225034100
+    ],
+    "median": 3183108150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-new-plan|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      939368200,
+      974065300
+    ],
+    "median": 944435250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-new-plan|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1847814600,
+      1875042600
+    ],
+    "median": 1856665900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-new-plan|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      379448900,
+      400876700
+    ],
+    "median": 391433950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-new-plan|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3756505100,
+      3873576500
+    ],
+    "median": 3795775950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-new|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      872422000,
+      900885700
+    ],
+    "median": 894434300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-new|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1742491800,
+      1774935600
+    ],
+    "median": 1767441550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-new|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      370084400,
+      378862000
+    ],
+    "median": 374368250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|FINAL-new|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3637504900,
+      3700295200
+    ],
+    "median": 3657417900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|READBITS-new-plan|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      932926500,
+      968770900
+    ],
+    "median": 943359300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|READBITS-new-plan|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1768211000,
+      1804873400
+    ],
+    "median": 1779828750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|READBITS-new-plan|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      362333500,
+      387695500
+    ],
+    "median": 377445750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|READBITS-new-plan|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3608587600,
+      3751123700
+    ],
+    "median": 3621748500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|READBITS-new|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      851760200,
+      891704900
+    ],
+    "median": 873521000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|READBITS-new|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1631495900,
+      1658830500
+    ],
+    "median": 1646059300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|READBITS-new|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      356089000,
+      364716700
+    ],
+    "median": 362480500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "reader_load|e2e|READBITS-new|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3385798900,
+      3454252500
+    ],
+    "median": 3426154450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|alltoall-p64-n1e6-inferred|cold": {
+    "ci": [
+      2495560700,
+      2555592700
+    ],
+    "median": 2518589800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|cold": {
+    "ci": [
+      46150000,
+      49169200
+    ],
+    "median": 46843100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|cold": {
+    "ci": [
+      223321700,
+      231190100
+    ],
+    "median": 224282250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|atlahs_grok_32-p32-n4.0616e6-inferred|cold": {
+    "ci": [
+      3277812300,
+      3366792300
+    ],
+    "median": 3331308900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|atlahs_hpcg_32-p32-n4.09482e6-inferred|cold": {
+    "ci": [
+      1166866100,
+      1189132800
+    ],
+    "median": 1181970800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|atlahs_icon_64-p64-n3.09815e6-inferred|cold": {
+    "ci": [
+      1015327500,
+      1046711800
+    ],
+    "median": 1028758950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|atlahs_lammps_64-p64-n1.01853e6-inferred|cold": {
+    "ci": [
+      346112900,
+      360067200
+    ],
+    "median": 352962950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|cold": {
+    "ci": [
+      2359760000,
+      2446633600
+    ],
+    "median": 2395128200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|atlahs_lulesh_27-p27-n3.88218e6-inferred|cold": {
+    "ci": [
+      1148787400,
+      1190225800
+    ],
+    "median": 1161239000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|atlahs_milc_32-p32-n1.05539e7-inferred|cold": {
+    "ci": [
+      2812177300,
+      2873442800
+    ],
+    "median": 2836241500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|atlahs_openmx_32-p32-n1.38822e6-inferred|cold": {
+    "ci": [
+      444612400,
+      466233300
+    ],
+    "median": 458115950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|dp_nccl-p64-n1e7-inferred|cold": {
+    "ci": [
+      7379746500,
+      7531448100
+    ],
+    "median": 7447223700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|stencil3d-p32768-n1e7-inferred|cold": {
+    "ci": [
+      11140956300,
+      11721736000
+    ],
+    "median": 11680067250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|stencil3d-p64-n1e6-custom|cold": {
+    "ci": [
+      538986800,
+      558149800
+    ],
+    "median": 552865000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      543818200,
+      575753700
+    ],
+    "median": 555681700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|stencil3d-p64-n1e6-wide|cold": {
+    "ci": [
+      445364200,
+      468557400
+    ],
+    "median": 455844800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|BASE|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      4901042800,
+      4976178000
+    ],
+    "median": 4931957400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|alltoall-p64-n1e6-inferred|cold": {
+    "ci": [
+      421999200,
+      430572100
+    ],
+    "median": 424923850.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|cold": {
+    "ci": [
+      38965500,
+      41732700
+    ],
+    "median": 40135300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|cold": {
+    "ci": [
+      18056800,
+      19427200
+    ],
+    "median": 18569050.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|atlahs_grok_32-p32-n4.0616e6-inferred|cold": {
+    "ci": [
+      2051307300,
+      2088679300
+    ],
+    "median": 2070463000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|atlahs_hpcg_32-p32-n4.09482e6-inferred|cold": {
+    "ci": [
+      899227800,
+      945062300
+    ],
+    "median": 930569600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|atlahs_icon_64-p64-n3.09815e6-inferred|cold": {
+    "ci": [
+      773705200,
+      790013800
+    ],
+    "median": 787227800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|atlahs_lammps_64-p64-n1.01853e6-inferred|cold": {
+    "ci": [
+      267236300,
+      276069500
+    ],
+    "median": 272171650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|cold": {
+    "ci": [
+      1437513800,
+      1496850400
+    ],
+    "median": 1461872450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|atlahs_lulesh_27-p27-n3.88218e6-inferred|cold": {
+    "ci": [
+      885670500,
+      912992700
+    ],
+    "median": 893870550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|atlahs_milc_32-p32-n1.05539e7-inferred|cold": {
+    "ci": [
+      2180404200,
+      2280787300
+    ],
+    "median": 2212738300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|atlahs_openmx_32-p32-n1.38822e6-inferred|cold": {
+    "ci": [
+      368634500,
+      378684300
+    ],
+    "median": 375135200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|dp_nccl-p64-n1e7-inferred|cold": {
+    "ci": [
+      3669058000,
+      3736246500
+    ],
+    "median": 3703056400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|stencil3d-p32768-n1e7-inferred|cold": {
+    "ci": [
+      8178900400,
+      8497222500
+    ],
+    "median": 8477031900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e6-custom|cold": {
+    "ci": [
+      375441300,
+      396094100
+    ],
+    "median": 386107500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      378222000,
+      391468800
+    ],
+    "median": 383200750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e6-wide|cold": {
+    "ci": [
+      355440700,
+      361125900
+    ],
+    "median": 356209450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      3047698600,
+      3100390500
+    ],
+    "median": 3079153350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|alltoall-p64-n1e6-inferred|cold": {
+    "ci": [
+      428373100,
+      450184600
+    ],
+    "median": 433633200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|cold": {
+    "ci": [
+      42254600,
+      44513600
+    ],
+    "median": 42921900,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|cold": {
+    "ci": [
+      18877600,
+      19165400
+    ],
+    "median": 19092600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|atlahs_grok_32-p32-n4.0616e6-inferred|cold": {
+    "ci": [
+      2137486500,
+      2205314100
+    ],
+    "median": 2142855200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|atlahs_hpcg_32-p32-n4.09482e6-inferred|cold": {
+    "ci": [
+      1081416100,
+      1114627700
+    ],
+    "median": 1088466350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|atlahs_icon_64-p64-n3.09815e6-inferred|cold": {
+    "ci": [
+      910636800,
+      970627900
+    ],
+    "median": 930360500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|atlahs_lammps_64-p64-n1.01853e6-inferred|cold": {
+    "ci": [
+      306697300,
+      321344800
+    ],
+    "median": 312249150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|cold": {
+    "ci": [
+      1556419100,
+      1586937200
+    ],
+    "median": 1584144050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|atlahs_lulesh_27-p27-n3.88218e6-inferred|cold": {
+    "ci": [
+      1016185800,
+      1053339100
+    ],
+    "median": 1036409300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|atlahs_milc_32-p32-n1.05539e7-inferred|cold": {
+    "ci": [
+      2608135400,
+      2692947900
+    ],
+    "median": 2634358250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|atlahs_openmx_32-p32-n1.38822e6-inferred|cold": {
+    "ci": [
+      421609300,
+      446194800
+    ],
+    "median": 431683900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|dp_nccl-p64-n1e7-inferred|cold": {
+    "ci": [
+      4253041900,
+      4339448300
+    ],
+    "median": 4284241200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|stencil3d-p32768-n1e7-inferred|cold": {
+    "ci": [
+      7534873900,
+      8018856400
+    ],
+    "median": 7852672700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|stencil3d-p64-n1e6-custom|cold": {
+    "ci": [
+      409644700,
+      437737200
+    ],
+    "median": 417671800,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      411070800,
+      422257300
+    ],
+    "median": 415465300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|stencil3d-p64-n1e6-wide|cold": {
+    "ci": [
+      391569300,
+      404771200
+    ],
+    "median": 395805150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-legacy|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      3409890000,
+      3524690000
+    ],
+    "median": 3426388950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|alltoall-p64-n1e6-inferred|cold": {
+    "ci": [
+      434707800,
+      453156400
+    ],
+    "median": 447292200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|cold": {
+    "ci": [
+      47837900,
+      49998100
+    ],
+    "median": 48826550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|cold": {
+    "ci": [
+      17611600,
+      19085600
+    ],
+    "median": 18243200.0,
+    "metric": "wall_ns",
+    "n": 8,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|atlahs_grok_32-p32-n4.0616e6-inferred|cold": {
+    "ci": [
+      2240027800,
+      2283618100
+    ],
+    "median": 2253391000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|atlahs_hpcg_32-p32-n4.09482e6-inferred|cold": {
+    "ci": [
+      1107270900,
+      1141035500
+    ],
+    "median": 1112769800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|atlahs_icon_64-p64-n3.09815e6-inferred|cold": {
+    "ci": [
+      927167400,
+      936447000
+    ],
+    "median": 935213250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|atlahs_lammps_64-p64-n1.01853e6-inferred|cold": {
+    "ci": [
+      301244600,
+      313416300
+    ],
+    "median": 308640750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|cold": {
+    "ci": [
+      1778995200,
+      1858089500
+    ],
+    "median": 1806906050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|atlahs_lulesh_27-p27-n3.88218e6-inferred|cold": {
+    "ci": [
+      1098769600,
+      1138410800
+    ],
+    "median": 1103861200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|atlahs_milc_32-p32-n1.05539e7-inferred|cold": {
+    "ci": [
+      2691506300,
+      2777603000
+    ],
+    "median": 2728852850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|atlahs_openmx_32-p32-n1.38822e6-inferred|cold": {
+    "ci": [
+      444403800,
+      466011100
+    ],
+    "median": 455998700.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|dp_nccl-p64-n1e7-inferred|cold": {
+    "ci": [
+      4068419900,
+      4215194400
+    ],
+    "median": 4127057950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|stencil3d-p32768-n1e7-inferred|cold": {
+    "ci": [
+      6636044900,
+      7011762400
+    ],
+    "median": 6848114150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|stencil3d-p64-n1e6-custom|cold": {
+    "ci": [
+      408894100,
+      435056100
+    ],
+    "median": 417167750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      393505800,
+      407492300
+    ],
+    "median": 403421700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|stencil3d-p64-n1e6-wide|cold": {
+    "ci": [
+      394076200,
+      405102100
+    ],
+    "median": 400059200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new-lazy|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      3624952000,
+      3744365400
+    ],
+    "median": 3648684050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|alltoall-p64-n1e6-inferred|cold": {
+    "ci": [
+      435787900,
+      453245200
+    ],
+    "median": 446397250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|cold": {
+    "ci": [
+      48766300,
+      50301700
+    ],
+    "median": 49557900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|cold": {
+    "ci": [
+      18007100,
+      18698300
+    ],
+    "median": 18404900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|atlahs_grok_32-p32-n4.0616e6-inferred|cold": {
+    "ci": [
+      2268658800,
+      2316902900
+    ],
+    "median": 2302275550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|atlahs_hpcg_32-p32-n4.09482e6-inferred|cold": {
+    "ci": [
+      1140163200,
+      1160003800
+    ],
+    "median": 1152044550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|atlahs_icon_64-p64-n3.09815e6-inferred|cold": {
+    "ci": [
+      945161300,
+      994113000
+    ],
+    "median": 958529300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|atlahs_lammps_64-p64-n1.01853e6-inferred|cold": {
+    "ci": [
+      302624400,
+      312964500
+    ],
+    "median": 308911500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|cold": {
+    "ci": [
+      1791932100,
+      1822243700
+    ],
+    "median": 1813821350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|atlahs_lulesh_27-p27-n3.88218e6-inferred|cold": {
+    "ci": [
+      1121894400,
+      1170352400
+    ],
+    "median": 1137636500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|atlahs_milc_32-p32-n1.05539e7-inferred|cold": {
+    "ci": [
+      2826540100,
+      3009434100
+    ],
+    "median": 2871509850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|atlahs_openmx_32-p32-n1.38822e6-inferred|cold": {
+    "ci": [
+      465630400,
+      485858500
+    ],
+    "median": 476891150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|dp_nccl-p64-n1e7-inferred|cold": {
+    "ci": [
+      4018055400,
+      4177042300
+    ],
+    "median": 4115849500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|stencil3d-p32768-n1e7-inferred|cold": {
+    "ci": [
+      6255287500,
+      6606331300
+    ],
+    "median": 6502508800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|stencil3d-p64-n1e6-custom|cold": {
+    "ci": [
+      415186400,
+      426407700
+    ],
+    "median": 423089100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|stencil3d-p64-n1e6-inferred|cold": {
+    "ci": [
+      399578600,
+      412127000
+    ],
+    "median": 405732400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|stencil3d-p64-n1e6-wide|cold": {
+    "ci": [
+      410235300,
+      431057300
+    ],
+    "median": 420191700,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation_disk|e2e|FINAL-new|stencil3d-p64-n1e7-inferred|cold": {
+    "ci": [
+      3649426100,
+      3770198700
+    ],
+    "median": 3696229050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|ABL-noheap-legacy|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      19973317300,
+      20856170100
+    ],
+    "median": 20314098050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|ABL-noheap-new|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      21149212100,
+      22055155200
+    ],
+    "median": 21513636800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|ABL-noprefetch-legacy|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      21530073500,
+      21752532100
+    ],
+    "median": 21656427350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|ABL-noprefetch-new|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      22259471900,
+      23409989200
+    ],
+    "median": 22458320850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|BASE|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      425544107600,
+      431756487800
+    ],
+    "median": 426364012550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|FINAL-legacy-lazy|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      21541418900,
+      22199552000
+    ],
+    "median": 21638811150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|FINAL-legacy|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      21304925500,
+      22192320900
+    ],
+    "median": 21537804800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|FINAL-new-lazy|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      22086601900,
+      22860745700
+    ],
+    "median": 22286839200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|FINAL-new-plan-lazy|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      22432069500,
+      23323726300
+    ],
+    "median": 22777684550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|FINAL-new-plan|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      22411836100,
+      22812677100
+    ],
+    "median": 22487697800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation_moe|e2e|FINAL-new|atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred|warm": {
+    "ci": [
+      22250592200,
+      22840080700
+    ],
+    "median": 22332286250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      2028192600,
+      2103251600
+    ],
+    "median": 2069373950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      25323900,
+      27408400
+    ],
+    "median": 26315900,
+    "metric": "wall_ns",
+    "n": 7,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      183665700,
+      193999500
+    ],
+    "median": 190129450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2626402100,
+      2732415700
+    ],
+    "median": 2638536600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      793304900,
+      818636300
+    ],
+    "median": 810678500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      657048300,
+      680190800
+    ],
+    "median": 670681300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      190256100,
+      201301800
+    ],
+    "median": 194673700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1889898800,
+      1954947300
+    ],
+    "median": 1930974000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      748893800,
+      773916900
+    ],
+    "median": 763115850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      1870494200,
+      1910424100
+    ],
+    "median": 1891939200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      286101500,
+      298283400
+    ],
+    "median": 293288350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      5165841600,
+      5332169500
+    ],
+    "median": 5232386700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      10663065600,
+      10951971700
+    ],
+    "median": 10835116900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      325857000,
+      345514200
+    ],
+    "median": 337195650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      326944000,
+      345109300
+    ],
+    "median": 338328300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      249755200,
+      263127700
+    ],
+    "median": 254539450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-legacy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3288455000,
+      3414024900
+    ],
+    "median": 3340448900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      2094886100,
+      2214345400
+    ],
+    "median": 2124471550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      34813200,
+      36044200
+    ],
+    "median": 35497300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      185946400,
+      195761200
+    ],
+    "median": 191064900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2910659000,
+      2975137800
+    ],
+    "median": 2938439000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      1015109300,
+      1052402500
+    ],
+    "median": 1035922100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      805917300,
+      861249000
+    ],
+    "median": 820409550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      239014300,
+      249081800
+    ],
+    "median": 244504700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      2282591900,
+      2351398400
+    ],
+    "median": 2287565100,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      998520200,
+      1039114400
+    ],
+    "median": 1011379200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2533446200,
+      2612432600
+    ],
+    "median": 2575211550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      358755000,
+      371868500
+    ],
+    "median": 365079150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      5348607000,
+      5450053200
+    ],
+    "median": 5388805450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      10313952700,
+      10519788700
+    ],
+    "median": 10400060650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      388012400,
+      405498300
+    ],
+    "median": 397073200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      388182800,
+      405244900
+    ],
+    "median": 391873600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      328426500,
+      344844800
+    ],
+    "median": 335452350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noall-new|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3914697600,
+      3990406700
+    ],
+    "median": 3930791950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      1733539100,
+      1801504300
+    ],
+    "median": 1741497100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      27305100,
+      28334200
+    ],
+    "median": 27796400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      168897900,
+      177404500
+    ],
+    "median": 174897700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2180561700,
+      2213682200
+    ],
+    "median": 2189250500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      881567900,
+      901863800
+    ],
+    "median": 887773150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      707763800,
+      728172200
+    ],
+    "median": 716599200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      202746000,
+      213944900
+    ],
+    "median": 206405100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1722933100,
+      1779038000
+    ],
+    "median": 1748682200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      828260000,
+      864226400
+    ],
+    "median": 834842750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2065649900,
+      2132685000
+    ],
+    "median": 2076913650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      324714300,
+      341548200
+    ],
+    "median": 328419450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      4943601900,
+      5052338600
+    ],
+    "median": 5024965450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6767770000,
+      6902675300
+    ],
+    "median": 6818874800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      340455300,
+      350762100
+    ],
+    "median": 344467750.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      335856300,
+      352870400
+    ],
+    "median": 342842450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      267208000,
+      281588200
+    ],
+    "median": 270491950.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-legacy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3257257500,
+      3326673100
+    ],
+    "median": 3288420400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      1797474300,
+      1825163100
+    ],
+    "median": 1808394450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      35716800,
+      39062400
+    ],
+    "median": 37249300,
+    "metric": "wall_ns",
+    "n": 7,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      178135700,
+      180196200
+    ],
+    "median": 179312600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2454849900,
+      2547612600
+    ],
+    "median": 2467247550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      1060781000,
+      1091955900
+    ],
+    "median": 1073586650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      822931900,
+      856471100
+    ],
+    "median": 828460750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      246887300,
+      266176000
+    ],
+    "median": 255476900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      2101676300,
+      2151065800
+    ],
+    "median": 2126278500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      1049924100,
+      1095376800
+    ],
+    "median": 1054667300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2643786800,
+      2727957600
+    ],
+    "median": 2651274900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      391803900,
+      405852500
+    ],
+    "median": 398831400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      5049708100,
+      5161786900
+    ],
+    "median": 5076073700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6532484500,
+      6653704500
+    ],
+    "median": 6546585900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      402472500,
+      424515700
+    ],
+    "median": 413717150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      393145300,
+      409796000
+    ],
+    "median": 396747700,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      338921800,
+      360967200
+    ],
+    "median": 350522850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-nogroup-new|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3868085800,
+      3927791600
+    ],
+    "median": 3877916150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      346613500,
+      363360200
+    ],
+    "median": 353368500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      30064900,
+      31260900
+    ],
+    "median": 30450300,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      14466200,
+      15096200
+    ],
+    "median": 14793450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2145131300,
+      2176814900
+    ],
+    "median": 2152043800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      915807600,
+      928003400
+    ],
+    "median": 921791450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      786816700,
+      825871600
+    ],
+    "median": 801310400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      215950900,
+      223206500
+    ],
+    "median": 220298450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1476782800,
+      1498869100
+    ],
+    "median": 1491077700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      881918000,
+      903119600
+    ],
+    "median": 890562100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2231252800,
+      2269664200
+    ],
+    "median": 2252809150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      336025500,
+      352413900
+    ],
+    "median": 342501700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      4099214300,
+      4170633100
+    ],
+    "median": 4133637200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      9247229700,
+      9434752600
+    ],
+    "median": 9361714800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      317071200,
+      331489000
+    ],
+    "median": 324998200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      314117700,
+      324663900
+    ],
+    "median": 319144900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      300216100,
+      308306500
+    ],
+    "median": 303242100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-legacy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3167412900,
+      3223879800
+    ],
+    "median": 3213775100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      418851100,
+      434178400
+    ],
+    "median": 430733500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      39566700,
+      42062300
+    ],
+    "median": 40969700.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      15782300,
+      16737500
+    ],
+    "median": 16179100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2435607200,
+      2508251400
+    ],
+    "median": 2461395350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      1148211400,
+      1177909000
+    ],
+    "median": 1166149600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      948886200,
+      971902600
+    ],
+    "median": 956194400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      269519100,
+      285128600
+    ],
+    "median": 272487750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1872752900,
+      1923207900
+    ],
+    "median": 1885986000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      1143949400,
+      1191933600
+    ],
+    "median": 1153265900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2909156800,
+      2949813700
+    ],
+    "median": 2920514150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      414529200,
+      431836900
+    ],
+    "median": 423487350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      4335702400,
+      4449772000
+    ],
+    "median": 4379261950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      8994599300,
+      9240081700
+    ],
+    "median": 9113582400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      374953100,
+      398968500
+    ],
+    "median": 383509450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      374006900,
+      398207900
+    ],
+    "median": 387214200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      370603100,
+      404415000
+    ],
+    "median": 385872800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noheap-new|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3833744200,
+      3924179900
+    ],
+    "median": 3861164700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      343243500,
+      363596200
+    ],
+    "median": 349792550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      33029700,
+      34923800
+    ],
+    "median": 33899050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      15245200,
+      16126300
+    ],
+    "median": 15811100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      1973112700,
+      2006942000
+    ],
+    "median": 1988885500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      1002644600,
+      1025155500
+    ],
+    "median": 1008913600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      841447300,
+      870050800
+    ],
+    "median": 849105450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      242705200,
+      251537300
+    ],
+    "median": 247112750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1461096600,
+      1498739000
+    ],
+    "median": 1466705650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      953540800,
+      977919000
+    ],
+    "median": 963767300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2392415500,
+      2504072200
+    ],
+    "median": 2494281050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      365947900,
+      391152900
+    ],
+    "median": 383574100,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      3964348100,
+      4056536300
+    ],
+    "median": 4001347950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6812666700,
+      6986804500
+    ],
+    "median": 6895072050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      325023100,
+      341990500
+    ],
+    "median": 326133100.0,
+    "metric": "wall_ns",
+    "n": 10,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      321758700,
+      340858700
+    ],
+    "median": 333535950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      305817600,
+      324682000
+    ],
+    "median": 313301500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-legacy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3091417700,
+      3235537300
+    ],
+    "median": 3112783000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      412683500,
+      425396700
+    ],
+    "median": 416123300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      42067400,
+      44188200
+    ],
+    "median": 43346200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      16723100,
+      17724500
+    ],
+    "median": 17128650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2255323100,
+      2316835900
+    ],
+    "median": 2278525150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      1207232600,
+      1246239900
+    ],
+    "median": 1215468600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      965235200,
+      1001431900
+    ],
+    "median": 976535400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      285867500,
+      299521200
+    ],
+    "median": 294797600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1855404100,
+      1899358800
+    ],
+    "median": 1870438900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      1185042400,
+      1222307400
+    ],
+    "median": 1190504150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      3066217000,
+      3122929500
+    ],
+    "median": 3085404300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      443284000,
+      480844300
+    ],
+    "median": 459682700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      4062678000,
+      4120216900
+    ],
+    "median": 4091683600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6681717100,
+      6764839200
+    ],
+    "median": 6692858500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      381878200,
+      398451500
+    ],
+    "median": 388430700,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      378546500,
+      401353900
+    ],
+    "median": 388089800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      380361900,
+      408093400
+    ],
+    "median": 393399650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|ABL-noprefetch-new|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3763602800,
+      3847443300
+    ],
+    "median": 3786474550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      2396438000,
+      2449128500
+    ],
+    "median": 2410556250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      36023200,
+      37198700
+    ],
+    "median": 36558950.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      216356700,
+      230222900
+    ],
+    "median": 221754600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      3133680000,
+      3175448400
+    ],
+    "median": 3154531950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      1087146000,
+      1118934400
+    ],
+    "median": 1103606100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      926185500,
+      958724000
+    ],
+    "median": 939029850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      269993700,
+      285969100
+    ],
+    "median": 280559900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      2282831700,
+      2311710900
+    ],
+    "median": 2300219150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      1078258200,
+      1136846500
+    ],
+    "median": 1092316450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2658548900,
+      2713313000
+    ],
+    "median": 2696569500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      403012600,
+      424929100
+    ],
+    "median": 417074700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      7141432200,
+      7221975400
+    ],
+    "median": 7181616050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      10664511300,
+      10745748200
+    ],
+    "median": 10689618550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      461517200,
+      486345200
+    ],
+    "median": 472346800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      466577000,
+      486250400
+    ],
+    "median": 481862800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      376754300,
+      392465600
+    ],
+    "median": 383942800,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|BASE|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      4743873200,
+      4889067900
+    ],
+    "median": 4759593350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      330037600,
+      340423200
+    ],
+    "median": 334611300.0,
+    "metric": "wall_ns",
+    "n": 12,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      28260800,
+      30169700
+    ],
+    "median": 29269250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      15025800,
+      15800700
+    ],
+    "median": 15178300,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      1919766800,
+      1942166100
+    ],
+    "median": 1935078650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      826668400,
+      861540000
+    ],
+    "median": 836224600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      678616900,
+      703627600
+    ],
+    "median": 680684750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      183504200,
+      195846000
+    ],
+    "median": 189374300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1335183100,
+      1380427200
+    ],
+    "median": 1358944450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      800242900,
+      823108400
+    ],
+    "median": 812440850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2006128900,
+      2062714000
+    ],
+    "median": 2029947750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      310740500,
+      328233300
+    ],
+    "median": 318493800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      3439505000,
+      3488472500
+    ],
+    "median": 3459833450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6591986500,
+      6679930700
+    ],
+    "median": 6634576600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      293602700,
+      310453300
+    ],
+    "median": 298537100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      290687100,
+      305004000
+    ],
+    "median": 297244200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      265672900,
+      279162400
+    ],
+    "median": 273691550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy-lazy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      2794253600,
+      2891269700
+    ],
+    "median": 2818992850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      346126000,
+      360372000
+    ],
+    "median": 353794850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      31533500,
+      32422200
+    ],
+    "median": 31837700,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      15717800,
+      16751100
+    ],
+    "median": 16267400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2004323600,
+      2032588300
+    ],
+    "median": 2017834750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      985011100,
+      1013485900
+    ],
+    "median": 1004142100,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      814617800,
+      837658200
+    ],
+    "median": 824124150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      228867200,
+      238280600
+    ],
+    "median": 231578200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1450153500,
+      1500855800
+    ],
+    "median": 1472308200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      937783100,
+      963745300
+    ],
+    "median": 946157200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2396965500,
+      2472080400
+    ],
+    "median": 2424210850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      369441600,
+      382008600
+    ],
+    "median": 376547350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      4008069400,
+      4088032400
+    ],
+    "median": 4055963650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6846351100,
+      6986831200
+    ],
+    "median": 6906281000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      323325000,
+      337614100
+    ],
+    "median": 331035500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      323678200,
+      345946700
+    ],
+    "median": 332135900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      306035300,
+      318783600
+    ],
+    "median": 310985850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-legacy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3159056300,
+      3214975500
+    ],
+    "median": 3187097800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      395959800,
+      412607500
+    ],
+    "median": 406545100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      40771900,
+      43599600
+    ],
+    "median": 41876400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      16421500,
+      17034200
+    ],
+    "median": 16616600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2174538900,
+      2233824500
+    ],
+    "median": 2193401200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      1054199200,
+      1095964800
+    ],
+    "median": 1063480700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      846248200,
+      870746100
+    ],
+    "median": 859840950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      247510400,
+      260569300
+    ],
+    "median": 249256600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1719033400,
+      1824880800
+    ],
+    "median": 1739089000,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      1054360400,
+      1067203000
+    ],
+    "median": 1060118500.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2645045200,
+      2668156800
+    ],
+    "median": 2650404700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      400689900,
+      415832100
+    ],
+    "median": 408880550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      3990838400,
+      4037141200
+    ],
+    "median": 4019959000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6588646400,
+      6692208900
+    ],
+    "median": 6655948250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      372868300,
+      382326100
+    ],
+    "median": 375104200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      365296500,
+      391210500
+    ],
+    "median": 376038600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      372795500,
+      384883800
+    ],
+    "median": 377137400,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-lazy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3546735800,
+      3621474800
+    ],
+    "median": 3579553350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      407790900,
+      435121100
+    ],
+    "median": 420511400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      39290100,
+      42099500
+    ],
+    "median": 40858450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      16495800,
+      17291100
+    ],
+    "median": 16697800,
+    "metric": "wall_ns",
+    "n": 15,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2244281700,
+      2308300500
+    ],
+    "median": 2262461900.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      1147447400,
+      1179975900
+    ],
+    "median": 1159514450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      905796100,
+      939903700
+    ],
+    "median": 933639200.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      268292500,
+      282857600
+    ],
+    "median": 275499400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1841720700,
+      1887014500
+    ],
+    "median": 1852906300,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      1137308700,
+      1207259300
+    ],
+    "median": 1155391650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2890553300,
+      3064271500
+    ],
+    "median": 2929066100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      426852900,
+      459456700
+    ],
+    "median": 442435600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      4139098500,
+      4222733700
+    ],
+    "median": 4173941000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6779829000,
+      6874826900
+    ],
+    "median": 6835307400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      381195400,
+      395756700
+    ],
+    "median": 388291350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      377101500,
+      398166600
+    ],
+    "median": 382964050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      367786300,
+      378612500
+    ],
+    "median": 374738150.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan-lazy|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3720570600,
+      3805983800
+    ],
+    "median": 3743516400.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      413507800,
+      438041000
+    ],
+    "median": 417630000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      39882700,
+      41895800
+    ],
+    "median": 40971000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      16984200,
+      18042000
+    ],
+    "median": 17520100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2265940100,
+      2290430700
+    ],
+    "median": 2281660350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      1178417500,
+      1200469900
+    ],
+    "median": 1186309050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      932457500,
+      956285500
+    ],
+    "median": 945015300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      273382200,
+      283137900
+    ],
+    "median": 278663250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1824899100,
+      1868429900
+    ],
+    "median": 1856338800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      1164361500,
+      1189705700
+    ],
+    "median": 1170348650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2948958100,
+      3031449200
+    ],
+    "median": 2977734450.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      434045800,
+      443995500
+    ],
+    "median": 441098750.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      4081578200,
+      4157443400
+    ],
+    "median": 4107878950.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6600014000,
+      6719353000
+    ],
+    "median": 6701296700.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      378549000,
+      395574600
+    ],
+    "median": 392579650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      386482700,
+      395947400
+    ],
+    "median": 387223500,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      384508300,
+      403410300
+    ],
+    "median": 391318200,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new-plan|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3761635300,
+      3825192100
+    ],
+    "median": 3779340000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|alltoall-p64-n1e6-inferred|warm": {
+    "ci": [
+      399290400,
+      418651300
+    ],
+    "median": 407596800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|atlahs_cloverleaf_8-p8-n1.32846e5-inferred|warm": {
+    "ci": [
+      41637000,
+      42960500
+    ],
+    "median": 42385300.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|atlahs_dlrm_4_rt-p4-n1.6676e4-inferred|warm": {
+    "ci": [
+      16630400,
+      17293800
+    ],
+    "median": 17063250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|atlahs_grok_32-p32-n4.0616e6-inferred|warm": {
+    "ci": [
+      2204664600,
+      2330668100
+    ],
+    "median": 2231398800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|atlahs_hpcg_32-p32-n4.09482e6-inferred|warm": {
+    "ci": [
+      1109779400,
+      1125243400
+    ],
+    "median": 1119523650.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|atlahs_icon_64-p64-n3.09815e6-inferred|warm": {
+    "ci": [
+      877291600,
+      907681400
+    ],
+    "median": 882484350.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|atlahs_lammps_64-p64-n1.01853e6-inferred|warm": {
+    "ci": [
+      255638400,
+      263513500
+    ],
+    "median": 256254600,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|atlahs_llama7b_16_rt-p4-n5.32423e6-inferred|warm": {
+    "ci": [
+      1748927600,
+      1791484400
+    ],
+    "median": 1766661100.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|atlahs_lulesh_27-p27-n3.88218e6-inferred|warm": {
+    "ci": [
+      1087649600,
+      1131776500
+    ],
+    "median": 1097504050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|atlahs_milc_32-p32-n1.05539e7-inferred|warm": {
+    "ci": [
+      2760265600,
+      2868751900
+    ],
+    "median": 2785588600.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|atlahs_openmx_32-p32-n1.38822e6-inferred|warm": {
+    "ci": [
+      419716300,
+      449360500
+    ],
+    "median": 428161250.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|dp_nccl-p64-n1e7-inferred|warm": {
+    "ci": [
+      3978560700,
+      4051315400
+    ],
+    "median": 3985088850.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|stencil3d-p32768-n1e7-inferred|warm": {
+    "ci": [
+      6535808400,
+      6566115100
+    ],
+    "median": 6552037550.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|stencil3d-p64-n1e6-custom|warm": {
+    "ci": [
+      367972800,
+      397161900
+    ],
+    "median": 378330050.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|stencil3d-p64-n1e6-inferred|warm": {
+    "ci": [
+      367139600,
+      388906800
+    ],
+    "median": 380316000.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|stencil3d-p64-n1e6-wide|warm": {
+    "ci": [
+      374329900,
+      391574800
+    ],
+    "median": 379692900,
+    "metric": "wall_ns",
+    "n": 9,
+    "state": "converged"
+  },
+  "simulation|e2e|FINAL-new|stencil3d-p64-n1e7-inferred|warm": {
+    "ci": [
+      3605647200,
+      3635815400
+    ],
+    "median": 3620862800.0,
+    "metric": "wall_ns",
+    "n": 6,
+    "state": "converged"
+  }
+}

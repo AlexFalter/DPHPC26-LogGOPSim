@@ -1,0 +1,12 @@
+{
+  "decoder_actual": "plan",
+  "decoder_switch": null,
+  "detail": "identical to BASE incl. -V timeline",
+  "events": 1461632,
+  "exit_code": 0,
+  "max_time": 2935596520,
+  "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+  "status": "pass",
+  "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+  "wall_s": 4.51
+}

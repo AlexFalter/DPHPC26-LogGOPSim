@@ -1,0 +1,409 @@
+{
+  "argv": [
+    "/mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/formats/simulate_compressed.py",
+    "atlahs_openmx_32-p32-n1.38822e6-inferred",
+    "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred",
+    "stencil3d-p32768-n1e7-inferred",
+    "alltoall-p64-n1e6-inferred",
+    "atlahs_cloverleaf_8-p8-n1.32846e5-inferred",
+    "atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred",
+    "--modes",
+    "one,parallel",
+    "--out",
+    "/home/joshua/lgs-bench-final/run1/results/compressed"
+  ],
+  "builds": {
+    "base": {
+      "ablation": null,
+      "binaries": {
+        "LogGOPSim": "/home/joshua/lgs-bench-final/build/base/LogGOPSim",
+        "bench_decode_micro": null,
+        "first_pass_bench": null,
+        "schedgen": "/home/joshua/lgs-bench-final/build/base/schedgen",
+        "txt2bin": "/home/joshua/lgs-bench-final/build/base/txt2bin"
+      },
+      "build_dir": "/home/joshua/lgs-bench-final/build/base",
+      "build_type": "",
+      "built_at": "2026-12-30T09:39:31Z",
+      "c_flags": "",
+      "cmake_args": "-S /home/joshua/lgs-bench-final/src/base/src -B /home/joshua/lgs-bench-final/build/base -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON",
+      "cmake_version": "3.28.3",
+      "commit": "76451de16546c7ea39651c183cbc532f4a3457c0",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++11",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "harness_key": "16f468f90b9659c0e3614aa9f3606f8383535f2030f529f573d7a2e6d23c1efb",
+      "instrumentation": null,
+      "instrumented": false,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "upstream",
+      "llvm_dir": null,
+      "llvm_enabled": false,
+      "loggopsim_compile_command": "/usr/bin/g++ -I/usr/include/graphviz -O2 -g -DNDEBUG -std=gnu++11 -o CMakeFiles/LogGOPSim.dir/LogGOPSim/LogGOPSim.cpp.o -c /home/joshua/lgs-bench-final/src/base/src/LogGOPSim/LogGOPSim.cpp",
+      "name": "base",
+      "orc_plugin": null,
+      "ref": "76451de16546c7ea39651c183cbc532f4a3457c0",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "schedgen"
+      ],
+      "worktree": "/home/joshua/lgs-bench-final/src/base",
+      "worktree_status": []
+    },
+    "final": {
+      "ablation": null,
+      "binaries": {
+        "LogGOPSim": "/home/joshua/lgs-bench-final/build/final/LogGOPSim",
+        "bench_decode_micro": "/home/joshua/lgs-bench-final/build/final/bench_decode_micro",
+        "first_pass_bench": null,
+        "schedgen": "/home/joshua/lgs-bench-final/build/final/schedgen",
+        "txt2bin": "/home/joshua/lgs-bench-final/build/final/txt2bin"
+      },
+      "build_dir": "/home/joshua/lgs-bench-final/build/final",
+      "build_type": "",
+      "built_at": "2026-12-30T09:41:17Z",
+      "c_flags": "",
+      "cmake_args": "-S /home/joshua/lgs-bench-final/src/final/src -B /home/joshua/lgs-bench-final/build/final -G Ninja -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ -DCMAKE_Fortran_COMPILER=/usr/bin/gfortran -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_FLAGS= -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON -DBUILD_TESTING=OFF -DLOGGOPSIM_BUILD_BENCHMARKS=OFF -DBUILD_ATLAHS=OFF -DLOGGOPSIM_WITH_LLVM=ON -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm -DCMAKE_PROJECT_LogGOPSim_INCLUDE=/mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/micro/inject.cmake -DLOGGOPSIM_GPU_SCAN=CUDA -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc -DCMAKE_CUDA_ARCHITECTURES=native",
+      "cmake_version": "3.28.3",
+      "commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "compiler": {
+        "cc": "/usr/bin/gcc",
+        "cc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "cxx": "/usr/bin/g++",
+        "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "fc": "/usr/bin/gfortran",
+        "fc_version": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+      },
+      "cxx_flags": "",
+      "cxx_flags_release_with_debinfo": "-O2 -g -DNDEBUG",
+      "cxx_std": "-std=gnu++23",
+      "flags_normalized": [
+        "-DNDEBUG",
+        "-O2",
+        "-g"
+      ],
+      "generator": "-G Ninja",
+      "harness_key": "4e123d768739a0cf4a65d5c4ebd8fb3a5345bdbaf54df8fa43b22f23351efb17",
+      "instrumentation": {
+        "applied": true,
+        "edits": 26,
+        "files": [
+          "src/reading/LegacyTraceReader.hpp",
+          "src/reading/SelfDescribingTraceReader.hpp",
+          "src/reading/TraceFileView.cpp",
+          "src/reading/decoding/Decoder.cpp",
+          "src/reading/decoding/runners/adaptive/AdaptiveRunner.cpp",
+          "src/reading/decoding/runners/compiled/BackgroundCompilation.hpp",
+          "src/reading/decoding/runners/compiled/c/CCompiler.cpp",
+          "src/reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+          "src/simulators/loggopsim/LogGOPSim.cpp",
+          "src/simulators/loggopsim/SimulationSchedule.hpp"
+        ],
+        "header_sha256": "2780b1157d35573d2fdd245090e0341ef41c3d3d09f75a7ffcafdb4a58fca441",
+        "layout": "new",
+        "script_sha256": "3f6f1c5ca0cfd2c8cdd82157f6a230b71d2f9e0b39e040852a381951283bb23e"
+      },
+      "instrumented": true,
+      "jit_cc": "/usr/bin/gcc",
+      "kind": "new",
+      "llvm_dir": "/usr/lib/llvm-18/lib/cmake/llvm",
+      "llvm_enabled": true,
+      "loggopsim_compile_command": "/usr/bin/g++ -DLOGGOPSIM_HAVE_LLVM -I/usr/include/graphviz -I/home/joshua/lgs-bench-final/src/final/src -O2 -g -DNDEBUG -std=gnu++23 -o CMakeFiles/LogGOPSim.dir/simulators/loggopsim/LogGOPSim.cpp.o -c /home/joshua/lgs-bench-final/src/final/src/simulators/loggopsim/LogGOPSim.cpp",
+      "name": "final",
+      "orc_plugin": "/home/joshua/lgs-bench-final/build/final/runners/compiled/orc/libloggopsim_orc.so",
+      "ref": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "targets": [
+        "LogGOPSim",
+        "txt2bin",
+        "schedgen",
+        "bench_decode_micro",
+        "loggopsim_orc"
+      ],
+      "worktree": "/home/joshua/lgs-bench-final/src/final",
+      "worktree_status": [
+        " M src/reading/LegacyTraceReader.hpp",
+        " M src/reading/SelfDescribingTraceReader.hpp",
+        " M src/reading/TraceFileView.cpp",
+        " M src/reading/decoding/Decoder.cpp",
+        " M src/reading/decoding/runners/adaptive/AdaptiveRunner.cpp",
+        " M src/reading/decoding/runners/compiled/BackgroundCompilation.hpp",
+        " M src/reading/decoding/runners/compiled/c/CCompiler.cpp",
+        " M src/reading/decoding/runners/compiled/orc/OrcLoader.cpp",
+        " M src/simulators/loggopsim/LogGOPSim.cpp",
+        " M src/simulators/loggopsim/SimulationSchedule.hpp",
+        "?? .bench-phase-timing.json",
+        "?? src/format/PhaseTiming.hpp"
+      ]
+    }
+  },
+  "cells": 52,
+  "excluded": [],
+  "latencies": [
+    500,
+    1000,
+    2500,
+    5000,
+    10000,
+    25000,
+    50000,
+    100000
+  ],
+  "machine": {
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "cgroup": "54:misc:/\n53:rdma:/\n52:hugetlb:/\n51:net_prio:/\n50:perf_event:/\n49:net_cls:/\n48:freezer:/\n47:blkio:/\n46:cpuacct:/\n45:cpu:/\n44:cpuset:/\n15:name=systemd:/user.slice/user-1000.slice/user@1000.service/app.slice/app-tmux.slice/tmux-spawn-85b978cd-9569-4810-8d6a-1a6d28426a70.scope\n12:pids:/user.slice/user-1000.slice/user@1000.service\n6:devices:/user.slice\n5:memory:/user.slice/user-1000.slice/user@1000.service\n0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-tmux.slice/tmux-spawn-85b978cd-9569-4810-8d6a-1a6d28426a70.scope",
+    "cgroup_memory_max": null,
+    "cpu_capacity": {
+      "0": null,
+      "1": null,
+      "10": null,
+      "11": null,
+      "12": null,
+      "13": null,
+      "14": null,
+      "15": null,
+      "2": null,
+      "3": null,
+      "4": null,
+      "5": null,
+      "6": null,
+      "7": null,
+      "8": null,
+      "9": null
+    },
+    "cpufreq": {
+      "0": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "1": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "10": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "11": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "12": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "13": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "14": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "15": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "2": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "3": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "4": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "5": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "6": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "7": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "8": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      },
+      "9": {
+        "cpuinfo_max_freq": null,
+        "scaling_cur_freq": null,
+        "scaling_driver": null,
+        "scaling_governor": null,
+        "scaling_max_freq": null,
+        "scaling_min_freq": null
+      }
+    },
+    "cpufreq_boost": null,
+    "date_utc": "2026-12-30T18:51:52Z",
+    "hostname": "DESKTOP-FIJTQDO",
+    "intel_no_turbo": null,
+    "is_root": false,
+    "is_wsl": true,
+    "kernel": "5.15.167.4-microsoft-standard-WSL2",
+    "loadavg": [
+      0.59326171875,
+      1.19970703125,
+      1.662109375
+    ],
+    "lscpu": "Architecture:                         x86_64\nCPU op-mode(s):                       32-bit, 64-bit\nAddress sizes:                        39 bits physical, 48 bits virtual\nByte Order:                           Little Endian\nCPU(s):                               16\nOn-line CPU(s) list:                  0-15\nVendor ID:                            GenuineIntel\nModel name:                           Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz\nCPU family:                           6\nModel:                                158\nThread(s) per core:                   2\nCore(s) per socket:                   8\nSocket(s):                            1\nStepping:                             12\nBogoMIPS:                             7200.02\nFlags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology cpuid pni pclmulqdq ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single ssbd ibrs ibpb stibp fsgsbase bmi1 hle avx2 smep bmi2 erms invpcid rtm rdseed adx smap clflushopt xsaveopt xsavec xgetbv1 xsaves md_clear flush_l1d arch_capabilities\nHypervisor vendor:                    Microsoft\nVirtualization type:                  full\nL1d cache:                            256 KiB (8 instances)\nL1i cache:                            256 KiB (8 instances)\nL2 cache:                             2 MiB (8 instances)\nL3 cache:                             16 MiB (1 instance)\nVulnerability Gather data sampling:   Unknown: Dependent on hypervisor status\nVulnerability Itlb multihit:          KVM: Mitigation: VMX unsupported\nVulnerability L1tf:                   Not affected\nVulnerability Mds:                    Mitigation; Clear CPU buffers; SMT Host state unknown\nVulnerability Meltdown:               Not affected\nVulnerability Mmio stale data:        Mitigation; Clear CPU buffers; SMT Host state unknown\nVulnerability Reg file data sampling: Not affected\nVulnerability Retbleed:               Mitigation; IBRS\nVulnerability Spec rstack overflow:   Not affected\nVulnerability Spec store bypass:      Mitigation; Speculative Store Bypass disabled via prctl and seccomp\nVulnerability Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:             Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop\nVulnerability Srbds:                  Unknown: Dependent on hypervisor status\nVulnerability Tsx async abort:        Mitigation; Clear CPU buffers; SMT Host state unknown",
+    "mem_total_kb": 16335180,
+    "nproc_online": 16,
+    "numa_nodes": [],
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04.2 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.2 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "perf_event_paranoid": "1",
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "slurm": {},
+    "swap_total_kb": 4194304,
+    "thp_enabled": "[always] madvise never"
+  },
+  "params": {
+    "G": 6,
+    "L": 2500,
+    "O": 0,
+    "S": 65535,
+    "g": 1000,
+    "o": 1500
+  },
+  "reps": 6,
+  "scratch": "/home/joshua/lgs-bench-final/scratch",
+  "scratch_fs": "ext2/ext3",
+  "slots": [
+    [
+      2,
+      4
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      10,
+      12
+    ],
+    [
+      14,
+      0
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      9,
+      11
+    ],
+    [
+      13,
+      15
+    ]
+  ],
+  "versions": {
+    "lz4": "*** LZ4 command line interface 64-bits v1.9.4, by Yann Collet ***",
+    "zstd": "*** Zstandard CLI (64-bit) v1.5.5, by Yann Collet ***"
+  },
+  "warmup": 1
+}

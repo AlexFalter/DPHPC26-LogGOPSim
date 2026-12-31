@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "/mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/formats/compressibility.py",
+    "--throughput",
+    "atlahs_openmx_32-p32-n1.38822e6-inferred",
+    "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred",
+    "--out",
+    "/home/joshua/lgs-bench-final/run1/results/compressed"
+  ],
+  "excluded": [],
+  "versions": {
+    "lz4": "*** LZ4 command line interface 64-bits v1.9.4, by Yann Collet ***",
+    "xz": "xz (XZ Utils) 5.4.5 liblzma 5.4.5",
+    "zstd": "*** Zstandard CLI (64-bit) v1.5.5, by Yann Collet ***"
+  },
+  "date_utc": "2026-12-31T06:22:28Z"
+}
