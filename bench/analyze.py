@@ -8,7 +8,8 @@ analysed together; each row keeps its host. Everything is computed from runs.jso
 campaign's metadata.json / correctness report) only. Outputs:
   bench/results/tables/<name>/  summary, phases, decode, breakeven, file_sizes, memory, convert,
                                 concurrency, overhead, ranks, workloads, environment, exclusions (.csv + .md);
-                                of a campaign of paper.json also e3_<cache state>_times and _steps,
+                                of a campaign of paper.json also e3_<cache state>_times and _steps
+                                (of paper-extra.json: e3_extra_*),
                                 ablation, convert_totals and memory_sweep
   bench/results/plots/<name>/   e2e_vs_size, phases, decode_throughput, breakeven, file_size,
                                 rss_vs_size, distributions, convert_scaling, concurrency,
@@ -445,11 +446,18 @@ def time_row(cells, boot, over, config):
     return row
 
 
-# E3: the experiments of each page-cache state; MoE is reported apart and is in no total.
-E3 = {"warm": ("simulation", "simulation_moe"), "cold": ("simulation_disk",)}
-APART = ("simulation_moe",)
+# E3: the experiments of each page-cache state; MoE is reported apart and is in no total. "extra": the campaign
+# of paper-extra.json (upstream built as C++23, the reader variant, MoE without grouped retries), also warm.
+E3 = {"warm": ("simulation", "simulation_moe"), "cold": ("simulation_disk",),
+      "extra": ("simulation_extra", "simulation_moe_extra")}
+APART = ("simulation_moe", "simulation_moe_extra")
 STEPS = (("simulator", "BASE", "FINAL-legacy"), ("format", "FINAL-legacy", "FINAL-new"), ("both", "BASE", "FINAL-new"),
-         ("format_lazy", "FINAL-legacy-lazy", "FINAL-new-lazy"))
+         ("format_lazy", "FINAL-legacy-lazy", "FINAL-new-lazy"),
+         # only in the campaign of paper-extra.json
+         ("cxx23", "BASE", "BASE-cxx23"), ("simulator_cxx23", "BASE-cxx23", "FINAL-legacy"),
+         ("both_cxx23", "BASE-cxx23", "FINAL-new"), ("format_reader", "FINAL-legacy", "READBITS-new"),
+         ("reader", "FINAL-new", "READBITS-new"),
+         ("format_lazy_reader", "FINAL-legacy-lazy", "READBITS-new-lazy"))
 HPC = ("cloverleaf", "hpcg", "icon", "lammps", "lulesh", "milc", "openmx")  # recorded HPC applications
 
 
@@ -468,7 +476,8 @@ def e3_rows(runs, state):
     """(times, steps, excluded) of one page-cache state: per trace and in total (sum of the per-trace
     medians, over the traces that have every configuration of the experiment), and for the two steps the
     difference and the ratio of the two totals. No ratio is ever averaged."""
-    sel = [r for r in checked_e2e(runs, E3[state], "e3") if r.get("cache") == state]
+    cache = "warm" if state == "extra" else state
+    sel = [r for r in checked_e2e(runs, E3[state], "e3") if r.get("cache") == cache]
     times, steps, excluded = [], [], []
     for host, exp in sorted({(r["host"], r["experiment"]) for r in sel}):
         cells = {k: [r["wall_ns"] / 1e6 for r in rs] for k, rs in
@@ -1061,7 +1070,8 @@ def main():
         times, steps, excluded = e3_rows(runs, state)
         if not times:
             continue
-        label = {"warm": "page cache warm", "cold": "trace file not in the page cache"}[state]
+        label = {"warm": "page cache warm", "cold": "trace file not in the page cache",
+                 "extra": "page cache warm, campaign of paper-extra.json"}[state]
         note = ("Wall time of the whole LogGOPSim process, " + label + "; 95% CIs (per trace: order statistics of the "
                 "median; totals, differences, ratios: percentile bootstrap). total = sum of the per-trace medians over "
                 "the traces that have every configuration (or those of one kind); MoE 8x8B (simulation_moe) is in no total. "

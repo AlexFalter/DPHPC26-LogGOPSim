@@ -180,7 +180,7 @@ def derive_campaign(name, rows):
             r["total_ns"] = float(r["ns_per_record"]) * int(r["records"])
         if name == "convert" and r["speedup_vs_base_txt2bin"]:
             r["slower"] = str(int(float(r["speedup_vs_base_txt2bin"]) < 1))
-        if name in ("e3_warm_steps", "e3_cold_steps"):
+        if name in ("e3_warm_steps", "e3_cold_steps", "e3_extra_steps"):
             r["not_faster"] = str(int(float(r["ratio"]) < 1.005))  # 1.00 or less when written with two decimals
     return rows
 
