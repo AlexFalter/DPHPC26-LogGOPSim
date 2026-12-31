@@ -945,7 +945,7 @@ In `course_report.bib`, entry `inc-survey`: `@misc` with `howpublished = {arXiv:
 }
 ```
 
-# After the sixth review round (31 December, not applied yet)
+# After the sixth review round (31 December, applied)
 
 ## N46: introduction, the second limit: memory is a cost too, and why the original simulator retries
 

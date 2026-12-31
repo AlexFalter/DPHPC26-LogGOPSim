@@ -1,0 +1,68 @@
+Eighth set of changes to course_report.tex (N46 to N49), after the sixth review round.
+Part 1 lists the changes; the reasons are in METHOD_NOTES.md under the same numbers.
+Part 2 is the same change as a patch. Undo it from the repository root with: git apply -R bench/paper/method_notes_8.diff
+
+# N46: introduction, the second limit: memory is a cost too, and why the original simulator retries
+- Nothing in the file records such conventions or what is missing: as the record
++ Nothing in the file reveals this or what is missing: as the record
+
+- yet the original converter is single-threaded and every value occupies its full width. A recorded run of
+- an 8x8B mixture-of-experts model (MoE 8x8B) has 11.5 million operations and takes 523\,MB. The original
+- simulator (\emph{upstream}) has its own limit: a run takes 7.1 minutes, mostly for retries.
++ yet the original converter is single-threaded and every value takes its full width, on disk and in
++ memory. A recorded 8x8B mixture-of-experts run (MoE 8x8B) has 11.5 million operations and takes 523\,MB.
++ The original simulator (\emph{upstream}) needs 7.1 minutes for it, mostly to retry operations whose CPU
++ or NIC is busy.
+
+# N47: limitations, no count of the kept behaviours
+- Four upstream behaviours are likely bugs, but
++ Some upstream behaviours are likely bugs, but
+
+# N48: method, grouped retries: a retried operation keeps its sequence number
+- Only the group's earliest member, by time and sequence number, and any
++ Only the group's earliest member, by time and sequence number (kept by retries), and any
+
+# N49: method, field encodings: what the 8 in Equation (1) is
+- }_{\text{added to the header}} .
++ }_{\text{header: entries, 8-bit width}} .
+
+diff --git a/report/final-report/course_report.tex b/report/final-report/course_report.tex
+index cbb241a..c4f0820 100644
+--- a/report/final-report/course_report.tex
++++ b/report/final-report/course_report.tex
+@@ -49,7 +49,7 @@ Simulators such as LogGOPSim and ATLAHS predict the performance of parallel appl
+ 
+ \mypar{Motivation} LogGOPSim~\cite{loggopsim} simulates parallel applications in the LogGOPS network model. Its input is a GOAL~\cite{goal} schedule per process, written as text and converted once into a binary trace that the simulator memory-maps in every run of a parameter study. ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads, which exposes two limits of the binary trace.
+ 
+-First, each record holds a fixed set of eleven fields. Producers that need more must reuse fields meant for something else: ATLAHS stores an operation's GPU in the NIC field and concatenates five message-identity components into the decimal tag. Nothing in the file records such conventions or what is missing: as the record has no field for the receiver's GPU, ATLAHS silently used the sender's index (Section~\ref{sec:atlahs}). Second, traces grow: our recorded AI runs have up to 1.3 million operations per process, yet the original converter is single-threaded and every value occupies its full width. A recorded run of an 8x8B mixture-of-experts model (MoE 8x8B) has 11.5 million operations and takes 523\,MB. The original simulator (\emph{upstream}) has its own limit: a run takes 7.1 minutes, mostly for retries.
++First, each record holds a fixed set of eleven fields. Producers that need more must reuse fields meant for something else: ATLAHS stores an operation's GPU in the NIC field and concatenates five message-identity components into the decimal tag. Nothing in the file reveals this or what is missing: as the record has no field for the receiver's GPU, ATLAHS silently used the sender's index (Section~\ref{sec:atlahs}). Second, traces grow: our recorded AI runs have up to 1.3 million operations per process, yet the original converter is single-threaded and every value takes its full width, on disk and in memory. A recorded 8x8B mixture-of-experts run (MoE 8x8B) has 11.5 million operations and takes 523\,MB. The original simulator (\emph{upstream}) needs 7.1 minutes for it, mostly to retry operations whose CPU or NIC is busy.
+ 
+ \mypar{Related work} In Chakra~\cite{chakra}, OTF2~\cite{otf2} and the Common Trace Format (CTF)~\cite{ctf}, producers can add typed fields, in CTF even of any bit width, but records may differ in size, so an index does not say where one lies. ScalaTrace~\cite{scalatrace} stores repeated communication as loops, for replay in order. Parquet~\cite{parquet} packs values into bits, but decodes whole pages; Arrow~\cite{arrow} reads single values in place, but at standard integer widths. We combine bit-packed values, access to any record by its index, and a description from which each reader derives its decoder.
+ 
+@@ -99,7 +99,7 @@ We describe the file, how it is written and read (Figure~\ref{fig:arch}), the si
+ 
+ \mypar{Field encodings} Each field stores a small code instead of its value, and the converter chooses the encoding per field from the values it has seen. \emph{Frame-of-reference} (FOR) encoding~\cite{for} stores a value minus the field's smallest, in $w_{\mathrm{FOR}}$ bits, just enough for the field's range and, if it occurs, a code for ANY; a constant field takes no bits. \emph{Dictionary} encoding stores the index of the value in a list of the field's $n_{\mathrm{distinct}}$ values, in $w_{\mathrm{index}}$ bits, and keeps the list in the header, each entry FOR-encoded in $w_{\mathrm{entry}}$ bits. It wins for few values far apart: message sizes 8, 4096 and $2^{20}$ take 2 bits instead of 20. \emph{Renumbering}, available on request, stores the same index without the list, so it is allowed only for fields whose values are merely compared, such as tags and message identifiers, never for sizes. By default (\tw{auto}), a field stored in $n_{\mathrm{records}}$ records gets a dictionary when
+ \begin{equation}
+-\underbrace{n_{\mathrm{records}}\,(w_{\mathrm{FOR}} - w_{\mathrm{index}})}_{\text{saved in the records}} > \underbrace{n_{\mathrm{distinct}}\,w_{\mathrm{entry}} + 8}_{\text{added to the header}} .
++\underbrace{n_{\mathrm{records}}\,(w_{\mathrm{FOR}} - w_{\mathrm{index}})}_{\text{saved in the records}} > \underbrace{n_{\mathrm{distinct}}\,w_{\mathrm{entry}} + 8}_{\text{header: entries, 8-bit width}} .
+ \end{equation}
+ As records are padded to whole bytes, the saved bits can all become padding, so a dictionary can enlarge a file slightly. Counting $n_{\mathrm{distinct}}$ exactly would need memory per distinct value, so we first estimate it with a HyperLogLog sketch~\cite{hyperloglog} of 4\,KiB per field, and only fields that could win with an optimistic estimate then collect their exact values, within a memory budget; beyond it, a field stays FOR-encoded. Bit packing and dictionaries follow Parquet~\cite{parquet}, but every record keeps the same width, so that any node can be read by its index. Data Blocks~\cite{datablocks} keep such access only with byte-aligned codes, as unpacking bits makes each read more expensive; Section~\ref{sec:exp} measures the total cost.
+ 
+@@ -133,7 +133,7 @@ The base node holds the node's dependencies, which the file stores apart from th
+ 
+ \emph{Radix-heap queue.} With many ranks, the binary heap of executable operations outgrew the cache. Keys (time, then a \emph{sequence number} given in insertion order) arrive nearly in order, which a radix heap~\cite{radix-heap} exploits: an operation's bucket is given by the highest 8-bit digit in which its key differs from the last key taken, and that digit's value; it moves only towards lower buckets, in sequential passes; the rare operation dated before the last key goes to a small heap served first, which keeps the order exact.
+ 
+-\emph{Grouped retries.} An operation whose CPU or NIC is busy goes back into the queue and is tried again later. When $k$ operations of a rank wait for the same resource, one of them gets it each time it becomes free and all others fail again, so the $i$-th to get it has failed $i-1$ times: about $k^2/2$ attempts. An alternative is to let operations wait at the busy resource; we do this while keeping upstream's order of attempts exactly. We group a rank's operations of one kind that wait for the same resources and give each group a \emph{floor}, the time these resources are next free. A member cannot succeed before the floor, so it is due at the floor or at its own time, whichever is later; the floor is stored once per group, so raising it changes no member. Only the group's earliest member, by time and sequence number, and any that was earliest when it joined are in the queue; the others are held back in the group and not tried. Once no member in the queue is earlier than the first one held back, that one enters. Unless other groups take the same resource, each then fails at most once, so $2k-1$ attempts remain. This is exact: between two successes no free time changes, so the time at which each waiting operation will succeed is fixed, and holding members back changes neither these times nor the order in which upstream hands out successes.
++\emph{Grouped retries.} An operation whose CPU or NIC is busy goes back into the queue and is tried again later. When $k$ operations of a rank wait for the same resource, one of them gets it each time it becomes free and all others fail again, so the $i$-th to get it has failed $i-1$ times: about $k^2/2$ attempts. An alternative is to let operations wait at the busy resource; we do this while keeping upstream's order of attempts exactly. We group a rank's operations of one kind that wait for the same resources and give each group a \emph{floor}, the time these resources are next free. A member cannot succeed before the floor, so it is due at the floor or at its own time, whichever is later; the floor is stored once per group, so raising it changes no member. Only the group's earliest member, by time and sequence number (kept by retries), and any that was earliest when it joined are in the queue; the others are held back in the group and not tried. Once no member in the queue is earlier than the first one held back, that one enters. Unless other groups take the same resource, each then fails at most once, so $2k-1$ attempts remain. This is exact: between two successes no free time changes, so the time at which each waiting operation will succeed is fixed, and holding members back changes neither these times nor the order in which upstream hands out successes.
+ 
+ \mypar{ATLAHS}\label{sec:atlahs} ATLAHS's generator for NCCL, NVIDIA's communication library, now writes eight custom fields: the local and the peer GPU, the stream and the five parts of a message's identity (chunk, channel, sequence number, kind and communicator). ATLAHS's packet-level simulator, htsim, reads them by name through the shared reader. This removed two problems of the old encoding. First, a record has no field for the receiver's GPU, so upstream delivered every message to the GPU with the \emph{sender's} index. Second, the tag joins the five parts as decimal digits without a fixed width for each, so different messages can get the same tag: \tw{1|02|12345|0|01} and \tw{10|21|2345|0|01} both give \tw{10212345001}. In a recorded Llama trace, many tags also exceed 32 bits, which upstream's converter truncates silently. Neither equal nor truncated tags caused a wrong match there. Matching now compares the full identity tuple through an index per rank; upstream looks up only tag and source. ATLAHS's GOAL scheduler, a fork of LogGOPSim's, also ordered equal times arbitrarily, by the standard library's heap; breaking ties by sequence number makes its results portable and lets the radix heap be ported exactly. The other simulator changes do not carry over: htsim keeps decoded operations in its queue, and a failed attempt has visible effects. We also fixed an out-of-bounds read in htsim's receiver for the NDP transport protocol, which made some runs non-repeatable.
+ 
+@@ -227,7 +227,7 @@ We list what our tool chain cannot do yet, and why.
+ 
+ \mypar{Compression and decoding cost} Packing bits ignores repetition across records, and a few unusual values set the width of a field for the whole file; widths per rank or exceptions as in PFOR~\cite{pfor} would save more, but cost a lookup.
+ 
+-\mypar{Upstream behaviours we kept} Four upstream behaviours are likely bugs, but we kept them so that our results stay identical to upstream's: a newly ready operation is dated by when its CPU is next free, not by when its prerequisite finished, so on a rank with several CPUs it can start before that prerequisite ends; some costs are charged to the other side's CPU and NIC numbers; and a message's cost is computed as $(s-1)\,G$ in unsigned arithmetic, which underflows for a message of size~0.
++\mypar{Upstream behaviours we kept} Some upstream behaviours are likely bugs, but we kept them so that our results stay identical to upstream's: a newly ready operation is dated by when its CPU is next free, not by when its prerequisite finished, so on a rank with several CPUs it can start before that prerequisite ends; some costs are charged to the other side's CPU and NIC numbers; and a message's cost is computed as $(s-1)\,G$ in unsigned arithmetic, which underflows for a message of size~0.
+ 
+ \mypar{Simulator performance} The queue still stores whole 64-byte operations, of which only 19 bytes come from the trace. Entries sized by the trace's field widths would move less data, but their layout, and so the scheduler's code, would be known only once the file is opened; the scheduler could be compiled at run time like the decoder. The simulator is also single-threaded.
+ 
