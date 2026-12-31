@@ -462,7 +462,8 @@ earlier report of the campaign has checked.
 `configs/paper-extra.json` (about 1.5 h, same traces) answers what the campaign leaves open: upstream compiled as
 C++23 like our code (build `base-cxx23`, upstream's files unchanged), the variant of our reader with one memory access
 per bit field on all 17 traces (`final-readbits`), and MoE 8x8B without grouped retries. It repeats `BASE` and
-`FINAL-*`, because only runs of one campaign are compared.
+`FINAL-*`, because only runs of one campaign are compared. Its tables are `e3_extra_times` and `e3_extra_steps`;
+the campaign in the paper is `results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra`.
 
 E7, the operations taken from the event queue, is deterministic and not timed:
 
