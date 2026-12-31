@@ -176,6 +176,10 @@ MALLOC_PERTURB_=165 $S/htsim_ndp -goal $V/traces/dissemination-r1024-d65536.bin 
 - Completion is judged from delivered flows against sends and, for `upstream-make*`, from a count of
   `MarkNodeAsDone` calls (operations + 2 per send to the own rank). Finishing times have no
   independent check.
+- No recorded trace carries the fork's custom fields for the message identity and the GPUs. They are covered by the
+  integration tests of this repository, not by the comparison above: 13 of 13 pass with 52351b2 and the fork at
+  f085639 (31 Dec 2026, `bench/results/atlahs-compare/20261231-DESKTOP-FIJTQDO-tests/integration-tests.txt`). How to run them: section
+  "Tests" of `src/simulators/atlahs/README.md`.
 - The fork versions have no operation counter.
 - HPC traces run without `-lgs_o 5000`, and nothing was run with `htsim_uec`.
 

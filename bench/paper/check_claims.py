@@ -27,7 +27,7 @@ claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
             (simulate_compressed.py), seekable and seekable_best (seekable_bench.py), formats, formats_ci (formats_access.py) and gpu
             (gpu/legacy_vs_new.py), format_sizes (sizes.csv of formats_access.py), encodings (encoding_sizes.py),
             instructions (instructions/count_instructions.py) and gate (the campaign's
-            correctness.json: one row per simulation of our builds). Columns and tables derived here: see derive().
+            correctness.json: one row per simulation of our builds) and other_parameters (lgs_bugs/other_parameters.py). Columns and tables derived here: see derive().
 
 The sentence must appear in the .tex files, and the value in the sentence; it is compared at the number of
 decimals written in it. Fails (exit 1) with every mismatch, unknown source, and row with status todo.
@@ -211,7 +211,7 @@ def derive(name, rows):
 
 def derive_campaign(name, rows):
     """Columns added to the tables of analyze.py. convert: slower, and over_nosync (the tool's time over that of
-    upstream's converter without sync()) with slower_nosync."""
+    upstream's converter without sync()) with slower_nosync. summary: recorded (yes for the ATLAHS recordings)."""
     if name == "convert":
         nosync = {(r["experiment"], r["trace"]): float(r["median_ms"]) for r in rows if r["tool"] == "base-legacy-nosync"}
         for r in rows:
@@ -219,6 +219,8 @@ def derive_campaign(name, rows):
             r["over_nosync"] = float(r["median_ms"]) / before if before else ""
             r["slower_nosync"] = str(int(float(r["median_ms"]) > before)) if before else ""
     for r in rows:
+        if name == "summary":
+            r["recorded"] = "yes" if r["workload"].startswith("atlahs:") else "no"
         if name == "decode":
             r["total_ns"] = float(r["ns_per_record"]) * int(r["records"])
         if name == "convert" and r["speedup_vs_base_txt2bin"]:
@@ -236,6 +238,12 @@ def gate(path):
             for config, run in (t.get("configs") or {}).items() if config != "BASE"]
 
 
+def other_parameters(path):
+    """lgs_bugs/other_parameters.py: one row per simulation of our build; same: 1 if results and timeline equal upstream's."""
+    return [{"trace": c["trace"], "parameters": c["parameters"], "version": version.replace(",", ""), "same": str(int(same))}
+            for c in json.loads(path.read_text())["cells"] for version, same in c["same"].items()]
+
+
 class Raw:
     def __init__(self, roots, tmp):
         self.tmp, self.built, self.dirs = tmp, {}, {}
@@ -243,7 +251,7 @@ class Raw:
             if not root.is_dir():
                 sys.exit(f"--raw {root}: not a directory")
             for d in [root, *sorted(p for p in root.rglob("*") if p.is_dir())]:
-                if d.name.endswith("-shared-hardware") or any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", ATLAHS, *SIZE_TABLES.values())):
+                if d.name.endswith(("-shared-hardware", "-other-parameters")) or any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", ATLAHS, *SIZE_TABLES.values())):
                     if d.name in self.dirs and self.dirs[d.name] != d:
                         sys.exit(f"two raw directories named {d.name}")
                     self.dirs[d.name] = d
@@ -262,6 +270,8 @@ class Raw:
             if "build" in meta:  # one program, built from this repository's working tree and the reader of a commit
                 return {meta["build"]["final_commit"]} if "final_commit" in meta["build"] else set()
             return set()  # legacy_vs_new.py: a program for an earlier version of the format, only its hash is known
+        if d.name.endswith("-other-parameters"):
+            return {json.loads((d / "other_parameters.json").read_text())["commits"]["final"]}
         if (d / "counts.jsonl").exists():
             return {json.loads((d / "meta.json").read_text())["builds"]["final"]}
         if d.name.endswith(("-encodings", "-shared-hardware")):
@@ -325,6 +335,8 @@ class Raw:
             return derive(name, read_csv(d / "sizes.csv")) if name == "encodings" else read_csv(d / "sizes.csv")
         if name == "instructions":
             return [{k: v for k, v in r.items()} for r in jsonl(d / "counts.jsonl")]
+        if name == "other_parameters":
+            return other_parameters(d / "other_parameters.json")
         if name == "gate":
             return gate(d / "correctness" / "correctness.json")
         if name == "atlahs":

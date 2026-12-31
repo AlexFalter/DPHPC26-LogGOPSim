@@ -587,7 +587,7 @@ GROUPS = [
     ("Stencil, extra fields", r"stencil3d-.*-(custom|wide)$",
      "Wider records: user-defined fields, or values close to the legacy widths"),
     ("Stencil, length", r"stencil3d-p(16|64)-",
-     "Memory, conversion time and break-even size by number of operations"),
+     "Memory, conversion time and the cost of compiling by number of operations"),
     ("Stencil, ranks", r"stencil3d-",
      "Cost per rank, in the file and in the queues"),
     ("Collectives", r"(alltoall|allreduce_rd|allreduce_ring|moe_alltoall|pipeline_1f1b|dp_nccl)-",
@@ -784,9 +784,10 @@ def tab_compress(d):
 
 # (name, file in sizes.csv, variant in cells.csv). Of the compressed files only the fastest reader: it keeps
 # the blocks it has decoded; hdf5-64k keeps one chunk of every field and rank.
+# Uncompressed HDF5 (23.1 bytes per operation) is left out: larger and slower than with gzip.
 FORMATS = [("Legacy", "legacy", "legacy"), (r"Ours, \texttt{jit}", "v4", "v4-jit"), (r"Ours, \texttt{plan}", "v4", "v4-plan"),
            ("Arrow IPC", "arrow", "arrow"), ("Arrow IPC, zstd", "arrow-zstd-64k", "arrow-zstd-64k (cache all)"),
-           ("Parquet, zstd", "parquet-zstd-64k", "parquet-zstd-64k (cache all)"), ("HDF5", "hdf5-64k", "hdf5-64k (cache rank)"),
+           ("Parquet", "parquet-64k", "parquet-64k (cache all)"), ("Parquet, zstd", "parquet-zstd-64k", "parquet-zstd-64k (cache all)"),
            ("HDF5, gzip", "hdf5-gzip-64k", "hdf5-gzip-64k (cache all)"), ("Chakra$^b$", "chakra", "chakra"),
            ("OTF2$^a$", "otf2 (no dependencies, cpu, nic)", None)]
 
@@ -828,8 +829,8 @@ def tab_formats(d):
     wide = [f"{r['variant']} {r['order']} {short_name(r['trace'])}" for r in longest.values() if r["trace"] in traces
             and r["variant"].replace("(cache one)", "(cache rank)") in {f[2] for f in FORMATS}
             and max(float(r["ns_high"]) - float(r["ns_per_record"]), float(r["ns_per_record"]) - float(r["ns_low"])) > 0.05 * float(r["ns_per_record"])]
-    body = booktabs("lrrrr", [["", "Bytes", r"\multicolumn{2}{c}{ns per record}", "Mem."],
-                              ["Format", "per op.", "dep.", "random", "MB"]], out, notes=[r"\rlap{$^a$ Without dependencies, CPU and NIC. $^b$ Only counts them.}"])
+    body = booktabs("lrrrr", [["", "Bytes", r"\multicolumn{2}{c}{ns per operation}", "Mem."],
+                              ["Format", "per op.", "dep.", "random", "MB"]], out, notes=[r"\rlap{$^a$ Without dependencies, CPU and NIC. $^b$ Only their number.}"])
     return d.header("formats"), body, (
         f"Sizes and time to read single records in place, over {len(traces)} trace(s) ({', '.join(short_name(t) for t in traces)}); times: mean over the "
         f"traces of the median of {min(runs)}" + (f" to {max(runs)}" if len(runs) > 1 else "") + " processes, in dependency order "

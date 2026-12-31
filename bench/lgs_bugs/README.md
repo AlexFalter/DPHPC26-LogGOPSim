@@ -24,6 +24,9 @@ rendezvous messages of 4 GiB and more (fix 3).
 **Tests:** all 263 unit tests that apply to a build without CUDA; the integration tests (the scan tests with a CUDA build);
 random valid programs through every reader, encoding, decoder and mode, compared with upstream; random damage to GOAL files (all
 readers must agree) and to binary files (an error, never a crash), with the address and undefined-behaviour sanitizers.
+**Other LogGOPS parameters:** `other_parameters.py` compares 15 traces with four other sets of parameters (rendezvous, eager, slow CPU,
+slow NIC) against upstream, with the legacy and the new file: 120 of 120 simulations have the same finishing times and the same start and
+end of every operation (`bench/results/gate/20261231-DESKTOP-FIJTQDO-other-parameters`, 76451de against 52351b2).
 With the patch of 9, OpenMX and ICON run to the end. On OpenMX (10 seeds, two queue sizes), the finishing time then differs from upstream's by at most 0.0041%
 (`bench/results/atlahs-compare/20261231-DESKTOP-FIJTQDO-openmx`).
 
