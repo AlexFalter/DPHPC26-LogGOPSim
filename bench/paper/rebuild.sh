@@ -12,7 +12,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 R=bench/results
 CAMPAIGN=$R/raw/20261230-123325-DESKTOP-FIJTQDO-paper
 EXTRA=$R/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra
-SECOND=$R/raw/20261231-124720-studgpu-node13-cluster-final  # the second machine
+SECOND=$R/raw/20261231-183023-studgpu-node13-cluster-final  # the second machine
 EVENTS=$R/event-counts/20261230-52351b2
 ATLAHS=$R/atlahs-compare/20261226-DESKTOP-FIJTQDO
 FORMATS=$R/formats/20261231-091328-DESKTOP-FIJTQDO-formats-access

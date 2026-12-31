@@ -468,10 +468,13 @@ the campaign in the paper is `results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-
 
 `configs/cluster-final.json` repeats the simulations on a second machine and runs two traces under enforced memory
 limits (table `memory_budget`; a limit counts file pages, too). The campaign in the paper is
-`results/raw/20261231-124720-studgpu-node13-cluster-final` (Xeon Gold 6240, 4 CPUs, native Linux): same commits, byte-identical
-trace files. The speedups over upstream agree with the PC's. The new format costs more there (20.4 instead of 13.7% on the
-recorded traces, 5.6 instead of 1.5% on the generated ones), **but that build had no LLVM**: `auto` had no `orc`, compiled with the
-C compiler later, and never on 7 of the 18 traces (`decoder_switch` in `runs.jsonl`). `cluster-final` now refuses to run without LLVM.
+`results/raw/20261231-183023-studgpu-node13-cluster-final` (Xeon Gold 6240, 4 CPUs, native Linux): same commits, byte-identical
+trace files. The speedups over upstream agree with the PC's. The new format costs more there: 20.8 instead of 13.7% on the
+recorded traces, 5.2 instead of 1.5% on the generated ones. We did not look for the cause.
+
+An earlier run on the same node, `20261231-124720-studgpu-node13-cluster-final`, is not in the paper, because its build had no LLVM:
+`auto` had no `orc`, compiled with the C compiler later, and never on 7 of the 18 traces (`decoder_switch` in `runs.jsonl`). Its
+totals differ by at most 1.1%, and the format costs about the same (20.4 and 5.6%). `cluster-final` now refuses to run without LLVM.
 
 E7, the operations taken from the event queue, is deterministic and not timed:
 

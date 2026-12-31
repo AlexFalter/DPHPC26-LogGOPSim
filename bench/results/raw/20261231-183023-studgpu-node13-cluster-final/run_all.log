@@ -1,0 +1,785 @@
+config /home/jdurrant/DPHPC26-LogGOPSim/bench/configs/cluster-final.json; builds: base,final; BENCH_WORK=/tmp/lgs-bench-20766/work
+=== base: 76451de16546c7ea39651c183cbc532f4a3457c0 = 76451de16546c7ea39651c183cbc532f4a3457c0 (upstream, instrument=False)
+Preparing worktree (detached HEAD 76451de)
+    base: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++11
+=== final: 52351b22750808fc330cbab9d9e541df0f3d56a3 = 52351b22750808fc330cbab9d9e541df0f3d56a3 (new, instrument=True)
+Preparing worktree (detached HEAD 52351b2)
+phase timing applied to /tmp/lgs-bench-20766/work/src/final (new layout, 26 edits in 10 files)
+    final: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; flags -DNDEBUG -O2 -g -std=gnu++23
+flags identical across ['base', 'final']: True; compiler identical: True
+builds ready in /tmp/lgs-bench-20766/work/build
+18 traces in /tmp/lgs-bench-20766/work/traces (fs ext2/ext3), rough upper bound 6.1 GB while converting
+to generate: ~6.1 GB (rough upper bound); free on /tmp/lgs-bench-20766/work/traces: 9.2 GB; 1 GB must remain
++ atlahs_dlrm_4_rt-p4-n1.6676e4-inferred
+  records=16676 edges=33120 legacy=0.8 MB final=0.2 MB record_bits=56 identity={}
++ atlahs_cloverleaf_8-p8-n1.32846e5-inferred
+  records=132846 edges=180149 legacy=5.9 MB final=1.3 MB record_bits=56 identity={}
++ alltoall-p64-n1e6-inferred
+  records=999744 edges=1975680 legacy=46.9 MB final=8.5 MB record_bits=40 identity={}
++ stencil3d-p64-n1e6-custom
+  records=1000064 edges=1845504 legacy=46.4 MB final=9.3 MB record_bits=48 identity={}
++ stencil3d-p64-n1e6-inferred
+  records=1000064 edges=1845504 legacy=46.4 MB final=8.3 MB record_bits=40 identity={}
++ stencil3d-p64-n1e6-wide
+  records=1000064 edges=1845504 legacy=46.4 MB final=13.7 MB record_bits=80 identity={}
++ atlahs_lammps_64-p64-n1.01853e6-inferred
+  records=1018528 edges=1204112 legacy=44.5 MB final=9.3 MB record_bits=56 identity={}
++ atlahs_openmx_32-p32-n1.38822e6-inferred
+  records=1388220 edges=1793828 legacy=61.3 MB final=14.9 MB record_bits=64 identity={}
++ atlahs_icon_64-p64-n3.09815e6-inferred
+  records=3098152 edges=3817348 legacy=136.1 MB final=29.3 MB record_bits=56 identity={}
++ atlahs_lulesh_27-p27-n3.88218e6-inferred
+  records=3882181 edges=5486861 legacy=173.4 MB final=43.3 MB record_bits=64 identity={}
++ atlahs_grok_32-p32-n4.0616e6-inferred
+  records=4061600 edges=4912512 legacy=178.1 MB final=47.5 MB record_bits=72 identity={}
++ atlahs_hpcg_32-p32-n4.09482e6-inferred
+  records=4094816 edges=4830528 legacy=179.0 MB final=39.2 MB record_bits=56 identity={}
++ atlahs_llama7b_16_rt-p4-n5.32423e6-inferred
+  records=5324230 edges=8556960 legacy=241.9 MB final=75.7 MB record_bits=80 identity={}
++ dp_nccl-p64-n1e7-inferred
+  records=10029376 edges=12028160 legacy=439.3 MB final=87.5 MB record_bits=48 identity={}
++ stencil3d-p32768-n1e7-inferred
+  records=9797632 edges=17694720 legacy=453.8 MB final=69.0 MB record_bits=40 identity={}
++ stencil3d-p64-n1e7-inferred
+  records=9999808 edges=18460416 legacy=463.8 MB final=91.9 MB record_bits=40 identity={}
++ atlahs_milc_32-p32-n1.05539e7-inferred
+  records=10553878 edges=13309281 legacy=464.8 MB final=116.1 MB record_bits=64 identity={}
++ atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred
+  records=11481690 edges=18863384 legacy=523.2 MB final=173.5 MB record_bits=88 identity={}
+manifest: /tmp/lgs-bench-20766/work/traces/manifest.json (0 failed/skipped)
+campaign /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261231-183023-studgpu-node13-cluster-final
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+stencil3d-p64-n1e6-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+stencil3d-p64-n1e6-custom: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+stencil3d-p64-n1e6-wide: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+alltoall-p64-n1e6-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+atlahs_lammps_64-p64-n1.01853e6-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+atlahs_openmx_32-p32-n1.38822e6-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+atlahs_icon_64-p64-n3.09815e6-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+atlahs_lulesh_27-p27-n3.88218e6-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+atlahs_grok_32-p32-n4.0616e6-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+atlahs_hpcg_32-p32-n4.09482e6-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+stencil3d-p64-n1e7-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+stencil3d-p32768-n1e7-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+dp_nccl-p64-n1e7-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+atlahs_milc_32-p32-n1.05539e7-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-legacy-lazy': 'pass', 'FINAL-new': 'pass', 'FINAL-new-lazy': 'pass'}
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred: {'BASE': 'pass', 'FINAL-legacy': 'pass', 'FINAL-new': 'pass'}
+correctness: OK -> /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261231-183023-studgpu-node13-cluster-final/correctness/correctness.md
+[simulation] 85 cells
+    FINAL-legacy-lazy    atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       20.1 ms  rss     24.7 MB  sim 14.5 ms
+    FINAL-new            stencil3d-p64-n1e6-wide                warm      438.6 ms  rss     56.3 MB  sim 388.1 ms
+    FINAL-legacy         stencil3d-p32768-n1e7-inferred         warm     9751.6 ms  rss    627.9 MB  sim 9648.8 ms
+    FINAL-legacy         alltoall-p64-n1e6-inferred             warm      415.9 ms  rss     58.5 MB  sim 403.0 ms
+    BASE                 stencil3d-p64-n1e6-inferred            warm      547.3 ms  rss     47.5 MB
+    BASE                 alltoall-p64-n1e6-inferred             warm     2984.9 ms  rss     48.8 MB
+    FINAL-new            atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       59.6 ms  rss     38.8 MB  sim 47.7 ms
+    BASE                 stencil3d-p64-n1e6-custom              warm      546.8 ms  rss     47.5 MB
+    BASE                 atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       52.3 ms  rss     24.7 MB
+    FINAL-legacy-lazy    atlahs_lammps_64-p64-n1.01853e6-inferred warm      257.6 ms  rss     52.7 MB  sim 245.9 ms
+    FINAL-legacy         atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       36.5 ms  rss     24.7 MB  sim 31.3 ms
+    BASE                 atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1286.2 ms  rss    173.8 MB
+    FINAL-new-lazy       atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1344.9 ms  rss     84.3 MB  sim 1253.7 ms
+    FINAL-new-lazy       atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       28.7 ms  rss     24.7 MB  sim 20.8 ms
+    FINAL-new-lazy       atlahs_grok_32-p32-n4.0616e6-inferred  warm     2626.0 ms  rss    153.5 MB  sim 2534.8 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-custom              warm      367.6 ms  rss     69.1 MB  sim 353.5 ms
+    FINAL-legacy         atlahs_milc_32-p32-n1.05539e7-inferred warm     2526.2 ms  rss    449.7 MB  sim 2483.5 ms
+    FINAL-new            dp_nccl-p64-n1e7-inferred              warm     4592.8 ms  rss    146.9 MB  sim 4408.9 ms
+    FINAL-legacy         dp_nccl-p64-n1e7-inferred              warm     4103.7 ms  rss    443.1 MB  sim 4062.5 ms
+    FINAL-legacy-lazy    atlahs_icon_64-p64-n3.09815e6-inferred warm      884.4 ms  rss    147.8 MB  sim 866.1 ms
+    FINAL-legacy-lazy    atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       36.7 ms  rss     24.7 MB  sim 30.9 ms
+    FINAL-legacy         stencil3d-p64-n1e6-wide                warm      335.7 ms  rss     48.1 MB  sim 325.7 ms
+    BASE                 dp_nccl-p64-n1e7-inferred              warm     7951.2 ms  rss    422.1 MB
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            warm     3400.4 ms  rss    512.1 MB  sim 3349.7 ms
+    FINAL-legacy-lazy    atlahs_openmx_32-p32-n1.38822e6-inferred warm      453.9 ms  rss     72.2 MB  sim 438.9 ms
+    FINAL-new            atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1272.7 ms  rss     80.8 MB  sim 1203.0 ms
+    FINAL-new            stencil3d-p32768-n1e7-inferred         warm     9200.0 ms  rss    294.6 MB  sim 9061.4 ms
+    FINAL-legacy-lazy    atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1063.5 ms  rss    186.4 MB  sim 1039.2 ms
+    FINAL-new            atlahs_grok_32-p32-n4.0616e6-inferred  warm     2572.7 ms  rss    150.2 MB  sim 2479.8 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-inferred            warm      460.8 ms  rss     63.7 MB  sim 421.6 ms
+    FINAL-new            alltoall-p64-n1e6-inferred             warm      483.7 ms  rss     55.9 MB  sim 448.6 ms
+    FINAL-new-lazy       alltoall-p64-n1e6-inferred             warm      478.3 ms  rss     55.8 MB  sim 447.6 ms
+    FINAL-legacy         atlahs_icon_64-p64-n3.09815e6-inferred warm      859.6 ms  rss    136.1 MB  sim 840.2 ms
+    FINAL-new-lazy       stencil3d-p32768-n1e7-inferred         warm     9108.3 ms  rss    262.2 MB  sim 8980.5 ms
+    FINAL-new-lazy       atlahs_icon_64-p64-n3.09815e6-inferred warm     1036.8 ms  rss     70.3 MB  sim 988.7 ms
+    FINAL-legacy         stencil3d-p64-n1e6-inferred            warm      367.6 ms  rss     65.4 MB  sim 356.4 ms
+    FINAL-new-lazy       atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       74.5 ms  rss     38.6 MB  sim 61.5 ms
+    FINAL-new            atlahs_milc_32-p32-n1.05539e7-inferred warm     3223.7 ms  rss    150.4 MB  sim 3075.4 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-inferred            warm      365.7 ms  rss     69.1 MB  sim 353.4 ms
+    FINAL-legacy-lazy    atlahs_grok_32-p32-n4.0616e6-inferred  warm     2327.3 ms  rss    248.8 MB  sim 2301.2 ms
+    FINAL-new            atlahs_lammps_64-p64-n1.01853e6-inferred warm      301.1 ms  rss     48.9 MB  sim 275.5 ms
+    FINAL-legacy-lazy    atlahs_milc_32-p32-n1.05539e7-inferred warm     2656.4 ms  rss    489.6 MB  sim 2612.7 ms
+    BASE                 atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm      283.9 ms  rss     24.7 MB
+    FINAL-legacy-lazy    alltoall-p64-n1e6-inferred             warm      409.8 ms  rss     61.3 MB  sim 398.7 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1667.8 ms  rss    239.9 MB  sim 1641.9 ms
+    FINAL-new-lazy       atlahs_openmx_32-p32-n1.38822e6-inferred warm      503.3 ms  rss     60.4 MB  sim 464.0 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-wide                warm      332.7 ms  rss     51.6 MB  sim 321.6 ms
+    FINAL-legacy         atlahs_openmx_32-p32-n1.38822e6-inferred warm      395.3 ms  rss     67.2 MB  sim 385.4 ms
+    FINAL-legacy         stencil3d-p64-n1e6-custom              warm      365.8 ms  rss     65.4 MB  sim 354.3 ms
+    BASE                 atlahs_openmx_32-p32-n1.38822e6-inferred warm      475.2 ms  rss     61.7 MB
+    FINAL-legacy         atlahs_lammps_64-p64-n1.01853e6-inferred warm      238.6 ms  rss     49.1 MB  sim 228.4 ms
+    FINAL-new            stencil3d-p64-n1e6-custom              warm      440.7 ms  rss     64.1 MB  sim 410.8 ms
+    BASE                 atlahs_milc_32-p32-n1.05539e7-inferred warm     3153.4 ms  rss    446.4 MB
+    FINAL-new            atlahs_openmx_32-p32-n1.38822e6-inferred warm      489.9 ms  rss     59.5 MB  sim 455.6 ms
+    FINAL-legacy-lazy    atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1070.3 ms  rss    193.8 MB  sim 1048.7 ms
+    FINAL-new-lazy       dp_nccl-p64-n1e7-inferred              warm     4711.9 ms  rss    156.7 MB  sim 4559.0 ms
+    FINAL-new            atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1287.3 ms  rss     78.0 MB  sim 1223.6 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1635.4 ms  rss    260.1 MB  sim 1607.3 ms
+    FINAL-new            atlahs_icon_64-p64-n3.09815e6-inferred warm     1018.6 ms  rss     67.9 MB  sim 970.7 ms
+    FINAL-new-lazy       atlahs_lammps_64-p64-n1.01853e6-inferred warm      304.3 ms  rss     49.7 MB  sim 283.3 ms
+    BASE                 atlahs_grok_32-p32-n4.0616e6-inferred  warm     3740.7 ms  rss    174.9 MB
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            warm     4209.1 ms  rss    169.3 MB  sim 3985.1 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-custom              warm      448.5 ms  rss     64.6 MB  sim 412.0 ms
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5329.5 ms  rss    445.6 MB
+    FINAL-new-lazy       stencil3d-p64-n1e6-wide                warm      431.5 ms  rss     56.1 MB  sim 382.8 ms
+    BASE                 stencil3d-p32768-n1e7-inferred         warm    13554.8 ms  rss    521.8 MB
+    FINAL-legacy-lazy    stencil3d-p32768-n1e7-inferred         warm     9530.9 ms  rss    623.3 MB  sim 9413.6 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2760.8 ms  rss    234.1 MB
+    BASE                 atlahs_icon_64-p64-n3.09815e6-inferred warm     1059.5 ms  rss    132.8 MB
+    BASE                 atlahs_lammps_64-p64-n1.01853e6-inferred warm      318.6 ms  rss     45.4 MB
+    FINAL-new            atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       27.8 ms  rss     24.7 MB  sim 20.8 ms
+    FINAL-new            stencil3d-p64-n1e6-inferred            warm      443.6 ms  rss     62.9 MB  sim 409.1 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2053.2 ms  rss    124.7 MB  sim 1955.8 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2037.3 ms  rss    115.0 MB  sim 1931.7 ms
+    FINAL-new-lazy       atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1313.6 ms  rss     81.6 MB  sim 1240.4 ms
+    FINAL-legacy         atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1056.6 ms  rss    178.3 MB  sim 1036.8 ms
+    FINAL-legacy         atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       25.9 ms  rss     24.7 MB  sim 19.5 ms
+    FINAL-legacy-lazy    dp_nccl-p64-n1e7-inferred              warm     4239.3 ms  rss    481.2 MB  sim 4195.6 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            warm     4199.6 ms  rss    160.4 MB  sim 3989.4 ms
+    FINAL-legacy         atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1013.7 ms  rss    171.6 MB  sim 993.2 ms
+    FINAL-legacy         atlahs_grok_32-p32-n4.0616e6-inferred  warm     2346.5 ms  rss    234.1 MB  sim 2323.2 ms
+    FINAL-new-lazy       atlahs_milc_32-p32-n1.05539e7-inferred warm     3259.6 ms  rss    160.4 MB  sim 3111.4 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            warm     3397.5 ms  rss    474.1 MB  sim 3350.7 ms
+    BASE                 stencil3d-p64-n1e6-wide                warm      417.3 ms  rss     47.7 MB
+    BASE                 atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1288.6 ms  rss    168.3 MB
+  [simulation] round 1: 85 cells still sampling
+    FINAL-new            atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       22.7 ms  rss     24.7 MB  sim 16.7 ms
+    FINAL-legacy-lazy    atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       36.2 ms  rss     24.7 MB  sim 31.0 ms
+    BASE                 stencil3d-p64-n1e6-custom              warm      544.3 ms  rss     47.5 MB
+    FINAL-new-lazy       atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       22.6 ms  rss     24.7 MB  sim 16.3 ms
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5332.2 ms  rss    445.6 MB
+    FINAL-new-lazy       atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       54.1 ms  rss     38.6 MB  sim 44.3 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1641.6 ms  rss    259.9 MB  sim 1612.7 ms
+    FINAL-legacy-lazy    atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1055.0 ms  rss    186.4 MB  sim 1032.4 ms
+    BASE                 atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1287.0 ms  rss    173.8 MB
+    FINAL-new-lazy       stencil3d-p64-n1e6-inferred            warm      475.5 ms  rss     63.7 MB  sim 435.8 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-wide                warm      422.6 ms  rss     56.4 MB  sim 380.5 ms
+    FINAL-legacy-lazy    dp_nccl-p64-n1e7-inferred              warm     4258.2 ms  rss    481.2 MB  sim 4213.0 ms
+    FINAL-new-lazy       dp_nccl-p64-n1e7-inferred              warm     4711.1 ms  rss    156.5 MB  sim 4557.9 ms
+    BASE                 stencil3d-p64-n1e6-inferred            warm      562.4 ms  rss     47.5 MB
+    FINAL-new            atlahs_milc_32-p32-n1.05539e7-inferred warm     3185.3 ms  rss    150.4 MB  sim 3036.7 ms
+    FINAL-legacy         atlahs_milc_32-p32-n1.05539e7-inferred warm     2540.0 ms  rss    449.7 MB  sim 2497.8 ms
+    BASE                 stencil3d-p64-n1e6-wide                warm      415.9 ms  rss     47.7 MB
+    BASE                 atlahs_grok_32-p32-n4.0616e6-inferred  warm     3699.6 ms  rss    174.9 MB
+    FINAL-new            dp_nccl-p64-n1e7-inferred              warm     4605.9 ms  rss    147.2 MB  sim 4421.6 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            warm     3442.6 ms  rss    474.1 MB  sim 3391.5 ms
+    FINAL-legacy-lazy    atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1111.1 ms  rss    193.8 MB  sim 1086.4 ms
+    FINAL-new-lazy       atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1286.8 ms  rss     84.4 MB  sim 1216.6 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2051.7 ms  rss    124.7 MB  sim 1947.4 ms
+    FINAL-new-lazy       stencil3d-p32768-n1e7-inferred         warm     9081.1 ms  rss    262.2 MB  sim 8940.3 ms
+    FINAL-new            stencil3d-p32768-n1e7-inferred         warm     9164.9 ms  rss    294.6 MB  sim 9029.7 ms
+    FINAL-legacy-lazy    atlahs_lammps_64-p64-n1.01853e6-inferred warm      257.3 ms  rss     52.7 MB  sim 245.9 ms
+    FINAL-legacy         stencil3d-p64-n1e6-wide                warm      340.1 ms  rss     48.1 MB  sim 329.3 ms
+    BASE                 stencil3d-p32768-n1e7-inferred         warm    13496.3 ms  rss    521.8 MB
+    BASE                 alltoall-p64-n1e6-inferred             warm     2993.4 ms  rss     48.8 MB
+    FINAL-new            atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1267.0 ms  rss     80.8 MB  sim 1198.1 ms
+    FINAL-legacy-lazy    atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       25.1 ms  rss     24.7 MB  sim 18.6 ms
+    FINAL-new-lazy       atlahs_milc_32-p32-n1.05539e7-inferred warm     3255.1 ms  rss    160.4 MB  sim 3107.2 ms
+    FINAL-new            atlahs_openmx_32-p32-n1.38822e6-inferred warm      488.0 ms  rss     59.5 MB  sim 453.8 ms
+    FINAL-legacy         atlahs_icon_64-p64-n3.09815e6-inferred warm      859.4 ms  rss    136.1 MB  sim 841.9 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2764.2 ms  rss    234.2 MB
+    FINAL-new-lazy       atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1297.5 ms  rss     81.9 MB  sim 1240.1 ms
+    FINAL-legacy         stencil3d-p64-n1e6-custom              warm      371.7 ms  rss     65.4 MB  sim 359.8 ms
+    FINAL-new-lazy       atlahs_openmx_32-p32-n1.38822e6-inferred warm      497.2 ms  rss     60.3 MB  sim 462.7 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-custom              warm      440.0 ms  rss     64.7 MB  sim 410.6 ms
+    FINAL-legacy         atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       37.9 ms  rss     24.7 MB  sim 31.8 ms
+    FINAL-new-lazy       atlahs_grok_32-p32-n4.0616e6-inferred  warm     2622.0 ms  rss    153.5 MB  sim 2530.6 ms
+    FINAL-legacy-lazy    atlahs_openmx_32-p32-n1.38822e6-inferred warm      413.2 ms  rss     72.2 MB  sim 400.7 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2073.5 ms  rss    115.0 MB  sim 1935.7 ms
+    FINAL-legacy-lazy    stencil3d-p32768-n1e7-inferred         warm     9511.0 ms  rss    623.3 MB  sim 9407.5 ms
+    FINAL-legacy-lazy    atlahs_icon_64-p64-n3.09815e6-inferred warm      885.3 ms  rss    147.8 MB  sim 867.0 ms
+    FINAL-new            atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       53.4 ms  rss     38.7 MB  sim 43.6 ms
+    FINAL-legacy         atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       20.7 ms  rss     24.7 MB  sim 15.6 ms
+    FINAL-new-lazy       alltoall-p64-n1e6-inferred             warm      480.3 ms  rss     55.6 MB  sim 451.0 ms
+    FINAL-new            atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1282.7 ms  rss     78.0 MB  sim 1225.6 ms
+    FINAL-new            atlahs_lammps_64-p64-n1.01853e6-inferred warm      300.5 ms  rss     48.8 MB  sim 275.1 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-inferred            warm      364.1 ms  rss     69.1 MB  sim 352.4 ms
+    FINAL-legacy         alltoall-p64-n1e6-inferred             warm      415.1 ms  rss     58.5 MB  sim 403.9 ms
+    FINAL-legacy         atlahs_lammps_64-p64-n1.01853e6-inferred warm      240.2 ms  rss     49.2 MB  sim 229.6 ms
+    FINAL-legacy-lazy    atlahs_grok_32-p32-n4.0616e6-inferred  warm     2331.8 ms  rss    248.8 MB  sim 2305.2 ms
+    FINAL-legacy         atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1054.5 ms  rss    178.2 MB  sim 1034.2 ms
+    FINAL-legacy         atlahs_openmx_32-p32-n1.38822e6-inferred warm      404.3 ms  rss     67.3 MB  sim 392.7 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            warm     4156.1 ms  rss    160.2 MB  sim 3941.7 ms
+    BASE                 atlahs_lammps_64-p64-n1.01853e6-inferred warm      320.1 ms  rss     45.4 MB
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            warm     4204.8 ms  rss    169.4 MB  sim 3988.4 ms
+    BASE                 dp_nccl-p64-n1e7-inferred              warm     7929.3 ms  rss    422.1 MB
+    BASE                 atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1268.8 ms  rss    168.3 MB
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-custom              warm      365.7 ms  rss     69.1 MB  sim 353.3 ms
+    FINAL-new-lazy       atlahs_lammps_64-p64-n1.01853e6-inferred warm      304.9 ms  rss     49.6 MB  sim 283.7 ms
+    BASE                 atlahs_openmx_32-p32-n1.38822e6-inferred warm      500.7 ms  rss     61.7 MB
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-wide                warm      334.9 ms  rss     51.6 MB  sim 323.2 ms
+    FINAL-legacy         stencil3d-p32768-n1e7-inferred         warm     9754.8 ms  rss    628.0 MB  sim 9652.7 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1670.7 ms  rss    239.9 MB  sim 1643.4 ms
+    FINAL-new            stencil3d-p64-n1e6-inferred            warm      451.0 ms  rss     63.1 MB  sim 415.5 ms
+    BASE                 atlahs_icon_64-p64-n3.09815e6-inferred warm     1073.2 ms  rss    132.8 MB
+    FINAL-legacy         stencil3d-p64-n1e6-inferred            warm      368.7 ms  rss     65.4 MB  sim 355.1 ms
+    FINAL-new            stencil3d-p64-n1e6-custom              warm      444.6 ms  rss     63.9 MB  sim 409.3 ms
+    FINAL-legacy         atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1010.4 ms  rss    171.6 MB  sim 989.7 ms
+    BASE                 atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm      309.7 ms  rss     24.7 MB
+    BASE                 atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       52.1 ms  rss     24.7 MB
+    FINAL-new            atlahs_grok_32-p32-n4.0616e6-inferred  warm     2573.1 ms  rss    150.3 MB  sim 2487.6 ms
+    FINAL-legacy-lazy    atlahs_milc_32-p32-n1.05539e7-inferred warm     2670.1 ms  rss    489.5 MB  sim 2620.1 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            warm     3395.1 ms  rss    512.1 MB  sim 3346.8 ms
+    FINAL-legacy         atlahs_grok_32-p32-n4.0616e6-inferred  warm     2314.2 ms  rss    234.1 MB  sim 2290.4 ms
+    FINAL-legacy-lazy    alltoall-p64-n1e6-inferred             warm      408.8 ms  rss     61.3 MB  sim 397.0 ms
+    FINAL-new-lazy       atlahs_icon_64-p64-n3.09815e6-inferred warm     1033.6 ms  rss     70.5 MB  sim 985.6 ms
+    BASE                 atlahs_milc_32-p32-n1.05539e7-inferred warm     3163.5 ms  rss    446.4 MB
+    FINAL-new            atlahs_icon_64-p64-n3.09815e6-inferred warm     1019.8 ms  rss     67.8 MB  sim 972.1 ms
+    FINAL-new            alltoall-p64-n1e6-inferred             warm      479.7 ms  rss     55.9 MB  sim 450.2 ms
+    FINAL-legacy         dp_nccl-p64-n1e7-inferred              warm     4106.6 ms  rss    443.1 MB  sim 4063.6 ms
+    FINAL-new            stencil3d-p64-n1e6-wide                warm      437.8 ms  rss     56.3 MB  sim 388.5 ms
+  [simulation] round 2: 85 cells still sampling
+    FINAL-new            atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       59.1 ms  rss     38.6 MB  sim 47.4 ms
+    FINAL-legacy         atlahs_grok_32-p32-n4.0616e6-inferred  warm     2322.9 ms  rss    234.1 MB  sim 2297.7 ms
+    FINAL-new-lazy       atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       27.6 ms  rss     24.7 MB  sim 20.8 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            warm     3438.7 ms  rss    474.1 MB  sim 3390.2 ms
+    FINAL-legacy-lazy    dp_nccl-p64-n1e7-inferred              warm     4248.8 ms  rss    481.1 MB  sim 4204.6 ms
+    FINAL-new            stencil3d-p64-n1e6-custom              warm      446.6 ms  rss     64.1 MB  sim 409.3 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2030.5 ms  rss    115.0 MB  sim 1929.6 ms
+    FINAL-legacy-lazy    atlahs_grok_32-p32-n4.0616e6-inferred  warm     2323.3 ms  rss    248.8 MB  sim 2295.4 ms
+    FINAL-new            atlahs_grok_32-p32-n4.0616e6-inferred  warm     2581.1 ms  rss    150.3 MB  sim 2488.1 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2757.5 ms  rss    234.1 MB
+    FINAL-new-lazy       atlahs_icon_64-p64-n3.09815e6-inferred warm     1028.0 ms  rss     70.5 MB  sim 986.3 ms
+    FINAL-new-lazy       atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1302.0 ms  rss     84.3 MB  sim 1213.9 ms
+    FINAL-new            atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1270.7 ms  rss     80.8 MB  sim 1200.8 ms
+    FINAL-legacy         atlahs_icon_64-p64-n3.09815e6-inferred warm      857.2 ms  rss    136.1 MB  sim 838.0 ms
+    FINAL-new-lazy       alltoall-p64-n1e6-inferred             warm      495.5 ms  rss     55.6 MB  sim 454.4 ms
+    FINAL-legacy-lazy    atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1051.2 ms  rss    186.4 MB  sim 1025.7 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-custom              warm      368.7 ms  rss     69.1 MB  sim 354.9 ms
+    FINAL-new            alltoall-p64-n1e6-inferred             warm      484.6 ms  rss     55.9 MB  sim 448.4 ms
+    BASE                 stencil3d-p64-n1e6-inferred            warm      550.5 ms  rss     47.5 MB
+    FINAL-legacy         stencil3d-p64-n1e6-custom              warm      364.6 ms  rss     65.3 MB  sim 353.0 ms
+    FINAL-new-lazy       atlahs_openmx_32-p32-n1.38822e6-inferred warm      507.7 ms  rss     60.7 MB  sim 464.1 ms
+    FINAL-legacy-lazy    atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       45.0 ms  rss     24.7 MB  sim 37.1 ms
+    BASE                 atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       52.1 ms  rss     24.7 MB
+    FINAL-legacy-lazy    atlahs_milc_32-p32-n1.05539e7-inferred warm     2657.3 ms  rss    489.5 MB  sim 2614.6 ms
+    BASE                 stencil3d-p64-n1e6-wide                warm      419.2 ms  rss     47.7 MB
+    FINAL-new            atlahs_milc_32-p32-n1.05539e7-inferred warm     3265.7 ms  rss    150.4 MB  sim 3083.6 ms
+    BASE                 alltoall-p64-n1e6-inferred             warm     2982.3 ms  rss     48.8 MB
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5364.1 ms  rss    445.6 MB
+    FINAL-new            dp_nccl-p64-n1e7-inferred              warm     4575.4 ms  rss    147.1 MB  sim 4419.4 ms
+    BASE                 stencil3d-p32768-n1e7-inferred         warm    13439.0 ms  rss    521.8 MB
+    FINAL-new            stencil3d-p64-n1e6-inferred            warm      446.2 ms  rss     62.9 MB  sim 408.1 ms
+    FINAL-new-lazy       atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1308.0 ms  rss     81.9 MB  sim 1242.1 ms
+    FINAL-new-lazy       stencil3d-p32768-n1e7-inferred         warm     9094.4 ms  rss    262.2 MB  sim 8965.5 ms
+    BASE                 atlahs_icon_64-p64-n3.09815e6-inferred warm     1056.6 ms  rss    132.8 MB
+    BASE                 dp_nccl-p64-n1e7-inferred              warm     7944.0 ms  rss    422.1 MB
+    BASE                 atlahs_grok_32-p32-n4.0616e6-inferred  warm     3732.5 ms  rss    174.9 MB
+    BASE                 atlahs_milc_32-p32-n1.05539e7-inferred warm     3170.4 ms  rss    446.4 MB
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1629.2 ms  rss    259.9 MB  sim 1601.2 ms
+    FINAL-legacy         atlahs_lammps_64-p64-n1.01853e6-inferred warm      274.5 ms  rss     49.1 MB  sim 262.1 ms
+    FINAL-legacy-lazy    atlahs_icon_64-p64-n3.09815e6-inferred warm      884.5 ms  rss    147.8 MB  sim 866.2 ms
+    FINAL-legacy         atlahs_openmx_32-p32-n1.38822e6-inferred warm      402.7 ms  rss     67.3 MB  sim 391.1 ms
+    BASE                 atlahs_lammps_64-p64-n1.01853e6-inferred warm      353.5 ms  rss     45.4 MB
+    FINAL-new-lazy       atlahs_lammps_64-p64-n1.01853e6-inferred warm      310.7 ms  rss     49.7 MB  sim 283.9 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-inferred            warm      441.6 ms  rss     63.7 MB  sim 412.6 ms
+    FINAL-new-lazy       dp_nccl-p64-n1e7-inferred              warm     4711.6 ms  rss    156.7 MB  sim 4558.5 ms
+    FINAL-legacy-lazy    stencil3d-p32768-n1e7-inferred         warm     9504.1 ms  rss    623.5 MB  sim 9401.3 ms
+    FINAL-legacy         atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1062.3 ms  rss    178.3 MB  sim 1040.3 ms
+    FINAL-legacy         atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       25.6 ms  rss     24.7 MB  sim 19.2 ms
+    FINAL-new            atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       26.2 ms  rss     24.7 MB  sim 20.3 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-inferred            warm      366.1 ms  rss     69.1 MB  sim 354.4 ms
+    FINAL-new            atlahs_openmx_32-p32-n1.38822e6-inferred warm      495.7 ms  rss     59.5 MB  sim 453.8 ms
+    FINAL-new            atlahs_lammps_64-p64-n1.01853e6-inferred warm      310.5 ms  rss     48.8 MB  sim 283.9 ms
+    FINAL-new            atlahs_icon_64-p64-n3.09815e6-inferred warm     1021.1 ms  rss     67.8 MB  sim 971.6 ms
+    FINAL-new-lazy       atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       59.9 ms  rss     38.4 MB  sim 47.4 ms
+    FINAL-new-lazy       atlahs_milc_32-p32-n1.05539e7-inferred warm     3262.6 ms  rss    160.4 MB  sim 3114.3 ms
+    FINAL-legacy         dp_nccl-p64-n1e7-inferred              warm     4116.0 ms  rss    443.2 MB  sim 4073.1 ms
+    BASE                 stencil3d-p64-n1e6-custom              warm      550.9 ms  rss     47.5 MB
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2057.3 ms  rss    124.7 MB  sim 1954.7 ms
+    FINAL-legacy-lazy    atlahs_openmx_32-p32-n1.38822e6-inferred warm      420.3 ms  rss     72.2 MB  sim 406.8 ms
+    FINAL-new            atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1299.7 ms  rss     78.0 MB  sim 1235.4 ms
+    FINAL-legacy-lazy    alltoall-p64-n1e6-inferred             warm      408.5 ms  rss     61.3 MB  sim 396.8 ms
+    BASE                 atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm      287.3 ms  rss     24.7 MB
+    FINAL-legacy-lazy    atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       26.0 ms  rss     24.7 MB  sim 18.8 ms
+    FINAL-new            stencil3d-p64-n1e6-wide                warm      433.9 ms  rss     56.3 MB  sim 383.5 ms
+    BASE                 atlahs_openmx_32-p32-n1.38822e6-inferred warm      477.1 ms  rss     61.7 MB
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-wide                warm      334.1 ms  rss     51.7 MB  sim 322.1 ms
+    BASE                 atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1270.1 ms  rss    168.3 MB
+    FINAL-new            stencil3d-p32768-n1e7-inferred         warm     9221.3 ms  rss    294.6 MB  sim 9053.6 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            warm     4150.1 ms  rss    160.4 MB  sim 3942.1 ms
+    FINAL-legacy         stencil3d-p64-n1e6-inferred            warm      367.2 ms  rss     65.4 MB  sim 354.3 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-custom              warm      446.8 ms  rss     64.6 MB  sim 411.4 ms
+    FINAL-legacy         atlahs_milc_32-p32-n1.05539e7-inferred warm     2525.3 ms  rss    449.6 MB  sim 2483.1 ms
+    FINAL-legacy         stencil3d-p64-n1e6-wide                warm      363.2 ms  rss     48.1 MB  sim 351.4 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            warm     3409.4 ms  rss    512.1 MB  sim 3358.3 ms
+    FINAL-legacy         atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1010.7 ms  rss    171.6 MB  sim 989.6 ms
+    FINAL-legacy         atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       37.1 ms  rss     24.7 MB  sim 31.1 ms
+    BASE                 atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1332.2 ms  rss    173.4 MB
+    FINAL-legacy         stencil3d-p32768-n1e7-inferred         warm     9740.8 ms  rss    627.9 MB  sim 9638.1 ms
+    FINAL-legacy         alltoall-p64-n1e6-inferred             warm      420.0 ms  rss     58.5 MB  sim 408.2 ms
+    FINAL-new-lazy       atlahs_grok_32-p32-n4.0616e6-inferred  warm     2620.2 ms  rss    153.5 MB  sim 2527.0 ms
+    FINAL-legacy-lazy    atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1077.1 ms  rss    193.8 MB  sim 1052.7 ms
+    FINAL-legacy-lazy    atlahs_lammps_64-p64-n1.01853e6-inferred warm      258.0 ms  rss     52.7 MB  sim 246.2 ms
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            warm     4204.7 ms  rss    169.5 MB  sim 3986.4 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1699.2 ms  rss    239.9 MB  sim 1669.4 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-wide                warm      429.3 ms  rss     56.4 MB  sim 379.6 ms
+  [simulation] round 3: 85 cells still sampling
+    FINAL-legacy-lazy    atlahs_openmx_32-p32-n1.38822e6-inferred warm      417.0 ms  rss     72.3 MB  sim 402.4 ms
+    FINAL-new-lazy       stencil3d-p32768-n1e7-inferred         warm     9061.3 ms  rss    262.2 MB  sim 8940.4 ms
+    FINAL-legacy         atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1014.3 ms  rss    171.6 MB  sim 994.0 ms
+    FINAL-new            atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       82.4 ms  rss     38.5 MB  sim 69.6 ms
+    BASE                 alltoall-p64-n1e6-inferred             warm     2976.5 ms  rss     48.9 MB
+    FINAL-new-lazy       atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1293.1 ms  rss     84.3 MB  sim 1213.7 ms
+    FINAL-legacy         stencil3d-p64-n1e6-inferred            warm      368.7 ms  rss     65.4 MB  sim 355.8 ms
+    FINAL-legacy         atlahs_grok_32-p32-n4.0616e6-inferred  warm     2322.9 ms  rss    234.1 MB  sim 2297.2 ms
+    FINAL-legacy         atlahs_lammps_64-p64-n1.01853e6-inferred warm      244.5 ms  rss     49.1 MB  sim 232.9 ms
+    FINAL-new            stencil3d-p64-n1e6-inferred            warm      438.3 ms  rss     62.9 MB  sim 409.0 ms
+    FINAL-legacy         alltoall-p64-n1e6-inferred             warm      417.2 ms  rss     58.3 MB  sim 404.6 ms
+    BASE                 atlahs_grok_32-p32-n4.0616e6-inferred  warm     3742.9 ms  rss    174.9 MB
+    FINAL-legacy-lazy    atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       48.7 ms  rss     24.7 MB  sim 40.7 ms
+    FINAL-new-lazy       atlahs_grok_32-p32-n4.0616e6-inferred  warm     2623.0 ms  rss    153.4 MB  sim 2530.7 ms
+    FINAL-new-lazy       atlahs_lammps_64-p64-n1.01853e6-inferred warm      315.1 ms  rss     49.7 MB  sim 286.7 ms
+    FINAL-legacy-lazy    atlahs_lammps_64-p64-n1.01853e6-inferred warm      258.0 ms  rss     52.7 MB  sim 246.4 ms
+    BASE                 atlahs_icon_64-p64-n3.09815e6-inferred warm     1057.0 ms  rss    132.8 MB
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            warm     3407.5 ms  rss    512.1 MB  sim 3355.2 ms
+    FINAL-legacy         stencil3d-p64-n1e6-wide                warm      346.4 ms  rss     48.1 MB  sim 334.0 ms
+    FINAL-legacy-lazy    atlahs_icon_64-p64-n3.09815e6-inferred warm      889.6 ms  rss    147.8 MB  sim 869.8 ms
+    BASE                 atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       53.6 ms  rss     24.7 MB
+    BASE                 atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1283.6 ms  rss    173.8 MB
+    FINAL-legacy-lazy    atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       21.4 ms  rss     24.7 MB  sim 14.6 ms
+    FINAL-legacy-lazy    alltoall-p64-n1e6-inferred             warm      415.5 ms  rss     61.2 MB  sim 403.4 ms
+    FINAL-legacy         atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       27.6 ms  rss     24.7 MB  sim 19.9 ms
+    BASE                 atlahs_lammps_64-p64-n1.01853e6-inferred warm      321.1 ms  rss     45.4 MB
+    FINAL-new-lazy       atlahs_icon_64-p64-n3.09815e6-inferred warm     1037.7 ms  rss     70.5 MB  sim 988.1 ms
+    FINAL-legacy-lazy    atlahs_grok_32-p32-n4.0616e6-inferred  warm     2325.4 ms  rss    248.8 MB  sim 2295.5 ms
+    FINAL-new-lazy       atlahs_openmx_32-p32-n1.38822e6-inferred warm      536.0 ms  rss     60.4 MB  sim 488.0 ms
+    FINAL-new-lazy       atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1305.1 ms  rss     81.9 MB  sim 1240.2 ms
+    BASE                 dp_nccl-p64-n1e7-inferred              warm     7921.9 ms  rss    422.2 MB
+    FINAL-legacy-lazy    atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1051.1 ms  rss    186.4 MB  sim 1029.3 ms
+    FINAL-legacy         atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       36.8 ms  rss     24.7 MB  sim 31.1 ms
+    BASE                 stencil3d-p32768-n1e7-inferred         warm    13495.9 ms  rss    521.8 MB
+    FINAL-new            dp_nccl-p64-n1e7-inferred              warm     4571.7 ms  rss    147.1 MB  sim 4417.7 ms
+    BASE                 atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1276.6 ms  rss    168.3 MB
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-inferred            warm      366.4 ms  rss     69.1 MB  sim 352.8 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-wide                warm      429.9 ms  rss     56.4 MB  sim 381.5 ms
+    FINAL-new            atlahs_grok_32-p32-n4.0616e6-inferred  warm     2570.6 ms  rss    150.2 MB  sim 2476.5 ms
+    FINAL-legacy-lazy    atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1077.7 ms  rss    193.7 MB  sim 1053.9 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-custom              warm      447.9 ms  rss     64.7 MB  sim 411.8 ms
+    BASE                 stencil3d-p64-n1e6-custom              warm      557.6 ms  rss     47.5 MB
+    FINAL-new            stencil3d-p32768-n1e7-inferred         warm     9178.5 ms  rss    294.8 MB  sim 9043.3 ms
+    FINAL-new            alltoall-p64-n1e6-inferred             warm      482.6 ms  rss     55.8 MB  sim 450.6 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            warm     4136.7 ms  rss    160.4 MB  sim 3929.7 ms
+    FINAL-new            atlahs_lammps_64-p64-n1.01853e6-inferred warm      302.5 ms  rss     48.8 MB  sim 276.8 ms
+    FINAL-legacy         dp_nccl-p64-n1e7-inferred              warm     4149.4 ms  rss    443.2 MB  sim 4108.1 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-custom              warm      380.1 ms  rss     69.1 MB  sim 366.4 ms
+    FINAL-legacy-lazy    atlahs_milc_32-p32-n1.05539e7-inferred warm     2669.3 ms  rss    489.5 MB  sim 2622.2 ms
+    FINAL-new            atlahs_icon_64-p64-n3.09815e6-inferred warm     1024.3 ms  rss     67.6 MB  sim 971.0 ms
+    FINAL-new-lazy       dp_nccl-p64-n1e7-inferred              warm     4698.1 ms  rss    156.7 MB  sim 4543.9 ms
+    FINAL-new            stencil3d-p64-n1e6-wide                warm      439.6 ms  rss     56.3 MB  sim 381.6 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-inferred            warm      449.8 ms  rss     63.5 MB  sim 414.2 ms
+    FINAL-new            atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1290.2 ms  rss     77.9 MB  sim 1225.3 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1635.0 ms  rss    259.9 MB  sim 1607.2 ms
+    FINAL-legacy         atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1061.3 ms  rss    178.3 MB  sim 1040.3 ms
+    FINAL-new            stencil3d-p64-n1e6-custom              warm      444.1 ms  rss     64.1 MB  sim 409.5 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2821.8 ms  rss    234.1 MB
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2053.2 ms  rss    124.8 MB  sim 1944.9 ms
+    BASE                 atlahs_milc_32-p32-n1.05539e7-inferred warm     3161.6 ms  rss    446.4 MB
+    FINAL-new            atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1270.5 ms  rss     80.8 MB  sim 1200.2 ms
+    FINAL-new            atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       32.2 ms  rss     24.7 MB  sim 23.8 ms
+    FINAL-legacy         stencil3d-p32768-n1e7-inferred         warm     9788.4 ms  rss    627.8 MB  sim 9683.5 ms
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5352.3 ms  rss    445.6 MB
+    FINAL-legacy         atlahs_icon_64-p64-n3.09815e6-inferred warm      875.4 ms  rss    136.1 MB  sim 854.3 ms
+    BASE                 atlahs_openmx_32-p32-n1.38822e6-inferred warm      476.7 ms  rss     61.7 MB
+    FINAL-legacy         atlahs_openmx_32-p32-n1.38822e6-inferred warm      406.6 ms  rss     67.3 MB  sim 393.5 ms
+    BASE                 stencil3d-p64-n1e6-wide                warm      416.5 ms  rss     47.7 MB
+    FINAL-new            atlahs_openmx_32-p32-n1.38822e6-inferred warm      499.3 ms  rss     59.5 MB  sim 459.1 ms
+    FINAL-new-lazy       atlahs_milc_32-p32-n1.05539e7-inferred warm     3246.6 ms  rss    160.4 MB  sim 3101.6 ms
+    FINAL-new-lazy       atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       22.2 ms  rss     24.7 MB  sim 16.4 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2043.1 ms  rss    115.0 MB  sim 1941.1 ms
+    FINAL-legacy         atlahs_milc_32-p32-n1.05539e7-inferred warm     2550.3 ms  rss    449.6 MB  sim 2506.6 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-wide                warm      336.0 ms  rss     51.6 MB  sim 323.6 ms
+    FINAL-legacy-lazy    stencil3d-p32768-n1e7-inferred         warm     9508.0 ms  rss    623.3 MB  sim 9407.5 ms
+    FINAL-legacy-lazy    dp_nccl-p64-n1e7-inferred              warm     4257.6 ms  rss    481.2 MB  sim 4207.0 ms
+    BASE                 stencil3d-p64-n1e6-inferred            warm      547.7 ms  rss     47.5 MB
+    BASE                 atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm      285.1 ms  rss     24.7 MB
+    FINAL-new-lazy       alltoall-p64-n1e6-inferred             warm      487.5 ms  rss     55.6 MB  sim 450.8 ms
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            warm     4207.2 ms  rss    169.5 MB  sim 3988.3 ms
+    FINAL-legacy         stencil3d-p64-n1e6-custom              warm      375.3 ms  rss     65.4 MB  sim 362.1 ms
+    FINAL-new            atlahs_milc_32-p32-n1.05539e7-inferred warm     3193.1 ms  rss    150.4 MB  sim 3045.4 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1670.3 ms  rss    239.9 MB  sim 1644.4 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            warm     3398.4 ms  rss    474.2 MB  sim 3351.1 ms
+    FINAL-new-lazy       atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       54.5 ms  rss     38.6 MB  sim 44.3 ms
+  [simulation] round 4: 85 cells still sampling
+    FINAL-legacy         stencil3d-p32768-n1e7-inferred         warm     9769.7 ms  rss    628.0 MB  sim 9654.3 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-inferred            warm      364.6 ms  rss     69.1 MB  sim 352.8 ms
+    BASE                 alltoall-p64-n1e6-inferred             warm     2972.6 ms  rss     48.9 MB
+    FINAL-legacy         atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1054.0 ms  rss    178.2 MB  sim 1032.5 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-wide                warm      437.9 ms  rss     56.4 MB  sim 380.7 ms
+    FINAL-legacy-lazy    atlahs_openmx_32-p32-n1.38822e6-inferred warm      414.0 ms  rss     72.2 MB  sim 400.7 ms
+    BASE                 atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm      276.5 ms  rss     24.7 MB
+    FINAL-new-lazy       stencil3d-p32768-n1e7-inferred         warm     9080.7 ms  rss    262.5 MB  sim 8951.8 ms
+    FINAL-legacy-lazy    atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1071.0 ms  rss    193.8 MB  sim 1049.4 ms
+    FINAL-legacy         dp_nccl-p64-n1e7-inferred              warm     4126.1 ms  rss    443.1 MB  sim 4082.0 ms
+    FINAL-new            atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1275.4 ms  rss     80.8 MB  sim 1201.0 ms
+    FINAL-legacy-lazy    dp_nccl-p64-n1e7-inferred              warm     4238.6 ms  rss    481.2 MB  sim 4193.0 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1643.9 ms  rss    259.9 MB  sim 1612.3 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1670.9 ms  rss    239.9 MB  sim 1641.8 ms
+    FINAL-legacy-lazy    atlahs_grok_32-p32-n4.0616e6-inferred  warm     2326.5 ms  rss    248.8 MB  sim 2298.1 ms
+    FINAL-new            atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1293.9 ms  rss     78.2 MB  sim 1225.7 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            warm     4159.5 ms  rss    160.4 MB  sim 3943.7 ms
+    BASE                 atlahs_lammps_64-p64-n1.01853e6-inferred warm      333.0 ms  rss     45.4 MB
+    BASE                 atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1280.3 ms  rss    168.3 MB
+    FINAL-legacy-lazy    stencil3d-p32768-n1e7-inferred         warm     9501.0 ms  rss    623.3 MB  sim 9401.8 ms
+    FINAL-new            atlahs_icon_64-p64-n3.09815e6-inferred warm     1024.6 ms  rss     67.9 MB  sim 969.8 ms
+    FINAL-new            stencil3d-p64-n1e6-wide                warm      433.8 ms  rss     56.0 MB  sim 382.0 ms
+    FINAL-new-lazy       dp_nccl-p64-n1e7-inferred              warm     4691.0 ms  rss    156.5 MB  sim 4536.9 ms
+    FINAL-legacy-lazy    atlahs_milc_32-p32-n1.05539e7-inferred warm     2667.4 ms  rss    489.5 MB  sim 2618.9 ms
+    FINAL-legacy-lazy    alltoall-p64-n1e6-inferred             warm      404.1 ms  rss     61.3 MB  sim 393.7 ms
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            warm     4220.3 ms  rss    169.2 MB  sim 4005.0 ms
+    BASE                 atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1292.8 ms  rss    173.8 MB
+    FINAL-new-lazy       atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       52.7 ms  rss     38.4 MB  sim 42.9 ms
+    FINAL-new-lazy       alltoall-p64-n1e6-inferred             warm      477.3 ms  rss     55.8 MB  sim 447.9 ms
+    BASE                 stencil3d-p32768-n1e7-inferred         warm    13510.6 ms  rss    521.8 MB
+    FINAL-legacy         atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1008.6 ms  rss    171.6 MB  sim 988.2 ms
+    FINAL-new-lazy       atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1291.1 ms  rss     84.3 MB  sim 1212.9 ms
+    FINAL-legacy         atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       47.1 ms  rss     24.7 MB  sim 37.9 ms
+    FINAL-legacy         atlahs_grok_32-p32-n4.0616e6-inferred  warm     2313.2 ms  rss    234.1 MB  sim 2289.2 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2053.5 ms  rss    124.8 MB  sim 1948.9 ms
+    FINAL-legacy         stencil3d-p64-n1e6-wide                warm      340.9 ms  rss     48.1 MB  sim 328.8 ms
+    FINAL-new-lazy       atlahs_icon_64-p64-n3.09815e6-inferred warm     1036.2 ms  rss     70.5 MB  sim 988.0 ms
+    FINAL-legacy-lazy    atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       36.9 ms  rss     24.7 MB  sim 31.1 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-inferred            warm      443.3 ms  rss     63.7 MB  sim 413.9 ms
+    BASE                 atlahs_openmx_32-p32-n1.38822e6-inferred warm      481.3 ms  rss     61.8 MB
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-custom              warm      366.9 ms  rss     69.1 MB  sim 353.1 ms
+    FINAL-legacy         stencil3d-p64-n1e6-custom              warm      366.8 ms  rss     65.4 MB  sim 353.8 ms
+    BASE                 atlahs_milc_32-p32-n1.05539e7-inferred warm     3155.8 ms  rss    446.4 MB
+    FINAL-legacy-lazy    atlahs_icon_64-p64-n3.09815e6-inferred warm      886.6 ms  rss    147.8 MB  sim 867.9 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2771.9 ms  rss    234.1 MB
+    FINAL-legacy         atlahs_openmx_32-p32-n1.38822e6-inferred warm      408.6 ms  rss     67.3 MB  sim 395.9 ms
+    FINAL-legacy-lazy    atlahs_lammps_64-p64-n1.01853e6-inferred warm      259.1 ms  rss     52.7 MB  sim 247.0 ms
+    FINAL-new            stencil3d-p64-n1e6-custom              warm      446.5 ms  rss     64.1 MB  sim 410.7 ms
+    FINAL-legacy         alltoall-p64-n1e6-inferred             warm      416.0 ms  rss     58.5 MB  sim 404.4 ms
+    FINAL-new            atlahs_grok_32-p32-n4.0616e6-inferred  warm     2578.8 ms  rss    150.3 MB  sim 2485.5 ms
+    FINAL-new-lazy       atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       22.9 ms  rss     24.7 MB  sim 16.9 ms
+    FINAL-new            atlahs_openmx_32-p32-n1.38822e6-inferred warm      503.6 ms  rss     59.5 MB  sim 457.8 ms
+    FINAL-new-lazy       atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1303.9 ms  rss     81.6 MB  sim 1239.1 ms
+    FINAL-legacy         atlahs_icon_64-p64-n3.09815e6-inferred warm      858.1 ms  rss    136.1 MB  sim 839.7 ms
+    BASE                 stencil3d-p64-n1e6-custom              warm      547.3 ms  rss     47.5 MB
+    FINAL-new            stencil3d-p64-n1e6-inferred            warm      446.1 ms  rss     62.9 MB  sim 409.9 ms
+    FINAL-legacy         atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       26.5 ms  rss     24.7 MB  sim 19.8 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            warm     3407.1 ms  rss    474.2 MB  sim 3359.1 ms
+    BASE                 dp_nccl-p64-n1e7-inferred              warm     7935.4 ms  rss    422.1 MB
+    FINAL-new-lazy       atlahs_lammps_64-p64-n1.01853e6-inferred warm      310.0 ms  rss     49.7 MB  sim 285.3 ms
+    FINAL-new-lazy       atlahs_grok_32-p32-n4.0616e6-inferred  warm     2624.9 ms  rss    153.5 MB  sim 2539.1 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2034.1 ms  rss    114.8 MB  sim 1931.8 ms
+    FINAL-new-lazy       atlahs_openmx_32-p32-n1.38822e6-inferred warm      504.9 ms  rss     60.7 MB  sim 465.1 ms
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5332.2 ms  rss    445.6 MB
+    FINAL-new            alltoall-p64-n1e6-inferred             warm      490.3 ms  rss     55.8 MB  sim 449.9 ms
+    FINAL-new            stencil3d-p32768-n1e7-inferred         warm     9197.2 ms  rss    294.8 MB  sim 9059.9 ms
+    FINAL-new            atlahs_lammps_64-p64-n1.01853e6-inferred warm      306.2 ms  rss     48.9 MB  sim 278.2 ms
+    BASE                 stencil3d-p64-n1e6-wide                warm      416.5 ms  rss     47.7 MB
+    FINAL-new-lazy       stencil3d-p64-n1e6-custom              warm      447.0 ms  rss     64.6 MB  sim 411.3 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            warm     3406.2 ms  rss    512.1 MB  sim 3358.0 ms
+    FINAL-new-lazy       atlahs_milc_32-p32-n1.05539e7-inferred warm     3253.9 ms  rss    160.4 MB  sim 3105.4 ms
+    FINAL-new            atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       63.4 ms  rss     38.9 MB  sim 50.6 ms
+    FINAL-legacy         stencil3d-p64-n1e6-inferred            warm      367.6 ms  rss     65.4 MB  sim 355.8 ms
+    FINAL-legacy-lazy    atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1052.3 ms  rss    186.4 MB  sim 1029.3 ms
+    FINAL-new            atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       29.3 ms  rss     24.7 MB  sim 21.3 ms
+    FINAL-legacy         atlahs_milc_32-p32-n1.05539e7-inferred warm     2531.7 ms  rss    449.6 MB  sim 2490.9 ms
+    FINAL-new            atlahs_milc_32-p32-n1.05539e7-inferred warm     3190.2 ms  rss    150.4 MB  sim 3039.3 ms
+    BASE                 stencil3d-p64-n1e6-inferred            warm      549.5 ms  rss     47.5 MB
+    BASE                 atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       55.0 ms  rss     24.7 MB
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-wide                warm      332.8 ms  rss     51.7 MB  sim 321.5 ms
+    FINAL-legacy-lazy    atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       24.4 ms  rss     24.7 MB  sim 18.5 ms
+    BASE                 atlahs_grok_32-p32-n4.0616e6-inferred  warm     3739.9 ms  rss    174.9 MB
+    BASE                 atlahs_icon_64-p64-n3.09815e6-inferred warm     1063.5 ms  rss    132.8 MB
+    FINAL-legacy         atlahs_lammps_64-p64-n1.01853e6-inferred warm      236.1 ms  rss     49.1 MB  sim 224.5 ms
+    FINAL-new            dp_nccl-p64-n1e7-inferred              warm     4625.2 ms  rss    147.2 MB  sim 4471.6 ms
+  [simulation] round 5: 85 cells still sampling
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            warm     4216.1 ms  rss    169.2 MB  sim 3991.7 ms
+    FINAL-new-lazy       atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1290.5 ms  rss     84.3 MB  sim 1216.4 ms
+    FINAL-legacy-lazy    atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1051.8 ms  rss    186.4 MB  sim 1028.0 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2032.0 ms  rss    114.7 MB  sim 1929.5 ms
+    FINAL-new            atlahs_openmx_32-p32-n1.38822e6-inferred warm      497.1 ms  rss     59.5 MB  sim 455.1 ms
+    BASE                 stencil3d-p64-n1e6-inferred            warm      545.3 ms  rss     47.5 MB
+    FINAL-legacy-lazy    dp_nccl-p64-n1e7-inferred              warm     4234.7 ms  rss    481.2 MB  sim 4187.3 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1640.0 ms  rss    259.9 MB  sim 1609.5 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            warm     3403.3 ms  rss    512.0 MB  sim 3353.4 ms
+    FINAL-new-lazy       dp_nccl-p64-n1e7-inferred              warm     4711.4 ms  rss    156.4 MB  sim 4553.1 ms
+    FINAL-legacy-lazy    stencil3d-p32768-n1e7-inferred         warm     9526.6 ms  rss    623.5 MB  sim 9420.4 ms
+    FINAL-new            atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1285.5 ms  rss     77.9 MB  sim 1220.0 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-wide                warm      333.0 ms  rss     51.7 MB  sim 320.6 ms
+    FINAL-legacy         atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       26.7 ms  rss     24.7 MB  sim 19.8 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-wide                warm      432.1 ms  rss     56.4 MB  sim 384.8 ms
+    FINAL-legacy         alltoall-p64-n1e6-inferred             warm      416.6 ms  rss     58.5 MB  sim 404.7 ms
+    FINAL-new            atlahs_lammps_64-p64-n1.01853e6-inferred warm      300.3 ms  rss     48.8 MB  sim 274.7 ms
+    FINAL-legacy-lazy    atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       43.9 ms  rss     24.7 MB  sim 37.0 ms
+    BASE                 atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm      279.3 ms  rss     24.7 MB
+    BASE                 atlahs_icon_64-p64-n3.09815e6-inferred warm     1057.6 ms  rss    132.8 MB
+    FINAL-legacy         dp_nccl-p64-n1e7-inferred              warm     4115.1 ms  rss    443.1 MB  sim 4071.1 ms
+    FINAL-new-lazy       stencil3d-p32768-n1e7-inferred         warm     9077.2 ms  rss    262.5 MB  sim 8944.8 ms
+    BASE                 atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1302.7 ms  rss    173.8 MB
+    FINAL-legacy         stencil3d-p64-n1e6-custom              warm      360.5 ms  rss     65.3 MB  sim 349.8 ms
+    BASE                 alltoall-p64-n1e6-inferred             warm     2967.7 ms  rss     48.8 MB
+    FINAL-legacy         atlahs_grok_32-p32-n4.0616e6-inferred  warm     2313.8 ms  rss    234.1 MB  sim 2288.4 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     1677.2 ms  rss    239.8 MB  sim 1647.0 ms
+    FINAL-new            stencil3d-p64-n1e6-inferred            warm      444.8 ms  rss     62.9 MB  sim 409.9 ms
+    FINAL-new            alltoall-p64-n1e6-inferred             warm      489.2 ms  rss     55.9 MB  sim 448.7 ms
+    BASE                 dp_nccl-p64-n1e7-inferred              warm     7925.7 ms  rss    422.1 MB
+    BASE                 stencil3d-p64-n1e7-inferred            warm     5333.6 ms  rss    445.6 MB
+    FINAL-new            atlahs_grok_32-p32-n4.0616e6-inferred  warm     2597.2 ms  rss    150.3 MB  sim 2497.9 ms
+    FINAL-new-lazy       atlahs_grok_32-p32-n4.0616e6-inferred  warm     2626.7 ms  rss    153.4 MB  sim 2527.8 ms
+    BASE                 stencil3d-p64-n1e6-wide                warm      410.6 ms  rss     47.7 MB
+    BASE                 atlahs_grok_32-p32-n4.0616e6-inferred  warm     3728.0 ms  rss    175.0 MB
+    FINAL-new-lazy       atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       68.4 ms  rss     38.6 MB  sim 56.4 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-custom              warm      447.1 ms  rss     64.6 MB  sim 412.1 ms
+    FINAL-legacy         atlahs_openmx_32-p32-n1.38822e6-inferred warm      407.4 ms  rss     67.3 MB  sim 392.2 ms
+    FINAL-new            atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1271.6 ms  rss     80.8 MB  sim 1200.7 ms
+    BASE                 atlahs_openmx_32-p32-n1.38822e6-inferred warm      476.8 ms  rss     61.7 MB
+    FINAL-new            atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       60.0 ms  rss     38.9 MB  sim 46.9 ms
+    FINAL-legacy-lazy    atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1071.3 ms  rss    193.8 MB  sim 1049.5 ms
+    FINAL-new            stencil3d-p64-n1e6-custom              warm      445.4 ms  rss     64.1 MB  sim 410.3 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2767.4 ms  rss    234.2 MB
+    BASE                 atlahs_milc_32-p32-n1.05539e7-inferred warm     3154.5 ms  rss    446.4 MB
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            warm     3418.8 ms  rss    474.1 MB  sim 3369.6 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-inferred            warm      373.2 ms  rss     69.1 MB  sim 359.5 ms
+    FINAL-legacy         stencil3d-p64-n1e6-inferred            warm      367.5 ms  rss     65.4 MB  sim 353.8 ms
+    FINAL-legacy-lazy    atlahs_milc_32-p32-n1.05539e7-inferred warm     2695.2 ms  rss    489.5 MB  sim 2648.3 ms
+    FINAL-new            atlahs_milc_32-p32-n1.05539e7-inferred warm     3187.5 ms  rss    150.4 MB  sim 3032.8 ms
+    BASE                 stencil3d-p64-n1e6-custom              warm      556.0 ms  rss     47.5 MB
+    FINAL-new            stencil3d-p64-n1e6-wide                warm      433.4 ms  rss     56.3 MB  sim 382.3 ms
+    FINAL-legacy-lazy    atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       27.9 ms  rss     24.7 MB  sim 19.0 ms
+    FINAL-legacy         atlahs_milc_32-p32-n1.05539e7-inferred warm     2532.5 ms  rss    449.6 MB  sim 2489.5 ms
+    FINAL-legacy         atlahs_icon_64-p64-n3.09815e6-inferred warm      857.4 ms  rss    136.1 MB  sim 839.0 ms
+    FINAL-new-lazy       atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       31.3 ms  rss     24.7 MB  sim 23.7 ms
+    FINAL-new-lazy       atlahs_lammps_64-p64-n1.01853e6-inferred warm      311.1 ms  rss     49.7 MB  sim 285.7 ms
+    FINAL-new-lazy       alltoall-p64-n1e6-inferred             warm      485.8 ms  rss     55.7 MB  sim 450.8 ms
+    FINAL-new            stencil3d-p32768-n1e7-inferred         warm     9208.5 ms  rss    294.6 MB  sim 9072.6 ms
+    BASE                 stencil3d-p32768-n1e7-inferred         warm    13522.1 ms  rss    521.8 MB
+    FINAL-legacy         stencil3d-p64-n1e6-wide                warm      339.0 ms  rss     48.2 MB  sim 325.0 ms
+    FINAL-new-lazy       atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1309.8 ms  rss     81.6 MB  sim 1239.6 ms
+    FINAL-legacy         atlahs_lammps_64-p64-n1.01853e6-inferred warm      239.3 ms  rss     49.2 MB  sim 228.3 ms
+    FINAL-legacy-lazy    alltoall-p64-n1e6-inferred             warm      412.3 ms  rss     61.4 MB  sim 398.9 ms
+    FINAL-legacy         atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1016.9 ms  rss    171.6 MB  sim 995.9 ms
+    FINAL-new            atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       29.3 ms  rss     24.7 MB  sim 21.1 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred warm     2058.4 ms  rss    124.8 MB  sim 1954.2 ms
+    FINAL-legacy-lazy    atlahs_lammps_64-p64-n1.01853e6-inferred warm      264.7 ms  rss     52.7 MB  sim 252.6 ms
+    FINAL-new-lazy       atlahs_icon_64-p64-n3.09815e6-inferred warm     1038.9 ms  rss     70.6 MB  sim 989.4 ms
+    BASE                 atlahs_lammps_64-p64-n1.01853e6-inferred warm      321.1 ms  rss     45.4 MB
+    FINAL-new            dp_nccl-p64-n1e7-inferred              warm     4580.9 ms  rss    146.9 MB  sim 4427.2 ms
+    FINAL-legacy         stencil3d-p32768-n1e7-inferred         warm     9783.1 ms  rss    627.7 MB  sim 9669.9 ms
+    FINAL-new-lazy       atlahs_openmx_32-p32-n1.38822e6-inferred warm      508.1 ms  rss     60.4 MB  sim 463.3 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-inferred            warm      440.7 ms  rss     63.7 MB  sim 411.6 ms
+    FINAL-legacy         atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       44.4 ms  rss     24.7 MB  sim 37.6 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            warm     4158.0 ms  rss    160.4 MB  sim 3945.7 ms
+    BASE                 atlahs_lulesh_27-p27-n3.88218e6-inferred warm     1279.0 ms  rss    168.3 MB
+    FINAL-legacy-lazy    atlahs_openmx_32-p32-n1.38822e6-inferred warm      407.0 ms  rss     72.2 MB  sim 396.3 ms
+    FINAL-legacy         atlahs_hpcg_32-p32-n4.09482e6-inferred warm     1056.0 ms  rss    178.3 MB  sim 1034.5 ms
+    FINAL-legacy-lazy    atlahs_icon_64-p64-n3.09815e6-inferred warm      889.4 ms  rss    147.8 MB  sim 869.9 ms
+    FINAL-new-lazy       atlahs_milc_32-p32-n1.05539e7-inferred warm     3255.7 ms  rss    160.4 MB  sim 3106.5 ms
+    BASE                 atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       59.0 ms  rss     24.7 MB
+    FINAL-new            atlahs_icon_64-p64-n3.09815e6-inferred warm     1019.1 ms  rss     67.6 MB  sim 970.1 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e6-custom              warm      361.6 ms  rss     69.1 MB  sim 349.8 ms
+    FINAL-legacy-lazy    atlahs_grok_32-p32-n4.0616e6-inferred  warm     2339.2 ms  rss    248.8 MB  sim 2309.1 ms
+  [simulation] round 6: 16 cells still sampling
+    FINAL-legacy-lazy    atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       50.2 ms  rss     24.7 MB  sim 41.3 ms
+    FINAL-legacy         atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       44.0 ms  rss     24.7 MB  sim 37.6 ms
+    FINAL-legacy-lazy    atlahs_openmx_32-p32-n1.38822e6-inferred warm      410.3 ms  rss     72.2 MB  sim 399.8 ms
+    FINAL-new-lazy       atlahs_openmx_32-p32-n1.38822e6-inferred warm      497.8 ms  rss     60.4 MB  sim 463.7 ms
+    BASE                 atlahs_lammps_64-p64-n1.01853e6-inferred warm      320.7 ms  rss     45.4 MB
+    FINAL-new            atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       29.3 ms  rss     24.7 MB  sim 21.1 ms
+    FINAL-new            atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       58.0 ms  rss     38.9 MB  sim 46.9 ms
+    FINAL-legacy         atlahs_lammps_64-p64-n1.01853e6-inferred warm      231.5 ms  rss     49.2 MB  sim 222.8 ms
+    FINAL-legacy         atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       26.9 ms  rss     24.7 MB  sim 19.9 ms
+    FINAL-legacy         stencil3d-p64-n1e6-wide                warm      336.2 ms  rss     48.1 MB  sim 325.7 ms
+    BASE                 atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       54.7 ms  rss     24.7 MB
+    FINAL-new-lazy       atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       59.3 ms  rss     38.6 MB  sim 47.6 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-inferred            warm      448.6 ms  rss     63.5 MB  sim 415.3 ms
+    FINAL-legacy-lazy    atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       26.7 ms  rss     24.7 MB  sim 18.7 ms
+    BASE                 atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm      280.4 ms  rss     24.7 MB
+    FINAL-new-lazy       atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       21.6 ms  rss     24.7 MB  sim 16.3 ms
+  [simulation] round 7: 16 cells still sampling
+    BASE                 atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm      283.6 ms  rss     24.7 MB
+    FINAL-new-lazy       atlahs_openmx_32-p32-n1.38822e6-inferred warm      503.9 ms  rss     60.7 MB  sim 463.6 ms
+    FINAL-legacy-lazy    atlahs_openmx_32-p32-n1.38822e6-inferred warm      414.4 ms  rss     72.2 MB  sim 400.7 ms
+    FINAL-new            atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       27.8 ms  rss     24.7 MB  sim 20.8 ms
+    FINAL-new-lazy       atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       27.4 ms  rss     24.7 MB  sim 21.0 ms
+    FINAL-new-lazy       atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       58.3 ms  rss     38.6 MB  sim 47.3 ms
+    FINAL-legacy-lazy    atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       43.4 ms  rss     24.7 MB  sim 37.0 ms
+    FINAL-legacy         atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       43.5 ms  rss     24.7 MB  sim 37.5 ms
+    FINAL-legacy         stencil3d-p64-n1e6-wide                warm      335.4 ms  rss     48.2 MB  sim 325.5 ms
+    BASE                 atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       54.3 ms  rss     24.7 MB
+    BASE                 atlahs_lammps_64-p64-n1.01853e6-inferred warm      328.4 ms  rss     45.4 MB
+    FINAL-legacy-lazy    atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       28.4 ms  rss     24.7 MB  sim 19.1 ms
+    FINAL-legacy         atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       26.8 ms  rss     24.7 MB  sim 19.8 ms
+    FINAL-legacy         atlahs_lammps_64-p64-n1.01853e6-inferred warm      238.1 ms  rss     49.2 MB  sim 228.6 ms
+    FINAL-new            atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       60.1 ms  rss     38.9 MB  sim 47.0 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-inferred            warm      443.9 ms  rss     63.7 MB  sim 410.3 ms
+  [simulation] round 8: 16 cells still sampling
+    FINAL-new-lazy       atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       30.0 ms  rss     24.7 MB  sim 21.0 ms
+    FINAL-new-lazy       stencil3d-p64-n1e6-inferred            warm      447.6 ms  rss     63.7 MB  sim 413.1 ms
+    FINAL-legacy         atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       26.5 ms  rss     24.7 MB  sim 19.8 ms
+    BASE                 atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       52.7 ms  rss     24.7 MB
+    FINAL-new-lazy       atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       51.6 ms  rss     38.4 MB  sim 43.0 ms
+    FINAL-new            atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       58.2 ms  rss     38.9 MB  sim 47.3 ms
+    FINAL-new-lazy       atlahs_openmx_32-p32-n1.38822e6-inferred warm      502.8 ms  rss     60.4 MB  sim 462.9 ms
+    BASE                 atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm      285.2 ms  rss     24.7 MB
+    FINAL-legacy         atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       44.9 ms  rss     24.7 MB  sim 37.7 ms
+    BASE                 atlahs_lammps_64-p64-n1.01853e6-inferred warm      317.7 ms  rss     45.4 MB
+    FINAL-legacy-lazy    atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       44.9 ms  rss     24.7 MB  sim 37.0 ms
+    FINAL-legacy-lazy    atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       24.6 ms  rss     24.7 MB  sim 18.6 ms
+    FINAL-legacy         stencil3d-p64-n1e6-wide                warm      339.7 ms  rss     48.1 MB  sim 328.5 ms
+    FINAL-new            atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       22.5 ms  rss     24.7 MB  sim 16.6 ms
+    FINAL-legacy         atlahs_lammps_64-p64-n1.01853e6-inferred warm      239.5 ms  rss     49.1 MB  sim 229.6 ms
+    FINAL-legacy-lazy    atlahs_openmx_32-p32-n1.38822e6-inferred warm      413.3 ms  rss     72.2 MB  sim 400.5 ms
+  [simulation] round 9: 7 cells still sampling
+    FINAL-legacy         atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       36.5 ms  rss     24.7 MB  sim 31.0 ms
+    FINAL-new-lazy       atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       21.5 ms  rss     24.7 MB  sim 16.0 ms
+    FINAL-new            atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       27.7 ms  rss     24.7 MB  sim 21.3 ms
+    FINAL-new-lazy       atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       56.0 ms  rss     38.6 MB  sim 46.2 ms
+    FINAL-new            atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       51.6 ms  rss     38.7 MB  sim 42.7 ms
+    FINAL-legacy-lazy    atlahs_cloverleaf_8-p8-n1.32846e5-inferred warm       46.7 ms  rss     24.7 MB  sim 37.4 ms
+    FINAL-legacy-lazy    atlahs_dlrm_4_rt-p4-n1.6676e4-inferred warm       24.0 ms  rss     24.7 MB  sim 18.6 ms
+memory limits: srun (srun: enforced)
+[simulate_memory_limit] 40 cells
+    BASE                 stencil3d-p64-n1e7-inferred            cold 1G     6358.4 ms  rss    445.3 MB
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     3319.3 ms  rss    234.1 MB
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 1G     4386.3 ms  rss    169.2 MB  sim 4066.1 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 0.25G     4702.2 ms  rss    243.2 MB  sim 4419.5 ms
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 0.25G     4385.4 ms  rss    169.1 MB  sim 4084.5 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2221.5 ms  rss    259.9 MB  sim 2106.2 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2210.0 ms  rss    259.8 MB  sim 2098.7 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 0.25G     4340.3 ms  rss    160.5 MB  sim 4046.2 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 0.125G     5038.7 ms  rss    117.5 MB  sim 4740.6 ms
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 0.5G     4356.8 ms  rss    169.4 MB  sim 4059.1 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     8460.8 ms  rss    122.1 MB  [oom]
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2347.8 ms  rss    215.6 MB  sim 2239.6 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 0.5G     4691.7 ms  rss    431.8 MB  sim 4410.3 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 1G     4521.8 ms  rss    473.7 MB  sim 4247.9 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     2181.0 ms  rss    105.4 MB  sim 2077.4 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     3355.3 ms  rss    209.1 MB
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 0.25G    28619.4 ms  rss    249.0 MB  [oom]
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2474.8 ms  rss    239.8 MB  sim 2366.0 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2553.3 ms  rss    124.5 MB  sim 2417.6 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 0.125G    38679.0 ms  rss    121.2 MB  [oom]
+    BASE                 stencil3d-p64-n1e7-inferred            cold 0.5G     6588.5 ms  rss    397.7 MB
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     2310.6 ms  rss    119.9 MB  sim 2199.9 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold 0.25G    33477.6 ms  rss    248.9 MB  [oom]
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 0.125G     4513.6 ms  rss    134.1 MB  sim 4191.2 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2158.2 ms  rss    115.0 MB  sim 2053.9 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2369.5 ms  rss    240.1 MB  sim 2261.0 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold 0.125G    36321.2 ms  rss    121.5 MB  [oom]
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2211.5 ms  rss    124.4 MB  sim 2103.9 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2135.6 ms  rss    115.2 MB  sim 2032.0 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2232.1 ms  rss    248.3 MB  sim 2120.4 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     9032.8 ms  rss    122.1 MB  [oom]
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     3330.8 ms  rss    234.2 MB
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 0.5G     4498.6 ms  rss    502.7 MB  sim 4217.8 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2181.4 ms  rss    124.5 MB  sim 2074.9 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 1G     4337.5 ms  rss    160.5 MB  sim 4042.3 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 1G     4412.4 ms  rss    511.6 MB  sim 4131.3 ms
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 0.125G     4503.6 ms  rss    142.0 MB  sim 4185.3 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2160.2 ms  rss    115.0 MB  sim 2055.8 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     2169.8 ms  rss    124.5 MB  sim 2063.1 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 0.5G     4352.4 ms  rss    160.5 MB  sim 4052.7 ms
+  [simulate_memory_limit] round 1: 40 cells still sampling
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 1G     4400.0 ms  rss    169.2 MB  sim 4095.5 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 0.25G     4738.2 ms  rss    243.2 MB  sim 4459.5 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2163.5 ms  rss    124.5 MB  sim 2056.7 ms
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 0.125G     4497.1 ms  rss    142.0 MB  sim 4193.4 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2280.1 ms  rss    240.1 MB  sim 2172.2 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     2362.4 ms  rss    119.7 MB  sim 2252.8 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2245.7 ms  rss    259.8 MB  sim 2133.5 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 1G     4334.7 ms  rss    160.5 MB  sim 4034.9 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold 0.5G     6446.1 ms  rss    397.1 MB
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2343.8 ms  rss    217.3 MB  sim 2230.4 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2140.4 ms  rss    115.0 MB  sim 2036.7 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2168.0 ms  rss    114.8 MB  sim 2052.3 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     8846.3 ms  rss    122.5 MB  [oom]
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     3454.1 ms  rss    209.9 MB
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2162.5 ms  rss    124.5 MB  sim 2055.8 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2172.5 ms  rss    124.6 MB  sim 2065.5 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 0.125G    34116.6 ms  rss    121.9 MB  [oom]
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 0.125G     5063.8 ms  rss    117.6 MB  sim 4784.0 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     2177.7 ms  rss    105.4 MB  sim 2073.8 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2200.3 ms  rss    259.9 MB  sim 2088.1 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 0.5G     4359.5 ms  rss    160.5 MB  sim 4038.1 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2172.3 ms  rss    115.2 MB  sim 2031.8 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold 0.25G    38033.5 ms  rss    248.7 MB  [oom]
+    BASE                 stencil3d-p64-n1e7-inferred            cold 0.125G        0.0 ms  rss      0.0 MB  [oom]
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     8298.7 ms  rss    121.7 MB  [oom]
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 0.5G     4409.4 ms  rss    169.9 MB  sim 4066.1 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 1G     4453.3 ms  rss    473.8 MB  sim 4173.9 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold 1G     6362.8 ms  rss    445.2 MB
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 0.25G     4320.2 ms  rss    160.5 MB  sim 4015.5 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 1G     4494.5 ms  rss    511.9 MB  sim 4211.4 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2332.4 ms  rss    240.0 MB  sim 2221.8 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 0.5G     4602.0 ms  rss    432.2 MB  sim 4323.5 ms
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 0.25G     4442.0 ms  rss    169.8 MB  sim 4109.6 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 0.5G     4522.2 ms  rss    502.8 MB  sim 4240.5 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 0.125G     4522.6 ms  rss    133.8 MB  sim 4215.3 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     3317.8 ms  rss    234.2 MB
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2251.1 ms  rss    248.0 MB  sim 2137.3 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 0.25G    37573.8 ms  rss    249.3 MB  [oom]
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     2183.8 ms  rss    124.5 MB  sim 2076.7 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     3357.5 ms  rss    233.5 MB
+  [simulate_memory_limit] round 2: 40 cells still sampling
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 1G     4503.5 ms  rss    473.7 MB  sim 4226.5 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2203.4 ms  rss    259.9 MB  sim 2091.1 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     2184.5 ms  rss    124.5 MB  sim 2076.8 ms
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 0.125G     4485.7 ms  rss    142.7 MB  sim 4180.0 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     2184.1 ms  rss    105.4 MB  sim 2055.1 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     7698.3 ms  rss    121.5 MB  [oom]
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2237.8 ms  rss    124.5 MB  sim 2097.9 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 0.5G     4328.2 ms  rss    160.5 MB  sim 4021.2 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     3338.7 ms  rss    234.1 MB
+    BASE                 stencil3d-p64-n1e7-inferred            cold 0.25G    41278.4 ms  rss    249.0 MB  [oom]
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 1G     4552.0 ms  rss    511.6 MB  sim 4259.9 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 1G     4323.9 ms  rss    160.5 MB  sim 4027.0 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 0.25G     4359.5 ms  rss    160.5 MB  sim 4061.4 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 0.25G     4735.9 ms  rss    243.2 MB  sim 4458.0 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2167.4 ms  rss    114.9 MB  sim 2050.8 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2311.9 ms  rss    239.7 MB  sim 2202.3 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold 1G     6482.6 ms  rss    445.0 MB
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     3341.9 ms  rss    209.5 MB
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G     2365.9 ms  rss    119.9 MB  sim 2256.4 ms
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2383.4 ms  rss    217.6 MB  sim 2274.1 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold 0.125G    36726.1 ms  rss    121.5 MB  [oom]
+    FINAL-legacy         atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2283.4 ms  rss    239.7 MB  sim 2175.4 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     3284.6 ms  rss    234.1 MB
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2182.9 ms  rss    124.5 MB  sim 2076.0 ms
+    FINAL-new-lazy       atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2185.7 ms  rss    124.5 MB  sim 2078.9 ms
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.5G     2181.7 ms  rss    115.0 MB  sim 2077.8 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 0.125G     5050.6 ms  rss    117.0 MB  sim 4772.3 ms
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 1G     4390.3 ms  rss    169.4 MB  sim 4091.1 ms
+    FINAL-legacy-lazy    stencil3d-p64-n1e7-inferred            cold 0.5G     4428.7 ms  rss    502.4 MB  sim 4141.4 ms
+    FINAL-new            stencil3d-p64-n1e7-inferred            cold 0.125G     4530.5 ms  rss    133.8 MB  sim 4209.3 ms
+    BASE                 stencil3d-p64-n1e7-inferred            cold 0.5G     6428.0 ms  rss    398.0 MB
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 1G     2217.9 ms  rss    260.2 MB  sim 2106.3 ms
+    BASE                 atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.125G    10200.0 ms  rss    121.5 MB  [oom]
+    FINAL-new            atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2192.5 ms  rss    115.0 MB  sim 2054.9 ms
+    FINAL-legacy-lazy    atlahs_llama7b_16_rt-p4-n5.32423e6-inferred cold 0.25G     2225.7 ms  rss    248.2 MB  sim 2114.0 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 0.125G    33459.2 ms  rss    121.7 MB  [oom]
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 0.25G     4385.1 ms  rss    169.4 MB  sim 4071.9 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 0.25G    45748.2 ms  rss    249.1 MB  [oom]
+    FINAL-new-lazy       stencil3d-p64-n1e7-inferred            cold 0.5G     4446.7 ms  rss    169.2 MB  sim 4092.4 ms
+    FINAL-legacy         stencil3d-p64-n1e7-inferred            cold 0.5G     4639.1 ms  rss    432.0 MB  sim 4359.3 ms
+[simulation_moe] 3 cells
+    BASE                 atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred warm   509759.3 ms  rss    548.4 MB
+    FINAL-legacy         atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred warm    25165.2 ms  rss    596.4 MB  sim 25107.7 ms
+    FINAL-new            atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred warm    25588.5 ms  rss    296.0 MB  sim 25349.7 ms
+  [simulation_moe] round 1: 3 cells still sampling
+    BASE                 atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred warm   510166.2 ms  rss    548.4 MB
+    FINAL-new            atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred warm    25760.3 ms  rss    295.8 MB  sim 25560.7 ms
+    FINAL-legacy         atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred warm    25180.8 ms  rss    596.4 MB  sim 25121.4 ms
+  [simulation_moe] round 2: 3 cells still sampling
+    FINAL-new            atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred warm    25590.6 ms  rss    295.8 MB  sim 25331.2 ms
+    FINAL-legacy         atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred warm    24922.2 ms  rss    596.4 MB  sim 24863.8 ms
+    BASE                 atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred warm   510080.3 ms  rss    548.4 MB
+done: /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261231-183023-studgpu-node13-cluster-final
+analyze with: python3 bench/analyze.py /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261231-183023-studgpu-node13-cluster-final
+matplotlib not installed: tables only (pip install matplotlib)
+tables: /home/jdurrant/DPHPC26-LogGOPSim/bench/results/tables/20261231-183023-studgpu-node13-cluster-final
+plots:  /home/jdurrant/DPHPC26-LogGOPSim/bench/results/plots/20261231-183023-studgpu-node13-cluster-final

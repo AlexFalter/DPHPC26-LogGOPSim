@@ -1,0 +1,11 @@
+{
+  "detail": "reference",
+  "events": 12078033,
+  "exit_code": 0,
+  "max_time": 8715996260,
+  "queue_lines": 0,
+  "result_sha256": "df9f955eb49df83f84fe045c8153840539212357f8db863a990a5857d4a403cd",
+  "status": "pass",
+  "viz_sha256": null,
+  "wall_s": 3.23
+}
