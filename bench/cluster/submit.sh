@@ -28,6 +28,9 @@ case "$NODE" in
   any|default) NODE=any; ARGS=() ;;
   *) echo "NODE must be 2080ti, 5060ti, 1080ti, gb10 or any" >&2; exit 2 ;;
 esac
+if [ "$CONFIG" = cluster-final ] && [ -z "${LLVM_DIR:-}" ] && [ ! -f "${BENCH_ENV:-$HOME/.lgs-bench-env}/llvm-18-x86_64/.complete" ]; then
+  echo "LLVM is missing: bash bench/env/get_llvm.sh" >&2; exit 1
+fi
 case "$CONFIG" in
   quick) TIME=2:00:00; BUDGET=1 ;;
   cluster-memory) TIME=3:00:00; BUDGET=2 ;;

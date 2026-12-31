@@ -378,7 +378,8 @@ interrupted campaign (cells with enough repetitions are skipped).
 git fetch origin                                             # the builds are fixed commits of every branch
 bash bench/cluster/submit.sh <tag> 2080ti quick              # smoke test, minutes
 bash bench/cluster/submit.sh <tag> 2080ti                    # cold cache and memory limits, ~2-3 h
-bash bench/cluster/submit.sh <tag> 2080ti cluster-final      # the paper's second machine, needs ~6 GB of disk, ~3 h
+bash bench/env/get_llvm.sh                                   # once, LLVM 18 for the next line (~660 MB in ~/.lgs-bench-env)
+bash bench/cluster/submit.sh <tag> 2080ti cluster-final      # the paper's second machine, needs ~6 GB of disk, ~1.5 h
 bash bench/cluster/submit.sh <tag> 2080ti cluster-memory     # only the memory limits, needs ~6 GB of disk, ~1 h
 bash bench/cluster/submit.sh <tag> 2080ti cluster-x86        # the whole study on x86, up to 21 h
 bash bench/cluster/submit.sh <tag> gb10 cluster-gb10         # the whole study on the GB10, up to 21 h
@@ -417,7 +418,7 @@ sampling until it converges or hits the cap; both outcomes are recorded in `stat
 | `configs/full.json` | full local campaign (TASK.md's `full`) incl. memory budget, ~8-9 h | 1e8 |
 | `configs/upstream-convert.json` | upstream's converter against main and the scan branch (~1 h); tables and plot: `analyze_upstream_convert.py` | 1e7 |
 | `configs/cluster-limits.json` | cluster: cold page cache and enforced memory limits, main and the scan branch included (~2-3 h) | 5e7 |
-| `configs/cluster-final.json` | cluster: the paper's 17 traces, memory limits and MoE 8x8B with the final code (~3 h) | 1.1e7 |
+| `configs/cluster-final.json` | cluster: the paper's 17 traces, memory limits and MoE 8x8B with the final code (~1.5 h) | 1.1e7 |
 | `configs/cluster-memory.json` | cluster: simulating and converting under memory limits only, for nodes with little free disk (~1 h) | 2e7 |
 | `configs/cluster-gb10.json` | GB10 node (aarch64, big.LITTLE) | 1e9 |
 | `configs/cluster-x86.json` | 2080 Ti / default x86 node | 1e8 |
@@ -468,8 +469,9 @@ the campaign in the paper is `results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-
 `configs/cluster-final.json` repeats the simulations on a second machine and runs two traces under enforced memory
 limits (table `memory_budget`; a limit counts file pages, too). The campaign in the paper is
 `results/raw/20261231-124720-studgpu-node13-cluster-final` (Xeon Gold 6240, 4 CPUs, native Linux): same commits, byte-identical
-trace files. The speedups over upstream agree with the PC's, but the new format costs more there: 20.4 instead of 13.7% on the
-recorded traces, 5.6 instead of 1.5% on the generated ones.
+trace files. The speedups over upstream agree with the PC's. The new format costs more there (20.4 instead of 13.7% on the
+recorded traces, 5.6 instead of 1.5% on the generated ones), **but that build had no LLVM**: `auto` had no `orc`, compiled with the
+C compiler later, and never on 7 of the 18 traces (`decoder_switch` in `runs.jsonl`). `cluster-final` now refuses to run without LLVM.
 
 E7, the operations taken from the event queue, is deterministic and not timed:
 

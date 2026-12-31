@@ -32,6 +32,13 @@ git clone --quiet --mirror --shared "$REPO" "$LOCAL/repo.git"
 export BENCH_GIT="$LOCAL/repo.git"
 source bench/cluster/toolchain.sh
 toolchain
+# The paper compares this campaign with one whose build has LLVM: without it "auto" is another decoder.
+if [ "$CONFIG" = cluster-final ] && [ ! -d "${LLVM_DIR:-}" ] && ! command -v llvm-config-18 >/dev/null; then
+  echo "ERROR: no LLVM 18: run bash bench/env/get_llvm.sh on a login node first" >&2; exit 1
+fi
+if [ -f "${LLVM_DIR:-}/../../libLLVM.so.1" ] && ldd "$LLVM_DIR/../../libLLVM.so.1" | grep "not found"; then
+  echo "ERROR: this node lacks the libraries above, which LLVM needs" >&2; exit 1
+fi
 
 echo "== $(date -Is) job ${SLURM_JOB_ID:-local} on $(hostname) ($(uname -m)), config $CONFIG, $JOBS cpus, restart ${SLURM_RESTART_COUNT:-0}"
 echo "   local disk: $(df -h "$LOCAL" | tail -1)"

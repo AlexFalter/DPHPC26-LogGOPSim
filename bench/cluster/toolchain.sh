@@ -4,6 +4,7 @@
 # graphviz) from conda-forge; otherwise it uses conda-forge's gcc 13. Both are installed once per
 # architecture, below ${BENCH_ENV:-~/.lgs-bench-env} (bench/env/setup_env.sh).
 # TOOLCHAIN=tools|conda forces the second or third case. Run it from the repository root.
+# LLVM for the orc runner: LLVM_DIR if set, else the copy that bench/env/get_llvm.sh unpacked there.
 toolchain() {
   local env="${BENCH_ENV:-$HOME/.lgs-bench-env}" gxx need="" t tools
   gxx="$(g++ -dumpversion 2>/dev/null | cut -d. -f1)"
@@ -22,4 +23,9 @@ toolchain() {
   else
     echo "== toolchain: system g++ $gxx"
   fi
+  local llvm="$env/llvm-18-$(uname -m)"
+  if [ -z "${LLVM_DIR:-}" ] && [ "${TOOLCHAIN:-}" != conda ] && [ -f "$llvm/.complete" ]; then
+    export LLVM_DIR="$llvm/usr/lib/llvm-18/lib/cmake/llvm"
+  fi
+  echo "== LLVM: ${LLVM_DIR:-the one of llvm-config, if any}"
 }
