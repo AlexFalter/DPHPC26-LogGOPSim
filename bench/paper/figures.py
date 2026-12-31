@@ -54,7 +54,7 @@ STYLE = {
 }
 ATLAHS_NAMES = {"cloverleaf_8": "CloverLeaf", "dlrm_4_rt": "DLRM", "grok_32": "Grok", "hpcg_32": "HPCG",
                 "icon_64": "ICON", "lammps_64": "LAMMPS", "llama7b_16_rt": "Llama 7B", "lulesh_27": "LULESH",
-                "milc_32": "MILC", "mmada_8_rt": "MM-Ada", "moe8x8b_64_rt": "MoE 8x8B", "openmx_32": "OpenMX",
+                "milc_32": "MILC", "mmada_8_rt": "MMaDA", "moe8x8b_64_rt": "MoE 8x8B", "openmx_32": "OpenMX",
                 "vllm_8_rt": "vLLM"}
 SYNTHETIC = {"stencil3d": "Stencil", "alltoall": "Alltoall", "dp_nccl": "DP NCCL", "moe_alltoall": "MoE alltoall",
              "pipeline_1f1b": "Pipeline 1F1B", "allreduce_rd": "Allreduce RD", "allreduce_ring": "Allreduce ring"}
@@ -798,7 +798,7 @@ def tab_formats(d):
     if not traces:
         raise Missing("cells.csv has no trace besides MoE 8x8B")
     size = {(r["trace"], r["variant"]): r for r in sizes}
-    # the longest order a variant was read in; traces weigh the same, so a mean is a total over equally many records
+    # the longest order a variant was read in
     longest = {}
     for r in cells:
         key = (r["trace"], r["order"], r["variant"])
@@ -813,6 +813,8 @@ def tab_formats(d):
         found = [cell(t, order, variant) for t in traces]
         if any(r is None for r in found):
             raise Missing(f"no {order} order of {variant} on every trace")
+        if column == "ns_per_record":  # total time over all operations read, not an average of ratios
+            return sum(float(r[column]) * int(r["records"]) for r in found) / sum(int(r["records"]) for r in found)
         return sum(float(r[column]) for r in found) / len(found)
 
     def ns(value):
@@ -832,8 +834,8 @@ def tab_formats(d):
     body = booktabs("lrrrr", [["", "Bytes", r"\multicolumn{2}{c}{ns per operation}", "Mem."],
                               ["Format", "per op.", "dep.", "random", "MB"]], out, notes=[r"\rlap{$^a$ Without dependencies, CPU and NIC. $^b$ Only their number.}"])
     return d.header("formats"), body, (
-        f"Sizes and time to read single records in place, over {len(traces)} trace(s) ({', '.join(short_name(t) for t in traces)}); times: mean over the "
-        f"traces of the median of {min(runs)}" + (f" to {max(runs)}" if len(runs) > 1 else "") + " processes, in dependency order "
+        f"Sizes and time to read single records in place, over {len(traces)} trace(s) ({', '.join(short_name(t) for t in traces)}); times: total of the "
+        f"traces' medians of {min(runs)}" + (f" to {max(runs)}" if len(runs) > 1 else "") + " processes, in dependency order "
         f"and in random order, file in the page cache. Mem.: anonymous memory of the reader in dependency order, with its decoded blocks. "
         f"Cells whose interval is wider than 5% of the median: {len(wide)}" + (f" ({'; '.join(wide)})" if wide else "") + ".")
 

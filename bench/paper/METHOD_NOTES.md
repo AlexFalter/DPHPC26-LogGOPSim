@@ -997,3 +997,64 @@ The equation adds 8 bits without a word (doc/binary_header.md: one byte for the 
 ```latex
 }_{\text{header: entries, 8-bit width}} .
 ```
+
+# After the seventh review round (31 December, applied)
+
+## N50: contributions, runtime-specialized decoding, one line shorter
+
+Makes room on page 1, which has to hold the abstract and the whole introduction.
+
+```latex
+\item \emph{runtime-specialized decoding}, which starts in an interpreter and switches to code compiled for the opened file;
+```
+```latex
+\item \emph{runtime-specialized decoding}: an interpreter at first, then code compiled for the opened file;
+```
+
+## N51: method, field encodings: which cost the evaluation measures
+
+Data Blocks argues against byte-aligned codes, but the evaluation compares with legacy files, not with a byte-aligned version of our format.
+
+```latex
+Section~\ref{sec:exp} measures the total cost.
+```
+```latex
+Section~\ref{sec:exp} measures the cost against legacy files.
+```
+
+## N52: method, lazy decoding: legacy files always get 4-byte counters
+
+A legacy file does not say its largest dependency count, so the narrow counters are an effect of the new header (narrowest_lazy_counters, SimulationSchedule.hpp). They explain most of the difference between the two formats with lazy decoding.
+
+```latex
+as narrow (1, 2 or 4 bytes) as the header's largest dependency count allows, and the mapping
+```
+```latex
+as narrow (1, 2 or 4 bytes) as the header's largest dependency count allows (legacy files, which lack it: 4), and the mapping
+```
+
+## N53: method, ATLAHS: the generator can write the fields
+
+The recorded traces we measure do not carry the eight fields; the text sounded as if they did.
+
+```latex
+communication library, now writes eight custom fields:
+```
+```latex
+communication library, can now write eight custom fields:
+```
+
+## N54: limitations, the paragraph on traces the scan cannot read is gone
+
+It repeats the paragraphs Scanning and Parsing of the method, almost word for word; the space goes to results.
+
+```latex
+\mypar{Traces the scan cannot read} Valid GOAL text with block comments or two statements in one line falls back to the parser, which reads each rank sequentially, so a trace with a few large ranks converts on few cores.
+```
+```latex
+(removed)
+```
+
+## N55: references, venues abbreviated alike
+
+Some entries said "Proc. SC" or "Proc. ICDE", others spelled the venue out. Now all proceedings use the short name (ICPP, HPDC, ICDE, SIGMOD, VLDB Endowment), which also keeps the references on page 9. Old and new entries: part 2 of the diff.

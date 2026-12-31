@@ -16,7 +16,7 @@ SECOND=$R/raw/20261231-183023-studgpu-node13-cluster-final  # the second machine
 THREADS=$R/raw/20261231-212140-DESKTOP-FIJTQDO-paper-threads  # the converter on 1 to 8 threads
 EVENTS=$R/event-counts/20261230-52351b2
 ATLAHS=$R/atlahs-compare/20261226-DESKTOP-FIJTQDO
-FORMATS=$R/formats/20261231-091328-DESKTOP-FIJTQDO-formats-access
+FORMATS=$R/formats/20261231-234803-DESKTOP-FIJTQDO-formats-access  # whole traces in dependency order
 ITEMS="fig-size fig-sim fig-mem tab-sim tab-groups tab-compress tab-formats"
 export PYTHONDONTWRITEBYTECODE=1
 
@@ -31,7 +31,7 @@ for item in $ITEMS; do  # the comments name the command and the day, so only the
   fi
 done
 python3 bench/paper/check_claims.py --tex report/final-report/course_report.tex report/final-report/tab-*.tex \
-  --raw $R/sizes $ATLAHS $R/atlahs-compare/20261227-DESKTOP-FIJTQDO-order \
+  --raw $R/sizes $R/event-counts/20261231-52351b2-moe-G1 $R/event-counts/20261231-52351b2-moe-G0 $ATLAHS $R/atlahs-compare/20261227-DESKTOP-FIJTQDO-order \
   $R/atlahs-compare/20261231-DESKTOP-FIJTQDO-openmx $EVENTS $CAMPAIGN $R/compressed $R/formats \
   $R/gpu/20261230-123225-DESKTOP-FIJTQDO-legacy-vs-new $R/instructions/20261231-DESKTOP-FIJTQDO $EXTRA $SECOND $THREADS $R/scaling \
   $R/gate/20261231-DESKTOP-FIJTQDO-other-parameters || status=1

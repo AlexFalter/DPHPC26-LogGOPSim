@@ -117,7 +117,7 @@ def formats(rows):
     block each, the reader that keeps one block stands in."""
     longest = {}
     for r in median_rows([r for r in rows if "decode_ns" in r], ("trace", "order", "variant", "records"),
-                         {"ns": lambda r: r["decode_ns"] / r["records"], "anon_mb": lambda r: r["anon_kb"] * 1024 / 1e6}):
+                         {"ns": lambda r: r["decode_ns"] / r["records"], "total_ns": lambda r: r["decode_ns"], "anon_mb": lambda r: r["anon_kb"] * 1024 / 1e6}):
         key = (r["trace"], r["order"], r["variant"])
         if key not in longest or int(r["records"]) > int(longest[key]["records"]):
             longest[key] = r
@@ -128,24 +128,27 @@ def formats(rows):
 
 
 def formats_ci(rows):
-    """95% CIs of the times in tab-formats, as fractions of the value: of the average over the traces without
-    MoE 8x8B (bootstrap over the runs of each trace, fixed seed), and the widest of a single trace (6 runs: their range)."""
+    """95% CIs of the times in tab-formats, as fractions of the value: of the total over the traces without MoE 8x8B
+    per operation (bootstrap over the runs of each trace, fixed seed), and the widest of a single trace (6 runs: their range)."""
     rng = random.Random(1)
     runs = {}
     for r in rows:
         if "decode_ns" in r and "moe8x8b" not in r["trace"]:
-            runs.setdefault((r["order"], r["variant"], r["trace"], r["records"]), []).append(r["decode_ns"] / r["records"])
-    cells = {}
+            runs.setdefault((r["order"], r["variant"], r["trace"], r["records"]), []).append(r["decode_ns"])
+    cells, read = {}, {}
     for (order, variant, trace, records), ns in sorted(runs.items(), key=lambda kv: int(kv[0][3])):
         cells.setdefault((order, variant), {})[trace] = ns  # the longest order last
+        read[order, variant, trace] = int(records)
     for (order, variant), of in list(cells.items()):
         if "(cache one)" in variant and (order, variant.replace("(cache one)", "(cache rank)")) in cells:
             for trace, ns in of.items():
                 cells[order, variant.replace("(cache one)", "(cache rank)")].setdefault(trace, ns)
+                read.setdefault((order, variant.replace("(cache one)", "(cache rank)"), trace), read[order, variant, trace])
     out = []
     for (order, variant), of in cells.items():
-        mean = statistics.mean(statistics.median(ns) for ns in of.values())
-        means = sorted(statistics.mean(statistics.median(rng.choices(ns, k=len(ns))) for ns in of.values()) for _ in range(4000))
+        operations = sum(read[order, variant, trace] for trace in of)
+        mean = sum(statistics.median(ns) for ns in of.values()) / operations
+        means = sorted(sum(statistics.median(rng.choices(ns, k=len(ns))) for ns in of.values()) / operations for _ in range(4000))
         single = [(abs(x / statistics.median(ns) - 1), len(ns)) for ns in of.values() for x in (min(ns), max(ns))]
         out.append({"order": order, "variant": variant, "traces": len(of), "ns": mean, "lo": means[100] / mean - 1,
                     "hi": means[3899] / mean - 1, "single": max(single)[0], "runs": min(n for _, n in single)})
@@ -211,7 +214,7 @@ def derive(name, rows):
 
 def derive_campaign(name, rows):
     """Columns added to the tables of analyze.py. convert: slower, and over_nosync (the tool's time over that of
-    upstream's converter without sync()) with slower_nosync. summary: recorded (yes for the ATLAHS recordings)."""
+    upstream's converter without sync()) with slower_nosync. summary and phases: recorded (yes for the ATLAHS recordings)."""
     if name == "convert":
         nosync = {(r["experiment"], r["trace"]): float(r["median_ms"]) for r in rows if r["tool"] == "base-legacy-nosync"}
         for r in rows:
@@ -221,6 +224,8 @@ def derive_campaign(name, rows):
     for r in rows:
         if name == "summary":
             r["recorded"] = "yes" if r["workload"].startswith("atlahs:") else "no"
+        if name == "phases":
+            r["recorded"] = "yes" if r["trace"].startswith("atlahs_") else "no"
         if name == "decode":
             r["total_ns"] = float(r["ns_per_record"]) * int(r["records"])
         if name == "convert" and r["speedup_vs_base_txt2bin"]:
