@@ -892,3 +892,55 @@ These changes work with legacy files as well, so they are not an effect of the f
 ```latex
 They work with legacy files as well, so they are not an effect of the format, and none alters a simulated event.
 ```
+
+# Fifth round: N43 to N45 (proposed 31 Dec, NOT applied, need Joshua's approval)
+
+Source: `reviews/5-panel-reviewer.md` (F08, F16). The sources were opened: Zukowski et al. at CWI (https://ir.cwi.nl/pub/15564), the record of [21] at Crossref (doi 10.1109/MC.2025.3616048).
+
+## N43: related work, CTF records need not differ in size
+
+A stream with one kind of event and fixed-width fields has records of equal size.
+
+```latex
+but records vary in size, so an index does not say where one lies.
+```
+```latex
+but records may differ in size, so an index does not say where one lies.
+```
+
+## N44: limitations, a known remedy for the few unusual values
+
+PFOR stores outliers apart as exceptions, exactly for the case in which a few values widen a whole field.
+
+```latex
+widths per rank would save more at the cost of a lookup.
+```
+```latex
+widths per rank or exceptions as in PFOR~\cite{pfor} would save more, but cost a lookup.
+```
+
+New reference:
+
+```bibtex
+@inproceedings{pfor,
+  author    = {Marcin Zukowski and S{\'a}ndor H{\'e}man and Niels Nes and Peter Boncz},
+  title     = {Super-Scalar {RAM-CPU} Cache Compression},
+  booktitle = {Proc.\ ICDE},
+  year      = {2006}
+}
+```
+
+## N45: reference [21] has appeared
+
+In `course_report.bib`, entry `inc-survey`: `@misc` with `howpublished = {arXiv:2601.19132}` becomes
+
+```bibtex
+@article{inc-survey,
+  author  = {Torsten Hoefler and Mikhail Khalilov and others},
+  title   = {In-Network Collective Operations: Game Changer or Challenge for {AI} Workloads?},
+  journal = {Computer},
+  volume  = {59},
+  number  = {1},
+  year    = {2026}
+}
+```
