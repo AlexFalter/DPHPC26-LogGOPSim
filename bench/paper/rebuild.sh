@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Rebuilds the paper's result figures and tables from the committed raw data, compares them with the
+# ones in report/final-report, and checks every number of claims.csv against the raw data and the text.
+# No benchmark runs. Needs python3 with numpy.
+#
+# usage: bash bench/paper/rebuild.sh OUT_DIR
+set -euo pipefail
+[ $# -eq 1 ] || { sed -n '2,6p' "$0"; exit 2; }
+mkdir -p "$1"
+OUT="$(cd "$1" && pwd)"
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+R=bench/results
+CAMPAIGN=$R/raw/20261230-123325-DESKTOP-FIJTQDO-paper
+EVENTS=$R/event-counts/20261230-52351b2
+ATLAHS=$R/atlahs-compare/20261226-DESKTOP-FIJTQDO
+FORMATS=$R/formats/20261231-091328-DESKTOP-FIJTQDO-formats-access
+ITEMS="fig-size fig-sim fig-mem tab-groups tab-compress tab-formats"
+export PYTHONDONTWRITEBYTECODE=1
+
+python3 bench/paper/figures.py --campaign $CAMPAIGN --sizes $R/sizes --events $EVENTS --atlahs $ATLAHS \
+  --formats $FORMATS --only "${ITEMS// /,}" --out "$OUT"
+status=0
+for item in $ITEMS; do  # the comments name the command and the day, so only the rest is compared
+  if diff <(grep -v '^%' "$OUT/$item.tex") <(grep -v '^%' report/final-report/$item.tex) > "$OUT/$item.diff"; then
+    echo "$item: same as in the report"
+  else
+    echo "$item: DIFFERS from the report, see $OUT/$item.diff"; status=1
+  fi
+done
+python3 bench/paper/check_claims.py --tex report/final-report/course_report.tex report/final-report/tab-*.tex \
+  --raw $R/sizes $ATLAHS $R/atlahs-compare/20261227-DESKTOP-FIJTQDO-order \
+  $R/atlahs-compare/20261231-DESKTOP-FIJTQDO-openmx $EVENTS $CAMPAIGN $R/compressed $R/formats \
+  $R/gpu/20261230-123225-DESKTOP-FIJTQDO-legacy-vs-new || status=1
+exit $status

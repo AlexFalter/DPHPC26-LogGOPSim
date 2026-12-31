@@ -378,6 +378,7 @@ interrupted campaign (cells with enough repetitions are skipped).
 git fetch origin                                             # the builds are fixed commits of every branch
 bash bench/cluster/submit.sh <tag> 2080ti quick              # smoke test, minutes
 bash bench/cluster/submit.sh <tag> 2080ti                    # cold cache and memory limits, ~2-3 h
+bash bench/cluster/submit.sh <tag> 2080ti cluster-final      # the paper's second machine, needs ~6 GB of disk, ~3 h
 bash bench/cluster/submit.sh <tag> 2080ti cluster-memory     # only the memory limits, needs ~6 GB of disk, ~1 h
 bash bench/cluster/submit.sh <tag> 2080ti cluster-x86        # the whole study on x86, up to 21 h
 bash bench/cluster/submit.sh <tag> gb10 cluster-gb10         # the whole study on the GB10, up to 21 h
@@ -416,6 +417,7 @@ sampling until it converges or hits the cap; both outcomes are recorded in `stat
 | `configs/full.json` | full local campaign (TASK.md's `full`) incl. memory budget, ~8-9 h | 1e8 |
 | `configs/upstream-convert.json` | upstream's converter against main and the scan branch (~1 h); tables and plot: `analyze_upstream_convert.py` | 1e7 |
 | `configs/cluster-limits.json` | cluster: cold page cache and enforced memory limits, main and the scan branch included (~2-3 h) | 5e7 |
+| `configs/cluster-final.json` | cluster: the paper's 17 traces, memory limits and MoE 8x8B with the final code (~3 h) | 1.1e7 |
 | `configs/cluster-memory.json` | cluster: simulating and converting under memory limits only, for nodes with little free disk (~1 h) | 2e7 |
 | `configs/cluster-gb10.json` | GB10 node (aarch64, big.LITTLE) | 1e9 |
 | `configs/cluster-x86.json` | 2080 Ti / default x86 node | 1e8 |
@@ -503,6 +505,12 @@ what stays. "?" means no basis for an estimate.
 
 Figures and tables: `paper/figures.py` (one `.tex` per item, and `preview.pdf`); `\input` them into the report.
 `paper/check_claims.py` compares every number listed in `paper/claims.csv` with the raw data and the `.tex`.
+
+From the raw data in this repository, without running a benchmark (a minute; exits with 1 if a figure or a number differs from the report):
+
+```sh
+bash bench/paper/rebuild.sh /tmp/paper-figures
+```
 
 ## Outputs
 

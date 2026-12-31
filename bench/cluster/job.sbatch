@@ -23,6 +23,7 @@ BUDGET_HOURS="${BUDGET_HOURS:-}"
 LOCAL="${TMPDIR:-/tmp}/lgs-bench-${SLURM_JOB_ID:-$$}"
 mkdir -p "$LOCAL"
 export BENCH_WORK="$LOCAL/work" BENCH_SCRATCH="$LOCAL/scratch"
+export BENCH_MIN_FREE_GB="${BENCH_MIN_FREE_GB:-1}"  # the node's own disk, emptied after the job
 export BENCH_RESULTS="${BENCH_RESULTS:-$REPO/bench/results}"
 JOBS="$(nproc)"; export JOBS  # the CPUs this job may use, not the node's
 trap 'rm -rf "${LOCAL:?}"' EXIT

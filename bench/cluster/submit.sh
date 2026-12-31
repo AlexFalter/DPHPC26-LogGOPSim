@@ -8,6 +8,8 @@
 #            gb10 (20 ARM CPUs, 112 GiB), or any (whatever is free: 2 CPUs, 24 GiB)
 #   CONFIG   cluster-limits  what WSL could not measure: cold page cache, enforced memory limits;
 #                            ~2-3 h (default)
+#            cluster-final   the paper's second machine: the frozen build on its 17 traces, memory limits,
+#                            MoE 8x8B; ~3 h
 #            cluster-memory  only the memory limits, with a trace that fits on a nearly full disk; ~1 h
 #            cluster-x86     the whole study again on an x86 node, up to 21 h
 #            cluster-gb10    the whole study on the GB10, up to 21 h, traces up to 1e9 operations
@@ -17,7 +19,7 @@
 # The cluster gives every GPU type its own CPUs and memory, so they are not requested here. One job
 # per user runs at a time and two may wait.
 set -euo pipefail
-[ $# -ge 2 ] || { sed -n '2,18p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,20p' "$0"; exit 2; }
 ACCOUNT="$1"; NODE="$2"; shift 2
 CONFIG=cluster-limits
 if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then CONFIG="$1"; shift; fi
@@ -30,6 +32,7 @@ case "$CONFIG" in
   quick) TIME=2:00:00; BUDGET=1 ;;
   cluster-memory) TIME=3:00:00; BUDGET=2 ;;
   cluster-limits) TIME=6:00:00; BUDGET=4 ;;
+  cluster-final) TIME=5:30:00; BUDGET=4 ;;
   *) TIME=23:59:00; BUDGET=21 ;;
 esac
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

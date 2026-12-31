@@ -30,7 +30,7 @@ No existing file is deleted or replaced: a trace whose files are present but do 
 (interrupted run, other spec, generator or final commit) is reported and left alone; use another
 --traces-dir. Temporary files get unique names and only files of the same run are removed. manifest.json
 is the one file that is updated; the version found at the start is copied to the run's log directory.
-Nothing is generated if less than --min-free-gb (default 20) would remain on the real drive (under
+Nothing is generated if less than --min-free-gb (default 20, or $BENCH_MIN_FREE_GB) would remain on the real drive (under
 WSL the Windows drive C:, not the virtual disk that df shows for /).
 """
 from __future__ import annotations
@@ -59,10 +59,17 @@ NO_CUSTOM_TOML = bl.BENCH / "workloads" / "no_custom_fields.toml"
 DSC_KINDS = {"dsc": [], "dsc-offset": ["--encoding", "offset"]}
 
 
-def estimate_bytes(t):
-    """Rough disk need (GOAL text + both binaries), for the free-space check."""
+def estimate_bytes(t, goal=True):
+    """Rough disk need (both binaries, and the GOAL text), for the free-space check."""
     n = t["records"]
-    return int(n * (80 + 50 + 15) * (1.4 if t["schema"] == "custom" else 1.0))
+    return int(n * ((80 if goal else 0) + 50 + 15) * (1.4 if t["schema"] == "custom" else 1.0))
+
+
+def estimate_total(traces, keep_goal):
+    """All files that stay, plus the largest GOAL text that does not: traces are made one after the other."""
+    kept = [t["needs_goal"] or keep_goal for t in traces]
+    return sum(estimate_bytes(t, k) for t, k in zip(traces, kept)) \
+        + max((estimate_bytes(t) - estimate_bytes(t, False) for t, k in zip(traces, kept) if not k), default=0)
 
 
 def check_file(directory: Path, tid: str) -> Path:
@@ -294,7 +301,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=min(8, bl.usable_cpus()))
     ap.add_argument("--keep-goal", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--min-free-gb", type=float, default=20.0, help="refuse if less would remain on the real drive")
+    ap.add_argument("--min-free-gb", type=float, default=float(os.environ.get("BENCH_MIN_FREE_GB", 20)), help="refuse if less would remain on the real drive")
     a = ap.parse_args()
 
     cfg = bl.load_config(a.config)
@@ -309,7 +316,7 @@ def main():
     identity_max = float(check.get("byte_identity_max_records", 1e6))
 
     order = sorted(traces.values(), key=lambda t: (t["records"], t["id"]))
-    total = sum(estimate_bytes(t) for t in order)
+    total = estimate_total(order, a.keep_goal)
     print(f"{len(order)} traces in {directory} (fs {bl.fs_type(directory)}), "
           f"rough upper bound {total / 1e9:.1f} GB while converting")
     if str(directory).startswith("/mnt/") and bl.machine_info().get("is_wsl"):
@@ -327,7 +334,7 @@ def main():
             or not files_ok(entry, directory, t["needs_goal"] or a.keep_goal, kinds_needed)
 
     drive = real_drive(directory)
-    pending = sum(estimate_bytes(t) for t in order if missing(t))
+    pending = estimate_total([t for t in order if missing(t)], a.keep_goal)
     free = shutil.disk_usage(drive).free
     print(f"to generate: ~{pending / 1e9:.1f} GB (rough upper bound); free on {drive}: {free / 1e9:.1f} GB; "
           f"{a.min_free_gb:g} GB must remain")
