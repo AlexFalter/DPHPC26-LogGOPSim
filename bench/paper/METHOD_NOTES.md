@@ -893,7 +893,7 @@ These changes work with legacy files as well, so they are not an effect of the f
 They work with legacy files as well, so they are not an effect of the format, and none alters a simulated event.
 ```
 
-# Fifth round: N43 to N45 (proposed 31 Dec, NOT applied, need Joshua's approval)
+# Fifth round: N43 to N45 (proposed and applied 31 Dec, approved by Joshua; `method_notes_7.diff`)
 
 Source: `reviews/5-panel-reviewer.md` (F08, F16). The sources were opened: Zukowski et al. at CWI (https://ir.cwi.nl/pub/15564), the record of [21] at Crossref (doi 10.1109/MC.2025.3616048).
 
