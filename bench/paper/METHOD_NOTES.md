@@ -414,4 +414,3 @@ Checked with Crossref on 26 December. `ndr` and `datablocks` were opened; of `fo
 - **Prior work on files that carry their decoder (M20).** AnyBlox (PVLDB 18(11), 2025, opened) bundles WebAssembly decoders with the data; F3 (Proc. ACM Manag. Data 3(4), 2025) does the same, but only its abstract was read.
   One sentence if there is space.
 - **Reference [16] (M28).** "Costantino" or "Cristian" Fraschetti? The paper isn't online. Timo is a co-author and can say.
-- **README.** `src/simulators/atlahs/README.md` names the ATLAHS branch `packed-trace-integration`; the final code is on `loggopsim-trace-reader`.
