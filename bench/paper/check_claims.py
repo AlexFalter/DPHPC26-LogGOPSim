@@ -152,10 +152,27 @@ def formats_ci(rows):
     return out
 
 
+def shared_hardware(rows):
+    """bench/scaling/shared_hardware.py: medians per trace. longer: one of 8 conversions at once against one alone;
+    limit: the speedup that 8 threads could reach on this processor."""
+    runs = {}
+    for r in rows:
+        if not r["warmup"]:
+            runs.setdefault(r["trace"], {}).setdefault(r["kind"], []).append(r["wall_ns"] / 1e9)
+    out = []
+    for trace, of in runs.items():
+        if min(len(v) for v in of.values()) < 6:
+            raise Bad(f"{trace}: fewer than 6 runs")
+        t = {k: statistics.median(v) for k, v in of.items()}
+        out.append({"trace": trace, "one": t["t1"], "eight": t["t8"], "together": t["8xt1"], "longer": 100 * (t["8xt1"] / t["t1"] - 1)})
+    return out
+
+
 # table: (function from the lines of runs.jsonl to rows, end of the name of the directories that have it)
 MEASURED = {"stored": (stored, "-simulate-compressed"), "seekable": (seekable, "-seekable"),
             "seekable_best": (seekable_best, "-seekable"),
-            "formats": (formats, "-formats-access"), "formats_ci": (formats_ci, "-formats-access"), "gpu": (gpu, "-legacy-vs-new")}
+            "formats": (formats, "-formats-access"), "formats_ci": (formats_ci, "-formats-access"), "gpu": (gpu, "-legacy-vs-new"),
+            "shared_hardware": (shared_hardware, "-shared-hardware")}
 
 
 def read_csv(path):
@@ -226,7 +243,7 @@ class Raw:
             if not root.is_dir():
                 sys.exit(f"--raw {root}: not a directory")
             for d in [root, *sorted(p for p in root.rglob("*") if p.is_dir())]:
-                if any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", ATLAHS, *SIZE_TABLES.values())):
+                if d.name.endswith("-shared-hardware") or any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", ATLAHS, *SIZE_TABLES.values())):
                     if d.name in self.dirs and self.dirs[d.name] != d:
                         sys.exit(f"two raw directories named {d.name}")
                     self.dirs[d.name] = d
@@ -247,7 +264,7 @@ class Raw:
             return set()  # legacy_vs_new.py: a program for an earlier version of the format, only its hash is known
         if (d / "counts.jsonl").exists():
             return {json.loads((d / "meta.json").read_text())["builds"]["final"]}
-        if d.name.endswith("-encodings"):
+        if d.name.endswith(("-encodings", "-shared-hardware")):
             return {json.loads((d / "meta.json").read_text())["commit"]}
         if (d / "sizes.jsonl").exists():
             return {r["v4_origin"].split()[-1] for r in jsonl(d / "sizes.jsonl")}
