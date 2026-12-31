@@ -19,7 +19,7 @@ VERSIONS="$FORK/versions"
 LGS_REV="${LGS_REV:-294e689}"
 UPSTREAM=fb51a99
 # In the fork's order; each contains the ones before it.
-FORK_COMMITS="5bae646 c4a4a3f 53bb414 ecb83d8 672b8eb"
+FORK_COMMITS="5bae646 c4a4a3f 53bb414 ecb83d8 672b8eb f085639"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 [ -d "$FORK/repo/.git" ] || die "no clone of the fork in $FORK/repo"

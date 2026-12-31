@@ -41,6 +41,7 @@ Each contains the ones above it.
 | `53bb414` | Pooled event-list nodes, `hasEventNow` | no |
 | `ecb83d8` | Matching through an index instead of a list scan | no |
 | `672b8eb` | Insertion order for equal times, radix heap, uninitialised pointers, reads of an empty queue | **yes, mixes causes** |
+| `f085639` | A message to the own rank is executed once (`self_messages.patch`) | only with such messages |
 
 The fork versions link the trace reader of this repository at `LGS_REV` (default 294e689).
 
@@ -124,8 +125,10 @@ Smallest case: ring allreduce on 2 ranks, 4 of 8 operations, 341 ns where the co
 
 **Sends to the own rank.** Upstream marks such a send done more than once and so releases the
 operations that depend on it early. Every fork version from `5bae646` to `672b8eb` aborts instead
-("Dependency counter is already zero"). `openmx_32` has 303 such sends: the forks cannot run it, and
-upstream's finishing times for it are not reliable. Smallest case:
+("Dependency counter is already zero"). `openmx_32` has 303 such sends. `f085639` executes the message
+once and runs it (31 Dec, `../results/atlahs-compare/20261231-DESKTOP-FIJTQDO-openmx`: 10 seeds, two queues,
+20 of 20 runs complete); its median finishing time differs from upstream's by at most 0.004%, so upstream's error
+hardly shows on this trace. It can be large elsewhere. Smallest case:
 
 ```
 num_ranks 2

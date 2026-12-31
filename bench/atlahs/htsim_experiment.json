@@ -1,5 +1,5 @@
 {
-  "versions": ["upstream-make", "upstream-make-fairpull", "upstream-make-list", "upstream-make-list-fairpull", "5bae646", "c4a4a3f", "53bb414", "ecb83d8-priopull", "ecb83d8", "672b8eb-heap-anyorder", "672b8eb-heap", "672b8eb-priopull", "672b8eb"],
+  "versions": ["upstream-make", "upstream-make-fairpull", "upstream-make-list", "upstream-make-list-fairpull", "5bae646", "c4a4a3f", "53bb414", "ecb83d8-priopull", "ecb83d8", "672b8eb-heap-anyorder", "672b8eb-heap", "672b8eb-priopull", "672b8eb", "f085639"],
   "pull_queue": {
     "upstream-make": "PrioPullQueue",
     "upstream-make-fairpull": "FairPullQueue",
@@ -13,7 +13,7 @@
     "672b8eb-heap-anyorder": "FairPullQueue",
     "672b8eb-heap": "FairPullQueue",
     "672b8eb-priopull": "PrioPullQueue",
-    "672b8eb": "FairPullQueue"
+    "672b8eb": "FairPullQueue", "f085639": "FairPullQueue"
   },
   "without_unmatched_check": ["upstream-make", "upstream-make-fairpull"],
   "causes": [
@@ -40,6 +40,7 @@
     "lost_messages": [["upstream-make", "upstream-make-list"], ["upstream-make-fairpull", "upstream-make-list-fairpull"]],
     "same_seed": [["5bae646", "c4a4a3f"]],
     "other_causes": [["upstream-make-list-fairpull", "5bae646"], ["c4a4a3f", "53bb414"], ["53bb414", "ecb83d8"], ["672b8eb-heap", "672b8eb"]],
+    "self_messages": [["upstream-make", "f085639"], ["672b8eb", "f085639"]],
     "overall": [["upstream-make", "672b8eb"]]
   },
   "groups": {

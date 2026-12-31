@@ -19,12 +19,13 @@ rendezvous messages of 4 GiB and more (fix 3).
 | 6 | The timeline file (`-V`) printed message sizes in 32 bits. | Sizes of 2 GiB and more were negative. | upstream | 52351b2 |
 | 7 | The unit test `GoalReader.ReadsCustomValuesAt64BitLimits` used nodes of a destroyed rank; temporary files of the unit tests had fixed names. | The test crashed with g++ 13; two test runs at the same time broke each other. | ours | 34abe73 |
 | 8 | README and CMake named an old branch of the ATLAHS fork. | Following them gave a version without the final changes. | ours | 3fff839 |
-| 9 | ATLAHS: an operation whose peer is its own rank was executed twice. | Upstream starts its dependents too early and reports nothing; the fork (672b8eb) aborts with "Dependency counter is already zero", for example on OpenMX (303 such messages) and ICON (8). | upstream ATLAHS | **not in this repository**: `bench/atlahs/self_messages.patch` for the fork |
+| 9 | ATLAHS: an operation whose peer is its own rank was executed twice. | Upstream starts its dependents too early and reports nothing; the fork (672b8eb) aborts with "Dependency counter is already zero", for example on OpenMX (303 such messages) and ICON (8). | upstream ATLAHS | **not in this repository**: f085639 in the fork (`bench/atlahs/self_messages.patch`) |
 
 **Tests:** all 263 unit tests that apply to a build without CUDA; the integration tests (the scan tests with a CUDA build);
 random valid programs through every reader, encoding, decoder and mode, compared with upstream; random damage to GOAL files (all
 readers must agree) and to binary files (an error, never a crash), with the address and undefined-behaviour sanitizers.
-With the patch of 9, OpenMX and ICON run to the end.
+With the patch of 9, OpenMX and ICON run to the end. On OpenMX (10 seeds, two queue sizes), the finishing time then differs from upstream's by at most 0.004%
+(`bench/results/atlahs-compare/20261231-DESKTOP-FIJTQDO-openmx`).
 
 **Cost of fix 2:** the check runs once per record of a legacy file. In a test on a PC in use (7 alternating pinned runs, median CPU time)
 the simulation of the legacy file took 1.0% longer with it on Llama 7B and 0.4% longer on the stencil with 10^7 operations. The
