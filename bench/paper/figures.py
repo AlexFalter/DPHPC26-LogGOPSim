@@ -273,7 +273,7 @@ def fig_size(d):
     ticks = ",".join(str(y[i, "v4"] + 0.5) for i in range(len(traces)))
     labels = ",".join("{" + tex(short_name(t)) + "}" for t in traces)
     body = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[xbar stacked, width=0.9\columnwidth, height=68mm, xmin=0, bar width=2.6mm, {AXIS},
+\begin{{axis}}[xbar stacked, width=0.9\columnwidth, height=62mm, xmin=0, bar width=2.4mm, {AXIS},
   xlabel={{bytes per operation (upper bar: legacy, lower: ours)}}, ytick={{{ticks}}}, yticklabels={{{labels}}},
   y tick style={{draw=none}}, ymin=-1, ymax={3 * len(traces) - 1}, xmajorgrids,
   legend style={{at={{(0.5,1.02)}}, anchor=south}}, legend columns=3]
@@ -327,7 +327,7 @@ def fig_sim(d):
     rules = " ".join(f"\\draw[black!40] (axis cs:{low / 1.15:.4g},{p:g}) -- (axis cs:{high * 1.15:.4g},{p:g});"
                      for p in (y[-2] + 0.75, y[-1] + 0.75))
     body = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[xmode=log, log ticks with fixed point, width=0.56\columnwidth, height={3.4 * -at + 6:.0f}mm, scale only axis,
+\begin{{axis}}[xmode=log, log ticks with fixed point, width=0.56\columnwidth, height={3.0 * -at + 6:.0f}mm, scale only axis,
   xmin={low / 1.15:.4g}, xmax={high * 1.15:.4g}, xtick={{{",".join(f"{t:g}" for t in ticks)}}}, xmajorgrids,
   ymin={at - 0.7:g}, ymax=-0.3, ytick={{{",".join(f"{p:g}" for p in y)}}}, yticklabels={{{",".join(r[2] for r in rows)}}},
   y tick style={{draw=none}}, xlabel={{speedup over upstream (log scale)}}, {AXIS},
@@ -398,13 +398,13 @@ def fig_mem(d):
     ticks = ",".join(map(str, range(len(traces))))
     labels = ",".join("{" + tex(short_name(t)) + "}" for t in traces)
     body = rf"""\begin{{tikzpicture}}
-\begin{{axis}}[name=size, xmode=log, ymode=log, width=0.97\columnwidth, height=45mm, xlabel={{operations}},
+\begin{{axis}}[name=size, xmode=log, ymode=log, width=0.97\columnwidth, height=42mm, xlabel={{operations}},
   ylabel={{peak anonymous memory [MB]}}, grid=major, {AXIS},
   legend style={{at={{(0.5,1.02)}}, anchor=south}}, legend columns=2]
 {chr(10).join(lines)}
 \end{{axis}}
 \begin{{axis}}[at={{(size.below south west)}}, anchor=north west, yshift=-3mm, ybar, ymin=0, width=0.97\columnwidth,
-  height=36mm, bar width=2.4mm, xtick={{{ticks}}}, xticklabels={{{labels}}}, enlarge x limits={{abs=0.5}},
+  height=33mm, bar width=2.4mm, xtick={{{ticks}}}, xticklabels={{{labels}}}, enlarge x limits={{abs=0.5}},
   ylabel={{8 at once [MB]}}, ymajorgrids, {AXIS}]
 {chr(10).join(bars)}
 \end{{axis}}
@@ -828,7 +828,7 @@ ATLAHS_VERSIONS = ("upstream-make", "ecb83d8", "672b8eb")
 ATLAHS_ROWS = {"binomialtreebcast": "Broadcast", "linear_alltoall": "Linear alltoall", "dlrm_4": "DLRM (rec.)",
                "dissemination": "Dissemination", "allreduce_ring": "Ring allreduce",
                "allreduce_recdoub": "Rec.-doubling allred.", "cloverleaf_8": "CloverLeaf (rec.)"}
-ATLAHS_LEFT_OUT = "openmx_32"  # sends to its own rank, on which every version of the fork aborts
+ATLAHS_LEFT_OUT = "openmx_32"  # sends to its own rank, on which every version of the fork before f085639 aborts
 
 
 def tab_atlahs(d):
@@ -889,7 +889,7 @@ def tab_atlahs(d):
     body = booktabs("lrrrr", [["", "", "Upstream", r"\multicolumn{2}{c}{Event order}"],
                               ["Workload", "Cases", "completes", r"median [\%]", "outside"]],
                     [r for _, r in sorted(rows)],
-                    notes=["OpenMX (sends to itself) runs in no version of the fork."]
+                    notes=["OpenMX (sends to itself) runs in the fork only from f085639 on."]
                     ).replace("4pt}", "3pt}")
     generated = {re.fullmatch(r"(.+)-r(\d+)-d(\d+)", t).groups() for t, _ in order if re.search(r"-r\d+-d\d+$", t)}
     ranks = sorted({int(r) for _, r, _ in generated})

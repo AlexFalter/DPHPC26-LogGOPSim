@@ -12,7 +12,7 @@ claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
   campaign  name of the directory the numbers come from (several names, separated by ';', only for sizes)
   commit    the commit of build final in that data (a prefix of at least 7 characters). entropy.csv records
             none: it is that of the breakdown.csv under --raw, whose record bits and operations must agree for
-            every trace. extremes.csv and distances.csv come from the legacy files alone: any commit. For htsim results it is the fork's (the runs of version 672b8eb): runs.jsonl does not
+            every trace. extremes.csv and distances.csv come from the legacy files alone: any commit. For htsim results it is the fork's (of f085639 where it was run, else 672b8eb): runs.jsonl does not
             record the commit of the trace reader the fork was linked with.
   script    the script of this repository that made the data
   status    ok (checked), todo (no final number yet: fails), test (checked only with --include-test), manual (not
@@ -23,7 +23,10 @@ claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
             runs.jsonl into a temporary directory, never read from stored files), events (counts.jsonl,
             method counter; params as one string), breakdown, fields, entropy, extremes, distances, aligned, compressed, atlahs (the stored
             csv/compare_QUESTION.csv files, with the columns question and workload, the trace without ranks
-            and size). Columns and tables derived here: see derive().
+            and size), and medians over the runs of the scripts that make them (see MEASURED): stored
+            (simulate_compressed.py), seekable (seekable.py), formats (formats_access.py) and gpu
+            (gpu/legacy_vs_new.py), format_sizes (sizes.csv of formats_access.py) and gate (the campaign's
+            correctness.json: one row per simulation of our builds). Columns and tables derived here: see derive().
 
 The sentence must appear in the .tex files, and the value in the sentence; it is compared at the number of
 decimals written in it. Fails (exit 1) with every mismatch, unknown source, and row with status todo.
@@ -35,6 +38,7 @@ import csv
 import json
 import os
 import re
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -58,6 +62,56 @@ SIZE_TABLES = {"compressed": "sizes.jsonl", "breakdown": "breakdown.csv", "field
                "aligned": "aligned.csv"}
 PAIRS = "compressed_pairs"  # one row per trace and tool, made from table compressed
 ATLAHS = "csv/compare_tie_order.csv"  # marks a results directory of atlahs/htsim_compare.py
+
+
+def median_rows(rows, keys, values):
+    """One row per combination of the keys, with the medians of the values and n, the number of runs."""
+    groups = {}
+    for r in rows:
+        groups.setdefault(tuple(str(r[k]) for k in keys), []).append(r)
+    return [{**dict(zip(keys, key)), "n": len(rs), **{c: statistics.median(f(r) for r in rs) for c, f in values.items()}}
+            for key, rs in groups.items()]
+
+
+def stored(rows):
+    """From the stored file to the simulation result. MB = 10^6 bytes; cached_mb: page cache or tmpfs taken by
+    the stored and the unpacked file."""
+    rows = [{**r, "dest": r["dest"] or "-"} for r in rows if r.get("warmup") is False]
+    return median_rows(rows, ("trace", "variant", "dest", "state", "mode"), {
+        "total_s": lambda r: r["total_ns"] / 1e9, "decompress_s": lambda r: r["decompress_ns"] / 1e9,
+        "anon_mb": lambda r: r["anon_kb"] * 1024 / 1e6, "stored_mb": lambda r: r["stored_bytes"] / 1e6,
+        "unpacked_mb": lambda r: r["cached_decompressed_bytes"] / 1e6,
+        "all_mb": lambda r: (r["anon_kb"] * 1024 + r["cached_decompressed_bytes"]) / 1e6})
+
+
+def seekable(rows):
+    return median_rows([r for r in rows if "decode_ns" in r], ("trace", "order", "variant", "records"),
+                       {"ns": lambda r: r["decode_ns"] / r["records"]})
+
+
+def gpu(rows):
+    return median_rows([{**r, "file": "legacy" if r["file"] == "legacy" else "ours"} for r in rows], ("trace", "file"),
+                       {"total_ms": lambda r: r["output"]["median_ms"]["total"]})
+
+
+def formats(rows):
+    """As in figures.py, tab-formats: the longest order each variant was read in; with too many ranks for one cached
+    block each, the reader that keeps one block stands in."""
+    longest = {}
+    for r in median_rows([r for r in rows if "decode_ns" in r], ("trace", "order", "variant", "records"),
+                         {"ns": lambda r: r["decode_ns"] / r["records"], "anon_mb": lambda r: r["anon_kb"] * 1024 / 1e6}):
+        key = (r["trace"], r["order"], r["variant"])
+        if key not in longest or int(r["records"]) > int(longest[key]["records"]):
+            longest[key] = r
+    for (trace, order, variant), r in list(longest.items()):
+        longest.setdefault((trace, order, variant.replace("(cache one)", "(cache rank)")),
+                           {**r, "variant": variant.replace("(cache one)", "(cache rank)")})
+    return list(longest.values())
+
+
+# table: (function from the lines of runs.jsonl to rows, end of the name of the directories that have it)
+MEASURED = {"stored": (stored, "-simulate-compressed"), "seekable": (seekable, "-seekable"),
+            "formats": (formats, "-formats-access"), "gpu": (gpu, "-legacy-vs-new")}
 
 
 def read_csv(path):
@@ -94,6 +148,28 @@ def derive(name, rows):
     return rows
 
 
+def derive_campaign(name, rows):
+    """Columns added to the tables of analyze.py."""
+    for r in rows:
+        if name == "decode":
+            r["total_ns"] = float(r["ns_per_record"]) * int(r["records"])
+        if name == "convert" and r["speedup_vs_base_txt2bin"]:
+            r["slower"] = str(int(float(r["speedup_vs_base_txt2bin"]) < 1))
+        if name == "memory_sweep":
+            r["large"] = str(int(int(r["operations"]) >= 10**6))
+        if name in ("e3_warm_steps", "e3_cold_steps"):
+            r["not_faster"] = str(int(float(r["ratio"]) < 1.005))  # 1.00 or less when written with two decimals
+    return rows
+
+
+def gate(path):
+    """correctness.json: one row per simulation of a build other than upstream's."""
+    return [{"trace": trace, "config": config, "same": str(int(run["detail"].startswith("identical to BASE"))),
+             "timeline": str(int("timeline" in run["detail"]))}
+            for trace, t in json.loads(path.read_text())["traces"].items()
+            for config, run in (t.get("configs") or {}).items() if config != "BASE"]
+
+
 class Raw:
     def __init__(self, roots, tmp):
         self.tmp, self.built, self.dirs = tmp, {}, {}
@@ -114,16 +190,23 @@ class Raw:
     def commits(self, name):
         d = self.directory(name)
         if (d / "metadata.json").exists():
-            return {json.loads((d / "metadata.json").read_text())["builds"]["final"]["commit"]}
+            meta = json.loads((d / "metadata.json").read_text())
+            if "builds" in meta:
+                return {meta["builds"]["final"]["commit"]}
+            if "build" in meta:  # one program, built from this repository's working tree and the reader of a commit
+                return {meta["build"]["final_commit"]} if "final_commit" in meta["build"] else set()
+            return set()  # legacy_vs_new.py: a program for an earlier version of the format, only its hash is known
         if (d / "counts.jsonl").exists():
             return {json.loads((d / "meta.json").read_text())["builds"]["final"]}
         if (d / "sizes.jsonl").exists():
             return {r["v4_origin"].split()[-1] for r in jsonl(d / "sizes.jsonl")}
         if (d / ATLAHS).exists():
-            found = {r["commit"] for r in jsonl(d / "runs.jsonl") if r["version"].startswith("672b8eb")}
-            if not found:
-                raise Bad(f"{d.name}/runs.jsonl has no runs of version 672b8eb")
-            return found
+            runs = jsonl(d / "runs.jsonl")
+            for version in ("f085639", "672b8eb"):  # the newest version of the fork that was run
+                found = {r["commit"] for r in runs if r["version"].startswith(version)}
+                if found:
+                    return found
+            raise Bad(f"{d.name}/runs.jsonl has no runs of version f085639 or 672b8eb")
         if (d / "breakdown.csv").exists():
             return {r["v4_origin"].split()[-1] for r in read_csv(d / "breakdown.csv") if r["ranks"]}
         if (d / "aligned.csv").exists():
@@ -165,6 +248,15 @@ class Raw:
         if len(campaigns) != 1:
             raise Bad(f"table {name}: a claim names one campaign, not {len(campaigns)}")
         d = self.directory(campaigns[0])
+        if name in MEASURED:
+            function, ending = MEASURED[name]
+            if not d.name.endswith(ending):
+                raise Bad(f"{d.name}: table {name} needs a directory *{ending}")
+            return function(jsonl(d / "runs.jsonl"))
+        if name == "format_sizes":
+            return read_csv(d / "sizes.csv")
+        if name == "gate":
+            return gate(d / "correctness" / "correctness.json")
         if name == "atlahs":
             if not (d / ATLAHS).exists():
                 raise Bad(f"{d.name} has no {ATLAHS}")
@@ -186,7 +278,7 @@ class Raw:
         path = self.built[d.name] / f"{name}.csv"
         if not path.exists():
             raise Bad(f"unknown table {name}")
-        return read_csv(path)
+        return derive_campaign(name, read_csv(path))
 
 
 TOKEN = re.compile(r"\s*(?:(?P<ref>[A-Za-z_]\w*\[[^\]]*\]\.\w+)|(?P<func>sum|min|max|count)\s*\(|"

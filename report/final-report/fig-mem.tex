@@ -1,0 +1,38 @@
+% campaign: 20261230-123325-DESKTOP-FIJTQDO-paper; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --sizes bench/results/sizes --events bench/results/event-counts/20261230-52351b2 --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --formats bench/results/formats/20261231-091328-DESKTOP-FIJTQDO-formats-access --only fig-size,fig-sim,fig-mem,tab-groups,tab-compress,tab-formats --out /dev/shm/figs4
+\begin{tikzpicture}
+\begin{axis}[name=size, xmode=log, ymode=log, width=0.97\columnwidth, height=42mm, xlabel={operations},
+  ylabel={peak anonymous memory [MB]}, grid=major, tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left,
+  legend style={at={(0.5,1.02)}, anchor=south}, legend columns=2]
+\addplot[mark=square*, color=black, mark options={fill=black}, error bars/.cd, y dir=both, y explicit]
+  coordinates {(1000000,39.20) += (0,0.401) -= (0,0.950) (10000000,389.8) += (0,0.856) -= (0,0.807) (50000000,1950) += (0,0.588) -= (0,0.739) (100000000,3899) += (0,1.08) -= (0,0.274)};
+\addlegendentry{Upstream}
+\addplot[mark=*, color=blue!70!black, mark options={fill=blue!70!black}, error bars/.cd, y dir=both, y explicit]
+  coordinates {(1000000,57.04) += (0,1.22) -= (0,0.936) (10000000,418.6) += (0,2.77) -= (0,0.406) (50000000,1989) += (0,0.981) -= (0,0.653) (100000000,3947) += (0,9.99) -= (0,1.11)};
+\addlegendentry{ours, legacy file}
+\addplot[mark=triangle*, color=orange!90!black, mark options={fill=orange!90!black}, error bars/.cd, y dir=both, y explicit]
+  coordinates {(1000000,32.35) += (0,0.00410) -= (0,0.00819) (10000000,95.89) += (0,0.00410) -= (0,0.270) (50000000,317.7) += (0,28.2) -= (0,0.00819) (100000000,737.2) += (0,0.111) -= (0,0.381)};
+\addlegendentry{ours, new format}
+\addplot[mark=o, color=blue!70!black, mark options={fill=white}, error bars/.cd, y dir=both, y explicit]
+  coordinates {(1000000,22.88) += (0,0.00614) -= (0,0.00614) (10000000,69.88) += (0,2.05) -= (0,0.00205) (50000000,240.0) += (0,2.02) -= (0,0.0287) (100000000,448.0) += (0,8.54) -= (0,0.00410)};
+\addlegendentry{ours, legacy file, lazy}
+\addplot[mark=triangle, color=orange!90!black, mark options={fill=white}, error bars/.cd, y dir=both, y explicit]
+  coordinates {(1000000,28.02) += (0,0.00410) -= (0,0.00410) (10000000,55.60) += (0,0.00819) -= (0,0.00819) (50000000,117.4) += (0,30.8) -= (0,0.0348) (100000000,237.0) += (0,7.74) -= (0,0.00410)};
+\addlegendentry{ours, new format, lazy}
+\end{axis}
+\begin{axis}[at={(size.below south west)}, anchor=north west, yshift=-3mm, ybar, ymin=0, width=0.97\columnwidth,
+  height=33mm, bar width=2.4mm, xtick={0,1}, xticklabels={{Llama 7B},{Stencil 1e7}}, enlarge x limits={abs=0.5},
+  ylabel={8 at once [MB]}, ymajorgrids, tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left]
+\addplot[fill=black, draw=black, error bars/.cd, y dir=both, y explicit]
+  coordinates {(0,1666) += (0,0.635) -= (0,0.102) (1,3119) += (0,1.35) -= (0,2.43)};
+\addplot[fill=blue!70!black, draw=black, error bars/.cd, y dir=both, y explicit]
+  coordinates {(0,1707) += (0,0.958) -= (0,2.54) (1,3353) += (0,1.91) -= (0,3.52)};
+\addplot[fill=orange!90!black, draw=black, error bars/.cd, y dir=both, y explicit]
+  coordinates {(0,537.6) += (0,0.248) -= (0,0.805) (1,767.1) += (0,0.0348) -= (0,0.264)};
+\addplot[fill=blue!25, draw=black, error bars/.cd, y dir=both, y explicit]
+  coordinates {(0,220.9) += (0,0.00410) -= (0,0.0164) (1,559.0) += (0,0.00819) -= (0,0.0123)};
+\addplot[fill=orange!25, draw=black, error bars/.cd, y dir=both, y explicit]
+  coordinates {(0,196.6) += (0,0.289) -= (0,0.297) (1,445.0) += (0,0.0860) -= (0,0.0492)};
+\end{axis}
+\end{tikzpicture}

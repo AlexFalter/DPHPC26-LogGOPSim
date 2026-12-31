@@ -1,6 +1,6 @@
-% campaign: 20261226-214014-DESKTOP-FIJTQDO-compressibility+20261226-214014-DESKTOP-FIJTQDO-compressibility-1+20261226-214017-DESKTOP-FIJTQDO-compressibility; commit: 294e6898; command: figures.py --campaign /nonexistent --sizes bench/results/sizes --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --only fig-size,tab-groups,tab-compress --out /mnt/c/Users/Joshua/AppData/Local/Temp/claude/s/532369225319/scratchpad/figs-c
+% campaign: 20261226-214014-DESKTOP-FIJTQDO-compressibility+20261226-214014-DESKTOP-FIJTQDO-compressibility-1+20261226-214017-DESKTOP-FIJTQDO-compressibility; commit: 294e6898; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --sizes bench/results/sizes --events bench/results/event-counts/20261230-52351b2 --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --formats bench/results/formats/20261231-091328-DESKTOP-FIJTQDO-formats-access --only fig-size,fig-sim,fig-mem,tab-groups,tab-compress,tab-formats --out /dev/shm/figs4
 \begin{tikzpicture}
-\begin{axis}[xbar stacked, width=0.9\columnwidth, height=68mm, xmin=0, bar width=2.6mm, tick label style={font=\scriptsize}, label style={font=\footnotesize},
+\begin{axis}[xbar stacked, width=0.9\columnwidth, height=62mm, xmin=0, bar width=2.4mm, tick label style={font=\scriptsize}, label style={font=\footnotesize},
   legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left,
   xlabel={bytes per operation (upper bar: legacy, lower: ours)}, ytick={18.5,15.5,12.5,9.5,6.5,3.5,0.5}, yticklabels={{MoE 8x8B},{Llama 7B},{ICON},{LAMMPS},{Stencil 1e7},{Stencil 1e7, 32,768 r.},{Alltoall}},
   y tick style={draw=none}, ymin=-1, ymax=20, xmajorgrids,
