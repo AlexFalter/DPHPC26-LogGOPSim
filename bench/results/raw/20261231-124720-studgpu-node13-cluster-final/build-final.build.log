@@ -1,0 +1,62 @@
+[1/62] Building CXX object CMakeFiles/trace_schema.dir/format/FieldIdentity.cpp.o
+[2/62] Building CXX object CMakeFiles/trace_schema.dir/format/encodings/OffsetEncoding.cpp.o
+[3/62] Building CXX object CMakeFiles/trace_schema.dir/format/FieldTypes.cpp.o
+[4/62] Building CXX object CMakeFiles/trace_schema.dir/format/encodings/FieldEncoding.cpp.o
+[5/62] Building CXX object CMakeFiles/trace_schema.dir/format/encodings/DictionaryEncoding.cpp.o
+[6/62] Building CXX object CMakeFiles/trace_schema.dir/format/RecordLayout.cpp.o
+[7/62] Building CXX object CMakeFiles/trace_schema.dir/conversion/HyperLogLog.cpp.o
+[8/62] Building CXX object CMakeFiles/trace_schema.dir/format/BinaryFormat.cpp.o
+[9/62] Building CXX object CMakeFiles/trace_schema.dir/conversion/writing/RecordPacking.cpp.o
+[10/62] Building CXX object CMakeFiles/trace_schema.dir/conversion/TraceAnalysis.cpp.o
+[11/62] Building CXX object CMakeFiles/trace_schema.dir/conversion/TemporaryFile.cpp.o
+[12/62] Building CXX object CMakeFiles/trace_schema.dir/conversion/ConverterConfig.cpp.o
+[13/62] Building CXX object CMakeFiles/trace_schema.dir/conversion/writing/RankPacking.cpp.o
+[14/62] Building CXX object CMakeFiles/trace_schema.dir/conversion/writing/TraceWriter.cpp.o
+[15/62] Building CXX object CMakeFiles/trace_schema.dir/conversion/goal_scan/ScannedTrace.cpp.o
+[16/62] Building CXX object CMakeFiles/trace_schema.dir/reading/MappedTraceFile.cpp.o
+[17/62] Building CXX object CMakeFiles/trace_schema.dir/conversion/RankSpool.cpp.o
+[18/62] Building CXX object CMakeFiles/trace_schema.dir/conversion/writing/LegacyTraceWriter.cpp.o
+[19/62] Building CXX object CMakeFiles/trace_schema.dir/reading/TraceReader.cpp.o
+[20/62] Building CXX object CMakeFiles/trace_schema.dir/reading/SelfDescribingTraceReader.cpp.o
+[21/62] Building CXX object CMakeFiles/trace_schema.dir/reading/DependencyGraph.cpp.o
+[22/62] Building CXX object CMakeFiles/trace_schema.dir/reading/TraceFileView.cpp.o
+[23/62] Building CXX object CMakeFiles/trace_schema.dir/reading/decoding/DecodePlan.cpp.o
+[24/62] Building CXX object CMakeFiles/trace_schema.dir/reading/decoding/runners/PlanRunner.cpp.o
+[25/62] Building CXX object CMakeFiles/trace_schema.dir/reading/decoding/Decoder.cpp.o
+[26/62] Building CXX object CMakeFiles/trace_schema.dir/reading/decoding/runners/RunnerRegistry.cpp.o
+[27/62] Building CXX object CMakeFiles/trace_schema.dir/reading/decoding/runners/interpreted/InterpretedRunner.cpp.o
+[28/62] Building CXX object CMakeFiles/trace_schema.dir/simulators/loggopsim/LogGOPSimAdapter.cpp.o
+[29/62] Building CXX object CMakeFiles/trace_schema.dir/simulators/atlahs/AtlahsAdapter.cpp.o
+[30/62] Building CXX object CMakeFiles/trace_schema.dir/reading/decoding/runners/compiled/CompiledRunner.cpp.o
+[31/62] Building CXX object CMakeFiles/trace_schema.dir/reading/decoding/runners/compiled/orc/OrcLoader.cpp.o
+[32/62] Generating getopt parser code ...
+[33/62] Building CXX object CMakeFiles/schedgen.dir/generation/Schedgen/buffer_element.cpp.o
+[34/62] Building CXX object CMakeFiles/trace_schema.dir/reading/decoding/runners/adaptive/AdaptiveRunner.cpp.o
+[35/62] Building CUDA object CMakeFiles/gpu_scan_device.dir/conversion/goal_scan/cuda/CudaScanDevice.cu.o
+[36/62] Linking CUDA static library libgpu_scan_device.a
+[37/62] Building C object CMakeFiles/schedgen.dir/generation/Schedgen/schedgen_cmdline.c.o
+[38/62] Building CXX object CMakeFiles/trace_schema.dir/reading/decoding/runners/compiled/c/CCompiler.cpp.o
+[39/62] Linking CXX static library libtrace_schema.a
+[40/62] Generating GOAL reader
+[41/62] Building CXX object CMakeFiles/schedgen.dir/generation/Schedgen/schedgen.cpp.o
+[42/62] Building CXX object CMakeFiles/goal_reader.dir/conversion/goal_parsing/ParallelGoalReader.cpp.o
+[43/62] Building CXX object CMakeFiles/goal_reader.dir/GoalReader.cpp.o
+[44/62] Building CXX object CMakeFiles/goal_reader.dir/conversion/RankTasks.cpp.o
+[45/62] Building CXX object CMakeFiles/schedgen.dir/generation/Schedgen/process_trace.cpp.o
+[46/62] Building CXX object CMakeFiles/goal_reader.dir/conversion/goal_scan/ScanInput.cpp.o
+[47/62] Building CXX object CMakeFiles/goal_reader.dir/conversion/goal_scan/GoalScan.cpp.o
+[48/62] Building CXX object CMakeFiles/goal_reader.dir/conversion/goal_scan/cpu/CpuScanDevice.cpp.o
+[49/62] Generating getopt parser code ...
+[50/62] Building C object CMakeFiles/LogGOPSim.dir/simulators/loggopsim/loggopsim_cmdline.c.o
+[51/62] Building CXX object CMakeFiles/bench_decode_micro.dir/home/jdurrant/DPHPC26-LogGOPSim/bench/micro/decode_bench.cpp.o
+[52/62] Linking CXX executable schedgen
+[53/62] Linking CXX executable bench_decode_micro
+[54/62] Building CXX object CMakeFiles/goal_reader.dir/conversion/RankSource.cpp.o
+[55/62] Building CXX object CMakeFiles/goal_reader.dir/conversion/goal_scan/DiskScan.cpp.o
+[56/62] Linking CXX static library libgoal_reader.a
+[57/62] Generating getopt parser code ...
+[58/62] Building C object CMakeFiles/txt2bin.dir/conversion/txt2bin_cmdline.c.o
+[59/62] Building CXX object CMakeFiles/txt2bin.dir/conversion/txt2bin.cpp.o
+[60/62] Linking CXX executable txt2bin
+[61/62] Building CXX object CMakeFiles/LogGOPSim.dir/simulators/loggopsim/LogGOPSim.cpp.o
+[62/62] Linking CXX executable LogGOPSim

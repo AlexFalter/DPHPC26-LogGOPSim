@@ -1,0 +1,25 @@
+{
+  "identical_flags": true,
+  "identical_compiler": true,
+  "flags": {
+    "base": [
+      "-DNDEBUG",
+      "-O2",
+      "-g"
+    ],
+    "final": [
+      "-DNDEBUG",
+      "-O2",
+      "-g"
+    ]
+  },
+  "compilers": {
+    "base": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "final": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "std": {
+    "base": "-std=gnu++11",
+    "final": "-std=gnu++23"
+  },
+  "note": "Only -std may differ: upstream's CMakeLists sets CMAKE_CXX_STANDARD 11, NEW requires 23."
+}

@@ -1,0 +1,14 @@
+{
+  "decoder_actual": "auto",
+  "decoder_switch": {
+    "switched": false
+  },
+  "detail": "identical to BASE incl. -V timeline",
+  "events": 22892,
+  "exit_code": 0,
+  "max_time": 1422878471,
+  "result_sha256": "a79c0a792d333e36d72c9b3d58426cb196a83ed742caa4b1980509eba5248e36",
+  "status": "pass",
+  "viz_sha256": "036a5288e7707e0dbd076c01bb7c327ea3e36c63929aed01a20516584949bc32",
+  "wall_s": 0.1
+}

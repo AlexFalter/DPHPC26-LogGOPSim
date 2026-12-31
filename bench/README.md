@@ -465,6 +465,12 @@ per bit field on all 17 traces (`final-readbits`), and MoE 8x8B without grouped 
 `FINAL-*`, because only runs of one campaign are compared. Its tables are `e3_extra_times` and `e3_extra_steps`;
 the campaign in the paper is `results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra`.
 
+`configs/cluster-final.json` repeats the simulations on a second machine and runs two traces under enforced memory
+limits (table `memory_budget`; a limit counts file pages, too). The campaign in the paper is
+`results/raw/20261231-124720-studgpu-node13-cluster-final` (Xeon Gold 6240, 4 CPUs, native Linux): same commits, byte-identical
+trace files. The speedups over upstream agree with the PC's, but the new format costs more there: 20.4 instead of 13.7% on the
+recorded traces, 5.6 instead of 1.5% on the generated ones.
+
 E7, the operations taken from the event queue, is deterministic and not timed:
 
 ```sh

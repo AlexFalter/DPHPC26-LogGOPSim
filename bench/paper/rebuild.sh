@@ -12,6 +12,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 R=bench/results
 CAMPAIGN=$R/raw/20261230-123325-DESKTOP-FIJTQDO-paper
 EXTRA=$R/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra
+SECOND=$R/raw/20261231-124720-studgpu-node13-cluster-final  # the second machine
 EVENTS=$R/event-counts/20261230-52351b2
 ATLAHS=$R/atlahs-compare/20261226-DESKTOP-FIJTQDO
 FORMATS=$R/formats/20261231-091328-DESKTOP-FIJTQDO-formats-access
@@ -31,5 +32,5 @@ done
 python3 bench/paper/check_claims.py --tex report/final-report/course_report.tex report/final-report/tab-*.tex \
   --raw $R/sizes $ATLAHS $R/atlahs-compare/20261227-DESKTOP-FIJTQDO-order \
   $R/atlahs-compare/20261231-DESKTOP-FIJTQDO-openmx $EVENTS $CAMPAIGN $R/compressed $R/formats \
-  $R/gpu/20261230-123225-DESKTOP-FIJTQDO-legacy-vs-new $R/instructions/20261231-DESKTOP-FIJTQDO $EXTRA || status=1
+  $R/gpu/20261230-123225-DESKTOP-FIJTQDO-legacy-vs-new $R/instructions/20261231-DESKTOP-FIJTQDO $EXTRA $SECOND || status=1
 exit $status
