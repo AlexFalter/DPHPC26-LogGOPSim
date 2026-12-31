@@ -944,3 +944,56 @@ In `course_report.bib`, entry `inc-survey`: `@misc` with `howpublished = {arXiv:
   year    = {2026}
 }
 ```
+
+# After the sixth review round (31 December, not applied yet)
+
+## N46: introduction, the second limit: memory is a cost too, and why the original simulator retries
+
+The introduction promises less than the paper delivers: every run also copies the records' pages, which is what the format saves (5.3x). It also says "retries" before the term is explained.
+
+```latex
+Nothing in the file records such conventions or what is missing: as the record
+```
+```latex
+Nothing in the file reveals this or what is missing: as the record
+```
+
+```latex
+yet the original converter is single-threaded and every value occupies its full width. A recorded run of an 8x8B mixture-of-experts model (MoE 8x8B) has 11.5 million operations and takes 523\,MB. The original simulator (\emph{upstream}) has its own limit: a run takes 7.1 minutes, mostly for retries.
+```
+```latex
+yet the original converter is single-threaded and every value takes its full width, on disk and in memory. A recorded 8x8B mixture-of-experts run (MoE 8x8B) has 11.5 million operations and takes 523\,MB. The original simulator (\emph{upstream}) needs 7.1 minutes for it, mostly to retry operations whose CPU or NIC is busy.
+```
+
+## N47: limitations, no count of the kept behaviours
+
+The text announces four behaviours, but a reader counts three, because "some costs are charged to the other side's CPU and NIC numbers" merges two bugs (2 and 3 in bench/lgs_bugs/README.md).
+
+```latex
+Four upstream behaviours are likely bugs, but
+```
+```latex
+Some upstream behaviours are likely bugs, but
+```
+
+## N48: method, grouped retries: a retried operation keeps its sequence number
+
+The argument for exactness needs it, and the paper does not say it (WaitingOperations.hpp: "a retry keeps the stamp").
+
+```latex
+Only the group's earliest member, by time and sequence number, and any
+```
+```latex
+Only the group's earliest member, by time and sequence number (kept by retries), and any
+```
+
+## N49: method, field encodings: what the 8 in Equation (1) is
+
+The equation adds 8 bits without a word (doc/binary_header.md: one byte for the dictionary's entry width).
+
+```latex
+}_{\text{added to the header}} .
+```
+```latex
+}_{\text{header: entries, 8-bit width}} .
+```
