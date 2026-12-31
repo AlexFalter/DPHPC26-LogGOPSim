@@ -68,7 +68,7 @@ First, each record holds a fixed set of eleven fields. Producers that need more 
 \item \emph{runtime-specialized decoding}, which starts in an interpreter and switches to code compiled for the opened file;
 \item \emph{simulator changes that work with either format}: lazy decoding, a radix-heap event queue and grouped retries, none of which changes a simulated event;
 \item explicit ATLAHS metadata as custom fields, read by its htsim simulator through the same reader, which also fixes its GPU routing and message matching;
-\item an \emph{evaluation} on 29 traces that separates the effects of format and simulator and compares compressors and other formats.
+\item an \emph{evaluation} on 29 traces that separates the effects of format and simulator, also against other formats.
 \end{itemize}
 
 
