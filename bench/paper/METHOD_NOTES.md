@@ -722,3 +722,27 @@ CTF: the specification names version 1.8.3 and its author. RAW: PVLDB's page and
   year    = {2014}
 }
 ```
+
+# Third round: N30 and N31 (proposals, not applied)
+
+## N30: Section 4 does not measure what the method section says (round 3, m2)
+
+Section 4 compares the format with the legacy record; it does not isolate the cost of unpacking bits against byte-aligned codes.
+
+```latex
+% old
+as unpacking bits makes each read more expensive; Section~\ref{sec:exp} measures this cost.
+% new
+as unpacking bits makes each read more expensive; Section~\ref{sec:exp} measures what our format costs in total.
+```
+
+## N31: whose adapter rejects the traces (round 3)
+
+"Its adapter" reads as ATLAHS's; it is LogGOPSim's (`LogGOPSimAdapter.cpp`).
+
+```latex
+% old
+Its adapter rejects such traces, but recognizes them only by convention,
+% new
+LogGOPSim rejects such traces, but recognizes them only by convention,
+```
