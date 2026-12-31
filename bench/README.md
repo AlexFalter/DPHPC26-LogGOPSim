@@ -466,6 +466,12 @@ per bit field on all 17 traces (`final-readbits`), and MoE 8x8B without grouped 
 `FINAL-*`, because only runs of one campaign are compared. Its tables are `e3_extra_times` and `e3_extra_steps`;
 the campaign in the paper is `results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra`.
 
+`configs/paper-threads.json` (about 20 min) times the converter on 1, 2, 4 and 8 threads over the 20 traces of `convert`
+(table `convert_totals`; in the paper: `results/raw/20261231-212140-DESKTOP-FIJTQDO-paper-threads`): 1.5, 2.7 and 4.0 times
+faster than one thread. `scaling/shared_hardware.py` is its control: eight independent conversions at once, each on its own core,
+take 31 to 35% longer than one alone, so eight threads could reach about 6.0x on this processor, not 8x
+(`results/scaling/20261231-DESKTOP-FIJTQDO-shared-hardware`, 4 traces, 6 runs each). The rest of the loss was not measured apart.
+
 `configs/cluster-final.json` repeats the simulations on a second machine and runs two traces under enforced memory
 limits (table `memory_budget`; a limit counts file pages, too). The campaign in the paper is
 `results/raw/20261231-183023-studgpu-node13-cluster-final` (Xeon Gold 6240, 4 CPUs, native Linux): same commits, byte-identical

@@ -566,7 +566,7 @@ def ablation_rows(runs, catalog):
 def convert_totals(runs):
     """Conversion time summed over the traces (those with every tool of the experiment; MoE apart), and the
     ratio of base-legacy's total to each tool's."""
-    sel = [r for r in measured(runs, "convert") if r.get("experiment") == "convert"]
+    sel = [r for r in measured(runs, "convert") if r.get("experiment") in ("convert", "convert_threads")]
     rows, excluded = [], []
     for host in sorted({r["host"] for r in sel}):
         cells = {k: [r["wall_ns"] / 1e6 for r in rs] for k, rs in

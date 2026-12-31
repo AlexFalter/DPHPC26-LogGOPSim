@@ -1,0 +1,23 @@
+{
+ "txt2bin": "/home/joshua/lgs-bench-final/build/final/txt2bin",
+ "commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+ "cpus": [
+  2,
+  4,
+  6,
+  8,
+  10,
+  12,
+  14,
+  0
+ ],
+ "reps": 6,
+ "kernel": "5.15.167.4-microsoft-standard-WSL2",
+ "cpu": "Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz",
+ "loadavg": [
+  2.822265625,
+  3.02978515625,
+  2.20751953125
+ ],
+ "utc": "2026-12-31T20:47:18Z"
+}
