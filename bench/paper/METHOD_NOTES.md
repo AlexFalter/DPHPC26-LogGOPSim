@@ -730,9 +730,9 @@ CTF: the specification names version 1.8.3 and its author. RAW: PVLDB's page and
 Section 4 compares the format with the legacy record; it does not isolate the cost of unpacking bits against byte-aligned codes.
 
 ```latex
-% old
 as unpacking bits makes each read more expensive; Section~\ref{sec:exp} measures this cost.
-% new
+```
+```latex
 as unpacking bits makes each read more expensive; Section~\ref{sec:exp} measures what our format costs in total.
 ```
 
@@ -741,8 +741,154 @@ as unpacking bits makes each read more expensive; Section~\ref{sec:exp} measures
 "Its adapter" reads as ATLAHS's; it is LogGOPSim's (`LogGOPSimAdapter.cpp`).
 
 ```latex
-% old
 Its adapter rejects such traces, but recognizes them only by convention,
-% new
+```
+```latex
 LogGOPSim rejects such traces, but recognizes them only by convention,
+```
+
+# Fourth round: N32 to N41 (proposed 31 Dec, NOT applied, need Joshua's approval)
+
+Source: `reviews/4-*.md`. Each point was checked in the code of 52351b2 or in the data.
+
+## N32: introduction, operations per process and the simulator's own limit
+
+Table 1 gives at most 1.3 million operations per rank, not "millions". The 7.1 minutes come from retries, so they are no limit of the trace, as the paragraph says.
+
+```latex
+training runs record millions of operations per process, yet
+```
+```latex
+our recorded AI runs have up to 1.3 million operations per process, yet
+```
+```latex
+has 11.5 million operations and takes 523\,MB, and the original simulator (\emph{upstream}) needs 7.1 minutes to simulate it once, mostly retrying waiting operations.
+```
+```latex
+has 11.5 million operations and takes 523\,MB. The original simulator (\emph{upstream}) has its own limit: a run takes 7.1 minutes, mostly for retries.
+```
+
+## N33: contributions, ATLAHS
+
+GPU routing and matching with the new fields were tested on small schedules only (Section 4 says that no measured trace carries them). The evaluation's findings about ATLAHS are missing from the list.
+
+```latex
+\item \emph{ATLAHS metadata as custom fields}, which also fixes its GPU routing and message matching;
+\item an \emph{evaluation} on 29 traces that separates the effects of format and simulator, also against other formats.
+```
+```latex
+\item \emph{ATLAHS metadata as custom fields}, read by name for GPU routing and message matching;
+\item an \emph{evaluation} on 29 traces that separates format and simulator, compares formats and tests ATLAHS.
+```
+
+## N34: related work, garbled half-sentence
+
+```latex
+In Chakra~\cite{chakra}, OTF2~\cite{otf2} and the Common Trace Format~\cite{ctf}, producers can add typed fields, in the last even of any bit width, but
+```
+```latex
+In Chakra~\cite{chakra}, OTF2~\cite{otf2} and the Common Trace Format (CTF)~\cite{ctf}, producers can add typed fields, in CTF even of any bit width, but
+```
+
+## N35: every operation must give every custom field
+
+`GoalReader.re` rejects an operation without a declared field ("Missing custom field"), also a `calc`.
+
+```latex
+and append them to operations as \tw{name value} pairs
+```
+```latex
+and append them to every operation, \tw{calc} included, as \tw{name value} pairs
+```
+
+## N36: what happens beyond the memory budget
+
+```latex
+then collect their exact values, within a memory budget.
+```
+```latex
+then collect their exact values, within a memory budget; beyond it, a field stays FOR-encoded.
+```
+
+## N37: when `auto` compiles
+
+`AdaptiveRunner.hpp`: at least 2^16 records for ORC, 2^20 for the C compiler.
+
+```latex
+It compiles only if the header's operation counts promise a run long enough to pay off, so a short run never starts a compiler. The bar is lower for \tw{orc}, which compiles faster but cannot be stopped; the C compiler's process is killed if the run ends first.
+```
+```latex
+It compiles only from $2^{16}$ operations with \tw{orc} and $2^{20}$ with the C compiler, so a short run never starts one. \tw{orc} cannot be stopped; the C compiler's process is killed if the run ends first.
+```
+
+## N38: the radix heap's buckets
+
+A bucket is a digit's position and its value, not the position alone.
+
+```latex
+an operation sits in the bucket of the highest 8-bit digit in which its key differs from the last key taken, and moves only towards lower buckets in sequential passes;
+```
+```latex
+an operation's bucket is given by the highest 8-bit digit in which its key differs from the last key taken, and that digit's value; it moves only towards lower buckets, in sequential passes;
+```
+
+## N39: how upstream's htsim matches
+
+As shipped, upstream looks up tag and source in a hash map; it scans a list only when built with `LIST_MATCH`.
+
+```latex
+Matching now compares the full identity tuple through an index per rank instead of scanning all posted receives.
+```
+```latex
+Matching now compares the full identity tuple through an index per rank; upstream looks up only tag and source.
+```
+
+## N40: four upstream bugs were kept, not two
+
+`bench/lgs_bugs/README.md`, bugs 1 to 4.
+
+```latex
+Two upstream behaviours are likely bugs, but we kept them so that our results stay identical to upstream's: a newly ready operation is dated by when its CPU is next free, not by when its prerequisite finished, so on a rank with several CPUs it can start before that prerequisite ends; and a message's cost is computed as
+```
+```latex
+Four upstream behaviours are likely bugs, but we kept them so that our results stay identical to upstream's: a newly ready operation is dated by when its CPU is next free, not by when its prerequisite finished, so on a rank with several CPUs it can start before that prerequisite ends; some costs are charged to the other side's CPU and NIC numbers; and a message's cost is computed as
+```
+
+## N41: Figure 2, the prefix holds where the rank table is, not the table
+
+In `fig-header.tex`: `counts, rank table: 57\,B` becomes `counts, table offset: 57\,B`.
+
+## N42: five lines shorter, to make room for N32 to N41
+
+Nothing is lost; each of these paragraphs ended with a line of one or two words.
+
+```latex
+so it chooses the reader itself. It starts with the scan, and each reader falls back to the next when it cannot work.
+```
+```latex
+so it chooses one itself. It starts with the scan, and each falls back to the next when it cannot work.
+```
+```latex
+Section~\ref{sec:exp} measures what our format costs in total.
+```
+```latex
+Section~\ref{sec:exp} measures the total cost.
+```
+```latex
+The switch cannot change the simulation.
+```
+```latex
+The switch cannot change results.
+```
+```latex
+After taking an operation, the simulator asks the processor to load the next one's record, so the load overlaps with the current event.
+```
+```latex
+After taking an operation, it asks the processor to load the next one's record, so the load overlaps with the current event.
+```
+```latex
+These changes work with legacy files as well, so they are not an effect of the format, and none alters a simulated event.
+```
+```latex
+They work with legacy files as well, so they are not an effect of the format, and none alters a simulated event.
 ```
