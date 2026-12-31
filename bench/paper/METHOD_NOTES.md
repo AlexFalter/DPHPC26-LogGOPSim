@@ -747,7 +747,7 @@ Its adapter rejects such traces, but recognizes them only by convention,
 LogGOPSim rejects such traces, but recognizes them only by convention,
 ```
 
-# Fourth round: N32 to N41 (proposed 31 Dec, NOT applied, need Joshua's approval)
+# Fourth round: N32 to N42 (applied 31 Dec, approved by Joshua; `method_notes_6.diff`)
 
 Source: `reviews/4-*.md`. Each point was checked in the code of 52351b2 or in the data.
 
