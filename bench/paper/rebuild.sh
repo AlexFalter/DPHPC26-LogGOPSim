@@ -17,11 +17,13 @@ THREADS=$R/raw/20261231-212140-DESKTOP-FIJTQDO-paper-threads  # the converter on
 EVENTS=$R/event-counts/20261230-52351b2
 ATLAHS=$R/atlahs-compare/20261226-DESKTOP-FIJTQDO
 FORMATS=$R/formats/20261231-234803-DESKTOP-FIJTQDO-formats-access  # whole traces in dependency order
-ITEMS="fig-size fig-sim fig-mem tab-sim tab-groups tab-compress tab-formats"
+GPUS=$R/gpu-compare  # a prototype on an earlier version of the converter
+ITEMS="fig-size fig-sim fig-mem tab-sim tab-groups tab-compress tab-formats tab-app-traces tab-app-ablation tab-app-ratios tab-app-memory tab-app-conv tab-app-gpu tab-app-atlahs"
 export PYTHONDONTWRITEBYTECODE=1
 
 python3 bench/paper/figures.py --campaign $CAMPAIGN --sizes $R/sizes --events $EVENTS --atlahs $ATLAHS \
-  --formats $FORMATS --only "${ITEMS// /,}" --out "$OUT"
+  --formats $FORMATS --extra $EXTRA --second $SECOND --gpu-compare $GPUS/1080ti-16046 --gpu-compare $GPUS/5060ti-15966 \
+  --gpu-compare $GPUS/2080ti-15965 --gpu-compare $GPUS/2080-local --gpu-compare $GPUS/gb10-16045 --only "${ITEMS// /,}" --out "$OUT"
 status=0
 for item in $ITEMS; do  # the comments name the command and the day, so only the rest is compared
   if diff <(grep -v '^%' "$OUT/$item.tex") <(grep -v '^%' report/final-report/$item.tex) > "$OUT/$item.diff"; then
@@ -30,9 +32,9 @@ for item in $ITEMS; do  # the comments name the command and the day, so only the
     echo "$item: DIFFERS from the report, see $OUT/$item.diff"; status=1
   fi
 done
-python3 bench/paper/check_claims.py --tex report/final-report/course_report.tex report/final-report/tab-*.tex bench/paper/more_numbers.md \
+python3 bench/paper/check_claims.py --tex report/final-report/course_report.tex report/final-report/appendix.tex report/final-report/tab-*.tex bench/paper/more_numbers.md \
   --raw $R/sizes $R/event-counts/20261231-52351b2-moe-G1 $R/event-counts/20261231-52351b2-moe-G0 $ATLAHS $R/atlahs-compare/20261227-DESKTOP-FIJTQDO-order \
   $R/atlahs-compare/20261231-DESKTOP-FIJTQDO-openmx $EVENTS $CAMPAIGN $R/compressed $R/formats \
   $R/gpu/20261230-123225-DESKTOP-FIJTQDO-legacy-vs-new $R/instructions/20261231-DESKTOP-FIJTQDO $EXTRA $SECOND $THREADS $R/scaling \
-  $R/gate/20261231-DESKTOP-FIJTQDO-other-parameters $R/atlahs-recorded || status=1
+  $R/gate/20261231-DESKTOP-FIJTQDO-other-parameters $R/atlahs-recorded $GPUS/1080ti-16046 $GPUS/2080-local || status=1
 exit $status

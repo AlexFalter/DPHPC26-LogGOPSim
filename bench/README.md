@@ -528,7 +528,7 @@ what stays. "?" means no basis for an estimate.
 
 Figures and tables: `paper/figures.py` (one `.tex` per item, and `preview.pdf`); `\input` them into the report.
 `paper/check_claims.py` compares every number listed in `paper/claims.csv` with the raw data and the `.tex`, or
-`paper/more_numbers.md` for those the report leaves out.
+`paper/more_numbers.md` for those the report and its appendix leave out.
 
 From the raw data in this repository, without running a benchmark (a minute; exits with 1 if a figure or a number differs from the report):
 

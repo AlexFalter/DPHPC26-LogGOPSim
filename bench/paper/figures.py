@@ -2,7 +2,7 @@
 """The paper's figures (pgfplots) and tables (booktabs), from raw data only.
 
 usage: figures.py --campaign DIR [--events DIR] [--sizes DIR]... [--traces-dir DIR] [--atlahs DIR]
-                  [--formats DIR] [--only ITEM,...] [--preview] --out DIR
+                  [--formats DIR] [--extra DIR] [--second DIR] [--gpu-compare DIR]... [--only ITEM,...] [--preview] --out DIR
 
 --campaign  a campaign directory of run.py with configs/paper.json (its tables are rebuilt by analyze.py
             into a temporary directory)
@@ -12,6 +12,9 @@ usage: figures.py --campaign DIR [--events DIR] [--sizes DIR]... [--traces-dir D
 --traces-dir  where the legacy files are (tab-traces); default: the campaign's
 --atlahs    a results directory of atlahs/htsim_compare.py with runs.jsonl and csv/ (tab-atlahs)
 --formats   searched for the one results directory of formats/formats_access.py (tab-formats)
+--extra     the repetition campaign (upstream as C++23, 865cfc6, MoE 8x8B without grouping): tab-app-ratios, tab-app-ablation
+--second    the campaign of the second machine: tab-app-ratios
+--gpu-compare  one results directory of cluster/gpu_compare.sbatch per GPU, in the order of the rows (tab-app-gpu)
 
 Writes ITEM.tex (to be used with \\input; first line: campaign, commit, command) and ITEM.caption.txt
 (the facts a caption needs) into the new directory --out. An item whose input is missing fails with a
@@ -115,7 +118,7 @@ def jsonl(path):
 class Data:
     def __init__(self, a, tmp):
         self.a, self.tmp = a, tmp
-        self._tables = None
+        self._analysed = {}
 
     @property
     def campaign(self):
@@ -126,15 +129,19 @@ class Data:
     def metadata(self):
         return json.loads((self.campaign / "metadata.json").read_text())
 
-    def table(self, name):
-        if self._tables is None:
-            run = subprocess.run([sys.executable, str(BENCH / "analyze.py"), str(self.campaign), "--out-name", "t",
-                                  "--no-plots"], env={**os.environ, "BENCH_RESULTS": str(self.tmp / "an")},
+    def table(self, name, of="campaign"):
+        """A table of analyze.py for the main campaign, or for the one given as --extra or --second."""
+        directory = self.campaign if of == "campaign" else getattr(self.a, of)
+        if not directory or not (directory / "runs.jsonl").exists():
+            raise Missing(f"no campaign directory with runs.jsonl (--{of})")
+        if of not in self._analysed:
+            run = subprocess.run([sys.executable, str(BENCH / "analyze.py"), str(directory), "--out-name", "t",
+                                  "--no-plots"], env={**os.environ, "BENCH_RESULTS": str(self.tmp / of)},
                                  capture_output=True, text=True)
             if run.returncode:
                 raise Missing(f"analyze.py failed: {run.stderr[-1500:]}")
-            self._tables = self.tmp / "an" / "tables" / "t"
-        path = self._tables / f"{name}.csv"
+            self._analysed[of] = self.tmp / of / "tables" / "t"
+        path = self._analysed[of] / f"{name}.csv"
         if not path.exists():
             raise Missing(f"the campaign has no table {name}")
         return read_csv(path)
@@ -929,11 +936,262 @@ def tab_atlahs(d):
     return d.header("atlahs"), body, caption
 
 
+# ------------------------------------------------------------------ tables of the appendix
+
+# What each trace adds to its group; the groups are those of tab-groups.
+NOTES = {
+    "atlahs_dlrm_4_rt": "Recommendation; the smallest trace", "atlahs_grok_32": "Mixture of experts on 32 ranks",
+    "atlahs_llama7b_16_rt": "Language model; few, large ranks", "atlahs_mmada_8_rt": "Diffusion model; two ranks",
+    "atlahs_moe8x8b_64_rt": "Largest recording; most retries", "atlahs_vllm_8_rt": "Inference; two ranks",
+    "atlahs_cloverleaf_8": "Fewest ranks of the HPC traces", "atlahs_hpcg_32": "Uneven ranks",
+    "atlahs_icon_64": "Climate model; 64 ranks", "atlahs_lammps_64": "Most message sizes of the HPC traces",
+    "atlahs_lulesh_27": "The most uneven ranks", "atlahs_milc_32": "Largest HPC trace",
+    "atlahs_openmx_32": "Ranks that send to themselves",
+    "stencil3d-p64-n1e6-custom": "Four user-defined fields, one a hash", "stencil3d-p64-n1e6-wide": "Tags and sizes over wide ranges",
+    "stencil3d-p64-n1e5": "Fixed costs", "stencil3d-p64-n1e6": "Baseline of the stencils", "stencil3d-p64-n1e7": "Ten times longer",
+    "stencil3d-p64-n5e7": "Conversion with little memory", "stencil3d-p512": "More, smaller ranks",
+    "stencil3d-p4096": "More, smaller ranks", "stencil3d-p32768": "Cost per rank in the queues",
+    "alltoall": "All pairs; many waiting operations", "allreduce_rd": "Recursive doubling", "allreduce_ring": "Long chains",
+    "moe_alltoall": "All-to-all between experts", "pipeline_1f1b": "One dependency per operation",
+    "dp_nccl-p16": "Ring allreduces of parallel training", "dp_nccl-p64": "The same, longer and on 64 ranks",
+}
+SHORT_MS = 60  # memory is sampled every 20 ms: the peak of a shorter run is only a lower bound
+
+
+def compact(body):
+    return body.replace(r"{\footnotesize", r"{\scriptsize").replace("4pt}", "3pt}")
+
+
+def tab_app_traces(d):
+    sizes = d.breakdown()
+    if len(sizes) != TRACES:
+        raise Missing(f"breakdown.csv under --sizes has {len(sizes)} traces, not the {TRACES} of the paper")
+    times = {(r["trace"], r["config"]): float(r["time_ms"]) for r in d.table("e3_warm_times")
+             if r["experiment"] in ("simulation", "simulation_moe") and not r["trace"].startswith("total")}
+    memory = defaultdict(list)
+    for exp in ("simulation", "simulation_moe"):
+        for r in d.runs(exp):
+            if r.get("cache") == "warm" and r.get("peak_rss_anon_kb"):
+                memory[r["trace"], r["config"]].append(r["peak_rss_anon_kb"] * 1024 / 1e6)
+    configs = ("BASE", "FINAL-legacy", "FINAL-new")
+    timed = set(grid.all_traces(bl.load_config(BENCH / "configs" / "paper.json"), ["simulation", "simulation_moe"]))
+    rows, used = [], set()
+    for name, pattern, _ in GROUPS:
+        ids = [t for t in sizes if next(n for n, p, _ in GROUPS if re.match(p, t)) == name]
+        rows.append([r"\multicolumn{12}{@{}l}{\emph{" + tex(name) + "}}"])
+        for t in sorted(ids, key=lambda t: (int(sizes[t]["ranks"]) if name == "Stencil, ranks" else 0, int(sizes[t]["operations"]))):
+            note = max((k for k in NOTES if t.startswith(k)), key=len, default=None)
+            if note is None:
+                raise Missing(f"no note on {t}")
+            used.add(note)
+            e = sizes[t]
+            row = [r"\quad " + tex(short_name(t)) + ("$^a$" if t.startswith(tuple(f"atlahs_{c}-" for c in CYCLIC)) else ""),
+                   NOTES[note], f"{int(e['ranks']):,}", f"{int(e['operations']):,}", e["record_bits"],
+                   num(int(e["legacy_total"]) / 1e6), num(int(e["v4_total"]) / 1e6)]
+            if t in timed:
+                ms = [times[t, c] for c in configs]
+                row += [num(x / 1000) for x in ms]
+                row += ["$^b$"] * 2 if min(ms) < SHORT_MS else [num(bl.median(memory[t, c])) for c in ("BASE", "FINAL-new")]
+            else:
+                row += [""] * 5
+            rows.append(row)
+    if used != set(NOTES):
+        raise Missing(f"notes on traces that are not there: {sorted(set(NOTES) - used)}")
+    body = compact(booktabs("llrrrrrrrrrr", [
+        ["", "", "", "", "", r"\multicolumn{2}{c}{File [MB]}", r"\multicolumn{3}{c}{Simulation [s]}", r"\multicolumn{2}{c}{Memory [MB]}"],
+        ["Trace", "What it adds", "Ranks", "Operations", "Bits/op.", "legacy", "ours", "upstream", "ours, legacy", "ours, new", "upstream", "ours, new"]],
+        rows, notes=["$^a$ Dependency cycles: no simulator can complete it. \\quad $^b$ Too short to sample its memory."]))
+    return d.header("campaign"), body, "Every trace."
+
+
+def tab_app_ablation(d):
+    by = {(r["trace"], r["variant"]): r for r in d.table("ablation") if r["file"] == "legacy"}
+    extra = {(r["trace"], r["config"]): r for r in d.table("e3_extra_times", "extra")}
+    variants = ("final-noheap", "final-nogroup", "final-noprefetch", "final-noall")
+    traces = {t for t, _ in by if not t.startswith("total")}
+    moe = next(t for t in traces if MOE in t)
+
+    def cell(t, variant):
+        r = by.get((t, variant))
+        if r is not None and r["added_ms"]:
+            on = float(by[t, "final"]["time_ms"])
+            v, lo, hi = (1 + float(r[k]) / on for k in ("added_ms", "added_ci_lo_ms", "added_ci_hi_ms"))
+            text = num(v, 3) if v >= 10 else f"{v:.2f}"
+            return r"\textcolor{black!50}{" + text + "}" if lo <= 1 <= hi else text
+        if t != moe:
+            raise Missing(f"no {variant} of {t}")
+        e = {c: float(extra[t, c]["time_ms"]) for c in ("FINAL-legacy", "ABL" + variant.removeprefix("final") + "-legacy")}
+        return num(e["ABL" + variant.removeprefix("final") + "-legacy"] / e["FINAL-legacy"], 3) + "$^a$"
+
+    def row(t, name):
+        return [name, num(float(by[t, "final"]["time_ms"]) / 1000)] + [cell(t, v) for v in variants]
+
+    out = []
+    for name, pattern, total in (("AI, recorded", rf"atlahs_({AI})-", "total recorded AI"), ("HPC, recorded", "atlahs_", "total recorded HPC"),
+                                 ("Generated", "", "total generated")):
+        ids = sorted((t for t in traces if re.match(pattern, t) and t != moe), key=lambda t: float(by[t, "final"]["time_ms"]))
+        traces -= set(ids)
+        if len(ids) != int(by[total, "final"]["traces"]):
+            raise Missing(f"{total} is not over the {len(ids)} traces of the rows")
+        out += [row(t, tex(short_name(t))) for t in ids] + [row(total, r"\emph{" + name + "}"), None]
+    out.append(row(moe, "MoE 8x8B"))
+    body = compact(booktabs("lrrrrr", [["", "All on", r"\multicolumn{4}{c}{Time without / with}"],
+                                       ["Trace", "[s]", "heap", "grouping", "prefetching", "all three"]], out,
+                            notes=["$^a$ From a repetition, 3 runs."]))
+    return d.header("campaign"), body, "Ablation per trace."
+
+
+def tab_app_ratios(d):
+    columns = ("total recorded", "total recorded HPC", "total recorded AI", "total generated", MOE)
+    found = {}
+    for of, names in (("campaign", ("e3_warm_steps", "e3_cold_steps")), ("extra", ("e3_extra_steps",)), ("second", ("e3_warm_steps",))):
+        for name in names:
+            for r in d.table(name, of):
+                column = MOE if MOE in r["trace"] else r["trace"]
+                found[of, name, r["step"], column] = r
+    halves = {"cost": [], "speedup": []}
+
+    def row(label, of, name, step, kind):
+        cells = [label]
+        for c in columns:
+            r = found.get((of, name, step, c))
+            if r is None:
+                cells.append("--")
+                continue
+            v, lo, hi = (float(r[k]) for k in ("ratio", "ratio_ci_lo", "ratio_ci_hi"))
+            if kind == "cost":  # the new format's time over the legacy file's, in per cent more
+                v, lo, hi = (100 * (1 / x - 1) for x in (v, hi, lo))
+                cells.append(f"${v:.1f}$")
+            else:
+                cells.append(f"{v:.2f}" if v < 10 else f"{v:.1f}")
+            halves[kind].append(max(hi - v, v - lo) / (1 if kind == "cost" else v))
+        if cells.count("--") == len(columns):
+            raise Missing(f"no step {step} in {name} of --{of}")
+        return cells
+
+    warm, cold, extra = "e3_warm_steps", "e3_cold_steps", "e3_extra_steps"
+    head = lambda text: [r"\multicolumn{6}{@{}l}{\emph{" + text + "}}"]
+    out = [head(r"Cost of the new format against the legacy file [\%]"),
+           row("i9", "campaign", warm, "format", "cost"), row("i9, lazy", "campaign", warm, "format_lazy", "cost"),
+           row("i9, from disk", "campaign", cold, "format", "cost"), row("i9, from disk, lazy", "campaign", cold, "format_lazy", "cost"),
+           row("Xeon", "second", warm, "format", "cost"), row("Xeon, lazy", "second", warm, "format_lazy", "cost"),
+           row("i9, repetition", "extra", extra, "format", "cost"), row(r"\quad with \tw{865cfc6}", "extra", extra, "format_reader", "cost"),
+           row("i9, repetition, lazy", "extra", extra, "format_lazy", "cost"),
+           row(r"\quad with \tw{865cfc6}", "extra", extra, "format_lazy_reader", "cost"), None,
+           head("Speedup over upstream, new format"),
+           row("i9", "campaign", warm, "both", "speedup"), row("i9, from disk", "campaign", cold, "both", "speedup"),
+           row("Xeon", "second", warm, "both", "speedup"), row("i9, upstream as C++23", "extra", extra, "both_cxx23", "speedup"), None,
+           head("Speedup over upstream, legacy file"),
+           row("i9", "campaign", warm, "simulator", "speedup"), row("i9, from disk", "campaign", cold, "simulator", "speedup"),
+           row("Xeon", "second", warm, "simulator", "speedup"), row("i9, upstream as C++23", "extra", extra, "simulator_cxx23", "speedup")]
+    body = compact(booktabs("lrrrrr", [["", "Recorded", "HPC", "AI", "Generated", "MoE"], ["", "(10)", "(7)", "(3)", "(7)", "8x8B"]], out))
+    return d.header("campaign"), body, (f"95% CIs: costs within {max(halves['cost']):.1f} points, speedups within "
+                                        f"{100 * max(halves['speedup']):.1f}%.")
+
+
+def tab_app_memory(d):
+    """Peaks [MB]: private memory, and all resident pages of the process (with those of the mapped file)."""
+    runs = defaultdict(list)
+    for exp in ("memory", "simulation", "simulation_moe"):
+        for r in d.runs(exp):
+            if exp != "memory" or r["records"] == 99_999_744 or r["records"] == 100_000_000:
+                runs[exp, r["config"], r["trace"]].append(r)
+
+    def peaks(exp, config, key):
+        per_trace = [bl.median([r[key] * 1024 / 1e6 for r in rs if r.get(key) is not None]) for (e, c, t), rs in runs.items()
+                     if (e, c) == (exp, config) and (exp != "simulation" or t.startswith("atlahs_"))]
+        if len(per_trace) != (10 if exp == "simulation" else 1):
+            raise Missing(f"{exp}, {config}: {len(per_trace)} traces")
+        return num(sum(per_trace), 4 if sum(per_trace) >= 1000 else 3)
+
+    out = []
+    for config, name in (("BASE", "Upstream"), ("FINAL-legacy", "Ours, legacy"), ("FINAL-new", "Ours, new"),
+                         ("FINAL-legacy-lazy", "Ours, legacy, lazy"), ("FINAL-new-lazy", "Ours, new, lazy"),
+                         ("FINAL-new-plan-lazy", r"\quad with \tw{plan}")):
+        cells = [name]
+        for exp in ("memory", "simulation", "simulation_moe"):
+            for key in ("peak_rss_anon_kb", "peak_vmrss_kb"):
+                try:
+                    cells.append(peaks(exp, config, key))
+                except Missing:
+                    if config != "FINAL-new-plan-lazy":
+                        raise
+                    cells.append("--")
+        out.append(cells)
+    body = compact(booktabs("lrrrrrr", [["", r"\multicolumn{2}{c}{Stencil, $10^8$ op.}", r"\multicolumn{2}{c}{Recorded (10)}", r"\multicolumn{2}{c}{MoE 8x8B}"],
+                                        [""] + ["private", "+\\,file"] * 3], out))
+    return d.header("campaign"), body, "Peak memory [MB]."
+
+
+def tab_app_conv(d):
+    data, moe = conversion(d), {}
+    for r in d.table("convert"):
+        if r["experiment"] == "convert" and MOE in r["trace"]:
+            moe[r["tool"]] = float(r["peak_anon_mb"]) * 1024 * 1024 / 1e6
+    rows = []
+    for way, name in WAYS:
+        cells = [name.replace("new: ", r"\quad ").replace("ours", "Ours")]
+        for threads in (1, 8):
+            total, one, _ = data.get((way, threads), (None, None, None))
+            cells += [num(float(total["time_ms"]) / 1000), num(float(one["time_ms"]) / 1000)] if total else ["--", "--"]
+        tool = way if way.startswith("base") else f"{way}-t8"
+        rows.append(cells + [num(moe[tool], 4 if moe[tool] >= 1000 else 3)])
+    n = data["base-legacy", 1][0]["traces"]
+    body = compact(booktabs("lrrrrr", [["", r"\multicolumn{2}{c}{1 thread [s]}", r"\multicolumn{2}{c}{8 threads [s]}", "Memory [MB]"],
+                                       ["", f"{n} traces", "MoE", f"{n} traces", "MoE", "MoE"]], rows))
+    return d.header("campaign"), body, "Conversion."
+
+
+def tab_app_gpu(d):
+    """Conversion of three traces on five GPUs, by a prototype on an earlier version of the converter (8173cac)."""
+    if not d.a.gpu_compare:
+        raise Missing("no results directories of gpu_compare.sbatch (--gpu-compare)")
+    traces = ("llama7b_16_rt.goal", "moe8x8b_64_rt.goal", "stencil3d-p64-n1e7.goal")
+    rows, spread = [], 0.0
+    for path in d.a.gpu_compare:
+        info = json.loads((path / "gpu.json").read_text())
+        runs = [r for r in jsonl(path / "convert.jsonl") if r["rep"] >= 0]
+        if any(r["status"] != "ok" or not r["identical"] for r in runs):
+            raise Missing(f"{path.name}: a run failed or wrote another file")
+        threads = {r["threads"] for r in runs}
+        totals = []
+        for tool in ("dsc-auto", "dsc-scan-gpu", "dsc-gpu-resident"):
+            each = [[r["wall_ns"] / 1e9 for r in runs if r["tool"] == tool and r["trace"] == t] for t in traces]
+            if {len(v) for v in each} != {5} or len(threads) != 1:
+                raise Missing(f"{path.name}: not 5 runs of {tool} on every trace with one number of threads")
+            totals.append(sum(bl.median(v) for v in each))
+            spread = max([spread] + [max(max(v) / bl.median(v) - 1, 1 - min(v) / bl.median(v)) for v in each])
+        name = info["name"].replace("NVIDIA ", "").replace("GeForce ", "")
+        rows.append([name, str(threads.pop())] + [num(x) for x in totals] + [f"{totals[0] / totals[2]:.1f}"])
+        profile = jsonl(path / "profile.jsonl")
+        touched = [[r["wall_ms"] / 1e3 for r in profile if r["read"] == read and r["threads"] == max(x["threads"] for x in profile)
+                    and Path(r["trace"]).name.split(".")[0] == t.split(".")[0]] for read in ("scan-cpu", "scan-gpu+gr+t") for t in traces]
+        if name == "GB10":  # its copy of the text waits for page faults unless the CPU maps the pages first
+            if not all(touched):
+                raise Missing(f"{path.name}: no profile runs with the pages mapped first")
+            cpu, gpu = (sum(bl.median(v) for v in touched[i:i + 3]) for i in (0, 3))
+            rows.append([r"\quad pages mapped first", "20", num(cpu), "--", num(gpu), f"{cpu / gpu:.1f}"])
+    body = compact(booktabs("lrrrrr", [["", "CPU", "CPU scan", "GPU scan", "All on the", "CPU scan /"],
+                                       ["GPU", "threads", "[s]", "[s]", "GPU [s]", "all on GPU"]], rows))
+    names = ", ".join(p.name for p in d.a.gpu_compare)
+    head = f"% campaign: {names}; commit: 8173cac with bench/gpu/gpu_write; command: {' '.join(['figures.py', *sys.argv[1:]])}\n"
+    return head, body, f"Medians of 5 runs; single runs within {100 * spread:.0f}% of their median."
+
+
+def tab_app_atlahs(d):
+    head, body, caption = tab_atlahs(d)
+    body = re.sub(r"(?m)^\\multicolumn.*OpenMX.*\n", "", body)  # the text says it
+    return head, compact(body), caption
+
+
 # name -> (function, width: 1 or 2 columns)
 ITEMS = {"fig-size": (fig_size, 1), "fig-sim": (fig_sim, 1), "tab-sim": (tab_sim, 1), "fig-mem": (fig_mem, 1), "fig-conv": (fig_conv, 1),
          "tab-conv": (tab_conv, 1), "tab-groups": (tab_groups, 2), "tab-traces": (tab_traces, 2), "tab-decode": (tab_decode, 1),
          "tab-ablation": (tab_ablation, 1), "tab-ablation-both": (tab_ablation_both, 2), "tab-events": (tab_events, 1), "tab-compress": (tab_compress, 1),
-         "tab-formats": (tab_formats, 1), "tab-atlahs": (tab_atlahs, 1)}
+         "tab-formats": (tab_formats, 1), "tab-atlahs": (tab_atlahs, 1),
+         "tab-app-traces": (tab_app_traces, 2), "tab-app-ablation": (tab_app_ablation, 1), "tab-app-ratios": (tab_app_ratios, 1),
+         "tab-app-memory": (tab_app_memory, 1), "tab-app-conv": (tab_app_conv, 1), "tab-app-gpu": (tab_app_gpu, 1),
+         "tab-app-atlahs": (tab_app_atlahs, 1)}
 
 
 def preview(out: Path, made: dict, tmp: Path):
@@ -970,6 +1228,9 @@ def main():
     ap.add_argument("--traces-dir", type=Path)
     ap.add_argument("--atlahs", type=Path)
     ap.add_argument("--formats", type=Path)
+    ap.add_argument("--extra", type=Path)
+    ap.add_argument("--second", type=Path)
+    ap.add_argument("--gpu-compare", type=Path, action="append")
     ap.add_argument("--only", help="comma-separated items: " + ", ".join(ITEMS))
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--out", type=Path, required=True)

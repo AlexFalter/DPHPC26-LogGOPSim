@@ -269,6 +269,18 @@ def recorded(path, name):
     return out
 
 
+def gpu_convert(d):
+    """gpu_compare.sbatch: seconds per converter, summed over the traces (medians of the timed runs)."""
+    runs = {}
+    for r in jsonl(d / "convert.jsonl"):
+        if r["rep"] >= 0:
+            if r["status"] != "ok" or not r["identical"]:
+                raise Bad(f"{d.name}: a run failed or wrote another file")
+            runs.setdefault(r["tool"], {}).setdefault(r["trace"], []).append(r["wall_ns"] / 1e9)
+    return [{"gpu": d.name, "tool": tool, "traces": len(t), "total_s": sum(statistics.median(v) for v in t.values())}
+            for tool, t in runs.items()]
+
+
 class Raw:
     def __init__(self, roots, tmp):
         self.tmp, self.built, self.dirs = tmp, {}, {}
@@ -276,7 +288,7 @@ class Raw:
             if not root.is_dir():
                 sys.exit(f"--raw {root}: not a directory")
             for d in [root, *sorted(p for p in root.rglob("*") if p.is_dir())]:
-                if d.name.endswith(("-shared-hardware", "-other-parameters", "-recorded-fields")) or any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", ATLAHS, *SIZE_TABLES.values())):
+                if d.name.endswith(("-shared-hardware", "-other-parameters", "-recorded-fields")) or any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", "gpu.json", ATLAHS, *SIZE_TABLES.values())):
                     if d.name in self.dirs and self.dirs[d.name] != d:
                         sys.exit(f"two raw directories named {d.name}")
                     self.dirs[d.name] = d
@@ -295,6 +307,8 @@ class Raw:
             if "build" in meta:  # one program, built from this repository's working tree and the reader of a commit
                 return {meta["build"]["final_commit"]} if "final_commit" in meta["build"] else set()
             return set()  # legacy_vs_new.py: a program for an earlier version of the format, only its hash is known
+        if (d / "gpu.json").exists():
+            return set()  # a prototype on an earlier version of the converter, see bench/gpu/README.md
         if d.name.endswith("-other-parameters"):
             return {json.loads((d / "other_parameters.json").read_text())["commits"]["final"]}
         if d.name.endswith("-recorded-fields"):
@@ -366,6 +380,8 @@ class Raw:
             return other_parameters(d / "other_parameters.json")
         if name.startswith("recorded_"):
             return recorded(d / "result.json", name)
+        if name == "gpu_convert":
+            return [r for c in campaigns for r in gpu_convert(self.directory(c))]
         if name == "gate":
             return gate(d / "correctness" / "correctness.json")
         if name == "atlahs":
