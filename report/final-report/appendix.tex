@@ -70,6 +70,15 @@ Simulators often run several times on the same trace. Eight runs of Llama 7B at 
 
 \begin{table}[!htb]
 \centering
+\input{tab-app-threads.tex}
+\caption{Our converter on 1 to 8 threads, by the number of ranks (totals of the medians). \emph{Busy}: threads working on average, the CPU time divided by the conversion time; \emph{CPU time}: on 8 threads, relative to one.}
+\label{tab:app-threads}
+\end{table}
+
+\myq{Where do eight threads lose?} Not on large ranks: traces with 2 to 4 ranks get $3.8\times$ faster, those with 64 ranks $4.1\times$ (Table~\ref{tab:app-threads}). Of the eight threads, 6.4 are busy on average, and the same work takes $1.6\times$ the CPU time of one thread. About half of the latter is the processor: a conversion takes 31 to 35\% longer when seven others run beside it (four traces). We did not measure which pass loses the rest.
+
+\begin{table}[!htb]
+\centering
 \input{tab-app-gpu.tex}
 \caption{Creating the file on a GPU: conversion time [s] of Llama 7B, MoE 8x8B and the stencil with $10^7$ operations in total. \emph{Speedup}: all on the GPU against the CPU scan. Prototype on an \emph{earlier version} of our converter (\tw{8173cac}), not in the submitted code. Medians of 5 runs, each within 22\% of its median; \emph{pages mapped first}: from separate runs, in which the CPU touches the text before the GPU copies it.}
 \label{tab:app-gpu}
