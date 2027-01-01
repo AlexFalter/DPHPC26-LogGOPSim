@@ -1065,7 +1065,7 @@ Some entries said "Proc. SC" or "Proc. ICDE", others spelled the venue out. Now 
 - Old: "ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads, which exposes two limits of the binary trace."
 - New: "ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads, which exposes two of its limits."
 
-# After the ninth review round (1 January, N57 and N58 are NOT applied yet)
+# After the ninth review round (1 January, N57 and N58 applied)
 
 **N57, Section 3, Parsing.** Table 9 shows that parsing in every pass needs 1,575 MB on 8 threads, so "needs neither memory" misleads.
 - Old: "which needs neither memory for columns nor disk, but parses the text two or three times."
