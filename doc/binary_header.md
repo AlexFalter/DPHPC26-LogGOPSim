@@ -143,8 +143,9 @@ offset and size, value written for ANY). `DependencyGraph` decrements counters i
 
 `LOGGOPSIM_DECODER` selects the runner; other values are rejected. Unset, `auto` is used.
 
-- `auto` (default, `AdaptiveRunner`) starts with `plan`. After 65,536 records it compiles the plan in
-  the background, with `orc` if the build has LLVM and otherwise (or if ORC fails) with `jit`, and
+- `auto` (default, `AdaptiveRunner`) starts with `plan`. When the file is opened, the node
+  counts in the header decide whether it compiles the plan in the background: with `orc` from 65,536
+  records if the build has LLVM, otherwise (or if ORC fails) with `jit` from 1,048,576 records. It
   switches to the compiled decoder between two reads when it is ready. A decoder already in the `jit`
   cache is used from the first record. Runs that end before compiling finishes kill the C compiler
   (the cache stays unchanged) or wait for ORC (milliseconds). `LOGGOPSIM_TRACE_DECODER=1` reports

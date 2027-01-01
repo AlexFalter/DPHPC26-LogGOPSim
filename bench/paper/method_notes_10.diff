@@ -1,0 +1,21 @@
+Tenth change to course_report.tex (N56), after the eighth review round.
+Part 1 shows old and new text; the reason is in METHOD_NOTES.md under the same number.
+Part 2 is the same change as a patch. Undo it from the repository root with: git apply -R bench/paper/method_notes_10.diff
+
+# N56: introduction, motivation: the second limit (slow converter, retries) is not one of the trace
+- which exposes two limits of the binary trace.
++ which exposes two of its limits.
+
+diff --git a/report/final-report/course_report.tex b/report/final-report/course_report.tex
+index 399d671..95e51ad 100644
+--- a/report/final-report/course_report.tex
++++ b/report/final-report/course_report.tex
+@@ -47,7 +47,7 @@ Simulators such as LogGOPSim and ATLAHS predict the performance of parallel appl
+ 
+ \section{Introduction}\label{sec:intro}
+ 
+-\mypar{Motivation} LogGOPSim~\cite{loggopsim} simulates parallel applications in the LogGOPS network model. Its input is a GOAL~\cite{goal} schedule per process, written as text and converted once into a binary trace that the simulator memory-maps in every run of a parameter study. ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads, which exposes two limits of the binary trace.
++\mypar{Motivation} LogGOPSim~\cite{loggopsim} simulates parallel applications in the LogGOPS network model. Its input is a GOAL~\cite{goal} schedule per process, written as text and converted once into a binary trace that the simulator memory-maps in every run of a parameter study. ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads, which exposes two of its limits.
+ 
+ First, each record holds a fixed set of eleven fields. Producers that need more must reuse fields meant for something else: ATLAHS stores an operation's GPU in the NIC field and concatenates five message-identity components into the decimal tag. Nothing in the file reveals this or what is missing: as the record has no field for the receiver's GPU, ATLAHS silently used the sender's index (Section~\ref{sec:atlahs}). Second, traces grow: our recorded AI runs have up to 1.3 million operations per process, yet the original converter is single-threaded and every value takes its full width, on disk and in memory. A recorded 8x8B mixture-of-experts run (MoE 8x8B) has 11.5 million operations and takes 523\,MB. The original simulator (\emph{upstream}) needs 7.1 minutes for it, mostly to retry operations whose CPU or NIC is busy.
+ 

@@ -1058,3 +1058,9 @@ It repeats the paragraphs Scanning and Parsing of the method, almost word for wo
 ## N55: references, venues abbreviated alike
 
 Some entries said "Proc. SC" or "Proc. ICDE", others spelled the venue out. Now all proceedings use the short name (ICPP, HPDC, ICDE, SIGMOD, VLDB Endowment), which also keeps the references on page 9. Old and new entries: part 2 of the diff.
+
+# After the eighth review round (1 January)
+
+**N56, introduction, Motivation (applied 1 January).** The second limit (slow converter, retries) is not one of the trace but of the tool chain.
+- Old: "ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads, which exposes two limits of the binary trace."
+- New: "ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads, which exposes two of its limits."
