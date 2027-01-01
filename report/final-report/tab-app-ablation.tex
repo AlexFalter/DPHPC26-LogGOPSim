@@ -1,0 +1,34 @@
+% campaign: 20261230-123325-DESKTOP-FIJTQDO-paper; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --extra bench/results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra --second bench/results/raw/20261231-183023-studgpu-node13-cluster-final --sizes bench/results/sizes --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --gpu-compare bench/results/gpu-compare/1080ti-16046 --gpu-compare bench/results/gpu-compare/5060ti-15966 --gpu-compare bench/results/gpu-compare/2080ti-15965 --gpu-compare bench/results/gpu-compare/2080-local --gpu-compare bench/results/gpu-compare/gb10-16045 --only tab-app-ablation --out /home/joshua/lgs-bench-final/app-tabs-4/tab-app-ablation
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+ & All on & \multicolumn{4}{c}{Time without / with} \\
+Trace & [s] & heap & grouping & prefetching & all three \\
+\midrule
+DLRM & 0.0163 & 0.91 & 10.8 & \textcolor{black!50}{0.97} & 11.7 \\
+Llama 7B & 1.47 & \textcolor{black!50}{1.01} & 1.19 & \textcolor{black!50}{1.00} & 1.31 \\
+Grok & 2.02 & 1.07 & 1.08 & 0.99 & 1.31 \\
+\emph{AI, recorded} & 3.51 & 1.04 & 1.17 & 0.99 & 1.36 \\
+\midrule
+CloverLeaf & 0.0318 & 0.96 & 0.87 & 1.06 & 0.83 \\
+LAMMPS & 0.232 & 0.95 & 0.89 & 1.07 & 0.84 \\
+OpenMX & 0.377 & 0.91 & 0.87 & \textcolor{black!50}{1.02} & 0.78 \\
+ICON & 0.824 & 0.97 & 0.87 & 1.03 & 0.81 \\
+LULESH & 0.946 & 0.94 & 0.88 & 1.02 & 0.81 \\
+HPCG & 1.00 & 0.92 & 0.88 & \textcolor{black!50}{1.00} & 0.81 \\
+MILC & 2.42 & 0.93 & 0.86 & 1.03 & 0.78 \\
+\emph{HPC, recorded} & 5.84 & 0.94 & 0.87 & 1.02 & 0.80 \\
+\midrule
+Stencil 1e6, wide & 0.311 & 0.98 & 0.87 & \textcolor{black!50}{1.01} & 0.82 \\
+Stencil 1e6, custom & 0.331 & \textcolor{black!50}{0.98} & 1.04 & \textcolor{black!50}{0.99} & \textcolor{black!50}{1.02} \\
+Stencil 1e6 & 0.332 & 0.96 & \textcolor{black!50}{1.03} & \textcolor{black!50}{1.00} & \textcolor{black!50}{1.02} \\
+Alltoall & 0.354 & \textcolor{black!50}{1.00} & 4.92 & \textcolor{black!50}{0.99} & 5.85 \\
+Stencil 1e7 & 3.19 & \textcolor{black!50}{1.01} & 1.03 & \textcolor{black!50}{0.98} & 1.05 \\
+DP NCCL & 4.06 & 1.02 & 1.24 & 0.99 & 1.29 \\
+Stencil 1e7, 32,768 r. & 6.91 & 1.36 & \textcolor{black!50}{0.99} & \textcolor{black!50}{1.00} & 1.57 \\
+\emph{Generated} & 15.5 & 1.16 & 1.15 & 0.99 & 1.45 \\
+\midrule
+MoE 8x8B & 21.5 & 0.94 & 14.2$^a$ & \textcolor{black!50}{1.01} & 22.9$^a$ \\
+\bottomrule
+\multicolumn{6}{@{}l}{$^a$ From a repetition, 3 runs.} \\
+\end{tabular}}

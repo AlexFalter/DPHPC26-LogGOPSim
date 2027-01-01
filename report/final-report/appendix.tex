@@ -1,0 +1,93 @@
+% Appendix of course_report.tex: results per trace, the ablation, and the details behind the answers of the evaluation.
+% The tables tab-app-*.tex are generated from the raw data (bench/paper/rebuild.sh).
+\clearpage
+\appendix
+
+\section{Results per trace}\label{app:traces}
+
+The paper does not depend on this appendix. Numbers that it still leaves out are in \tw{bench/paper/more\_numbers.md}. Table~\ref{tab:app-traces} gives all 29 traces, what each adds to its group and its results. New files are smaller on every trace, but only two of the 18 timed traces are simulated faster with them than with legacy files.
+
+\begin{table*}[!t]
+\centering
+\input{tab-app-traces.tex}
+\caption{Every trace: why it is in the set, file sizes, simulation time and peak private memory (i9, files in the page cache). Medians of at least 6 runs. Blank: not timed.}
+\label{tab:app-traces}
+\end{table*}
+
+\section{File size and formats}\label{app:formats}
+
+\mypar{Our encoding} Without dictionaries, which \tw{auto} chooses for the message size on all 29 traces, the files would take 2,039\,MB instead of 1,579. Padding records to whole bytes costs 1\% of what is saved. Coding every value on its own at its empirical entropy would take 7.3 instead of 10.0 bytes per operation.
+
+\mypar{Compressed legacy files} On Llama 7B, unpacking the \tw{zstd -3} legacy file into memory and simulating it takes 1.69\,s, using our file directly 1.78\,s, with overlapping CIs; eight simulations in a row that share the unpacked file take 12.0 against 14.1\,s. For single operations, we cut the legacy file into separately compressed blocks and read it in dependency order: a topological order in which the ranks take turns. Each rank keeps its two latest blocks unpacked, and we take the best of four block sizes (4 to 256\,KB) per trace.
+
+\mypar{Uncompressed Arrow} In dependency order, five of the six traces of Table~\ref{tab:formats} take 50\,ns per operation with Arrow, 51 with ours and 40 with legacy files; the stencil with 32,768 ranks takes 181, 88 and 107\,ns.
+
+\section{Simulation time}\label{app:time}
+
+\begin{table}[!t]
+\centering
+\input{tab-app-ablation.tex}
+\caption{Simulation time without one of our three changes, divided by the time with all of them (i9, legacy files). Above~1, the change helps; gray: the 95\% CI includes~1.}
+\label{tab:app-ablation}
+\end{table}
+
+\myq{Which change helps on which trace?} Table~\ref{tab:app-ablation} shows that no change helps everywhere. The radix heap pays off with many ranks and costs up to 9\% where the queue is short. Grouped retries pay off where many operations wait, and cost the HPC traces 11 to 14\% of their time. With the new format, they help a little more: switching off the heap, grouping, prefetching or all three changes the time of the HPC traces by factors of 1.05, 0.95, 1.10 and 0.92. Without all three changes, MoE 8x8B takes 491\,s, longer than upstream built as C++23 (425\,s).
+
+\myq{Does the gain depend on the network?} Hardly: we counted the operations taken from the queue on MoE 8x8B with a faster network, too ($L=500$, $o=200$, $g=50$). Upstream takes 5,200 million with $G=0$ and 3,766 million with $G=1$; ours takes 20.8 and 20.5 million.
+
+\begin{table}[!t]
+\centering
+\input{tab-app-ratios.tex}
+\caption{Cost of the format and speedup, by machine and setting. Each value compares two versions of the same campaign (totals; number of traces in parentheses). 95\% CIs: costs within 4.1 points, speedups within 2.5\%.}
+\label{tab:app-ratios}
+\end{table}
+
+\myq{Do the results hold under other conditions?} Table~\ref{tab:app-ratios} repeats the comparison with lazy decoding, from disk, on the Xeon and with upstream built as C++23. On the recorded HPC and AI traces, the new format always costs time, 7 to 30\%; on MoE 8x8B, only 2 to 4\%. Read from disk, its smaller files make up for part of that, and for all of it on the generated traces.
+
+\section{Memory}\label{app:memory}
+
+\begin{table}[!t]
+\centering
+\input{tab-app-memory.tex}
+\caption{Peak memory [MB] of one simulation (i9): private, and with the mapped file's pages. \emph{Recorded}: sum over ten traces.}
+\label{tab:app-memory}
+\end{table}
+
+Table~\ref{tab:app-memory} separates private memory from the pages of the mapped file, which the system can drop. With the legacy file, lazy decoding keeps 4-byte counters, 400 of its 448\,MB on the stencil. Compiling a decoder needs memory, too: with lazy decoding and \tw{plan}, which compiles nothing, the ten recorded traces need 136 instead of 215\,MB.
+
+Simulators often run several times on the same trace. Eight runs of Llama 7B at once need 1,666\,MB and 3.2\,s with upstream, 538\,MB and 2.4\,s with ours and new files, and 221\,MB and 1.9\,s with legacy files and lazy decoding.
+
+\section{Conversion}\label{app:conv}
+
+\begin{table}[!t]
+\centering
+\input{tab-app-conv.tex}
+\caption{Conversion time and peak private memory (on 8 threads; upstream: 1) by way of reading the text. \emph{Parse}: with the GOAL parser instead of the scan, once or in every pass.}
+\label{tab:app-conv}
+\end{table}
+
+\myq{Which way of reading is best?} The scan (Table~\ref{tab:app-conv}): parsing once takes $1.7\times$ as long on one thread and $2.1\times$ on eight. Still, on one thread, ours takes up to 35\% longer than upstream on single traces. The scan to disk needs as little memory as upstream on MoE 8x8B and takes 15\% longer than the scan in memory.
+
+\begin{table}[!t]
+\centering
+\input{tab-app-gpu.tex}
+\caption{Creating the file on a GPU: conversion time of Llama 7B, MoE 8x8B and the stencil with $10^7$ operations in total. Prototype on an \emph{earlier version} of our converter (\tw{8173cac}), not in the submitted code. Medians of 5 runs; \emph{pages mapped first}: from separate runs.}
+\label{tab:app-gpu}
+\end{table}
+
+\myq{Can a GPU create the file?} Yes, and faster than a few CPU threads. The submitted converter can scan the text on a GPU, but then copies the columns back, and the CPU gathers the statistics and packs the records. A prototype does all of this on the GPU and copies back only the finished file, which is byte-identical to the CPU's. It takes 3.3 to 4.7\,s for three traces on all four PCIe cards (Table~\ref{tab:app-gpu}); how much faster that is depends on the CPU: $1.9\times$ against 8 threads, $5.4\times$ against 2. On the GB10, where CPU and GPU share their memory, it loses to 20 CPU threads, because the GPU's first access to each page of the text is slow; if the CPU maps the pages first, both take about the same time.
+
+\myq{Is a compact file better for a GPU?} Yes: copying the file to the GPU takes most of the time, not decoding. Copying and decoding five traces on an RTX 2080 takes 89\,ms from our files (of an earlier format version) and 226\,ms from legacy files. We did not move the simulation to the GPU, as its event loop handles one operation after another.
+
+\section{ATLAHS}\label{app:atlahs}
+
+\begin{table}[!t]
+\centering
+\input{tab-app-atlahs.tex}
+\caption{Finishing times simulated by htsim, 10 seeds per case. \emph{Upstream completes}: cases in which every run of upstream as shipped completes. \emph{Event order}: our fork before (\tw{ecb83d8}) and after (\tw{672b8eb}) ordering simultaneous events by insertion; change of the median over the cases, and cases whose new median lies outside the range of the old order's seeds.}
+\label{tab:app-atlahs}
+\end{table}
+
+\mypar{Cases} We use NDP on leaf-spine networks with queues of 50\,kB and 1\,MB. The generated patterns are broadcast, dissemination, recursive-doubling and ring allreduce with 16, 64 and 256 ranks and linear alltoall with 16 and 64, each with 64\,KiB and 1\,MiB per message; the recorded traces are DLRM and CloverLeaf. OpenMX aborts in the compared version of our fork, and eight others take too long.
+
+\mypar{Event order} Table~\ref{tab:app-atlahs} shows that the order of simultaneous events matters most for broadcast and alltoall. For dissemination and the two allreduces, the change stays within the range of the seeds.

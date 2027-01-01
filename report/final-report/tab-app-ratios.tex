@@ -1,0 +1,32 @@
+% campaign: 20261230-123325-DESKTOP-FIJTQDO-paper; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --extra bench/results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra --second bench/results/raw/20261231-183023-studgpu-node13-cluster-final --sizes bench/results/sizes --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --gpu-compare bench/results/gpu-compare/1080ti-16046 --gpu-compare bench/results/gpu-compare/5060ti-15966 --gpu-compare bench/results/gpu-compare/2080ti-15965 --gpu-compare bench/results/gpu-compare/2080-local --gpu-compare bench/results/gpu-compare/gb10-16045 --only tab-app-ratios --out /home/joshua/lgs-bench-final/app-tabs-4/tab-app-ratios
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+ & Recorded & HPC & AI & Generated & MoE \\
+ & (10) & (7) & (3) & (7) & 8x8B \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Cost of the new format against the legacy file [\%]}} \\
+i9 & $13.7$ & $13.2$ & $14.5$ & $1.5$ & $3.7$ \\
+i9, lazy & $25.3$ & $29.4$ & $19.3$ & $11.8$ & $3.0$ \\
+i9, from disk & $8.5$ & $7.4$ & $10.4$ & $-7.1$ & -- \\
+i9, from disk, lazy & $18.9$ & $21.5$ & $14.9$ & $-3.1$ & -- \\
+Xeon & $20.8$ & $24.2$ & $15.5$ & $5.2$ & $1.7$ \\
+Xeon, lazy & $20.0$ & $21.3$ & $17.9$ & $6.3$ & -- \\
+i9, repetition & $15.4$ & $16.2$ & $14.2$ & $2.9$ & $3.1$ \\
+\quad with \tw{865cfc6} & $9.4$ & $9.2$ & $9.7$ & $-1.4$ & $1.9$ \\
+i9, repetition, lazy & $25.9$ & $30.2$ & $19.6$ & $12.2$ & -- \\
+\quad with \tw{865cfc6} & $18.8$ & $22.6$ & $13.3$ & $8.7$ & -- \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Speedup over upstream, new format}} \\
+i9 & 1.15 & 0.99 & 1.41 & 1.68 & 19.1 \\
+i9, from disk & 1.17 & 1.02 & 1.44 & 1.76 & -- \\
+Xeon & 1.18 & 1.00 & 1.46 & 1.58 & 19.9 \\
+i9, upstream as C++23 & 1.10 & 0.93 & 1.39 & 1.65 & 19.2 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Speedup over upstream, legacy file}} \\
+i9 & 1.31 & 1.12 & 1.62 & 1.70 & 19.8 \\
+i9, from disk & 1.27 & 1.09 & 1.59 & 1.63 & -- \\
+Xeon & 1.42 & 1.24 & 1.69 & 1.66 & 20.3 \\
+i9, upstream as C++23 & 1.27 & 1.08 & 1.59 & 1.70 & 19.8 \\
+\bottomrule
+\end{tabular}}

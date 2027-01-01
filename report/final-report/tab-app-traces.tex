@@ -1,0 +1,45 @@
+% campaign: 20261230-123325-DESKTOP-FIJTQDO-paper; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --extra bench/results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra --second bench/results/raw/20261231-183023-studgpu-node13-cluster-final --sizes bench/results/sizes --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --gpu-compare bench/results/gpu-compare/1080ti-16046 --gpu-compare bench/results/gpu-compare/5060ti-15966 --gpu-compare bench/results/gpu-compare/2080ti-15965 --gpu-compare bench/results/gpu-compare/2080-local --gpu-compare bench/results/gpu-compare/gb10-16045 --only tab-app-traces --out /home/joshua/lgs-bench-final/app-tabs-4/tab-app-traces
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+ &  &  &  &  & \multicolumn{2}{c}{File [MB]} & \multicolumn{3}{c}{Simulation [s]} & \multicolumn{2}{c}{Memory [MB]} \\
+Trace & What it adds & Ranks & Operations & Bits/op. & legacy & ours & upstream & ours, legacy & ours, new & upstream & ours, new \\
+\midrule
+\multicolumn{12}{@{}l}{\emph{AI, recorded}} \\
+\quad DLRM & Recommendation; the smallest trace & 4 & 16,676 & 56 & 0.783 & 0.171 & 0.222 & 0.0163 & 0.0171 & $^b$ & $^b$ \\
+\quad MMaDA$^a$ & Diffusion model; two ranks & 2 & 1,917,080 & 80 & 87.3 & 27.0 &  &  &  &  &  \\
+\quad vLLM$^a$ & Inference; two ranks & 2 & 2,317,668 & 80 & 104 & 32.4 &  &  &  &  &  \\
+\quad Grok & Mixture of experts on 32 ranks & 32 & 4,061,600 & 72 & 178 & 47.5 & 3.15 & 2.02 & 2.23 & 160 & 116 \\
+\quad Llama 7B & Language model; few, large ranks & 4 & 5,324,230 & 80 & 242 & 75.7 & 2.30 & 1.47 & 1.77 & 208 & 67.3 \\
+\quad MoE 8x8B & Largest recording; most retries & 16 & 11,481,690 & 88 & 523 & 173 & 426 & 21.5 & 22.3 & 500 & 235 \\
+\multicolumn{12}{@{}l}{\emph{HPC, recorded}} \\
+\quad CloverLeaf & Fewest ranks of the HPC traces & 8 & 132,846 & 56 & 5.90 & 1.27 & 0.0366 & 0.0318 & 0.0424 & $^b$ & $^b$ \\
+\quad LAMMPS & Most message sizes of the HPC traces & 64 & 1,018,528 & 56 & 44.5 & 9.27 & 0.281 & 0.232 & 0.256 & 39.3 & 18.6 \\
+\quad OpenMX & Ranks that send to themselves & 32 & 1,388,220 & 64 & 61.3 & 14.9 & 0.417 & 0.377 & 0.428 & 53.1 & 27.7 \\
+\quad ICON & Climate model; 64 ranks & 64 & 3,098,152 & 56 & 136 & 29.3 & 0.939 & 0.824 & 0.882 & 120 & 33.0 \\
+\quad LULESH & The most uneven ranks & 27 & 3,882,181 & 64 & 173 & 43.3 & 1.09 & 0.946 & 1.10 & 150 & 41.8 \\
+\quad HPCG & Uneven ranks & 32 & 4,094,816 & 56 & 179 & 39.2 & 1.10 & 1.00 & 1.12 & 158 & 40.7 \\
+\quad MILC & Largest HPC trace & 32 & 10,553,878 & 64 & 465 & 116 & 2.70 & 2.42 & 2.79 & 411 & 95.3 \\
+\multicolumn{12}{@{}l}{\emph{Stencil, extra fields}} \\
+\quad Stencil 1e6, custom & Four user-defined fields, one a hash & 64 & 1,000,064 & 48 & 46.4 & 9.26 & 0.472 & 0.331 & 0.378 & 39.2 & 33.4 \\
+\quad Stencil 1e6, wide & Tags and sizes over wide ranges & 64 & 1,000,064 & 80 & 46.4 & 13.7 & 0.384 & 0.311 & 0.380 & 38.8 & 24.7 \\
+\multicolumn{12}{@{}l}{\emph{Stencil, length}} \\
+\quad Stencil 1e5 & Fixed costs & 64 & 99,840 & 32 & 4.63 & 0.655 &  &  &  &  &  \\
+\quad Stencil 1e6 & Baseline of the stencils & 64 & 1,000,064 & 40 & 46.4 & 8.26 & 0.482 & 0.332 & 0.380 & 39.1 & 32.3 \\
+\quad Stencil 1e7 & Ten times longer & 64 & 9,999,808 & 40 & 464 & 91.9 & 4.76 & 3.19 & 3.62 & 389 & 95.9 \\
+\quad Stencil 5e7 & Conversion with little memory & 64 & 49,999,872 & 40 & 2,319 & 483 &  &  &  &  &  \\
+\multicolumn{12}{@{}l}{\emph{Stencil, ranks}} \\
+\quad Stencil 1e7, 512 r. & More, smaller ranks & 512 & 9,997,312 & 40 & 464 & 84.6 &  &  &  &  &  \\
+\quad Stencil 1e7, 4,096 r. & More, smaller ranks & 4,096 & 10,010,624 & 40 & 464 & 77.7 &  &  &  &  &  \\
+\quad Stencil 1e7, 32,768 r. & Cost per rank in the queues & 32,768 & 9,797,632 & 40 & 454 & 69.0 & 10.7 & 6.91 & 6.55 & 544 & 279 \\
+\multicolumn{12}{@{}l}{\emph{Collectives}} \\
+\quad Pipeline 1F1B & One dependency per operation & 16 & 958,272 & 32 & 41.2 & 5.75 &  &  &  &  &  \\
+\quad Allreduce ring & Long chains & 64 & 990,976 & 40 & 43.4 & 7.06 &  &  &  &  &  \\
+\quad DP NCCL & Ring allreduces of parallel training & 16 & 996,864 & 40 & 43.7 & 7.48 &  &  &  &  &  \\
+\quad Allreduce RD & Recursive doubling & 64 & 999,552 & 32 & 44.2 & 6.33 &  &  &  &  &  \\
+\quad Alltoall & All pairs; many waiting operations & 64 & 999,744 & 40 & 46.9 & 8.49 & 2.41 & 0.354 & 0.408 & 40.8 & 24.1 \\
+\quad MoE alltoall & All-to-all between experts & 32 & 1,007,872 & 40 & 47.2 & 8.81 &  &  &  &  &  \\
+\quad DP NCCL & The same, longer and on 64 ranks & 64 & 10,029,376 & 48 & 439 & 87.5 & 7.18 & 4.06 & 3.99 & 392 & 96.7 \\
+\bottomrule
+\multicolumn{12}{@{}l}{$^a$ Dependency cycles: no simulator can complete it. \quad $^b$ Too short to sample its memory.} \\
+\end{tabular}}

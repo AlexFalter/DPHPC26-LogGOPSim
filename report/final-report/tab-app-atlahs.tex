@@ -1,0 +1,16 @@
+% campaign: 20261226-DESKTOP-FIJTQDO; commit: upstream-make = fb51a99, ecb83d8 = ecb83d8, 672b8eb = 672b8eb; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --extra bench/results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra --second bench/results/raw/20261231-183023-studgpu-node13-cluster-final --sizes bench/results/sizes --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --gpu-compare bench/results/gpu-compare/1080ti-16046 --gpu-compare bench/results/gpu-compare/5060ti-15966 --gpu-compare bench/results/gpu-compare/2080ti-15965 --gpu-compare bench/results/gpu-compare/2080-local --gpu-compare bench/results/gpu-compare/gb10-16045 --only tab-app-atlahs --out /home/joshua/lgs-bench-final/app-tabs-4/tab-app-atlahs
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+ &  & Upstream & \multicolumn{2}{c}{Event order} \\
+Workload & Cases & completes & median [\%] & outside \\
+\midrule
+Rec.-doubling allred. & 12 & 0/12 & $-2.5$ to $+0.8$ & 0/12 \\
+Ring allreduce & 12 & 0/12 & $-0.1$ to $+1.4$ & 0/12 \\
+Broadcast & 12 & 12/12 & $-47.3$ to $-5.3$ & 12/12 \\
+Linear alltoall & 8 & 8/8 & $-24.3$ to $-11.9$ & 8/8 \\
+DLRM (rec.) & 2 & 2/2 & $+10.0$ & 2/2 \\
+CloverLeaf (rec.) & 2 & 2/2 & $+0.0007$ & 2/2 \\
+Dissemination & 12 & 12/12 & $-18.0$ to $+9.7$ & 0/12 \\
+\bottomrule
+\end{tabular}}
