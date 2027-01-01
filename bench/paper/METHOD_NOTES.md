@@ -1064,3 +1064,17 @@ Some entries said "Proc. SC" or "Proc. ICDE", others spelled the venue out. Now 
 **N56, introduction, Motivation (applied 1 January).** The second limit (slow converter, retries) is not one of the trace but of the tool chain.
 - Old: "ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads, which exposes two limits of the binary trace."
 - New: "ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads, which exposes two of its limits."
+
+# After the ninth review round (1 January, N57 and N58 are NOT applied yet)
+
+**N57, Section 3, Parsing.** Table 9 shows that parsing in every pass needs 1,575 MB on 8 threads, so "needs neither memory" misleads.
+- Old: "which needs neither memory for columns nor disk, but parses the text two or three times."
+- New: "which needs no disk, but parses the text two or three times."
+
+**N58, Section 3, Grouped retries.** A reader needed the code comment to understand the second half of the first clause.
+- Old: "Only the group's earliest member, by time and sequence number (kept by retries), and any that was earliest when it joined are in the queue; the others are held back in the group and not tried."
+- New: "In the queue are only the group's earliest member, by time and sequence number (kept by retries), and members that were the earliest when they joined; the others are held back in the group and not tried."
+
+**Applied (d4e7aff), last contribution bullet of the introduction**, so that abstract and introduction stay on page 1.
+- Old: "an evaluation on 29 traces that separates format and simulator, compares formats and tests ATLAHS."
+- New: "an evaluation that separates format and simulator."
