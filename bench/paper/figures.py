@@ -944,7 +944,7 @@ NOTES = {
     "atlahs_llama7b_16_rt": "Language model; few, large ranks", "atlahs_mmada_8_rt": "Diffusion model; two ranks",
     "atlahs_moe8x8b_64_rt": "Largest recording; most retries", "atlahs_vllm_8_rt": "Inference; two ranks",
     "atlahs_cloverleaf_8": "Fewest ranks of the HPC traces", "atlahs_hpcg_32": "Uneven ranks",
-    "atlahs_icon_64": "Climate model; 64 ranks", "atlahs_lammps_64": "Most message sizes of the HPC traces",
+    "atlahs_icon_64": "Climate model; 64 ranks", "atlahs_lammps_64": "Most distinct computing times",
     "atlahs_lulesh_27": "The most uneven ranks", "atlahs_milc_32": "Largest HPC trace",
     "atlahs_openmx_32": "Ranks that send to themselves",
     "stencil3d-p64-n1e6-custom": "Four user-defined fields, one a hash", "stencil3d-p64-n1e6-wide": "Tags and sizes over wide ranges",
@@ -985,7 +985,8 @@ def tab_app_traces(d):
                 raise Missing(f"no note on {t}")
             used.add(note)
             e = sizes[t]
-            row = [r"\quad " + tex(short_name(t)) + ("$^a$" if t.startswith(tuple(f"atlahs_{c}-" for c in CYCLIC)) else ""),
+            ranked = f", {int(e['ranks'])} r." if t.startswith("dp_nccl") else ""  # two of them, which differ in the ranks
+            row = [r"\quad " + tex(short_name(t).split(",")[0] + ranked if ranked else short_name(t)) + ("$^a$" if t.startswith(tuple(f"atlahs_{c}-" for c in CYCLIC)) else ""),
                    NOTES[note], f"{int(e['ranks']):,}", f"{int(e['operations']):,}", e["record_bits"],
                    num(int(e["legacy_total"]) / 1e6), num(int(e["v4_total"]) / 1e6)]
             if t in timed:
@@ -1034,6 +1035,8 @@ def tab_app_ablation(d):
         if len(ids) != int(by[total, "final"]["traces"]):
             raise Missing(f"{total} is not over the {len(ids)} traces of the rows")
         out += [row(t, tex(short_name(t))) for t in ids] + [row(total, r"\emph{" + name + "}"), None]
+        if total == "total recorded HPC":
+            out[-1:] = [row("total recorded", r"\emph{Recorded, all ten}"), None]
     out.append(row(moe, "MoE 8x8B"))
     body = compact(booktabs("lrrrrr", [["", "All on", r"\multicolumn{4}{c}{Time without / with}"],
                                        ["Trace", "[s]", "heap", "grouping", "prefetching", "all three"]], out,
@@ -1090,7 +1093,7 @@ def tab_app_ratios(d):
 
 
 def tab_app_memory(d):
-    """Peaks [MB]: private memory, and all resident pages of the process (with those of the mapped file)."""
+    """Peaks [MB]: private memory, and all resident pages of the process (with those of the mapped trace and libraries)."""
     runs = defaultdict(list)
     for exp in ("memory", "simulation", "simulation_moe"):
         for r in d.runs(exp):
@@ -1105,7 +1108,7 @@ def tab_app_memory(d):
         return num(sum(per_trace), 4 if sum(per_trace) >= 1000 else 3)
 
     out = []
-    for config, name in (("BASE", "Upstream"), ("FINAL-legacy", "Ours, legacy"), ("FINAL-new", "Ours, new"),
+    for config, name in (("BASE", "Upstream"), ("FINAL-legacy", "Ours, legacy"), ("FINAL-new", "Ours, new"), ("FINAL-new-plan", r"\quad with \tw{plan}"),
                          ("FINAL-legacy-lazy", "Ours, legacy, lazy"), ("FINAL-new-lazy", "Ours, new, lazy"),
                          ("FINAL-new-plan-lazy", r"\quad with \tw{plan}")):
         cells = [name]
@@ -1114,12 +1117,12 @@ def tab_app_memory(d):
                 try:
                     cells.append(peaks(exp, config, key))
                 except Missing:
-                    if config != "FINAL-new-plan-lazy":
+                    if "plan" not in config:
                         raise
                     cells.append("--")
         out.append(cells)
     body = compact(booktabs("lrrrrrr", [["", r"\multicolumn{2}{c}{Stencil, $10^8$ op.}", r"\multicolumn{2}{c}{Recorded (10)}", r"\multicolumn{2}{c}{MoE 8x8B}"],
-                                        [""] + ["private", "+\\,file"] * 3], out))
+                                        [""] + ["private", "all"] * 3], out))
     return d.header("campaign"), body, "Peak memory [MB]."
 
 
@@ -1148,6 +1151,8 @@ def tab_app_gpu(d):
         raise Missing("no results directories of gpu_compare.sbatch (--gpu-compare)")
     traces = ("llama7b_16_rt.goal", "moe8x8b_64_rt.goal", "stencil3d-p64-n1e7.goal")
     rows, spread = [], 0.0
+    processors = {"1080ti-16046": "Xeon E5-2630 v4", "5060ti-15966": "Xeon E5-2680 v4", "2080ti-15965": "Xeon Gold 6240",
+                  "2080-local": "Core i9-9900K", "gb10-16045": "Cortex-X925/A725"}  # checked against gpu.json
     for path in d.a.gpu_compare:
         info = json.loads((path / "gpu.json").read_text())
         runs = [r for r in jsonl(path / "convert.jsonl") if r["rep"] >= 0]
@@ -1162,7 +1167,10 @@ def tab_app_gpu(d):
             totals.append(sum(bl.median(v) for v in each))
             spread = max([spread] + [max(max(v) / bl.median(v) - 1, 1 - min(v) / bl.median(v)) for v in each])
         name = info["name"].replace("NVIDIA ", "").replace("GeForce ", "")
-        rows.append([name, str(threads.pop())] + [num(x) for x in totals] + [f"{totals[0] / totals[2]:.1f}"])
+        processor = processors[path.name]
+        if not all(w in info["cpu"] for w in processor.replace("Xeon Gold", "Gold").replace("Xeon E5", "E5").replace("Core i9", "i9").replace("/", " ").split()):
+            raise Missing(f"{path.name}: ran on {info['cpu']}, not on {processor}")
+        rows.append([name, processor, str(threads.pop())] + [num(x) for x in totals] + [f"{totals[0] / totals[2]:.1f}"])
         profile = jsonl(path / "profile.jsonl")
         touched = [[r["wall_ms"] / 1e3 for r in profile if r["read"] == read and r["threads"] == max(x["threads"] for x in profile)
                     and Path(r["trace"]).name.split(".")[0] == t.split(".")[0]] for read in ("scan-cpu", "scan-gpu+gr+t") for t in traces]
@@ -1170,9 +1178,9 @@ def tab_app_gpu(d):
             if not all(touched):
                 raise Missing(f"{path.name}: no profile runs with the pages mapped first")
             cpu, gpu = (sum(bl.median(v) for v in touched[i:i + 3]) for i in (0, 3))
-            rows.append([r"\quad pages mapped first", "20", num(cpu), "--", num(gpu), f"{cpu / gpu:.1f}"])
-    body = compact(booktabs("lrrrrr", [["", "CPU", "CPU scan", "GPU scan", "All on the", "CPU scan /"],
-                                       ["GPU", "threads", "[s]", "[s]", "GPU [s]", "all on GPU"]], rows))
+            rows.append([r"\multicolumn{2}{@{}l}{\quad pages mapped first}", "20", num(cpu), "--", num(gpu), f"{cpu / gpu:.1f}"])
+    body = compact(booktabs("llrrrrr", [["", "", "CPU", "CPU", "GPU", "All on", "Speed-"],
+                                        ["GPU", "CPU", "threads", "scan", "scan", "GPU", "up"]], rows))
     names = ", ".join(p.name for p in d.a.gpu_compare)
     head = f"% campaign: {names}; commit: 8173cac with bench/gpu/gpu_write; command: {' '.join(['figures.py', *sys.argv[1:]])}\n"
     return head, body, f"Medians of 5 runs; single runs within {100 * spread:.0f}% of their median."

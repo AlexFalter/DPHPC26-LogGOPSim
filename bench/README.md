@@ -22,8 +22,8 @@ bash bench/cluster/submit.sh <course-tag> gb10   # and/or: ... 2080ti
 
 ## The submitted code: builds `final` and `final-plain`
 
-`final` is commit `294e689` with the phase-timing hooks, `final-plain` the same commit without them (both a
-candidate until the code freeze). Its sources are in `src/{conversion,format,reading,simulators}`, its
+`final` is commit `52351b2`, the submitted code (frozen on 30 December 2026), with the phase-timing hooks; `final-plain`
+is the same commit without them. Its sources are in `src/{conversion,format,reading,simulators}`, its
 format is version 4, its default decoder is `auto`, and `--lazy-decoding` works in the same binary for
 both formats. `quick.json` is its smoke test; `quick-prefinal.json` is the old one. The sections from
 [System under test](#system-under-test) on describe the **older builds** (`master`, `omp`, `lazy`, ...),
@@ -525,6 +525,18 @@ what stays. "?" means no basis for an estimate.
 | events | operations taken from the queue | about 1 h | under 10 MB |
 | atlahs | htsim | ? | ? |
 | analyse | tables, figures, claims | minutes | under 50 MB |
+
+`run_paper.sh` measures what `configs/paper.json` holds. The paper and its appendix use these runs, too; each is started by itself, and the
+sections above and the README of each directory say what it needs:
+
+| what | command (from the repository's root) | raw data under `results/` |
+|---|---|---|
+| upstream as C++23, `865cfc6`, MoE 8x8B without grouped retries | `bench/build.sh --builds base-cxx23,final-readbits`, `run.py --config bench/configs/paper-extra.json` | `raw/20261231-131441-...-paper-extra` |
+| converter on 1 to 8 threads | `run.py --config bench/configs/paper-threads.json`, `scaling/shared_hardware.py` | `raw/20261231-212140-...-paper-threads`, `scaling/` |
+| second machine, memory limits | `cluster/submit.sh ACCOUNT 2080ti cluster-final` | `raw/20261231-183023-...-cluster-final` |
+| other formats, whole traces in dependency order | `formats/formats_access.py --long-records 1000000000` | `formats/20261231-234803-...` |
+| ATLAHS's fields on a recording | `atlahs/recorded_fields.py` | `atlahs-recorded/` |
+| creating the file on a GPU (older code, `8173cac`) | `cluster/submit_gpu_compare.sh ACCOUNT GPU` | `gpu-compare/` |
 
 Figures and tables: `paper/figures.py` (one `.tex` per item, and `preview.pdf`); `\input` them into the report.
 `paper/check_claims.py` compares every number listed in `paper/claims.csv` with the raw data and the `.tex`, or
