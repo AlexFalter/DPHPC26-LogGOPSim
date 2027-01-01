@@ -654,6 +654,7 @@ def convert_rows(runs):
         rows.append({"host": k[0], "trace": k[1], "tool": k[2], "cache": k[3], "experiment": k[4],
                      "build": rs[0]["build"], "format": rs[0]["format"],
                      "threads": rs[0]["threads"], "n": len(wall), "median_ms": m, "ci_lo_ms": lo, "ci_hi_ms": hi,
+                     "cpu_ms": bl.median([(r["utime_s"] + r["stime_s"]) * 1e3 for r in rs]),
                      "peak_rss_mb": bl.median([r["maxrss_kb"] / 1024 for r in rs]),
                      **memory_columns(rs),
                      "output_identical": {(True,): "yes", (False,): "no"}.get(
@@ -1160,7 +1161,7 @@ def main():
                 "cgroup_limit_gb: the limit found in the cgroup of the measured process.")
     conv = convert_rows(runs)
     write_table(tables, "convert", conv, ["host", "experiment", "trace", "tool", "cache", "build", "format", "threads", "n",
-                                          "median_ms", "ci_lo_ms", "ci_hi_ms", "speedup_vs_base_txt2bin", "input_mb_per_s",
+                                          "median_ms", "ci_lo_ms", "ci_hi_ms", "cpu_ms", "speedup_vs_base_txt2bin", "input_mb_per_s",
                                           "peak_rss_mb", "peak_anon_mb", "output_bytes", "output_identical"]
                 + present(conv, ["peak_file_mb", "rss_samples", "lower_bound"]), "txt2bin conversion")
     totals, excluded = convert_totals(runs)

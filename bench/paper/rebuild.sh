@@ -18,11 +18,11 @@ EVENTS=$R/event-counts/20261230-52351b2
 ATLAHS=$R/atlahs-compare/20261226-DESKTOP-FIJTQDO
 FORMATS=$R/formats/20261231-234803-DESKTOP-FIJTQDO-formats-access  # whole traces in dependency order
 GPUS=$R/gpu-compare  # a prototype on an earlier version of the converter
-ITEMS="fig-size fig-sim fig-mem tab-sim tab-groups tab-compress tab-formats tab-app-traces tab-app-ablation tab-app-ratios tab-app-memory tab-app-conv tab-app-gpu tab-app-atlahs"
+ITEMS="fig-size fig-sim fig-mem tab-sim tab-groups tab-compress tab-formats tab-app-traces tab-app-ablation tab-app-ratios tab-app-memory tab-app-conv tab-app-threads tab-app-gpu tab-app-atlahs"
 export PYTHONDONTWRITEBYTECODE=1
 
 python3 bench/paper/figures.py --campaign $CAMPAIGN --sizes $R/sizes --events $EVENTS --atlahs $ATLAHS \
-  --formats $FORMATS --extra $EXTRA --second $SECOND --gpu-compare $GPUS/1080ti-16046 --gpu-compare $GPUS/5060ti-15966 \
+  --formats $FORMATS --extra $EXTRA --second $SECOND --threads $THREADS --gpu-compare $GPUS/1080ti-16046 --gpu-compare $GPUS/5060ti-15966 \
   --gpu-compare $GPUS/2080ti-15965 --gpu-compare $GPUS/2080-local --gpu-compare $GPUS/gb10-16045 --only "${ITEMS// /,}" --out "$OUT"
 status=0
 for item in $ITEMS; do  # the comments name the command and the day, so only the rest is compared

@@ -2,7 +2,7 @@
 """The paper's figures (pgfplots) and tables (booktabs), from raw data only.
 
 usage: figures.py --campaign DIR [--events DIR] [--sizes DIR]... [--traces-dir DIR] [--atlahs DIR]
-                  [--formats DIR] [--extra DIR] [--second DIR] [--gpu-compare DIR]... [--only ITEM,...] [--preview] --out DIR
+                  [--formats DIR] [--extra DIR] [--second DIR] [--threads DIR] [--gpu-compare DIR]... [--only ITEM,...] [--preview] --out DIR
 
 --campaign  a campaign directory of run.py with configs/paper.json (its tables are rebuilt by analyze.py
             into a temporary directory)
@@ -14,6 +14,7 @@ usage: figures.py --campaign DIR [--events DIR] [--sizes DIR]... [--traces-dir D
 --formats   searched for the one results directory of formats/formats_access.py (tab-formats)
 --extra     the repetition campaign (upstream as C++23, 865cfc6, MoE 8x8B without grouping): tab-app-ratios, tab-app-ablation
 --second    the campaign of the second machine: tab-app-ratios
+--threads   the campaign with the converter on 1 to 8 threads: tab-app-threads
 --gpu-compare  one results directory of cluster/gpu_compare.sbatch per GPU, in the order of the rows (tab-app-gpu)
 
 Writes ITEM.tex (to be used with \\input; first line: campaign, commit, command) and ITEM.caption.txt
@@ -130,7 +131,7 @@ class Data:
         return json.loads((self.campaign / "metadata.json").read_text())
 
     def table(self, name, of="campaign"):
-        """A table of analyze.py for the main campaign, or for the one given as --extra or --second."""
+        """A table of analyze.py for the main campaign, or for the one given as --extra, --second or --threads."""
         directory = self.campaign if of == "campaign" else getattr(self.a, of)
         if not directory or not (directory / "runs.jsonl").exists():
             raise Missing(f"no campaign directory with runs.jsonl (--{of})")
@@ -219,6 +220,8 @@ class Data:
             commit = ", ".join(f"{v} = {c.pop()}" for v, c in found.items())
         elif source == "campaign":
             name, commit = self.campaign.name, self.metadata()["builds"]["final"]["commit"]
+        elif source == "threads":
+            name, commit = self.a.threads.name, json.loads((self.a.threads / "metadata.json").read_text())["builds"]["final"]["commit"]
         elif source == "formats":
             name = self.formats()[0].name
             commit = json.loads((self.formats()[0] / "metadata.json").read_text())["build"]["commit"]
@@ -1145,6 +1148,34 @@ def tab_app_conv(d):
     return d.header("campaign"), body, "Conversion."
 
 
+RANK_GROUPS = [("2 to 4", 2, 4), ("8 to 32", 8, 32), ("64", 64, 64), ("32,768", 32768, 32768)]
+
+
+def tab_app_threads(d):
+    """The converter on 1, 2, 4 and 8 threads: speedup by the traces' number of ranks, busy threads and CPU time."""
+    wall, cpu, ranks = {}, {}, {}
+    for r in d.table("convert", "threads"):
+        key = r["trace"], int(r["threads"])
+        if key in wall or r["tool"] != f"final-auto-t{key[1]}" or r["output_identical"] != "yes":
+            raise Missing(f"unexpected cell {r['tool']} of {r['trace']}")
+        wall[key], cpu[key] = float(r["median_ms"]) / 1000, float(r["cpu_ms"]) / 1000
+        ranks[r["trace"]] = int(re.search(r"-p(\d+)-", r["trace"])[1])
+
+    def row(name, traces):
+        w, c = ({n: sum(x[t, n] for t in traces) for n in (1, 2, 4, 8)} for x in (wall, cpu))
+        return [name, str(len(traces)), num(w[1])] + [f"{w[1] / w[n]:.1f}" for n in (2, 4, 8)] + [f"{c[8] / w[8]:.1f}", f"{c[8] / c[1]:.1f}"]
+
+    rest = [t for t in ranks if MOE not in t]
+    groups = [[t for t in rest if lo <= ranks[t] <= hi] for _, lo, hi in RANK_GROUPS]
+    if sorted(t for g in groups for t in g) != sorted(rest):
+        raise Missing("a trace is in no group or in two")
+    rows = [row(name, g) for (name, _, _), g in zip(RANK_GROUPS, groups)]
+    rows += [None, row("All", rest), row("MoE 8x8B (16)", [t for t in ranks if MOE in t])]
+    body = compact(booktabs("lrrrrrrr", [["", "", "1 thread", r"\multicolumn{3}{c}{Speedup on}", r"\multicolumn{2}{c}{On 8 threads}"],
+                                         ["Ranks", "Traces", "[s]", "2", "4", "8", "busy", "CPU time"]], rows))
+    return d.header("threads"), body, "Conversion on 1 to 8 threads."
+
+
 def tab_app_gpu(d):
     """Conversion of three traces on five GPUs, by a prototype on an earlier version of the converter (8173cac)."""
     if not d.a.gpu_compare:
@@ -1198,7 +1229,8 @@ ITEMS = {"fig-size": (fig_size, 1), "fig-sim": (fig_sim, 1), "tab-sim": (tab_sim
          "tab-ablation": (tab_ablation, 1), "tab-ablation-both": (tab_ablation_both, 2), "tab-events": (tab_events, 1), "tab-compress": (tab_compress, 1),
          "tab-formats": (tab_formats, 1), "tab-atlahs": (tab_atlahs, 1),
          "tab-app-traces": (tab_app_traces, 2), "tab-app-ablation": (tab_app_ablation, 1), "tab-app-ratios": (tab_app_ratios, 1),
-         "tab-app-memory": (tab_app_memory, 1), "tab-app-conv": (tab_app_conv, 1), "tab-app-gpu": (tab_app_gpu, 1),
+         "tab-app-memory": (tab_app_memory, 1), "tab-app-conv": (tab_app_conv, 1), "tab-app-threads": (tab_app_threads, 1),
+         "tab-app-gpu": (tab_app_gpu, 1),
          "tab-app-atlahs": (tab_app_atlahs, 1)}
 
 
@@ -1238,6 +1270,7 @@ def main():
     ap.add_argument("--formats", type=Path)
     ap.add_argument("--extra", type=Path)
     ap.add_argument("--second", type=Path)
+    ap.add_argument("--threads", type=Path)
     ap.add_argument("--gpu-compare", type=Path, action="append")
     ap.add_argument("--only", help="comma-separated items: " + ", ".join(ITEMS))
     ap.add_argument("--preview", action="store_true")

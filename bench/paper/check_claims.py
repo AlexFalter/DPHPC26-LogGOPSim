@@ -29,7 +29,8 @@ claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
             instructions (instructions/count_instructions.py) and gate (the campaign's
             correctness.json: one row per simulation of our builds) and other_parameters (lgs_bugs/other_parameters.py),
             and of result.json of atlahs/recorded_fields.py: recorded_files, recorded_messages (one row) and
-            recorded_runs (one row per encoding: seeds, min_ns, median_ns, max_ns). Columns and tables derived here: see derive().
+            recorded_runs (one row per encoding: seeds, min_ns, median_ns, max_ns), and the same columns per topology
+            in congestion (atlahs/recorded_congestion.py). Columns and tables derived here: see derive().
 
 The sentence must appear in the .tex files, and the value in the sentence; it is compared at the number of
 decimals written in it. Fails (exit 1) with every mismatch, unknown source, and row with status todo.
@@ -230,6 +231,9 @@ def derive_campaign(name, rows):
             r["recorded"] = "yes" if r["trace"].startswith("atlahs_") else "no"
         if name == "decode":
             r["total_ns"] = float(r["ns_per_record"]) * int(r["records"])
+        if name == "convert":
+            r["ranks"] = re.search(r"-p(\d+)-", r["trace"])[1]
+            r["moe"] = "yes" if "moe8x8b" in r["trace"] else "no"
         if name == "convert" and r["speedup_vs_base_txt2bin"]:
             r["slower"] = str(int(float(r["speedup_vs_base_txt2bin"]) < 1))
         if name in ("e3_warm_steps", "e3_cold_steps", "e3_extra_steps"):
@@ -269,6 +273,23 @@ def recorded(path, name):
     return out
 
 
+def congestion(d):
+    """atlahs/recorded_congestion.py: the finishing times per topology and encoding; later: seeds whose run with fields ends later."""
+    runs = jsonl(d / "runs.jsonl")
+    if any(r["status"] != "ok" for r in runs):
+        raise Bad(f"{d.name}: a run did not complete")
+    time = {(r["topology"], r["input"], r["seed"]): r["finish_ns"] for r in runs}
+    if len(time) != len(runs):
+        raise Bad(f"{d.name}: a case was run twice")
+    out = []
+    for topology, encoding in sorted({k[:2] for k in time}):
+        of = {seed: t for (a, b, seed), t in time.items() if (a, b) == (topology, encoding)}
+        out.append({"topology": topology, "encoding": encoding, "seeds": len(of), "min_ns": min(of.values()),
+                    "median_ns": statistics.median(of.values()), "max_ns": max(of.values()),
+                    "later": sum(t > time[topology, "tags", seed] for seed, t in of.items())})
+    return out
+
+
 def gpu_convert(d):
     """gpu_compare.sbatch: seconds per converter, summed over the traces (medians of the timed runs)."""
     runs = {}
@@ -288,7 +309,7 @@ class Raw:
             if not root.is_dir():
                 sys.exit(f"--raw {root}: not a directory")
             for d in [root, *sorted(p for p in root.rglob("*") if p.is_dir())]:
-                if d.name.endswith(("-shared-hardware", "-other-parameters", "-recorded-fields")) or any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", "gpu.json", ATLAHS, *SIZE_TABLES.values())):
+                if d.name.endswith(("-shared-hardware", "-other-parameters", "-recorded-fields", "-congestion")) or any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", "gpu.json", ATLAHS, *SIZE_TABLES.values())):
                     if d.name in self.dirs and self.dirs[d.name] != d:
                         sys.exit(f"two raw directories named {d.name}")
                     self.dirs[d.name] = d
@@ -313,6 +334,8 @@ class Raw:
             return {json.loads((d / "other_parameters.json").read_text())["commits"]["final"]}
         if d.name.endswith("-recorded-fields"):
             return {json.loads((d / "result.json").read_text())["commit"]}
+        if d.name.endswith("-congestion"):
+            return {json.loads((d / "setup.json").read_text())["commit"]}
         if (d / "counts.jsonl").exists():
             return {json.loads((d / "meta.json").read_text())["builds"]["final"]}
         if d.name.endswith(("-encodings", "-shared-hardware")):
@@ -380,6 +403,8 @@ class Raw:
             return other_parameters(d / "other_parameters.json")
         if name.startswith("recorded_"):
             return recorded(d / "result.json", name)
+        if name == "congestion":
+            return congestion(d)
         if name == "gpu_convert":
             return [r for c in campaigns for r in gpu_convert(self.directory(c))]
         if name == "gate":
