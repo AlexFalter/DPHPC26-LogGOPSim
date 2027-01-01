@@ -231,6 +231,8 @@ docstring says what it needs. Result (1 Jan 2027, 52351b2, fork f085639,
 - The finishing time hardly shows it: over 10 seeds the medians are 2,069.45 ms (legacy file) and 2,070.41 ms (fields), 0.05%
   apart; the seeds of one file differ by up to 0.10%. This run is data-parallel on a network without oversubscription; other
   runs may differ more.
+- It is the recording behind `llama7b_16`, one of the 29 traces, generated again with a newer generator (5.68 instead of 5.32
+  million operations), with reductions and copies taking no time. Its sizes therefore differ from that trace's.
 - The repository's own test on this recording (`tests/integration/test_atlahs_recorded.py`) passes: upstream's ATLAHS and ours
   match the same 475,452 pairs (`../results/atlahs-recorded/20270101-DESKTOP-FIJTQDO-integration-test`).
 
