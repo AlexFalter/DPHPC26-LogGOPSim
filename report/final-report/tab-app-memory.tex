@@ -1,13 +1,14 @@
-% campaign: 20261230-123325-DESKTOP-FIJTQDO-paper; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --extra bench/results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra --second bench/results/raw/20261231-183023-studgpu-node13-cluster-final --sizes bench/results/sizes --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --gpu-compare bench/results/gpu-compare/1080ti-16046 --gpu-compare bench/results/gpu-compare/5060ti-15966 --gpu-compare bench/results/gpu-compare/2080ti-15965 --gpu-compare bench/results/gpu-compare/2080-local --gpu-compare bench/results/gpu-compare/gb10-16045 --only tab-app-memory --out /home/joshua/lgs-bench-final/app-tabs-4/tab-app-memory
+% campaign: 20261230-123325-DESKTOP-FIJTQDO-paper; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --extra bench/results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra --second bench/results/raw/20261231-183023-studgpu-node13-cluster-final --sizes bench/results/sizes --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --gpu-compare bench/results/gpu-compare/1080ti-16046 --gpu-compare bench/results/gpu-compare/5060ti-15966 --gpu-compare bench/results/gpu-compare/2080ti-15965 --gpu-compare bench/results/gpu-compare/2080-local --gpu-compare bench/results/gpu-compare/gb10-16045 --only tab-app-memory --out /home/joshua/lgs-bench-final/app-tabs-5/tab-app-memory
 {\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lrrrrrr}
 \toprule
  & \multicolumn{2}{c}{Stencil, $10^8$ op.} & \multicolumn{2}{c}{Recorded (10)} & \multicolumn{2}{c}{MoE 8x8B} \\
- & private & +\,file & private & +\,file & private & +\,file \\
+ & private & all & private & all & private & all \\
 \midrule
 Upstream & 3,899 & 4,643 & 1,306 & 1,527 & 500 & 580 \\
 Ours, legacy & 3,947 & 4,690 & 1,394 & 1,615 & 547 & 628 \\
 Ours, new & 737 & 1,280 & 450 & 1,040 & 235 & 336 \\
+\quad with \tw{plan} & -- & -- & 372 & 512 & 226 & 278 \\
 Ours, legacy, lazy & 448 & 5,090 & 229 & 1,731 & 124 & 649 \\
 Ours, new, lazy & 237 & 1,378 & 215 & 1,071 & 109 & 335 \\
 \quad with \tw{plan} & 160 & 1,253 & 136 & 542 & 102 & 278 \\
