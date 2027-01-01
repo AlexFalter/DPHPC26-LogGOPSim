@@ -30,9 +30,9 @@ for item in $ITEMS; do  # the comments name the command and the day, so only the
     echo "$item: DIFFERS from the report, see $OUT/$item.diff"; status=1
   fi
 done
-python3 bench/paper/check_claims.py --tex report/final-report/course_report.tex report/final-report/tab-*.tex \
+python3 bench/paper/check_claims.py --tex report/final-report/course_report.tex report/final-report/tab-*.tex bench/paper/more_numbers.md \
   --raw $R/sizes $R/event-counts/20261231-52351b2-moe-G1 $R/event-counts/20261231-52351b2-moe-G0 $ATLAHS $R/atlahs-compare/20261227-DESKTOP-FIJTQDO-order \
   $R/atlahs-compare/20261231-DESKTOP-FIJTQDO-openmx $EVENTS $CAMPAIGN $R/compressed $R/formats \
   $R/gpu/20261230-123225-DESKTOP-FIJTQDO-legacy-vs-new $R/instructions/20261231-DESKTOP-FIJTQDO $EXTRA $SECOND $THREADS $R/scaling \
-  $R/gate/20261231-DESKTOP-FIJTQDO-other-parameters || status=1
+  $R/gate/20261231-DESKTOP-FIJTQDO-other-parameters $R/atlahs-recorded || status=1
 exit $status

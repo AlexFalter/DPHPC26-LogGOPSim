@@ -27,7 +27,9 @@ claims.csv: id, sentence, value, unit, campaign, commit, script, status, source
             (simulate_compressed.py), seekable and seekable_best (seekable_bench.py), formats, formats_ci (formats_access.py) and gpu
             (gpu/legacy_vs_new.py), format_sizes (sizes.csv of formats_access.py), encodings (encoding_sizes.py),
             instructions (instructions/count_instructions.py) and gate (the campaign's
-            correctness.json: one row per simulation of our builds) and other_parameters (lgs_bugs/other_parameters.py). Columns and tables derived here: see derive().
+            correctness.json: one row per simulation of our builds) and other_parameters (lgs_bugs/other_parameters.py),
+            and of result.json of atlahs/recorded_fields.py: recorded_files, recorded_messages (one row) and
+            recorded_runs (one row per encoding: seeds, min_ns, median_ns, max_ns). Columns and tables derived here: see derive().
 
 The sentence must appear in the .tex files, and the value in the sentence; it is compared at the number of
 decimals written in it. Fails (exit 1) with every mismatch, unknown source, and row with status todo.
@@ -249,6 +251,24 @@ def other_parameters(path):
             for c in json.loads(path.read_text())["cells"] for version, same in c["same"].items()]
 
 
+def recorded(path, name):
+    """atlahs/recorded_fields.py: the files, the messages or the finishing times per encoding of the recorded trace."""
+    d = json.loads(path.read_text())
+    if name == "recorded_files":
+        return [{**f, "file": f["file"].replace(", ", "-")} for f in d["files"]]  # no comma in a condition
+    if name == "recorded_messages":
+        return [d["messages"]]
+    out = []
+    for encoding in ("tags", "fields"):
+        runs = [r for r in d["runs"] if r["input"] == encoding]
+        if any(r["status"] != "ok" for r in runs):
+            raise Bad(f"{encoding}: a run did not complete")
+        times = [r["finish_ns"] for r in runs]
+        out.append({"encoding": encoding, "seeds": len(times), "min_ns": min(times), "median_ns": statistics.median(times),
+                    "max_ns": max(times)})
+    return out
+
+
 class Raw:
     def __init__(self, roots, tmp):
         self.tmp, self.built, self.dirs = tmp, {}, {}
@@ -256,7 +276,7 @@ class Raw:
             if not root.is_dir():
                 sys.exit(f"--raw {root}: not a directory")
             for d in [root, *sorted(p for p in root.rglob("*") if p.is_dir())]:
-                if d.name.endswith(("-shared-hardware", "-other-parameters")) or any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", ATLAHS, *SIZE_TABLES.values())):
+                if d.name.endswith(("-shared-hardware", "-other-parameters", "-recorded-fields")) or any((d / f).exists() for f in ("metadata.json", "counts.jsonl", "sizes.csv", ATLAHS, *SIZE_TABLES.values())):
                     if d.name in self.dirs and self.dirs[d.name] != d:
                         sys.exit(f"two raw directories named {d.name}")
                     self.dirs[d.name] = d
@@ -277,6 +297,8 @@ class Raw:
             return set()  # legacy_vs_new.py: a program for an earlier version of the format, only its hash is known
         if d.name.endswith("-other-parameters"):
             return {json.loads((d / "other_parameters.json").read_text())["commits"]["final"]}
+        if d.name.endswith("-recorded-fields"):
+            return {json.loads((d / "result.json").read_text())["commit"]}
         if (d / "counts.jsonl").exists():
             return {json.loads((d / "meta.json").read_text())["builds"]["final"]}
         if d.name.endswith(("-encodings", "-shared-hardware")):
@@ -342,6 +364,8 @@ class Raw:
             return [{k: v for k, v in r.items()} for r in jsonl(d / "counts.jsonl")]
         if name == "other_parameters":
             return other_parameters(d / "other_parameters.json")
+        if name.startswith("recorded_"):
+            return recorded(d / "result.json", name)
         if name == "gate":
             return gate(d / "correctness" / "correctness.json")
         if name == "atlahs":

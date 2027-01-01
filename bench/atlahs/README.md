@@ -7,6 +7,7 @@
 | `self_messages.patch` | Fix for the fork (672b8eb): executes a message to the own rank once (`git apply` in the fork). |
 | `htsim_compare.sh` | Builds htsim of upstream ATLAHS and of each commit of the fork. |
 | `htsim_compare.py`, `htsim_experiment.json` | Runs them on the same traces and seeds; summarises. |
+| `recorded_fields.py` | A recorded Llama 7B with ATLAHS's eight custom fields against the same trace with the decimal tag. |
 
 ## htsim: does the fork change simulated results, and why?
 
@@ -176,8 +177,8 @@ MALLOC_PERTURB_=165 $S/htsim_ndp -goal $V/traces/dissemination-r1024-d65536.bin 
 - Completion is judged from delivered flows against sends and, for `upstream-make*`, from a count of
   `MarkNodeAsDone` calls (operations + 2 per send to the own rank). Finishing times have no
   independent check.
-- No recorded trace carries the fork's custom fields for the message identity and the GPUs. They are covered by the
-  integration tests of this repository, not by the comparison above: 13 of 13 pass with 52351b2 and the fork at
+- No trace of this comparison carries the fork's custom fields for the message identity and the GPUs. They are covered by
+  `recorded_fields.py` (next section) and by the integration tests of this repository: 13 of 13 pass with 52351b2 and the fork at
   f085639 (31 Dec 2026, `bench/results/atlahs-compare/20261231-DESKTOP-FIJTQDO-tests/integration-tests.txt`). How to run them: section
   "Tests" of `src/simulators/atlahs/README.md`.
 - The fork versions have no operation counter.
@@ -209,3 +210,28 @@ Listed with reasons in `htsim_experiment.json` (`excluded`, `excluded_versions`)
 `llama7b_16`, `moe8x8b_64` (over 300 s); `mmada_8`, `vllm_8` (dependency cycles inside their ranks:
 they can never complete). `openmx_32` runs of `upstream-make` without list matching took up to 72 s
 with 4 in parallel; all seeds and both queues were run all the same.
+
+## What do ATLAHS's new fields cost, and do they matter?
+
+`recorded_fields.py` takes a real recording (Llama 7B, 4 nodes, 16 GPUs; 5,680,774 operations) and writes it once with
+upstream's encoding (GPU in the NIC field, message identity in the decimal tag) and once with the eight custom fields. Its
+docstring says what it needs. Result (1 Jan 2027, 52351b2, fork f085639,
+`../results/atlahs-recorded/20270101-010132-DESKTOP-FIJTQDO-recorded-fields`):
+
+| File | MB | Bytes per operation |
+|---|---|---|
+| legacy, tag | 252.3 | 44.4 |
+| ours, tag | 77.0 | 13.6 |
+| ours, eight fields | 82.7 | 14.6 |
+
+- The eight fields take 31 bits per record, instead of 25 for the (renumbered) tag, the NIC and the CPU, which are constant then.
+  Records are padded to whole bytes, so they grow from 80 to 88 bits: 1.000 byte per operation.
+- 356,520 of the 475,452 sends (75%) go to a GPU with another index than the sender's. The legacy file cannot say so, and
+  ATLAHS uses the sender's index, so they reach the wrong GPU.
+- The finishing time hardly shows it: over 10 seeds the medians are 2,069.45 ms (legacy file) and 2,070.41 ms (fields), 0.05%
+  apart; the seeds of one file differ by up to 0.10%. This run is data-parallel on a network without oversubscription; other
+  runs may differ more.
+- The repository's own test on this recording (`tests/integration/test_atlahs_recorded.py`) passes: upstream's ATLAHS and ours
+  match the same 475,452 pairs (`../results/atlahs-recorded/20270101-DESKTOP-FIJTQDO-integration-test`).
+
+Each simulation needs up to 5.4 GB of memory and about 3 minutes, so `--jobs 2` is the most for 16 GB.

@@ -1,0 +1,436 @@
+{
+ "recording": "Llama7B_N4_GPU16_TP1_PP1_DP16_BS32",
+ "commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+ "fork": "f085639219991768f5082444eaafe18023334602",
+ "inputs": {
+  "nsys_report_nid005785_107285.sqlite": "2727ddf1ceee567ae126fad73fc9cfec2145a85393bac93ffdd86d75a34abbbe",
+  "nsys_report_nid005786_109975.sqlite": "cdf406fb4dad79e97369642a4d54fe94bc9ba35cb0ddfa91334128acf19327f6",
+  "nsys_report_nid005789_106910.sqlite": "74df0aedac912a91804fa3bbdee2cd7ebb4c324bd6f57cba2e6bb69452934131",
+  "nsys_report_nid005800_104761.sqlite": "6b8a71908a708d846b5544c2486de1bb67f85f8f08f9af46a9958c630b7e17d6"
+ },
+ "sha256": {
+  "txt2bin": "880a7b69ee425052e5d0b4ea443cf90abe10c087e220a7649473a51d59ac0c8d",
+  "htsim_ndp": "456061265eea0a287690386edd8856be93ab9533b60005729775b7cf5b99768a",
+  "topology": "dde54b23a064c753942457ed41e5b36e16a0466189cb2d7a1a5905af1f6270c6"
+ },
+ "topology": "leaf_spine_16_1os.topo",
+ "tags": {
+  "input": "",
+  "output": "",
+  "distinct_tags": 118858,
+  "max_tag": 95070195305,
+  "tags_over_32_bits": 103148,
+  "distinct_after_uint32_truncation": 118858,
+  "truncation_merges_tags": false
+ },
+ "files": [
+  {
+   "file": "legacy",
+   "bytes": 252330728,
+   "operations": 5680774,
+   "sha256": "27692e377cee58a34b12e8afb738bc2f8232ff4199d49a2c65d6f714a26167e6"
+  },
+  {
+   "file": "ours, tags",
+   "bytes": 77019285,
+   "operations": 5680774,
+   "sha256": "bcdec02aff8f1987e7df7565701cbedf78a9a634429a8287bd0117301eb29ffd"
+  },
+  {
+   "file": "ours, fields",
+   "bytes": 82700407,
+   "operations": 5680774,
+   "sha256": "884aad1759355456ef4db77cdd5a01ed7b923f9e3fc16bbb59c114f51c718a06"
+  },
+  {
+   "file": "text, tags",
+   "bytes": 358423408,
+   "operations": 5680774,
+   "sha256": "a9acdc9bacd0f94b86933a42351b55c2cfcd42f41db619220f5a6ee552b44523"
+  },
+  {
+   "file": "text, fields",
+   "bytes": 953406260,
+   "operations": 5680774,
+   "sha256": "2071a1435c5c2f5059a2ec568721f896a3eb7f6b3a01c5772ae8ef3ac9d3f7dc"
+  }
+ ],
+ "fields": [
+  {
+   "field": "depcnt",
+   "bits": 10,
+   "custom": 0
+  },
+  {
+   "field": "type",
+   "bits": 2,
+   "custom": 0
+  },
+  {
+   "field": "peer",
+   "bits": 2,
+   "custom": 0
+  },
+  {
+   "field": "size",
+   "bits": 12,
+   "custom": 0
+  },
+  {
+   "field": "tag",
+   "bits": 0,
+   "custom": 0
+  },
+  {
+   "field": "cpu",
+   "bits": 0,
+   "custom": 0
+  },
+  {
+   "field": "nic",
+   "bits": 0,
+   "custom": 0
+  },
+  {
+   "field": "nDep",
+   "bits": 4,
+   "custom": 0
+  },
+  {
+   "field": "depIx",
+   "bits": 21,
+   "custom": 0
+  },
+  {
+   "field": "nSDep",
+   "bits": 0,
+   "custom": 0
+  },
+  {
+   "field": "gpu_id",
+   "bits": 2,
+   "custom": 1
+  },
+  {
+   "field": "communicator_id",
+   "bits": 1,
+   "custom": 1
+  },
+  {
+   "field": "channel_id",
+   "bits": 3,
+   "custom": 1
+  },
+  {
+   "field": "sequence_id",
+   "bits": 8,
+   "custom": 1
+  },
+  {
+   "field": "message_kind",
+   "bits": 2,
+   "custom": 1
+  },
+  {
+   "field": "chunk_id",
+   "bits": 7,
+   "custom": 1
+  },
+  {
+   "field": "stream_id",
+   "bits": 6,
+   "custom": 1
+  },
+  {
+   "field": "peer_gpu_id",
+   "bits": 2,
+   "custom": 1
+  }
+ ],
+ "messages": {
+  "sends": 475452,
+  "other_gpu_index": 356520
+ },
+ "runs": [
+  {
+   "input": "tags",
+   "seed": 1,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2070686202,
+   "host_finish_ns": [
+    2070662712,
+    2070686171,
+    2070686202,
+    2070662712
+   ],
+   "wall_s": 188.0
+  },
+  {
+   "input": "fields",
+   "seed": 1,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2070484242,
+   "host_finish_ns": [
+    2070460752,
+    2070484211,
+    2070484242,
+    2070460752
+   ],
+   "wall_s": 190.0
+  },
+  {
+   "input": "tags",
+   "seed": 2,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2069358097,
+   "host_finish_ns": [
+    2069334606,
+    2069358066,
+    2069358097,
+    2069334606
+   ],
+   "wall_s": 188.2
+  },
+  {
+   "input": "fields",
+   "seed": 2,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2070528538,
+   "host_finish_ns": [
+    2070505048,
+    2070528507,
+    2070528538,
+    2070505048
+   ],
+   "wall_s": 189.7
+  },
+  {
+   "input": "tags",
+   "seed": 3,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2069002962,
+   "host_finish_ns": [
+    2068979472,
+    2069002931,
+    2069002962,
+    2068979472
+   ],
+   "wall_s": 188.7
+  },
+  {
+   "input": "fields",
+   "seed": 3,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2070018090,
+   "host_finish_ns": [
+    2069994600,
+    2070018059,
+    2070018090,
+    2069994600
+   ],
+   "wall_s": 190.8
+  },
+  {
+   "input": "tags",
+   "seed": 4,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2068899046,
+   "host_finish_ns": [
+    2068875556,
+    2068899015,
+    2068899046,
+    2068875556
+   ],
+   "wall_s": 186.0
+  },
+  {
+   "input": "fields",
+   "seed": 4,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2071296584,
+   "host_finish_ns": [
+    2071273094,
+    2071296553,
+    2071296584,
+    2071273094
+   ],
+   "wall_s": 188.6
+  },
+  {
+   "input": "tags",
+   "seed": 5,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2069546381,
+   "host_finish_ns": [
+    2069522891,
+    2069546350,
+    2069546381,
+    2069522891
+   ],
+   "wall_s": 188.8
+  },
+  {
+   "input": "fields",
+   "seed": 5,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2070324844,
+   "host_finish_ns": [
+    2070301354,
+    2070324813,
+    2070324844,
+    2070301354
+   ],
+   "wall_s": 190.1
+  },
+  {
+   "input": "tags",
+   "seed": 6,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2069982084,
+   "host_finish_ns": [
+    2069958594,
+    2069982053,
+    2069982084,
+    2069958594
+   ],
+   "wall_s": 187.0
+  },
+  {
+   "input": "fields",
+   "seed": 6,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2070160434,
+   "host_finish_ns": [
+    2070136944,
+    2070160403,
+    2070160434,
+    2070136944
+   ],
+   "wall_s": 188.2
+  },
+  {
+   "input": "tags",
+   "seed": 7,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2069316111,
+   "host_finish_ns": [
+    2069292621,
+    2069316080,
+    2069316111,
+    2069292621
+   ],
+   "wall_s": 188.0
+  },
+  {
+   "input": "fields",
+   "seed": 7,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2071715623,
+   "host_finish_ns": [
+    2071692133,
+    2071715592,
+    2071715623,
+    2071692133
+   ],
+   "wall_s": 190.7
+  },
+  {
+   "input": "tags",
+   "seed": 8,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2068588003,
+   "host_finish_ns": [
+    2068564513,
+    2068587972,
+    2068588003,
+    2068564513
+   ],
+   "wall_s": 187.6
+  },
+  {
+   "input": "fields",
+   "seed": 8,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2070326555,
+   "host_finish_ns": [
+    2070303065,
+    2070326524,
+    2070326555,
+    2070303065
+   ],
+   "wall_s": 189.2
+  },
+  {
+   "input": "tags",
+   "seed": 9,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2070697533,
+   "host_finish_ns": [
+    2070674043,
+    2070697502,
+    2070697533,
+    2070674043
+   ],
+   "wall_s": 186.6
+  },
+  {
+   "input": "fields",
+   "seed": 9,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2070917353,
+   "host_finish_ns": [
+    2070893862,
+    2070917322,
+    2070917353,
+    2070893862
+   ],
+   "wall_s": 187.9
+  },
+  {
+   "input": "tags",
+   "seed": 10,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2069804409,
+   "host_finish_ns": [
+    2069780919,
+    2069804378,
+    2069804409,
+    2069780919
+   ],
+   "wall_s": 187.3
+  },
+  {
+   "input": "fields",
+   "seed": 10,
+   "status": "ok",
+   "exit_code": 0,
+   "finish_ns": 2070161216,
+   "host_finish_ns": [
+    2070137725,
+    2070161185,
+    2070161216,
+    2070137725
+   ],
+   "wall_s": 189.6
+  }
+ ]
+}
