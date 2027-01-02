@@ -62,7 +62,7 @@ Simulators often run several times on the same trace. Eight runs of Llama 7B at 
 \begin{table}[!htb]
 \centering
 \input{tab-app-conv.tex}
-\caption{Conversion time and peak private memory (on 8 threads; upstream: 1) by way of reading the text. \emph{Parse}: with the GOAL parser instead of the scan, once or in every pass; \emph{GPU scan}: on an RTX~2080. 95\% CIs of the totals over 19 traces within 1.0\%.}
+\caption{Conversion time and peak private memory (on 8 threads; upstream: 1) by way of reading the text. \emph{Parse}: with the GOAL parser, once or in every pass; \emph{GPU scan}: on an RTX~2080. 95\% CIs of totals: within 1.0\%.}
 \label{tab:app-conv}
 \end{table}
 
@@ -75,29 +75,31 @@ Simulators often run several times on the same trace. Eight runs of Llama 7B at 
 \label{tab:app-threads}
 \end{table}
 
-\myq{Where do eight threads lose?} Not on large ranks: traces with 2 to 4 ranks get $3.8\times$ faster, those with 64 ranks $4.1\times$ (Table~\ref{tab:app-threads}). Of the eight threads, 6.4 are busy on average, and the same work takes $1.6\times$ the CPU time of one thread. About half of the latter is the processor: a conversion takes 31 to 35\% longer when seven others run beside it (four traces). We did not measure which pass loses the rest.
+\myq{Where do eight threads lose?} Not on large ranks: traces with 2 to 4 ranks get $3.8\times$ faster, those with 64 ranks $4.1\times$ (Table~\ref{tab:app-threads}). Of the eight threads, 6.4 are busy on average, and the same work takes $1.6\times$ the CPU time of one thread. About half of the latter is the processor: a conversion takes 31 to 35\% longer when seven others run beside it (four traces). Which pass loses the rest is open.
 
 \begin{table}[!htb]
 \centering
 \input{tab-app-gpu.tex}
-\caption{Creating the file on a GPU: conversion time [s] of Llama 7B, MoE 8x8B and the stencil with $10^7$ operations in total. \emph{Speedup}: all on the GPU against the CPU scan. Prototype on an \emph{earlier version} of our converter (\tw{8173cac}), not in the submitted code. Medians of 5 runs, each within 22\% of its median; \emph{pages mapped first}: from separate runs, in which the CPU touches the text before the GPU copies it.}
+\caption{Creating the file on a GPU: conversion time [s] of Llama 7B, MoE 8x8B and the stencil with $10^7$ operations in total. \emph{Speedup}: all on the GPU against the CPU scan. Prototype on an \emph{earlier version} of our converter (\tw{8173cac}), not in the submitted code. Medians of 5 runs, each within 22\% of its median; \emph{pages mapped first}: from separate runs, in which the CPU touches the text first.}
 \label{tab:app-gpu}
 \end{table}
 
 \balance % the last page
-\myq{Can a GPU create the file?} Yes, and faster than a few CPU threads. The submitted converter can scan the text on a GPU, but then copies the columns back, and the CPU gathers the statistics and packs the records. A prototype does all of this on the GPU and copies back only the finished file, which is byte-identical to the CPU's. It takes 3.3 to 4.7\,s for three traces on all four PCIe cards (Table~\ref{tab:app-gpu}); how much faster that is depends on the CPU: $1.9\times$ against 8 threads, $5.4\times$ against 2 slower ones. On the GB10, an ARM computer whose CPU and GPU share their memory, it loses to 20 CPU threads, because the GPU's first access to each page of the text is slow; if the CPU maps the pages first, both take about the same time.
+\myq{Can a GPU create the file?} Yes, and faster than a few CPU threads. The submitted converter can scan the text on a GPU, but the CPU does the rest. A prototype does all of it on the GPU and copies back only the file, byte-identical to the CPU's. It takes 3.3 to 4.7\,s for three traces on all four PCIe cards (Table~\ref{tab:app-gpu}); how much faster that is depends on the CPU: $1.9\times$ against 8 threads, $5.4\times$ against 2 slower ones. On the GB10, whose CPU and GPU share their memory, it loses to 20 CPU threads, as the GPU's first access to each page of the text is slow; if the CPU maps the pages first, both take about as long.
 
-\myq{Is a compact file better for a GPU?} Yes, as copying the file takes longer than decoding it: both together take 89\,ms for five traces on an RTX 2080 from our files (of an earlier format version), but 226\,ms from legacy files. We did not move the simulation to the GPU, as its event loop handles one operation after another.
+\myq{Is a compact file better for a GPU?} Yes, as copying the file takes longer than decoding it: both together take 89\,ms for five traces on an RTX 2080 from our files (of an earlier format version), but 226\,ms from legacy files. The simulation stays on the CPU, as its event loop is sequential.
 
 \section{ATLAHS}\label{app:atlahs}
 
 \begin{table}[!htb]
 \centering
 \input{tab-app-atlahs.tex}
-\caption{Finishing times simulated by htsim, 10 seeds per case. \emph{Upstream completes}: cases in which every run of upstream as shipped completes. \emph{Event order}: our fork before (\tw{ecb83d8}) and after (\tw{672b8eb}) ordering simultaneous events by insertion; change of the median over the cases, and cases whose new median lies outside the range of the old order's seeds.}
+\caption{Finishing times simulated by htsim, 10 seeds per case. \emph{Upstream completes}: cases in which every run of upstream as shipped completes. \emph{Event order}: our fork before (\tw{ecb83d8}) and after (\tw{672b8eb}) ordering simultaneous events by insertion; change of the median over the cases, and cases whose new median leaves the old seeds' range.}
 \label{tab:app-atlahs}
 \end{table}
 
-\mypar{Cases} We use NDP on leaf-spine networks with queues of 50\,kB and 1\,MB. The generated patterns are broadcast, dissemination, recursive-doubling and ring allreduce with 16, 64 and 256 ranks and linear alltoall with 16 and 64, each with 64\,KiB and 1\,MiB per message; the recorded traces are DLRM and CloverLeaf. OpenMX and ICON have ranks that send to themselves and abort in the compared version of our fork, MMaDA and vLLM cannot complete, and the seven others take too long.
+\mypar{Cases} We use NDP on leaf-spine networks with queues of 50\,kB and 1\,MB. The generated patterns have 16, 64 or 256 ranks (alltoall: 16 or 64) and 64\,KiB or 1\,MiB per message; the recorded traces are DLRM and CloverLeaf. OpenMX and ICON have ranks that send to themselves and abort in the compared version of our fork, MMaDA and vLLM cannot complete, and the seven others take too long.
 
-\mypar{Event order} Table~\ref{tab:app-atlahs} shows that the order of simultaneous events matters most for broadcast and alltoall. For dissemination and the two allreduces, the change stays within the range of the seeds, which spans up to 61\% of the median for dissemination.
+\mypar{Event order} The order of simultaneous events matters most for broadcast and alltoall (Table~\ref{tab:app-atlahs}). For dissemination and the two allreduces, the change stays within the seeds' range, which spans up to 61\% of the median for dissemination.
+
+\mypar{New fields} We repeat the Llama~7B run of Section~\ref{sec:exp} (reductions take no time) on ATLAHS's two networks with 2 and 1 instead of 4 uplinks per switch with 4 GPUs. It takes longer there, but about as long either way: 2.744\,s (tag) and 2.747\,s (fields; medians of 10 seeds) with 2 uplinks, 4.405 and 4.404\,s with 1, while seeds differ by up to 4.3\%. A node's GPUs share a switch, so a message to the wrong one crosses the same switches, and each GPU gets 20.1 to 20.2\,GB with both. Runs whose GPUs differ in load or switch are untested.
