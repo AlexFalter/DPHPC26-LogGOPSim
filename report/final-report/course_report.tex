@@ -55,12 +55,12 @@ first converted into a binary trace.
 The format of this trace is fixed: tools that need additional information have to overload existing
 fields, and nothing in the file says so.
 We replace it with a compact, self-describing format that supports custom fields.
-On recorded traces, files are 3.6$\times$ smaller.
+On recorded traces, files are 3.6$\times$ smaller and simulation uses 2.9$\times$ less private memory.
 Conversion is 4.1$\times$ faster on eight threads.
-The new format alone makes simulating recorded traces 14 to 21\% slower, but our optimizations of
-the simulator more than compensate for this: in total, simulation is 1.15 to 1.18$\times$ faster
-than before, and 19 to 20$\times$ on a mixture-of-experts model, while using 2.9$\times$ less
-private memory.
+The new format alone makes simulating recorded traces 14 to 21\% slower on our two machines, but our
+optimizations of the simulator and C++23 more than compensate for this, except on HPC applications:
+in total, simulation is 1.15 to 1.18$\times$ faster than before, and 19 to 20$\times$ on a
+mixture-of-experts model.
 LogGOPSim's results stay the same.
 ATLAHS's change, as we order simultaneous events.
 \end{abstract}
@@ -82,7 +82,7 @@ Nothing in the file records this convention, making it error-prone and difficult
 a mismatch between producer and simulator.
 A further limitation is the size of the fields: each field has a fixed size that is often
 unnecessarily big.
-With runs reaching hundreds of millions of operations, this wastes a lot of memory.
+With runs reaching millions of operations, this wastes a lot of memory.
 
 In this report, we address these and further limitations of the original LogGOPSim (\emph{upstream})
 and present:
@@ -105,8 +105,10 @@ Chakra~\cite{chakra} represents AI workloads as graphs of compute, memory and co
 operations that can carry additional typed attributes.
 Avro~\cite{avro} is a general serialization format that stores the schema of the data in the file,
 so a reader can check it against the schema it expects.
-Parquet~\cite{parquet} stores tables by column and compresses each column with encodings such as bit
-packing and dictionaries.
+In these formats and the Common Trace Format (CTF)~\cite{ctf}, records may differ in size, so an index
+does not say where one lies.
+Parquet~\cite{parquet} stores tables by column and compresses each column with encodings such as bit packing and dictionaries.
+Arrow~\cite{arrow} reads single values in place, but at standard integer widths.
 Database systems compile each query to machine code at runtime~\cite{hyper}, and can start in an
 interpreter and switch once the compiled code is ready~\cite{umbra-adaptive}.
 We apply these ideas to simulation: GOAL traces that describe themselves and are compressed, yet
@@ -114,9 +116,9 @@ keep every record addressable by its index.
 
 \begin{figure*}[t]
 \centering
-\resizebox{0.78\textwidth}{!}{\input{fig-design.tex}}
+\resizebox{\textwidth}{!}{\input{fig-design.tex}}
 \caption{Our tool chain.
-\tw{txt2bin} reads the GOAL text once, infers a layout in passes over all ranks and writes a
+\tw{txt2bin} reads the GOAL text (by default once), infers a layout in passes over all ranks and writes a
 self-describing file.
 Each simulator reads it through its own reader and adapter, with a decoder specialized to the file.}
 \label{fig:arch}
@@ -149,6 +151,7 @@ Schedgen~\cite{loggopsim} generates such schedules for collective algorithms and
 six parameters.
 Sending or receiving occupies the CPU for the overhead $o$ plus $O$ per byte, and the NIC for the
 gap $g$ plus $G$ per byte.
+A receive keeps the CPU busy until all bytes have arrived, at least $G$ per byte.
 The latency $L$ is the time a message travels through the network.
 Messages of up to $S$ bytes are sent \emph{eagerly}, without waiting for the receiver.
 The send of a larger message (\emph{rendezvous}) completes only once the matching receive has been
@@ -182,7 +185,7 @@ the ATLAHS integration.
 operation, as \tw{name value} pairs, as in \tw{send 1024b to 1 tag 0 gpu\_id 2}.
 After the initial setup, both field types are handled alike.
 Each field is declared once per file, as OTF2~\cite{otf2} does with its definitions, not with every
-node as in Chakra~\cite{chakra}, so records do not need be repeated.
+node as in Chakra~\cite{chakra}, so names and types do not need to be repeated.
 
 \mypar{The self-describing header} After a short fixed prefix, whose magic number tells the format apart
 from the legacy one, the header holds one descriptor per field (Figure~\ref{fig:format}), which
@@ -200,7 +203,8 @@ converter derives a compact layout from the values in the trace.
 \centering
 \resizebox{\columnwidth}{!}{\input{fig-header.tex}}
 \caption{The header, with one field descriptor enlarged; the values are an example.
-Dashed parts are not always present.}
+Dashed parts are not always present.
+Our repository specifies every byte (\tw{doc/binary\_header.md}).}
 \label{fig:format}
 \end{figure}
 
@@ -434,7 +438,7 @@ operation (on the longest stencil: the same finishing time), as did 120 more wit
 LogGOPS parameters.
 Tests check the decoders on 300 random layouts (\tw{jit}: 12) and that files lacking a field are
 rejected.
-Two intended differences show on no compared trace (Appendix~\ref{app:time}).
+One intended difference shows on no compared trace (Appendix~\ref{app:time}).
 
 \subsection{File size}
 
@@ -644,8 +648,7 @@ within 0.0041\% of upstream's time.
 unusual values set the width of a field for the whole file; widths per rank or exceptions as in
 PFOR~\cite{pfor} would save more, but cost a lookup.
 
-\mypar{Upstream behaviours we kept} Fixing some of upstream's bugs (Appendix~\ref{app:bugs}) would
-change simulated times, so we kept them to stay identical, as well as some costs charged to the
+\mypar{Upstream behaviours we kept} Fixing bugs 4, 5 and 7 of upstream (Appendix~\ref{app:bugs}) would change simulated times, so we kept them to stay identical, as well as some costs charged to the
 other side's CPU and NIC numbers.
 
 \mypar{Simulator performance} The queue still stores whole 64-byte operations, of which only 19

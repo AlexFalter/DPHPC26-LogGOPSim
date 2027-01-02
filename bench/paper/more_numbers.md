@@ -37,6 +37,11 @@ formula of each. "Ours" is commit 52351b2, MB means 10^6 bytes.
 - Over 17 traces, `auto` takes 26.3 s and `plan` 27.4 s.
 - With an empty cache, `orc` beats `plan` on stencils from 10⁶ operations, `jit` not even at 2·10⁷.
 
+## Traces and GPU
+
+- The 29 traces are 13 recorded and 16 generated ones.
+- Compact files also suit GPUs, as copying takes longer than decoding: for five traces on an RTX 2080, both take 89 ms from our files (an earlier version) and 226 ms from legacy files.
+
 ## ATLAHS
 
 - In the 25 cases with our median outside the range of upstream's seeds, it is 44\% shorter to 10\% longer than upstream's.

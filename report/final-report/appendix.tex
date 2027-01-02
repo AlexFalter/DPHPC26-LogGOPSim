@@ -26,7 +26,7 @@ Table~\ref{tab:app-traces} gives the results of all 29 traces and what each adds
 
 \section{Simulation time}\label{app:time}
 
-\mypar{Intended differences} Upstream completes a sender twice if its eager message arrives before a larger receive is posted, and never if its rendezvous message has 4\,GiB or more; ours always once. No compared trace has such a message.
+\mypar{Intended difference} Upstream completes a sender twice if its eager message arrives before a receive of more than $S$ bytes is posted (bug~3 in Appendix~\ref{app:bugs}); ours once. No compared trace has such a message.
 
 \begin{table}[!htb]
 \centering
@@ -81,17 +81,18 @@ Eight runs of Llama 7B at once need 1,666\,MB and 3.2\,s with upstream, 538\,MB 
 \label{tab:app-threads}
 \end{table}
 
-\myq{Where do eight threads lose?} Not on large ranks: traces with 2 to 4 ranks get $3.8\times$ faster, those with 64 ranks $4.1\times$ (Table~\ref{tab:app-threads}). Short traces gain less: DLRM $1.1\times$, CloverLeaf $2.2\times$. Of the eight threads, 6.4 are busy on average, and the work takes $1.6\times$ the CPU time of one (two threads: $1.25\times$). Little of that is waiting: with threads that sleep instead of spinning, the CPU time falls by 1.5\% and the conversion time stays the same. About half of the increase comes from sharing the processor: beside seven others, a conversion takes 31 to 35\% longer (four traces). The rest is open.
+\myq{Where do eight threads lose?} Not on large ranks: traces with 2 to 4 ranks get $3.8\times$ faster, those with 64 ranks $4.1\times$ (Table~\ref{tab:app-threads}). Short traces gain less: DLRM $1.1\times$, CloverLeaf $2.2\times$. On average, 6.4 of the eight are busy, and the work takes $1.6\times$ the CPU time of one (two threads: $1.25\times$). Little of that is waiting: if threads sleep instead of spinning, it falls by 1.5\%. About half comes from sharing the processor: beside seven others, a conversion takes 31 to 35\% longer (four traces); the rest is open.
 
 \balance % the last page
-\myq{Can a GPU create the file?} Yes, and faster than a few CPU threads. The submitted converter only scans the text there; a prototype does everything, with byte-identical files, in 3.3 to 4.7\,s on all four PCIe cards (Table~\ref{tab:app-gpu}), $1.9\times$ faster than 8 CPU threads and $5.4\times$ faster than 2 slower ones. On the GB10, whose CPU and GPU share memory, it loses to 20 CPU threads, unless the CPU touches the text first. Compact files also suit GPUs, as copying takes longer than decoding: both take 89\,ms for five traces on an RTX 2080 from our files (an earlier version), 226\,ms from legacy files.
+\myq{Can a GPU create the file?} Yes, and faster than a few CPU threads. The submitted converter only scans the text there; a prototype does everything, with byte-identical files, in 3.3 to 4.7\,s on all four PCIe cards (Table~\ref{tab:app-gpu}), $1.9\times$ faster than 8 CPU threads and $5.4\times$ faster than 2 slower ones. On the GB10, whose CPU and GPU share memory, it loses to 20 CPU threads, unless the CPU touches the text first.
 
-\begin{table}[!htb]
+% a fixed block instead of a float, which would jump ahead of Table 9
+\vspace{8pt}\noindent\begin{minipage}{\columnwidth}\makeatletter\def\@captype{table}\makeatother
 \centering
 \input{tab-app-gpu.tex}
 \caption{Creating the file on a GPU: conversion time [s] of Llama 7B, MoE 8x8B and the stencil with $10^7$ operations in total, with a prototype on an \emph{earlier version} of our converter (\tw{8173cac}, not submitted). \emph{Speedup}: all on the GPU against the CPU scan; \emph{pages mapped first}: runs in which the CPU touches the text first. Medians of 5 runs, all within 22\%.}
 \label{tab:app-gpu}
-\end{table}
+\end{minipage}\vspace{9pt}
 
 \section{ATLAHS}\label{app:atlahs}
 
@@ -104,11 +105,12 @@ Eight runs of Llama 7B at once need 1,666\,MB and 3.2\,s with upstream, 538\,MB 
 
 \mypar{Cases} We use NDP on leaf-spine networks with queues of 50\,kB and 1\,MB. The generated patterns have 16, 64 or 256 ranks (alltoall: 16 or 64) and 64\,KiB or 1\,MiB per message. Of the other recorded traces, OpenMX and ICON have ranks that send to themselves, where the compared version of our fork aborts, MMaDA and vLLM cannot complete, and seven take too long.
 
-\mypar{Event order} It matters most for broadcast and alltoall (Table~\ref{tab:app-atlahs}). For dissemination and the allreduces, it stays within the seeds' range (dissemination: up to 61\% of the median).
+\mypar{Event order} It matters most for broadcast and alltoall (Table~\ref{tab:app-atlahs}); for the others, it stays within the seeds' range (up to 61\% of the median).
 
 \begin{figure*}[!t] % before the section, so that it lands on the same page
 \footnotesize
-\begin{minipage}[t]{0.24\textwidth}
+\topsep=0pt\partopsep=0pt
+\begin{minipage}[t]{0.255\textwidth}
 \textbf{Bug 3}
 \begin{verbatim}
 num_ranks 2
@@ -126,7 +128,7 @@ l2 requires l1
 }
 \end{verbatim}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.26\textwidth}
+\begin{minipage}[t]{0.255\textwidth}
 \textbf{Bug 4 (shortened)}
 \begin{verbatim}
 num_ranks 16
@@ -145,7 +147,7 @@ s requires r
 }
 \end{verbatim}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.17\textwidth}
+\begin{minipage}[t]{0.255\textwidth}
 \textbf{Bug 5}
 \begin{verbatim}
 num_ranks 1
@@ -155,7 +157,18 @@ b: calc 100 cpu 1
 b requires a
 }
 \end{verbatim}
-\medskip
+\smallskip
+\textbf{Bug 7, clock}
+\begin{verbatim}
+num_ranks 1
+rank 0 {
+a: calc 18446744073709551000
+b: calc 1000
+b requires a
+}
+\end{verbatim}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.16\textwidth}
 \textbf{Bug 6}
 \begin{verbatim}
 num_ranks 1
@@ -167,8 +180,7 @@ a requires b
 b requires a
 }
 \end{verbatim}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.24\textwidth}
+\smallskip
 \textbf{Bug 7, empty message}
 \begin{verbatim}
 num_ranks 2
@@ -177,16 +189,6 @@ l1: send 0b to 1
 }
 rank 1 {
 l1: recv 0b from 0
-}
-\end{verbatim}
-\medskip
-\textbf{Bug 7, clock}
-\begin{verbatim}
-num_ranks 1
-rank 0 {
-a: calc 18446744073709551000
-b: calc 1000
-b requires a
 }
 \end{verbatim}
 \end{minipage}
@@ -198,7 +200,7 @@ b requires a
 
 \section{Bug reports}\label{app:bugs}
 
-Explicit fields, our tests and an audit of the simulator uncovered seven bugs in upstream: two in ATLAHS's htsim and five in LogGOPSim. Table~\ref{tab:app-bugs} shows small traces that trigger the latter, and Figure~\ref{fig:app-bug-traces} lists them.
+Explicit fields, our tests and an audit of the simulator uncovered seven more bugs in upstream: two in ATLAHS's htsim and five in LogGOPSim. Table~\ref{tab:app-bugs} shows small traces that trigger the latter, and Figure~\ref{fig:app-bug-traces} lists them. Our simulator fixes bug~3, reports bug~6 as an error and keeps bugs 4, 5 and~7; our ATLAHS fork fixes bugs 1 and~2 with the new fields. ATLAHS's copy of LogGOPSim already avoids bugs 4, 5 and the empty message of~7.
 
 \begin{table}[!htb]
 \centering\footnotesize
@@ -228,6 +230,6 @@ Explicit fields, our tests and an audit of the simulator uncovered seven bugs in
 
 \mypar{Bug 5: a dependent on another CPU starts too early} A computation or eager send is marked done when it starts, and the operations it releases start when \emph{their} CPU is free. On the same CPU, this is when the prerequisite ends; on another CPU, it can be earlier, even time~0. \emph{Fix:} pass the end time of each operation to its dependents, keep the latest one per operation next to its dependency counter (8 bytes), and start no operation before it. Results with one CPU per rank stay the same.
 
-\mypar{Bug 6: operations in a cycle never run} Operations that wait for each other never become ready. At the end, the simulator only checks that no messages are left, so it prints finishing times as if the run were complete. Two of the 13 recorded traces, vLLM and MMaDA, contain such cycles. \emph{Fix:} count the executed operations and report an error if some never ran.
+\mypar{Bug 6: operations in a cycle never run} Operations that wait for each other never become ready. At the end, the simulator only checks that no messages are left, so it prints finishing times as if the run were complete. Two of the 13 recorded traces, vLLM and MMaDA, contain such cycles (upstream reports the messages left). \emph{Fix:} count the executed operations and report an error if some never ran.
 
-\mypar{Bug 7: sizes and times wrap around} Sizes are unsigned, so for a message of 0 bytes $(s-1)\,G$ wraps around to $-G$, and the message costs less than one of 1 byte; it can also lower the floor of a group of waiting operations (Section~\ref{sec:method}). Clocks are not checked either: a \tw{calc} of 18,446,744,073,709,551,000 followed by one of 1,000 ends at time 384. \emph{Fix:} charge no bytes beyond the first for an empty message, and report an error when a clock would overflow.
+\mypar{Bug 7: sizes and times wrap around} Sizes are unsigned, so for a message of 0 bytes $(s-1)\,G$ wraps around to $-G$, and the message costs less than one of 1 byte; in ours, it can also lower the floor of a group of waiting operations (Section~\ref{sec:method}). Clocks are not checked either: a \tw{calc} of 18,446,744,073,709,551,000 followed by one of 1,000 ends at time 384. \emph{Fix:} charge no bytes beyond the first for an empty message, and report an error when a clock would overflow.

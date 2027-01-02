@@ -14,7 +14,7 @@
   \node[processbox,text width=16mm] (r\k) at (16.6,\y) {Reader};
   \node[processbox,text width=29mm] (a\k) at (20.2,\y) {\texttt{\adapter}};
   \node[outputbox,text width=24mm] (s\k) at (23.8,\y) {\sim};
-  \draw[arrow] ([yshift=1.2mm]f.east |- r\k.west) -- node[above,font=\footnotesize]{decode plan, records} ([yshift=1.2mm]r\k.west);
+  \draw[arrow] ([yshift=1.2mm]f.east |- r\k.west) -- node[above,font=\footnotesize]{header, records} ([yshift=1.2mm]r\k.west);
   \draw[arrow] ([yshift=-1.2mm]r\k.west) -- node[below,font=\footnotesize]{record requests} ([yshift=-1.2mm]f.east |- r\k.west);
   \draw[arrow] (r\k) -- (a\k);
   \draw[arrow] (a\k) -- (s\k);

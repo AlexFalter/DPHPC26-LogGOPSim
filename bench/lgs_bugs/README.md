@@ -13,7 +13,7 @@ rendezvous messages of 4 GiB and more (fix 3).
 |---|---|---|---|---|
 | 1 | If the C compiler could not be started, stopping the "compilation" called `kill(-0, SIGKILL)`. | The simulator killed itself and every process of its group, for example the script that started it. | ours (dd48207) | 8b77250 |
 | 2 | The legacy reader did not check a record's peer, CPU and NIC against the header. Sends to ANY were not rejected in either format. | A damaged legacy file made the simulator read and write outside its arrays. | ours and upstream | 2474ec0 |
-| 3 | The queue of unexpected messages kept sizes in 32 bits (bug 5 below). | A rendezvous message of 4 GiB and more could count as eager; its sender's dependents never ran. | upstream | 9dc058b |
+| 3 | The queue of unexpected messages kept sizes in 32 bits (bug 5 below). | A rendezvous message of 4 GiB and more could count as eager; its sender's dependents never ran. Upstream 76451de is not affected: there, a receive decides by its own size (64 bits; bug 3 in Appendix G of the report). | ours | 9dc058b |
 | 4 | `--qstat` read the start time of posted receives without setting it. | An uninitialised value, not written to any file. | upstream | 9dc058b |
 | 5 | Exit status 0 although messages stayed unmatched or operations never became ready. | A stuck simulation looked like a success; a dependency cycle was not reported at all. Now exit status 1 and a line on standard error; standard output is still upstream's. | upstream | 8bd57ad |
 | 6 | The timeline file (`-V`) printed message sizes in 32 bits. | Sizes of 2 GiB and more were negative. | upstream | 52351b2 |
@@ -53,8 +53,8 @@ size), and with the finishing times worked out by hand from the default paramete
 bench/lgs_bugs/run.sh ~/lgs-bench/build/main     # any build directory with txt2bin and LogGOPSim
 ```
 
-On main (and on the team's upstream base, 76451de, which has the same lines), 5 of 10 cases are
-wrong:
+On main, 5 of 10 cases are wrong; the team's upstream base, 76451de, gives the same times except for `t5_rndv_uq_4gib`,
+which it simulates correctly (run again on 2 January 2027):
 
 | case | got | expected | bug |
 |---|---|---|---|
@@ -92,7 +92,7 @@ In the final code (52351b2), 4 of 10 are wrong: `t5_rndv_uq_4gib` is fixed.
    `-G` modulo 2^64: every 0-byte message is charged G too little, and if G > g (or O > o) the
    sender's `nextgs`/`nexto` wrap around to about 2^64 and the clock overflows (the finishing times
    in `t3 -G 2000` are smaller than the start of the second message).
-5. **The unexpected queue stores sizes in 32 bits.** `ruqelem_t::size` is `uint32_t`. A rendezvous
+5. **The unexpected queue stores sizes in 32 bits** (main, not upstream). `ruqelem_t::size` is `uint32_t`. A rendezvous
    message of 2^32 bytes or more that arrives before its receive is truncated, the receiver then
    takes it for eager (`matched_elem.size > S` is false) and never completes the send. The
    sender's dependents never run, but the queues are empty, so the run ends without an error:
@@ -157,7 +157,7 @@ ATLAHS's copy of LogGOPSim (`sim/LogGOPSim/LogGOPSim.cpp` in spcl/atlahs, main, 
 fixes 1 (completion times passed to `MarkNodeAsDone`, ready time
 `max(starttime, nexto[cpu])`), 2 for messages that find a posted receive (charges
 `matched_elem.proc`), and 4 (`if (elem.size == 0) elem.size = 1;`). It keeps 3. Upstream
-spcl/LogGOPSim (master) has all of them. Not checked: whether ATLAHS's queue elements still store
+spcl/LogGOPSim (master) has 1 to 4. Not checked: whether ATLAHS's queue elements still store
 32-bit sizes (5).
 
 ## Suggested fixes (only 5 is applied)
