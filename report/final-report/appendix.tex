@@ -106,11 +106,99 @@ Eight runs of Llama 7B at once need 1,666\,MB and 3.2\,s with upstream, 538\,MB 
 
 \mypar{Event order} It matters most for broadcast and alltoall (Table~\ref{tab:app-atlahs}). For dissemination and the allreduces, it stays within the seeds' range (dissemination: up to 61\% of the median).
 
+\begin{figure*}[!t] % before the section, so that it lands on the same page
+\footnotesize
+\begin{minipage}[t]{0.24\textwidth}
+\textbf{Bug 3}
+\begin{verbatim}
+num_ranks 2
+rank 0 {
+l1: send 8b to 1 tag 5
+l2: calc 100
+l3: calc 100
+l3 requires l1
+l3 requires l2
+}
+rank 1 {
+l1: calc 100000
+l2: recv 100000b from 0 tag 5
+l2 requires l1
+}
+\end{verbatim}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.26\textwidth}
+\textbf{Bug 4 (shortened)}
+\begin{verbatim}
+num_ranks 16
+rank 0 {
+s1:  send 100b to 1 tag 1
+...
+s15: send 1500b to 15 tag 15
+r1:  recv 8b from 1 tag 1
+...
+r15: recv 8b from 15 tag 15
+}
+rank k {     (k = 1, ..., 15)
+r: recv (100*k)b from 0 tag k
+s: send 8b to 0 tag k
+s requires r
+}
+\end{verbatim}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.17\textwidth}
+\textbf{Bug 5}
+\begin{verbatim}
+num_ranks 1
+rank 0 {
+a: calc 5000 cpu 0
+b: calc 100 cpu 1
+b requires a
+}
+\end{verbatim}
+\medskip
+\textbf{Bug 6}
+\begin{verbatim}
+num_ranks 1
+rank 0 {
+a: calc 100
+b: calc 100
+c: calc 5000
+a requires b
+b requires a
+}
+\end{verbatim}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\textwidth}
+\textbf{Bug 7, empty message}
+\begin{verbatim}
+num_ranks 2
+rank 0 {
+l1: send 0b to 1
+}
+rank 1 {
+l1: recv 0b from 0
+}
+\end{verbatim}
+\medskip
+\textbf{Bug 7, clock}
+\begin{verbatim}
+num_ranks 1
+rank 0 {
+a: calc 18446744073709551000
+b: calc 1000
+b requires a
+}
+\end{verbatim}
+\end{minipage}
+\caption{The traces of Table~\ref{tab:app-bugs} and the one whose clock wraps around (bug 7).}
+\label{fig:app-bug-traces}
+\end{figure*}
+
 \mypar{New fields} We repeat the Llama~7B run of Section~\ref{sec:exp} (reductions take no time) on networks with 2 and 1 instead of 4 uplinks per switch with 4 GPUs (and 1,000 instead of 1\,ns latency per link). None of them can tell the encodings apart: a message to the wrong GPU of a node crosses the same switches, and each GPU gets 20.1 to 20.2\,GB with both. The run takes 2.744\,s (tag) and 2.747\,s (fields; medians of 10 seeds) with 2 uplinks, 4.405 and 4.404\,s with 1, while seeds differ by up to 1.5 and 4.3\%. Runs whose GPUs differ in load or switch are untested.
 
 \section{Bug reports}\label{app:bugs}
 
-Explicit fields, our tests and an audit of the simulator uncovered seven bugs in upstream: two in ATLAHS's htsim and five in LogGOPSim. Table~\ref{tab:app-bugs} shows small traces that trigger the latter.
+Explicit fields, our tests and an audit of the simulator uncovered seven bugs in upstream: two in ATLAHS's htsim and five in LogGOPSim. Table~\ref{tab:app-bugs} shows small traces that trigger the latter, and Figure~\ref{fig:app-bug-traces} lists them.
 
 \begin{table}[!htb]
 \centering\footnotesize
