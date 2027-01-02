@@ -1,0 +1,26 @@
+# End-to-end summary (TASK.md 7, table 7)
+
+Wall time of the whole LogGOPSim process. speedup_vs_base = median(BASE) / median(config) on the same trace (BASE reads the equivalent legacy file), CI by percentile bootstrap. correctness = gate result for this (trace, config).
+
+| host | experiment | workload | records | ranks | schema | cache | config | n | median_ms | ci_lo_ms | ci_hi_ms | ci_halfwidth_pct | base_median_ms | speedup_vs_base | speedup_ci_lo | speedup_ci_hi | events_per_s | loop_events_per_s | peak_rss_mb | peak_anon_mb | majflt | noisy_runs | correctness | matches_reference |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| studgpu-node13.inf.ethz.ch | cold_simulate | atlahs:llama7b_16_rt | 5324230 | 4 | inferred | cold | BASE | 6 | 3,326 | 3,322 | 3,331 | 0.138 | – | – | – | – | 1,734,951 | – | 234 | 199 | 1,028 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | atlahs:llama7b_16_rt | 5324230 | 4 | inferred | cold | DSC-interp | 6 | 3,152 | 3,147 | 3,161 | 0.224 | 3,326 | 1.06 | 1.05 | 1.06 | 1,830,432 | 1,896,759 | 91.3 | 66.8 | 307 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | atlahs:llama7b_16_rt | 5324230 | 4 | inferred | cold | LAZY-interp | 6 | 3,156 | 3,148 | 3,180 | 0.516 | 3,326 | 1.05 | 1.05 | 1.06 | 1,828,310 | 1,901,179 | 126 | 20.9 | 368 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | atlahs:llama7b_16_rt | 5324230 | 4 | inferred | cold | MAIN-interp | 6 | 3,189 | 3,182 | 3,196 | 0.211 | 3,326 | 1.04 | 1.04 | 1.04 | 1,809,059 | 1,876,684 | 106 | 82 | 368 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | atlahs:llama7b_16_rt | 5324230 | 4 | inferred | cold | MAIN-spec-warm | 6 | 2,966 | 2,953 | 2,996 | 0.724 | 3,326 | 1.12 | 1.11 | 1.13 | 1,945,224 | 2,022,398 | 106 | 82 | 368 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | atlahs:llama7b_16_rt | 5324230 | 4 | inferred | warm | BASE | 6 | 2,761 | 2,756 | 2,762 | 0.108 | – | – | – | – | 2,090,164 | – | 234 | 199 | 0 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | atlahs:llama7b_16_rt | 5324230 | 4 | inferred | warm | DSC-interp | 6 | 2,995 | 2,988 | 2,999 | 0.187 | 2,761 | 0.922 | 0.92 | 0.923 | 1,926,481 | 1,992,157 | 91.3 | 66.8 | 0 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | atlahs:llama7b_16_rt | 5324230 | 4 | inferred | warm | LAZY-interp | 6 | 2,952 | 2,948 | 2,959 | 0.187 | 2,761 | 0.935 | 0.932 | 0.936 | 1,954,901 | 2,028,467 | 126 | 20.9 | 0 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | atlahs:llama7b_16_rt | 5324230 | 4 | inferred | warm | MAIN-interp | 6 | 2,977 | 2,975 | 2,986 | 0.197 | 2,761 | 0.927 | 0.926 | 0.928 | 1,938,321 | 2,005,893 | 106 | 82 | 0 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | atlahs:llama7b_16_rt | 5324230 | 4 | inferred | warm | MAIN-spec-warm | 6 | 2,756 | 2,746 | 2,782 | 0.657 | 2,761 | 1 | 0.996 | 1 | 2,093,787 | 2,173,000 | 107 | 82 | 0 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | stencil3d | 10000000 | 64 | inferred | cold | BASE | 6 | 6,374 | 6,354 | 6,387 | 0.257 | – | – | – | – | 2,292,759 | – | 445 | 372 | 1,967 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | stencil3d | 10000000 | 64 | inferred | cold | DSC-interp | 6 | 5,808 | 5,791 | 5,821 | 0.258 | 6,374 | 1.1 | 1.09 | 1.1 | 2,516,338 | 2,659,514 | 113 | 69.6 | 327 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | stencil3d | 10000000 | 64 | inferred | cold | LAZY-interp | 6 | 5,700 | 5,692 | 5,726 | 0.292 | 6,374 | 1.12 | 1.12 | 1.12 | 2,564,134 | 2,715,281 | 176 | 38.6 | 458 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | stencil3d | 10000000 | 64 | inferred | cold | MAIN-interp | 6 | 5,773 | 5,761 | 5,792 | 0.265 | 6,374 | 1.1 | 1.1 | 1.11 | 2,531,745 | 2,667,249 | 139 | 95.9 | 458 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | stencil3d | 10000000 | 64 | inferred | cold | MAIN-spec-warm | 6 | 5,338 | 5,331 | 5,378 | 0.442 | 6,374 | 1.19 | 1.19 | 1.2 | 2,737,719 | 2,903,833 | 139 | 95.9 | 458 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | stencil3d | 10000000 | 64 | inferred | warm | BASE | 6 | 5,359 | 5,348 | 5,429 | 0.752 | – | – | – | – | 2,727,262 | – | 445 | 372 | 0 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | stencil3d | 10000000 | 64 | inferred | warm | DSC-interp | 6 | 5,560 | 5,533 | 5,587 | 0.485 | 5,359 | 0.964 | 0.96 | 0.972 | 2,628,406 | 2,729,814 | 113 | 69.7 | 0 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | stencil3d | 10000000 | 64 | inferred | warm | LAZY-interp | 6 | 5,398 | 5,393 | 5,406 | 0.119 | 5,359 | 0.993 | 0.991 | 1 | 2,707,744 | 2,815,502 | 177 | 38.6 | 0 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | stencil3d | 10000000 | 64 | inferred | warm | MAIN-interp | 6 | 5,459 | 5,429 | 5,507 | 0.71 | 5,359 | 0.982 | 0.975 | 0.991 | 2,677,138 | 2,773,315 | 139 | 95.8 | 0 | 0 | pass | True |
+| studgpu-node13.inf.ethz.ch | cold_simulate | stencil3d | 10000000 | 64 | inferred | warm | MAIN-spec-warm | 6 | 5,003 | 4,997 | 5,012 | 0.147 | 5,359 | 1.07 | 1.07 | 1.08 | 2,921,040 | 3,037,736 | 139 | 95.8 | 0 | 0 | pass | True |

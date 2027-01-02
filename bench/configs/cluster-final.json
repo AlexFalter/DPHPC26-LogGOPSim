@@ -1,0 +1,33 @@
+{
+  "_doc": "The paper's second machine (E9): the final build on a cluster node with a Xeon Gold 6240 and native Linux. Do the ratios of the PC (configs/paper.json) hold there, and what happens when the memory is really limited, which WSL cannot enforce? The experiments run in this order; --budget-hours ends the last one early if the node is slow. Files: about 4.5 GB, and 0.8 GB of GOAL text at a time. ~3 h.",
+  "include": ["builds.json", "configs.json"],
+  "repetitions": {"warmup": 1, "min": 6, "max": 10, "ci_rel": 0.05, "confidence": 0.95},
+  "environment": {"pin": true, "membind": true, "env_padding": true, "sim_cpus": 2, "noisy_loadavg_per_cpu": 0.5, "timeout_s": 3600, "cache_method": "auto"},
+  "check": {"viz_max_records": 1100000, "byte_identity_max_records": 0, "jobs": 2},
+  "trace_defaults": {"workload": "stencil3d", "ranks": 64, "records": 1000000.0, "schema": "inferred"},
+  "experiments": [
+    {"name": "simulation",
+     "kind": "e2e",
+     "_doc": "The 17 traces of the paper's simulation figure, same configurations, without the ablation.",
+     "traces": [{"records": [1000000.0, 10000000.0]}, {"ranks": 32768, "records": 10000000.0}, {"schema": ["custom", "wide"]}, {"workload": "alltoall"}, {"workload": "dp_nccl", "records": 10000000.0}, {"workload": "atlahs:dlrm_4_rt", "ranks": 4, "records": 16676}, {"workload": "atlahs:cloverleaf_8", "ranks": 8, "records": 132846}, {"workload": "atlahs:lammps_64", "ranks": 64, "records": 1018528}, {"workload": "atlahs:openmx_32", "ranks": 32, "records": 1388220}, {"workload": "atlahs:icon_64", "ranks": 64, "records": 3098152}, {"workload": "atlahs:lulesh_27", "ranks": 27, "records": 3882181}, {"workload": "atlahs:grok_32", "ranks": 32, "records": 4061600}, {"workload": "atlahs:hpcg_32", "ranks": 32, "records": 4094816}, {"workload": "atlahs:llama7b_16_rt", "ranks": 4, "records": 5324230}, {"workload": "atlahs:milc_32", "ranks": 32, "records": 10553878}],
+     "configs": ["BASE", "FINAL-legacy", "FINAL-new", "FINAL-legacy-lazy", "FINAL-new-lazy"],
+     "cache": ["warm"]},
+    {"name": "simulate_memory_limit",
+     "kind": "memcap",
+     "_doc": "Who still simulates, and how much slower, with less memory than the trace needs? Peak anonymous memory on the PC at 1e7 operations: upstream about 390 MB, ours 74 MB, lazy 45 (legacy file) and 24 MB; the trace files have 464 and 92 MB. A limit counts file pages, too.",
+     "traces": [{"records": 10000000.0}, {"workload": "atlahs:llama7b_16_rt", "ranks": 4, "records": 5324230}],
+     "configs": ["BASE", "FINAL-legacy", "FINAL-new", "FINAL-legacy-lazy", "FINAL-new-lazy"],
+     "cache": ["cold"],
+     "limits_gb": [0.125, 0.25, 0.5, 1],
+     "warmup": 0,
+     "reps": 3},
+    {"name": "simulation_moe",
+     "kind": "e2e",
+     "_doc": "MoE 8x8B, reported apart: upstream takes many minutes per run, so 3 repetitions and a range instead of an interval.",
+     "traces": [{"workload": "atlahs:moe8x8b_64_rt", "ranks": 16, "records": 11481690}],
+     "configs": ["BASE", "FINAL-legacy", "FINAL-new"],
+     "cache": ["warm"],
+     "max_reps": 3,
+     "warmup_by_config": {"BASE": 0}}
+  ]
+}

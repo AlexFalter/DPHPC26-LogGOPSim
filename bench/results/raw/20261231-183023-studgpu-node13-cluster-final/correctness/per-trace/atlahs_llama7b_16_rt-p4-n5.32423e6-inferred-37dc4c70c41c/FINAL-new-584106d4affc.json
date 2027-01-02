@@ -1,0 +1,16 @@
+{
+  "decoder_actual": "auto",
+  "decoder_switch": {
+    "after_records": 4096,
+    "switched": true,
+    "to": "orc"
+  },
+  "detail": "identical to BASE",
+  "events": 5769970,
+  "exit_code": 0,
+  "max_time": 117061878784,
+  "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+  "status": "pass",
+  "viz_sha256": null,
+  "wall_s": 2.08
+}

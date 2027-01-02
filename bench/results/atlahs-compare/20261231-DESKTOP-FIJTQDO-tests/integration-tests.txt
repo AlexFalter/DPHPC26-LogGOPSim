@@ -1,0 +1,37 @@
+Integration tests of src/simulators/atlahs: LogGOPSim 52351b2, fork github.com/mgman03/atlahs f085639, 31 Dec 2026
+Internal ctest changing into directory: ~/lgs-bench-final/atlahs-tests/build
+Test project ~/lgs-bench-final/atlahs-tests/build
+      Start  8: atlahs_generator
+ 1/13 Test  #8: atlahs_generator ................................................   Passed    6.29 sec
+      Start  9: atlahs_simulation
+ 2/13 Test  #9: atlahs_simulation ...............................................   Passed    1.41 sec
+      Start 10: atlahs_upstream_ndp
+ 3/13 Test #10: atlahs_upstream_ndp .............................................   Passed    0.20 sec
+      Start 22: AtlahsAdapterTest.ReadsGraphFieldsAndMessageIdentity
+ 4/13 Test #22: AtlahsAdapterTest.ReadsGraphFieldsAndMessageIdentity ............   Passed    0.00 sec
+      Start 23: AtlahsAdapterTest.RequiresEveryMessageIdentityField
+ 5/13 Test #23: AtlahsAdapterTest.RequiresEveryMessageIdentityField .............   Passed    0.00 sec
+      Start 24: AtlahsAdapterTest.RejectsTagsUnknownKindsAndOversizedMessages
+ 6/13 Test #24: AtlahsAdapterTest.RejectsTagsUnknownKindsAndOversizedMessages ...   Passed    0.00 sec
+      Start 25: AtlahsAdapterTest.OwnsItsPrivateFileAndLeavesTheInputReusable
+ 7/13 Test #25: AtlahsAdapterTest.OwnsItsPrivateFileAndLeavesTheInputReusable ...   Passed    0.00 sec
+      Start 26: AtlahsAdapterTest.RejectsOwnedSharedMappingForPackedInput
+ 8/13 Test #26: AtlahsAdapterTest.RejectsOwnedSharedMappingForPackedInput .......   Passed    0.00 sec
+      Start 80: AtlahsMatching.EveryIdentityFieldDistinguishesMessages
+ 9/13 Test #80: AtlahsMatching.EveryIdentityFieldDistinguishesMessages ..........   Passed    0.00 sec
+      Start 81: AtlahsMatching.ChecksTheSourceUnlessItIsAny
+10/13 Test #81: AtlahsMatching.ChecksTheSourceUnlessItIsAny .....................   Passed    0.00 sec
+      Start 82: AtlahsMatching.ChecksBothGpus
+11/13 Test #82: AtlahsMatching.ChecksBothGpus ...................................   Passed    0.00 sec
+      Start 83: AtlahsMatching.PicksTheEarliestEligibleReceive
+12/13 Test #83: AtlahsMatching.PicksTheEarliestEligibleReceive ..................   Passed    0.00 sec
+      Start 84: AtlahsMatching.KeepsLegacyAndExplicitMatchingApart
+13/13 Test #84: AtlahsMatching.KeepsLegacyAndExplicitMatchingApart ..............   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Label Time Summary:
+integration    =   7.90 sec*proc (3 tests)
+unit           =   0.02 sec*proc (10 tests)
+
+Total Test time (real) =   7.93 sec

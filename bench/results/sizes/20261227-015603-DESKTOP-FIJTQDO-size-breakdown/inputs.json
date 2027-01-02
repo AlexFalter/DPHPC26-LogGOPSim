@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "bench/formats/size_breakdown.py",
+    "--config",
+    "bench/configs/dsc.json",
+    "--scratch",
+    "/dev/shm"
+  ],
+  "excluded": []
+}

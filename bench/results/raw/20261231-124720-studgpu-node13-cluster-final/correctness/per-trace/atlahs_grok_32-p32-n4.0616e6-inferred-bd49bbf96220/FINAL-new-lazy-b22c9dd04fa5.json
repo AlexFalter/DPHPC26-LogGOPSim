@@ -1,0 +1,16 @@
+{
+  "decoder_actual": "auto",
+  "decoder_switch": {
+    "after_records": 139264,
+    "switched": true,
+    "to": "jit"
+  },
+  "detail": "identical to BASE",
+  "events": 4726048,
+  "exit_code": 0,
+  "max_time": 20806430212,
+  "result_sha256": "98f392498bb0c0f8ca8d7798a497da5f1872830877a9cf470574032ebf88d4f8",
+  "status": "pass",
+  "viz_sha256": null,
+  "wall_s": 2.72
+}

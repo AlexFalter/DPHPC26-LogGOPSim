@@ -1,0 +1,12 @@
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "legacy", "tool": "lz4", "operations": 49999872, "bytes": 2319223566, "compressed_bytes": 800588146, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "legacy", "tool": "zstd-3", "operations": 49999872, "bytes": 2319223566, "compressed_bytes": 253838833, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "legacy", "tool": "xz-6", "operations": 49999872, "bytes": 2319223566, "compressed_bytes": 83570148, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "v4", "tool": "lz4", "operations": 49999872, "bytes": 482817421, "compressed_bytes": 426550387, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "v4", "tool": "zstd-3", "operations": 49999872, "bytes": 482817421, "compressed_bytes": 321892283, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "v4", "tool": "zstd-19", "operations": 49999872, "bytes": 482817421, "compressed_bytes": 26183694, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "v4", "tool": "xz-6", "operations": 49999872, "bytes": 482817421, "compressed_bytes": 11161764, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "goal", "tool": "lz4", "operations": 49999872, "bytes": 3951702276, "compressed_bytes": 1085487465, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "goal", "tool": "zstd-3", "operations": 49999872, "bytes": 3951702276, "compressed_bytes": 498243577, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "legacy", "tool": "zstd-19", "operations": 49999872, "bytes": 2319223566, "compressed_bytes": 103868271, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "goal", "tool": "xz-6", "operations": 49999872, "bytes": 3951702276, "compressed_bytes": 148375752, "v4_origin": "converted, 294e6898"}
+{"trace": "stencil3d-p64-n5e7-inferred", "form": "goal", "tool": "zstd-19", "operations": 49999872, "bytes": 3951702276, "compressed_bytes": 190786869, "v4_origin": "converted, 294e6898"}

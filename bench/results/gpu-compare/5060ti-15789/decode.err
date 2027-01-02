@@ -1,0 +1,120 @@
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: stencil3d-p64-n1e7 copy specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: stencil3d-p64-n1e7 copy generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: stencil3d-p64-n1e7 pinned specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: stencil3d-p64-n1e7 pinned generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: stencil3d-p64-n1e7 mapped specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: stencil3d-p64-n1e7 mapped generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: stencil3d-p64-n1e7 direct specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: stencil3d-p64-n1e7 direct generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+failed: encode stencil3d-p64-n1e7
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+failed: cpu-check stencil3d-p64-n1e7
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: llama7b_16_rt copy specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: llama7b_16_rt copy generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: llama7b_16_rt pinned specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: llama7b_16_rt pinned generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: llama7b_16_rt mapped specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: llama7b_16_rt mapped generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: llama7b_16_rt direct specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: llama7b_16_rt direct generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+failed: encode llama7b_16_rt
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+failed: cpu-check llama7b_16_rt
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: moe8x8b_64_rt copy specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: moe8x8b_64_rt copy generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: moe8x8b_64_rt pinned specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: moe8x8b_64_rt pinned generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: moe8x8b_64_rt mapped specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: moe8x8b_64_rt mapped generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: moe8x8b_64_rt direct specialized
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+not available: moe8x8b_64_rt direct generic
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+failed: encode moe8x8b_64_rt
+gpu_decode_bench: NVRTC failed for sm_120:
+nvrtc: error: failed to open libnvrtc-builtins.so.12.9.
+  Make sure that libnvrtc-builtins.so.12.9 is installed correctly.
+failed: cpu-check moe8x8b_64_rt

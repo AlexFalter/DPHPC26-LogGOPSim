@@ -1,0 +1,56 @@
+{
+  "configs": {
+    "BASE": {
+      "detail": "reference",
+      "events": 12064,
+      "exit_code": 0,
+      "max_time": 41516214298,
+      "result_sha256": "fd05cbc0898fc59baeb243e0e54f8ae685aee0d4b465459b7d392e04695a6035",
+      "status": "pass",
+      "viz_sha256": "eb01a485537ee4e5c9bcd85760bead30f186982c6472f43553e42afbf891fd66",
+      "wall_s": 0.04
+    },
+    "LAZY-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 12064,
+      "exit_code": 0,
+      "max_time": 41516214298,
+      "result_sha256": "fd05cbc0898fc59baeb243e0e54f8ae685aee0d4b465459b7d392e04695a6035",
+      "status": "pass",
+      "viz_sha256": "eb01a485537ee4e5c9bcd85760bead30f186982c6472f43553e42afbf891fd66",
+      "wall_s": 0.03
+    },
+    "NEW-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 12064,
+      "exit_code": 0,
+      "max_time": 41516214298,
+      "result_sha256": "fd05cbc0898fc59baeb243e0e54f8ae685aee0d4b465459b7d392e04695a6035",
+      "status": "pass",
+      "viz_sha256": "eb01a485537ee4e5c9bcd85760bead30f186982c6472f43553e42afbf891fd66",
+      "wall_s": 0.03
+    }
+  },
+  "files_key": {
+    "legacy": "85b97f1ef2c80cf8586f60643d6cd62cd9975e99058ca008f3dea10ce116e0ca",
+    "sd": "c71e1777edb6832f531d7bac992cab2b015fa5cfb85f37906e78d3ea36c33436"
+  },
+  "reference": {
+    "decoder_actual": null,
+    "error": null,
+    "events": 12064,
+    "exit_code": 0,
+    "expected_decoder": null,
+    "fallback": null,
+    "has_phases": false,
+    "incomplete": false,
+    "max_time": 41516214298,
+    "phase_timing": false,
+    "result_sha256": "fd05cbc0898fc59baeb243e0e54f8ae685aee0d4b465459b7d392e04695a6035",
+    "viz_sha256": "eb01a485537ee4e5c9bcd85760bead30f186982c6472f43553e42afbf891fd66",
+    "wall_s": 0.04
+  },
+  "viz_compared": true
+}

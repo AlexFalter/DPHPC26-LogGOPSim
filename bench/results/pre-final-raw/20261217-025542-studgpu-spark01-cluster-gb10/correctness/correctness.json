@@ -1,0 +1,1962 @@
+{
+  "byte_identity_differences": [],
+  "created": "2026-12-17T01:56:52Z",
+  "duration_s": 69.53199601173401,
+  "failed_pairs": [],
+  "machine": "studgpu-spark01.inf.ethz.ch",
+  "ok": true,
+  "traces": {
+    "allreduce_rd-p64-n1e6-inferred": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "allreduce_rd-p64-n1e6-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "allreduce_rd-p64-n1e6-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "allreduce_rd-p64-n1e6-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 1315200,
+          "exit_code": 0,
+          "max_time": 443778072,
+          "result_sha256": "94da4b8f47db8ed83daf6edbf574589177beb5d0b8e8f326b5efc818046a4947",
+          "status": "pass",
+          "viz_sha256": "60abc39082680d5b94c5e7f99cbca624e57b048b645b29a6fa28df6116e98213",
+          "wall_s": 1.21
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1315200,
+          "exit_code": 0,
+          "max_time": 443778072,
+          "result_sha256": "94da4b8f47db8ed83daf6edbf574589177beb5d0b8e8f326b5efc818046a4947",
+          "status": "pass",
+          "viz_sha256": "60abc39082680d5b94c5e7f99cbca624e57b048b645b29a6fa28df6116e98213",
+          "wall_s": 1.17
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1315200,
+          "exit_code": 0,
+          "max_time": 443778072,
+          "result_sha256": "94da4b8f47db8ed83daf6edbf574589177beb5d0b8e8f326b5efc818046a4947",
+          "status": "pass",
+          "viz_sha256": "60abc39082680d5b94c5e7f99cbca624e57b048b645b29a6fa28df6116e98213",
+          "wall_s": 1.2
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1315200,
+          "exit_code": 0,
+          "max_time": 443778072,
+          "result_sha256": "94da4b8f47db8ed83daf6edbf574589177beb5d0b8e8f326b5efc818046a4947",
+          "status": "pass",
+          "viz_sha256": "60abc39082680d5b94c5e7f99cbca624e57b048b645b29a6fa28df6116e98213",
+          "wall_s": 1.96
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1315200,
+          "exit_code": 0,
+          "max_time": 443778072,
+          "result_sha256": "94da4b8f47db8ed83daf6edbf574589177beb5d0b8e8f326b5efc818046a4947",
+          "status": "pass",
+          "viz_sha256": "60abc39082680d5b94c5e7f99cbca624e57b048b645b29a6fa28df6116e98213",
+          "wall_s": 1.2
+        }
+      },
+      "records": 1000000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "allreduce_ring-p64-n1e6-inferred": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "allreduce_ring-p64-n1e6-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "allreduce_ring-p64-n1e6-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "allreduce_ring-p64-n1e6-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 1386112,
+          "exit_code": 0,
+          "max_time": 38893343300,
+          "result_sha256": "02fb34ef315244d600a613ae4951159f34f0e6cc326e5f50f7964cbbb835411d",
+          "status": "pass",
+          "viz_sha256": "1186e63ebbf018a585bc0ac0b589b24bc1b89f35de699add31a1489efb64fea6",
+          "wall_s": 1.38
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1386112,
+          "exit_code": 0,
+          "max_time": 38893343300,
+          "result_sha256": "02fb34ef315244d600a613ae4951159f34f0e6cc326e5f50f7964cbbb835411d",
+          "status": "pass",
+          "viz_sha256": "1186e63ebbf018a585bc0ac0b589b24bc1b89f35de699add31a1489efb64fea6",
+          "wall_s": 1.33
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1386112,
+          "exit_code": 0,
+          "max_time": 38893343300,
+          "result_sha256": "02fb34ef315244d600a613ae4951159f34f0e6cc326e5f50f7964cbbb835411d",
+          "status": "pass",
+          "viz_sha256": "1186e63ebbf018a585bc0ac0b589b24bc1b89f35de699add31a1489efb64fea6",
+          "wall_s": 1.36
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1386112,
+          "exit_code": 0,
+          "max_time": 38893343300,
+          "result_sha256": "02fb34ef315244d600a613ae4951159f34f0e6cc326e5f50f7964cbbb835411d",
+          "status": "pass",
+          "viz_sha256": "1186e63ebbf018a585bc0ac0b589b24bc1b89f35de699add31a1489efb64fea6",
+          "wall_s": 1.43
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1386112,
+          "exit_code": 0,
+          "max_time": 38893343300,
+          "result_sha256": "02fb34ef315244d600a613ae4951159f34f0e6cc326e5f50f7964cbbb835411d",
+          "status": "pass",
+          "viz_sha256": "1186e63ebbf018a585bc0ac0b589b24bc1b89f35de699add31a1489efb64fea6",
+          "wall_s": 1.44
+        }
+      },
+      "records": 1000000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "alltoall-p64-n1e6-inferred": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "alltoall-p64-n1e6-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "alltoall-p64-n1e6-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "alltoall-p64-n1e6-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 1495680,
+          "exit_code": 0,
+          "max_time": 245312430,
+          "result_sha256": "d0cb83742ca80dfa5d3c4293d6c3d58bfad6485c7e537b61a767f69b885cb3b5",
+          "status": "pass",
+          "viz_sha256": "99b5a2d9117f1f2f81ac36957a0633c8f2a287d5e6875b7975d6d2e12a817bd8",
+          "wall_s": 2.97
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1495680,
+          "exit_code": 0,
+          "max_time": 245312430,
+          "result_sha256": "d0cb83742ca80dfa5d3c4293d6c3d58bfad6485c7e537b61a767f69b885cb3b5",
+          "status": "pass",
+          "viz_sha256": "99b5a2d9117f1f2f81ac36957a0633c8f2a287d5e6875b7975d6d2e12a817bd8",
+          "wall_s": 3.17
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1495680,
+          "exit_code": 0,
+          "max_time": 245312430,
+          "result_sha256": "d0cb83742ca80dfa5d3c4293d6c3d58bfad6485c7e537b61a767f69b885cb3b5",
+          "status": "pass",
+          "viz_sha256": "99b5a2d9117f1f2f81ac36957a0633c8f2a287d5e6875b7975d6d2e12a817bd8",
+          "wall_s": 3.05
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1495680,
+          "exit_code": 0,
+          "max_time": 245312430,
+          "result_sha256": "d0cb83742ca80dfa5d3c4293d6c3d58bfad6485c7e537b61a767f69b885cb3b5",
+          "status": "pass",
+          "viz_sha256": "99b5a2d9117f1f2f81ac36957a0633c8f2a287d5e6875b7975d6d2e12a817bd8",
+          "wall_s": 2.99
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1495680,
+          "exit_code": 0,
+          "max_time": 245312430,
+          "result_sha256": "d0cb83742ca80dfa5d3c4293d6c3d58bfad6485c7e537b61a767f69b885cb3b5",
+          "status": "pass",
+          "viz_sha256": "99b5a2d9117f1f2f81ac36957a0633c8f2a287d5e6875b7975d6d2e12a817bd8",
+          "wall_s": 3.07
+        }
+      },
+      "records": 1000000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "dp_nccl-p16-n1e6-inferred": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "dp_nccl-p16-n1e6-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "dp_nccl-p16-n1e6-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "dp_nccl-p16-n1e6-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 1365504,
+          "exit_code": 0,
+          "max_time": 455223173760,
+          "result_sha256": "96a1db706a3260ae4816ff48a2ef368138009419dd1037aad7eb8ea03a339a7c",
+          "status": "pass",
+          "viz_sha256": "c2a9d80fabbbd5590c90310c30081783595eb3853bb0e98cd354f43a5fcde390",
+          "wall_s": 1.47
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1365504,
+          "exit_code": 0,
+          "max_time": 455223173760,
+          "result_sha256": "96a1db706a3260ae4816ff48a2ef368138009419dd1037aad7eb8ea03a339a7c",
+          "status": "pass",
+          "viz_sha256": "c2a9d80fabbbd5590c90310c30081783595eb3853bb0e98cd354f43a5fcde390",
+          "wall_s": 1.47
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1365504,
+          "exit_code": 0,
+          "max_time": 455223173760,
+          "result_sha256": "96a1db706a3260ae4816ff48a2ef368138009419dd1037aad7eb8ea03a339a7c",
+          "status": "pass",
+          "viz_sha256": "c2a9d80fabbbd5590c90310c30081783595eb3853bb0e98cd354f43a5fcde390",
+          "wall_s": 2.61
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1365504,
+          "exit_code": 0,
+          "max_time": 455223173760,
+          "result_sha256": "96a1db706a3260ae4816ff48a2ef368138009419dd1037aad7eb8ea03a339a7c",
+          "status": "pass",
+          "viz_sha256": "c2a9d80fabbbd5590c90310c30081783595eb3853bb0e98cd354f43a5fcde390",
+          "wall_s": 1.42
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1365504,
+          "exit_code": 0,
+          "max_time": 455223173760,
+          "result_sha256": "96a1db706a3260ae4816ff48a2ef368138009419dd1037aad7eb8ea03a339a7c",
+          "status": "pass",
+          "viz_sha256": "c2a9d80fabbbd5590c90310c30081783595eb3853bb0e98cd354f43a5fcde390",
+          "wall_s": 1.47
+        }
+      },
+      "records": 1000000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "moe_alltoall-p32-n1e6-inferred": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "moe_alltoall-p32-n1e6-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "moe_alltoall-p32-n1e6-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "moe_alltoall-p32-n1e6-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 1499904,
+          "exit_code": 0,
+          "max_time": 15057201646,
+          "result_sha256": "ee99d53e93c65296cc3001dcf7ef372cd3ca2ba03172404e9fb4e06c70f391e2",
+          "status": "pass",
+          "viz_sha256": "d3972f63d8bbfb185413a2d1ce0ba176f7c255f7f1f5a5e820e2c077c40d3eae",
+          "wall_s": 2.14
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1499904,
+          "exit_code": 0,
+          "max_time": 15057201646,
+          "result_sha256": "ee99d53e93c65296cc3001dcf7ef372cd3ca2ba03172404e9fb4e06c70f391e2",
+          "status": "pass",
+          "viz_sha256": "d3972f63d8bbfb185413a2d1ce0ba176f7c255f7f1f5a5e820e2c077c40d3eae",
+          "wall_s": 3.02
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1499904,
+          "exit_code": 0,
+          "max_time": 15057201646,
+          "result_sha256": "ee99d53e93c65296cc3001dcf7ef372cd3ca2ba03172404e9fb4e06c70f391e2",
+          "status": "pass",
+          "viz_sha256": "d3972f63d8bbfb185413a2d1ce0ba176f7c255f7f1f5a5e820e2c077c40d3eae",
+          "wall_s": 2.15
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1499904,
+          "exit_code": 0,
+          "max_time": 15057201646,
+          "result_sha256": "ee99d53e93c65296cc3001dcf7ef372cd3ca2ba03172404e9fb4e06c70f391e2",
+          "status": "pass",
+          "viz_sha256": "d3972f63d8bbfb185413a2d1ce0ba176f7c255f7f1f5a5e820e2c077c40d3eae",
+          "wall_s": 2.11
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1499904,
+          "exit_code": 0,
+          "max_time": 15057201646,
+          "result_sha256": "ee99d53e93c65296cc3001dcf7ef372cd3ca2ba03172404e9fb4e06c70f391e2",
+          "status": "pass",
+          "viz_sha256": "d3972f63d8bbfb185413a2d1ce0ba176f7c255f7f1f5a5e820e2c077c40d3eae",
+          "wall_s": 2.19
+        }
+      },
+      "records": 1000000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "pipeline_1f1b-p16-n1e6-inferred": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "pipeline_1f1b-p16-n1e6-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "pipeline_1f1b-p16-n1e6-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "pipeline_1f1b-p16-n1e6-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 1270752,
+          "exit_code": 0,
+          "max_time": 2642848659360,
+          "result_sha256": "d06f217630259dc4a7104f7118aac4164652d899305958cb617e052e07bc6eb0",
+          "status": "pass",
+          "viz_sha256": "e74453675af3566a083129771b28e825793ee4085094749ea9b380e803c9dc5c",
+          "wall_s": 1.19
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1270752,
+          "exit_code": 0,
+          "max_time": 2642848659360,
+          "result_sha256": "d06f217630259dc4a7104f7118aac4164652d899305958cb617e052e07bc6eb0",
+          "status": "pass",
+          "viz_sha256": "e74453675af3566a083129771b28e825793ee4085094749ea9b380e803c9dc5c",
+          "wall_s": 1.19
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1270752,
+          "exit_code": 0,
+          "max_time": 2642848659360,
+          "result_sha256": "d06f217630259dc4a7104f7118aac4164652d899305958cb617e052e07bc6eb0",
+          "status": "pass",
+          "viz_sha256": "e74453675af3566a083129771b28e825793ee4085094749ea9b380e803c9dc5c",
+          "wall_s": 1.16
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1270752,
+          "exit_code": 0,
+          "max_time": 2642848659360,
+          "result_sha256": "d06f217630259dc4a7104f7118aac4164652d899305958cb617e052e07bc6eb0",
+          "status": "pass",
+          "viz_sha256": "e74453675af3566a083129771b28e825793ee4085094749ea9b380e803c9dc5c",
+          "wall_s": 1.93
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1270752,
+          "exit_code": 0,
+          "max_time": 2642848659360,
+          "result_sha256": "d06f217630259dc4a7104f7118aac4164652d899305958cb617e052e07bc6eb0",
+          "status": "pass",
+          "viz_sha256": "e74453675af3566a083129771b28e825793ee4085094749ea9b380e803c9dc5c",
+          "wall_s": 1.16
+        }
+      },
+      "records": 1000000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "stencil3d-p32768-n1e7-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14319616,
+          "exit_code": 0,
+          "max_time": 56171980,
+          "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 8.19
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14319616,
+          "exit_code": 0,
+          "max_time": 56171980,
+          "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 7.72
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14319616,
+          "exit_code": 0,
+          "max_time": 56171980,
+          "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 7.87
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE",
+          "events": 14319616,
+          "exit_code": 0,
+          "max_time": 56171980,
+          "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 7.57
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 14319616,
+          "exit_code": 0,
+          "max_time": 56171980,
+          "result_sha256": "2154fe2e596076f249de5a479103718fb76d75bd8280349447299cc4b8f3fc8c",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 9.75
+        }
+      },
+      "records": 10000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p4096-n1e7-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14630912,
+          "exit_code": 0,
+          "max_time": 459144880,
+          "result_sha256": "e1c017f1e330d86d46b7b62ba868e570b9cd8ee57980d044653c265dbecf07ce",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 4.34
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14630912,
+          "exit_code": 0,
+          "max_time": 459144880,
+          "result_sha256": "e1c017f1e330d86d46b7b62ba868e570b9cd8ee57980d044653c265dbecf07ce",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 4.17
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14630912,
+          "exit_code": 0,
+          "max_time": 459144880,
+          "result_sha256": "e1c017f1e330d86d46b7b62ba868e570b9cd8ee57980d044653c265dbecf07ce",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 4.21
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE",
+          "events": 14630912,
+          "exit_code": 0,
+          "max_time": 459144880,
+          "result_sha256": "e1c017f1e330d86d46b7b62ba868e570b9cd8ee57980d044653c265dbecf07ce",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 3.96
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 14630912,
+          "exit_code": 0,
+          "max_time": 459144880,
+          "result_sha256": "e1c017f1e330d86d46b7b62ba868e570b9cd8ee57980d044653c265dbecf07ce",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 4.48
+        }
+      },
+      "records": 10000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p512-n1e7-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14611456,
+          "exit_code": 0,
+          "max_time": 3668274520,
+          "result_sha256": "a1183684b709797f5b069c3e6a7b2f218fa58349b88a24b0e9a9a06c0b2b8af2",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 3.28
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14611456,
+          "exit_code": 0,
+          "max_time": 3668274520,
+          "result_sha256": "a1183684b709797f5b069c3e6a7b2f218fa58349b88a24b0e9a9a06c0b2b8af2",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 3.21
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14611456,
+          "exit_code": 0,
+          "max_time": 3668274520,
+          "result_sha256": "a1183684b709797f5b069c3e6a7b2f218fa58349b88a24b0e9a9a06c0b2b8af2",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 3.23
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE",
+          "events": 14611456,
+          "exit_code": 0,
+          "max_time": 3668274520,
+          "result_sha256": "a1183684b709797f5b069c3e6a7b2f218fa58349b88a24b0e9a9a06c0b2b8af2",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.95
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 14611456,
+          "exit_code": 0,
+          "max_time": 3668274520,
+          "result_sha256": "a1183684b709797f5b069c3e6a7b2f218fa58349b88a24b0e9a9a06c0b2b8af2",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 3.16
+        }
+      },
+      "records": 10000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p64-n1e4-custom": {
+      "status": "no_simulator_configs"
+    },
+    "stencil3d-p64-n1e4-inferred": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e4-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e4-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e4-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 29307120,
+          "result_sha256": "ef138d8c5b1fa83c6c6ee509f99a4b24ae16285e88164b3435fbc5ce82387622",
+          "status": "pass",
+          "viz_sha256": "6a2eacf8aaa425818ae267950c3fef0af4d9145cf27766e73e057218f82c1379",
+          "wall_s": 0.03
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 29307120,
+          "result_sha256": "ef138d8c5b1fa83c6c6ee509f99a4b24ae16285e88164b3435fbc5ce82387622",
+          "status": "pass",
+          "viz_sha256": "6a2eacf8aaa425818ae267950c3fef0af4d9145cf27766e73e057218f82c1379",
+          "wall_s": 0.03
+        },
+        "LAZY-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 29307120,
+          "result_sha256": "ef138d8c5b1fa83c6c6ee509f99a4b24ae16285e88164b3435fbc5ce82387622",
+          "status": "pass",
+          "viz_sha256": "6a2eacf8aaa425818ae267950c3fef0af4d9145cf27766e73e057218f82c1379",
+          "wall_s": 0.03
+        },
+        "LAZY-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 29307120,
+          "result_sha256": "ef138d8c5b1fa83c6c6ee509f99a4b24ae16285e88164b3435fbc5ce82387622",
+          "status": "pass",
+          "viz_sha256": "6a2eacf8aaa425818ae267950c3fef0af4d9145cf27766e73e057218f82c1379",
+          "wall_s": 0.06
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 29307120,
+          "result_sha256": "ef138d8c5b1fa83c6c6ee509f99a4b24ae16285e88164b3435fbc5ce82387622",
+          "status": "pass",
+          "viz_sha256": "6a2eacf8aaa425818ae267950c3fef0af4d9145cf27766e73e057218f82c1379",
+          "wall_s": 0.03
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 29307120,
+          "result_sha256": "ef138d8c5b1fa83c6c6ee509f99a4b24ae16285e88164b3435fbc5ce82387622",
+          "status": "pass",
+          "viz_sha256": "6a2eacf8aaa425818ae267950c3fef0af4d9145cf27766e73e057218f82c1379",
+          "wall_s": 0.03
+        },
+        "NEW-orc": {
+          "decoder_actual": "plan",
+          "detail": "requested orc, ran plan",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 29307120,
+          "result_sha256": "ef138d8c5b1fa83c6c6ee509f99a4b24ae16285e88164b3435fbc5ce82387622",
+          "status": "unavailable",
+          "viz_sha256": "6a2eacf8aaa425818ae267950c3fef0af4d9145cf27766e73e057218f82c1379",
+          "wall_s": 0.03
+        },
+        "NEW-spec-cold": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 29307120,
+          "result_sha256": "ef138d8c5b1fa83c6c6ee509f99a4b24ae16285e88164b3435fbc5ce82387622",
+          "status": "pass",
+          "viz_sha256": "6a2eacf8aaa425818ae267950c3fef0af4d9145cf27766e73e057218f82c1379",
+          "wall_s": 0.06
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 29307120,
+          "result_sha256": "ef138d8c5b1fa83c6c6ee509f99a4b24ae16285e88164b3435fbc5ce82387622",
+          "status": "pass",
+          "viz_sha256": "6a2eacf8aaa425818ae267950c3fef0af4d9145cf27766e73e057218f82c1379",
+          "wall_s": 0.05
+        },
+        "NEW-tnode": {
+          "decoder_actual": "templated_node",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 29307120,
+          "result_sha256": "ef138d8c5b1fa83c6c6ee509f99a4b24ae16285e88164b3435fbc5ce82387622",
+          "status": "pass",
+          "viz_sha256": "6a2eacf8aaa425818ae267950c3fef0af4d9145cf27766e73e057218f82c1379",
+          "wall_s": 0.03
+        }
+      },
+      "records": 10000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "stencil3d-p64-n1e4-wide": {
+      "status": "no_simulator_configs"
+    },
+    "stencil3d-p64-n1e5-inferred": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e5-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e5-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e5-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 145920,
+          "exit_code": 0,
+          "max_time": 293071200,
+          "result_sha256": "936d04ae4518cedf9ac0a170f6aef6ff90072c7708c6ca4bbb56f88c89473990",
+          "status": "pass",
+          "viz_sha256": "162065b60e7d68c996a7bfa997532ce3f594c53f69bf9cdadb788e40d3437d21",
+          "wall_s": 0.17
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 145920,
+          "exit_code": 0,
+          "max_time": 293071200,
+          "result_sha256": "936d04ae4518cedf9ac0a170f6aef6ff90072c7708c6ca4bbb56f88c89473990",
+          "status": "pass",
+          "viz_sha256": "162065b60e7d68c996a7bfa997532ce3f594c53f69bf9cdadb788e40d3437d21",
+          "wall_s": 0.16
+        },
+        "LAZY-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 145920,
+          "exit_code": 0,
+          "max_time": 293071200,
+          "result_sha256": "936d04ae4518cedf9ac0a170f6aef6ff90072c7708c6ca4bbb56f88c89473990",
+          "status": "pass",
+          "viz_sha256": "162065b60e7d68c996a7bfa997532ce3f594c53f69bf9cdadb788e40d3437d21",
+          "wall_s": 0.18
+        },
+        "LAZY-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 145920,
+          "exit_code": 0,
+          "max_time": 293071200,
+          "result_sha256": "936d04ae4518cedf9ac0a170f6aef6ff90072c7708c6ca4bbb56f88c89473990",
+          "status": "pass",
+          "viz_sha256": "162065b60e7d68c996a7bfa997532ce3f594c53f69bf9cdadb788e40d3437d21",
+          "wall_s": 0.21
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 145920,
+          "exit_code": 0,
+          "max_time": 293071200,
+          "result_sha256": "936d04ae4518cedf9ac0a170f6aef6ff90072c7708c6ca4bbb56f88c89473990",
+          "status": "pass",
+          "viz_sha256": "162065b60e7d68c996a7bfa997532ce3f594c53f69bf9cdadb788e40d3437d21",
+          "wall_s": 0.18
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 145920,
+          "exit_code": 0,
+          "max_time": 293071200,
+          "result_sha256": "936d04ae4518cedf9ac0a170f6aef6ff90072c7708c6ca4bbb56f88c89473990",
+          "status": "pass",
+          "viz_sha256": "162065b60e7d68c996a7bfa997532ce3f594c53f69bf9cdadb788e40d3437d21",
+          "wall_s": 0.18
+        },
+        "NEW-orc": {
+          "decoder_actual": "plan",
+          "detail": "requested orc, ran plan",
+          "events": 145920,
+          "exit_code": 0,
+          "max_time": 293071200,
+          "result_sha256": "936d04ae4518cedf9ac0a170f6aef6ff90072c7708c6ca4bbb56f88c89473990",
+          "status": "unavailable",
+          "viz_sha256": "162065b60e7d68c996a7bfa997532ce3f594c53f69bf9cdadb788e40d3437d21",
+          "wall_s": 0.18
+        },
+        "NEW-spec-cold": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 145920,
+          "exit_code": 0,
+          "max_time": 293071200,
+          "result_sha256": "936d04ae4518cedf9ac0a170f6aef6ff90072c7708c6ca4bbb56f88c89473990",
+          "status": "pass",
+          "viz_sha256": "162065b60e7d68c996a7bfa997532ce3f594c53f69bf9cdadb788e40d3437d21",
+          "wall_s": 0.21
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 145920,
+          "exit_code": 0,
+          "max_time": 293071200,
+          "result_sha256": "936d04ae4518cedf9ac0a170f6aef6ff90072c7708c6ca4bbb56f88c89473990",
+          "status": "pass",
+          "viz_sha256": "162065b60e7d68c996a7bfa997532ce3f594c53f69bf9cdadb788e40d3437d21",
+          "wall_s": 0.22
+        },
+        "NEW-tnode": {
+          "decoder_actual": "templated_node",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 145920,
+          "exit_code": 0,
+          "max_time": 293071200,
+          "result_sha256": "936d04ae4518cedf9ac0a170f6aef6ff90072c7708c6ca4bbb56f88c89473990",
+          "status": "pass",
+          "viz_sha256": "162065b60e7d68c996a7bfa997532ce3f594c53f69bf9cdadb788e40d3437d21",
+          "wall_s": 0.17
+        }
+      },
+      "records": 100000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "stencil3d-p64-n1e6-custom": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e6-custom.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e6-custom.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e6-custom.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.58
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.57
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 2.41
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.57
+        },
+        "NEW-tnode": {
+          "decoder_actual": "templated_node",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.54
+        }
+      },
+      "records": 1000000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "stencil3d-p64-n1e6-inferred": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e6-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e6-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e6-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.57
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.56
+        },
+        "LAZY-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 2.42
+        },
+        "LAZY-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.6
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.55
+        },
+        "NEW-interp-notiming": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.56
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.53
+        },
+        "NEW-orc": {
+          "decoder_actual": "plan",
+          "detail": "requested orc, ran plan",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "unavailable",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.56
+        },
+        "NEW-spec-cold": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.57
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.55
+        },
+        "NEW-tnode": {
+          "decoder_actual": "templated_node",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.57
+        },
+        "PLAIN-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 2935596520,
+          "result_sha256": "653f38a3049c6128b14097cc04459b0f7bcc301b1dc8aa79eaf8ae1a3d868f35",
+          "status": "pass",
+          "viz_sha256": "6f8804eae413777cefdf569ae7c1d3427884dcc48ed276c5f24c753048e5a965",
+          "wall_s": 1.58
+        }
+      },
+      "records": 1000000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "stencil3d-p64-n1e6-wide": {
+      "byte_identity": {
+        "master-legacy": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e6-wide.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e6-wide.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p64-n1e6-wide.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 39559932369487,
+          "result_sha256": "33a96f50b7dea70e6fe5fde5aa2cb1ab5b223a5bb7baabb50c6cf1d3d3bb2a78",
+          "status": "pass",
+          "viz_sha256": "f696a31c363751e459ced1e3ce0b3a4d7a9538b176dff465d302bb2e1846c7bb",
+          "wall_s": 1.45
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 39559932369487,
+          "result_sha256": "33a96f50b7dea70e6fe5fde5aa2cb1ab5b223a5bb7baabb50c6cf1d3d3bb2a78",
+          "status": "pass",
+          "viz_sha256": "f696a31c363751e459ced1e3ce0b3a4d7a9538b176dff465d302bb2e1846c7bb",
+          "wall_s": 1.44
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 39559932369487,
+          "result_sha256": "33a96f50b7dea70e6fe5fde5aa2cb1ab5b223a5bb7baabb50c6cf1d3d3bb2a78",
+          "status": "pass",
+          "viz_sha256": "f696a31c363751e459ced1e3ce0b3a4d7a9538b176dff465d302bb2e1846c7bb",
+          "wall_s": 1.43
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 39559932369487,
+          "result_sha256": "33a96f50b7dea70e6fe5fde5aa2cb1ab5b223a5bb7baabb50c6cf1d3d3bb2a78",
+          "status": "pass",
+          "viz_sha256": "f696a31c363751e459ced1e3ce0b3a4d7a9538b176dff465d302bb2e1846c7bb",
+          "wall_s": 2.33
+        },
+        "NEW-tnode": {
+          "decoder_actual": "templated_node",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 1461632,
+          "exit_code": 0,
+          "max_time": 39559932369487,
+          "result_sha256": "33a96f50b7dea70e6fe5fde5aa2cb1ab5b223a5bb7baabb50c6cf1d3d3bb2a78",
+          "status": "pass",
+          "viz_sha256": "f696a31c363751e459ced1e3ce0b3a4d7a9538b176dff465d302bb2e1846c7bb",
+          "wall_s": 1.44
+        }
+      },
+      "records": 1000000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "stencil3d-p64-n1e7-custom": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.64
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.62
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.76
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.6
+        },
+        "NEW-tnode": {
+          "decoder_actual": "templated_node",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.65
+        }
+      },
+      "records": 10000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p64-n1e7-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.61
+        },
+        "BASE-savemem": {
+          "decoder_actual": null,
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.7
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.57
+        },
+        "LAZY-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.11
+        },
+        "LAZY-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.48
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.7
+        },
+        "NEW-interp-notiming": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.7
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.3
+        },
+        "NEW-orc": {
+          "decoder_actual": "plan",
+          "detail": "requested orc, ran plan",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "unavailable",
+          "viz_sha256": null,
+          "wall_s": 2.7
+        },
+        "NEW-savemem-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.68
+        },
+        "NEW-spec-cold": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.55
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.51
+        },
+        "NEW-tnode": {
+          "decoder_actual": "templated_node",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.57
+        },
+        "PLAIN-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 29353522940,
+          "result_sha256": "505ea6e48c590140be789c6df3e21aa0b2239280d8a48735d46906791b73aee0",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.71
+        }
+      },
+      "records": 10000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p64-n1e7-wide": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 376873353865566,
+          "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.16
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 376873353865566,
+          "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.03
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 376873353865566,
+          "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.22
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 376873353865566,
+          "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.08
+        },
+        "NEW-tnode": {
+          "decoder_actual": "templated_node",
+          "detail": "identical to BASE",
+          "events": 14615104,
+          "exit_code": 0,
+          "max_time": 376873353865566,
+          "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.1
+        }
+      },
+      "records": 10000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p64-n1e8-inferred": {
+      "status": "missing_trace"
+    },
+    "stencil3d-p64-n1e9-inferred": {
+      "status": "missing_trace"
+    },
+    "stencil3d-p64-n2e6-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 2923264,
+          "exit_code": 0,
+          "max_time": 5871193040,
+          "result_sha256": "ad005a4d51e36d121a15c46cce01177d62102cd95fe27e36c2f9eea0e89aed2a",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 0.54
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 2923264,
+          "exit_code": 0,
+          "max_time": 5871193040,
+          "result_sha256": "ad005a4d51e36d121a15c46cce01177d62102cd95fe27e36c2f9eea0e89aed2a",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 0.54
+        },
+        "NEW-spec-cold": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 2923264,
+          "exit_code": 0,
+          "max_time": 5871193040,
+          "result_sha256": "ad005a4d51e36d121a15c46cce01177d62102cd95fe27e36c2f9eea0e89aed2a",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 0.57
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 2923264,
+          "exit_code": 0,
+          "max_time": 5871193040,
+          "result_sha256": "ad005a4d51e36d121a15c46cce01177d62102cd95fe27e36c2f9eea0e89aed2a",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 0.55
+        }
+      },
+      "records": 2000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p64-n2e7-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 29230208,
+          "exit_code": 0,
+          "max_time": 58707045880,
+          "result_sha256": "db1f1c192d178d8d079b4ee9950fee9eb0606a0eef015063901cee4dd221c262",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 5.24
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 29230208,
+          "exit_code": 0,
+          "max_time": 58707045880,
+          "result_sha256": "db1f1c192d178d8d079b4ee9950fee9eb0606a0eef015063901cee4dd221c262",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 5.26
+        },
+        "NEW-spec-cold": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 29230208,
+          "exit_code": 0,
+          "max_time": 58707045880,
+          "result_sha256": "db1f1c192d178d8d079b4ee9950fee9eb0606a0eef015063901cee4dd221c262",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 5.08
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 29230208,
+          "exit_code": 0,
+          "max_time": 58707045880,
+          "result_sha256": "db1f1c192d178d8d079b4ee9950fee9eb0606a0eef015063901cee4dd221c262",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 5.07
+        }
+      },
+      "records": 20000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p64-n5e6-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 7308160,
+          "exit_code": 0,
+          "max_time": 14677982600,
+          "result_sha256": "e0f5f3509d6b5be924f2d1fcbbed785a7413e3b698c5031168570c74475b5c3a",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 1.29
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 7308160,
+          "exit_code": 0,
+          "max_time": 14677982600,
+          "result_sha256": "e0f5f3509d6b5be924f2d1fcbbed785a7413e3b698c5031168570c74475b5c3a",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 1.34
+        },
+        "NEW-spec-cold": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 7308160,
+          "exit_code": 0,
+          "max_time": 14677982600,
+          "result_sha256": "e0f5f3509d6b5be924f2d1fcbbed785a7413e3b698c5031168570c74475b5c3a",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 1.32
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 7308160,
+          "exit_code": 0,
+          "max_time": 14677982600,
+          "result_sha256": "e0f5f3509d6b5be924f2d1fcbbed785a7413e3b698c5031168570c74475b5c3a",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 1.29
+        }
+      },
+      "records": 5000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p64-n5e7-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 73076736,
+          "exit_code": 0,
+          "max_time": 146770056960,
+          "result_sha256": "5d040289153749668540ad04dacd10385df80b3ba03acbfbd36256d8a6e0a593",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 13.1
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 73076736,
+          "exit_code": 0,
+          "max_time": 146770056960,
+          "result_sha256": "5d040289153749668540ad04dacd10385df80b3ba03acbfbd36256d8a6e0a593",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 13.01
+        },
+        "NEW-spec-cold": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 73076736,
+          "exit_code": 0,
+          "max_time": 146770056960,
+          "result_sha256": "5d040289153749668540ad04dacd10385df80b3ba03acbfbd36256d8a6e0a593",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 14.75
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 73076736,
+          "exit_code": 0,
+          "max_time": 146770056960,
+          "result_sha256": "5d040289153749668540ad04dacd10385df80b3ba03acbfbd36256d8a6e0a593",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 12.98
+        }
+      },
+      "records": 50000000,
+      "status": "checked",
+      "viz_compared": false
+    },
+    "stencil3d-p8-n1e7-inferred": {
+      "byte_identity": null,
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14615408,
+          "exit_code": 0,
+          "max_time": 234833068040,
+          "result_sha256": "5727a403ddf02a2fd7bba93ad638baa8172dea6881b5b87a1dabcda8ad56c27f",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.05
+        },
+        "LAZY-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615408,
+          "exit_code": 0,
+          "max_time": 234833068040,
+          "result_sha256": "5727a403ddf02a2fd7bba93ad638baa8172dea6881b5b87a1dabcda8ad56c27f",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 1.99
+        },
+        "NEW-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE",
+          "events": 14615408,
+          "exit_code": 0,
+          "max_time": 234833068040,
+          "result_sha256": "5727a403ddf02a2fd7bba93ad638baa8172dea6881b5b87a1dabcda8ad56c27f",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 2.03
+        },
+        "NEW-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE",
+          "events": 14615408,
+          "exit_code": 0,
+          "max_time": 234833068040,
+          "result_sha256": "5727a403ddf02a2fd7bba93ad638baa8172dea6881b5b87a1dabcda8ad56c27f",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 1.68
+        },
+        "NEW-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE",
+          "events": 14615408,
+          "exit_code": 0,
+          "max_time": 234833068040,
+          "result_sha256": "5727a403ddf02a2fd7bba93ad638baa8172dea6881b5b87a1dabcda8ad56c27f",
+          "status": "pass",
+          "viz_sha256": null,
+          "wall_s": 1.96
+        }
+      },
+      "records": 10000000,
+      "status": "checked",
+      "viz_compared": false
+    }
+  },
+  "validation_tests": [
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/bench_decode_micro --trace /tmp/lgs-bench-16516/work/traces/stencil3d-p64-n1e4-inferred.sd.bin --require gpu_id",
+      "exit_code": 3,
+      "expected": "failure",
+      "informational": false,
+      "name": "missing required custom field gpu_id is rejected at load time",
+      "output": "{\"tool\":\"decode_bench_micro\",\"mode\":\"require\",\"trace\":\"/tmp/lgs-bench-16516/work/traces/stencil3d-p64-n1e4-inferred.sd.bin\",\"field\":\"gpu_id\",\"accepted\":false,\"error\":\"Trace lacks required field 'custom:gpu_id'\"}",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/bench_decode_micro --trace /tmp/lgs-bench-16516/work/traces/stencil3d-p64-n1e4-inferred.legacy.bin --require gpu_id",
+      "exit_code": 3,
+      "expected": "failure",
+      "informational": false,
+      "name": "legacy trace has no custom fields: gpu_id rejected",
+      "output": "{\"tool\":\"decode_bench_micro\",\"mode\":\"require\",\"trace\":\"/tmp/lgs-bench-16516/work/traces/stencil3d-p64-n1e4-inferred.legacy.bin\",\"field\":\"gpu_id\",\"accepted\":false,\"error\":\"Legacy traces have no field 'custom:gpu_id'\"}",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/bench_decode_micro --trace /tmp/lgs-bench-16516/work/traces/stencil3d-p64-n1e4-custom.sd.bin --require gpu_id",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": false,
+      "name": "present custom field gpu_id is accepted",
+      "output": "{\"tool\":\"decode_bench_micro\",\"mode\":\"require\",\"trace\":\"/tmp/lgs-bench-16516/work/traces/stencil3d-p64-n1e4-custom.sd.bin\",\"field\":\"gpu_id\",\"accepted\":true,\"error\":\"\"}",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid0.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid0.legacy.bin --format legacy --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format legacy rejects: cpu 256 exceeds the 8-bit cpu field",
+      "output": "txt2bin: Legacy cpu exceeds 255",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid0.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid0.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: cpu 256 exceeds the 8-bit cpu field",
+      "output": "txt2bin: Legacy cpu exceeds 255",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/base/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid0.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid0.base.bin",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": true,
+      "name": "(upstream txt2bin, informational) cpu 256 exceeds the 8-bit cpu field",
+      "output": "",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid1.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid1.legacy.bin --format legacy --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format legacy rejects: tag 2^32 exceeds the 32-bit tag field",
+      "output": "txt2bin: Legacy tag exceeds uint32_t",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid1.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid1.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: tag 2^32 exceeds the 32-bit tag field",
+      "output": "txt2bin: Legacy tag exceeds uint32_t",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/base/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid1.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid1.base.bin",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": true,
+      "name": "(upstream txt2bin, informational) tag 2^32 exceeds the 32-bit tag field",
+      "output": "",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid2.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid2.legacy.bin --format legacy --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format legacy rejects: peer outside num_ranks",
+      "output": "txt2bin: Peer is outside num_ranks",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid2.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid2.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: peer outside num_ranks",
+      "output": "txt2bin: Peer is outside num_ranks",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/base/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid2.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid2.base.bin",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": true,
+      "name": "(upstream txt2bin, informational) peer outside num_ranks",
+      "output": "",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid3.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid3.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: custom unsigned value 2^64 exceeds uint64",
+      "output": "txt2bin: Invalid unsigned value for 'gpu_id'",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid4.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid4.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: negative value for an unsigned custom field",
+      "output": "txt2bin: Invalid unsigned value for 'gpu_id'",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/txt2bin -i /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid5.goal -o /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/invalid5.self-describing.bin --format self-describing --custom-fields /home/jdurrant/DPHPC26-LogGOPSim/bench/workloads/custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: declared custom field missing on an operation",
+      "output": "txt2bin: Missing custom field 'gpu_id' on operation 'l1'",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/truncated.sd.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "NEW rejects a truncated self-describing trace",
+      "output": "LogGOPSim: Truncated node records",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/garbage.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "NEW rejects an unknown format",
+      "output": "LogGOPSim: Unrecognized schedule format",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/base/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/savemem-BASE.bin --save-mem",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": false,
+      "name": "BASE --save-mem run on a copy succeeds",
+      "output": "The schedule will be invalid after this simulation!\nLogGP network backend; size: 64 (1 CPUs, 1 NICs); L=2500, o=1500 g=1000, G=6, O=0, P=64, S=65535\nPERFORMANCE: Processes: 64 \t Events: 14592 \t Time: 0 s \t Speed: inf ev/s\nMaximum finishing time at host 0: 29307120 (0.0293071 s)",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/base/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/savemem-BASE.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "BASE: a trace consumed by --save-mem is rejected afterwards",
+      "output": "This is serialized goal schedule was invalidated by a prior simulation run!",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/savemem-NEW.bin --save-mem",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": false,
+      "name": "NEW --save-mem run on a copy succeeds",
+      "output": "The schedule will be invalid after this simulation!\nLogGP network backend; size: 64 (1 CPUs, 1 NICs); L=2500, o=1500 g=1000, G=6, O=0, P=64, S=65535\nPERFORMANCE: Processes: 64 \t Events: 14592 \t Time: 0 s \t Speed: inf ev/s\nMaximum finishing time at host 0: 29307120 (0.0293071 s)",
+      "passed": true
+    },
+    {
+      "cmd": "/tmp/lgs-bench-16516/work/build/master/LogGOPSim -f /home/jdurrant/DPHPC26-LogGOPSim/bench/results/raw/20261217-025542-studgpu-spark01-cluster-gb10/correctness/correctness-ws28u0zm/savemem-NEW.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "NEW: a trace consumed by --save-mem is rejected afterwards",
+      "output": "LogGOPSim: Schedule was invalidated by a prior simulation run",
+      "passed": true
+    }
+  ]
+}

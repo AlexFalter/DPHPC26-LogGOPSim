@@ -1,0 +1,603 @@
+{
+  "byte_identity_differences": [],
+  "created": "2026-12-13T12:08:59Z",
+  "duration_s": 3.905007839202881,
+  "failed_pairs": [],
+  "machine": "DESKTOP-FIJTQDO",
+  "ok": true,
+  "traces": {
+    "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+      "byte_identity": {
+        "dsc-parse-each-pass-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin"
+        },
+        "dsc-parse-once-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin"
+        },
+        "dsc-scan-cpu-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin"
+        },
+        "dsc-scan-disk-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin"
+        },
+        "dsc-scan-gpu-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.dsc.bin"
+        },
+        "main-sd-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.sd.bin"
+        },
+        "master-legacy": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 22892,
+          "exit_code": 0,
+          "max_time": 1422878471,
+          "result_sha256": "a79c0a792d333e36d72c9b3d58426cb196a83ed742caa4b1980509eba5248e36",
+          "status": "pass",
+          "viz_sha256": "036a5288e7707e0dbd076c01bb7c327ea3e36c63929aed01a20516584949bc32"
+        },
+        "DSC-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 22892,
+          "exit_code": 0,
+          "max_time": 1422878471,
+          "result_sha256": "a79c0a792d333e36d72c9b3d58426cb196a83ed742caa4b1980509eba5248e36",
+          "status": "pass",
+          "viz_sha256": "036a5288e7707e0dbd076c01bb7c327ea3e36c63929aed01a20516584949bc32"
+        },
+        "DSC-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 22892,
+          "exit_code": 0,
+          "max_time": 1422878471,
+          "result_sha256": "a79c0a792d333e36d72c9b3d58426cb196a83ed742caa4b1980509eba5248e36",
+          "status": "pass",
+          "viz_sha256": "036a5288e7707e0dbd076c01bb7c327ea3e36c63929aed01a20516584949bc32"
+        },
+        "DSC-mainfile-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 22892,
+          "exit_code": 0,
+          "max_time": 1422878471,
+          "result_sha256": "a79c0a792d333e36d72c9b3d58426cb196a83ed742caa4b1980509eba5248e36",
+          "status": "pass",
+          "viz_sha256": "036a5288e7707e0dbd076c01bb7c327ea3e36c63929aed01a20516584949bc32"
+        },
+        "DSC-offset-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 22892,
+          "exit_code": 0,
+          "max_time": 1422878471,
+          "result_sha256": "a79c0a792d333e36d72c9b3d58426cb196a83ed742caa4b1980509eba5248e36",
+          "status": "pass",
+          "viz_sha256": "036a5288e7707e0dbd076c01bb7c327ea3e36c63929aed01a20516584949bc32"
+        },
+        "DSC-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 22892,
+          "exit_code": 0,
+          "max_time": 1422878471,
+          "result_sha256": "a79c0a792d333e36d72c9b3d58426cb196a83ed742caa4b1980509eba5248e36",
+          "status": "pass",
+          "viz_sha256": "036a5288e7707e0dbd076c01bb7c327ea3e36c63929aed01a20516584949bc32"
+        },
+        "MAIN-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 22892,
+          "exit_code": 0,
+          "max_time": 1422878471,
+          "result_sha256": "a79c0a792d333e36d72c9b3d58426cb196a83ed742caa4b1980509eba5248e36",
+          "status": "pass",
+          "viz_sha256": "036a5288e7707e0dbd076c01bb7c327ea3e36c63929aed01a20516584949bc32"
+        },
+        "MAIN-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 22892,
+          "exit_code": 0,
+          "max_time": 1422878471,
+          "result_sha256": "a79c0a792d333e36d72c9b3d58426cb196a83ed742caa4b1980509eba5248e36",
+          "status": "pass",
+          "viz_sha256": "036a5288e7707e0dbd076c01bb7c327ea3e36c63929aed01a20516584949bc32"
+        },
+        "MAIN-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 22892,
+          "exit_code": 0,
+          "max_time": 1422878471,
+          "result_sha256": "a79c0a792d333e36d72c9b3d58426cb196a83ed742caa4b1980509eba5248e36",
+          "status": "pass",
+          "viz_sha256": "036a5288e7707e0dbd076c01bb7c327ea3e36c63929aed01a20516584949bc32"
+        }
+      },
+      "records": 16676,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "stencil3d-p16-n1e4-custom": {
+      "byte_identity": {
+        "dsc-parse-each-pass-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.dsc.bin"
+        },
+        "dsc-parse-once-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.dsc.bin"
+        },
+        "dsc-scan-cpu-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.dsc.bin"
+        },
+        "dsc-scan-disk-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.dsc.bin"
+        },
+        "dsc-scan-gpu-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.dsc.bin"
+        },
+        "main-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.sd.bin"
+        },
+        "master-legacy": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-custom.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "DSC-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "DSC-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "DSC-mainfile-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "DSC-offset-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "DSC-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "MAIN-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "MAIN-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "MAIN-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        }
+      },
+      "records": 10000,
+      "status": "checked",
+      "viz_compared": true
+    },
+    "stencil3d-p16-n1e4-inferred": {
+      "byte_identity": {
+        "dsc-parse-each-pass-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.dsc.bin"
+        },
+        "dsc-parse-once-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.dsc.bin"
+        },
+        "dsc-scan-cpu-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.dsc.bin"
+        },
+        "dsc-scan-disk-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.dsc.bin"
+        },
+        "dsc-scan-gpu-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.dsc.bin"
+        },
+        "main-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.sd.bin"
+        },
+        "master-legacy": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.legacy.bin"
+        },
+        "omp-legacy-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.legacy.bin"
+        },
+        "omp-sd-t4": {
+          "identical": true,
+          "reference": "stencil3d-p16-n1e4-inferred.sd.bin"
+        }
+      },
+      "configs": {
+        "BASE": {
+          "detail": "reference",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "DSC-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "DSC-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "DSC-mainfile-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "DSC-offset-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "DSC-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "MAIN-interp": {
+          "decoder_actual": "plan",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "MAIN-legacyfile": {
+          "decoder_actual": "legacy",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        },
+        "MAIN-spec-warm": {
+          "decoder_actual": "jit",
+          "detail": "identical to BASE incl. -V timeline",
+          "events": 14592,
+          "exit_code": 0,
+          "max_time": 117228480,
+          "result_sha256": "196989f01e4f46f00e73ca55ed76aba77353349d372f85b834623ca37e2163a5",
+          "status": "pass",
+          "viz_sha256": "8e9866a5a1b594b5f20b30c069dde728018f2c6bfe6758257d14068c5f1bc176"
+        }
+      },
+      "records": 10000,
+      "status": "checked",
+      "viz_compared": true
+    }
+  },
+  "validation_tests": [
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/bench_decode_micro --trace /home/joshua/lgs-bench/traces/stencil3d-p16-n1e4-inferred.sd.bin --require gpu_id",
+      "exit_code": 3,
+      "expected": "failure",
+      "informational": false,
+      "name": "missing required custom field gpu_id is rejected at load time",
+      "output": "{\"tool\":\"decode_bench_micro\",\"mode\":\"require\",\"trace\":\"/home/joshua/lgs-bench/traces/stencil3d-p16-n1e4-inferred.sd.bin\",\"field\":\"gpu_id\",\"accepted\":false,\"error\":\"Trace lacks required field 'custom:gpu_id'\"}",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/bench_decode_micro --trace /home/joshua/lgs-bench/traces/stencil3d-p16-n1e4-inferred.legacy.bin --require gpu_id",
+      "exit_code": 3,
+      "expected": "failure",
+      "informational": false,
+      "name": "legacy trace has no custom fields: gpu_id rejected",
+      "output": "{\"tool\":\"decode_bench_micro\",\"mode\":\"require\",\"trace\":\"/home/joshua/lgs-bench/traces/stencil3d-p16-n1e4-inferred.legacy.bin\",\"field\":\"gpu_id\",\"accepted\":false,\"error\":\"Legacy traces have no field 'custom:gpu_id'\"}",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/bench_decode_micro --trace /home/joshua/lgs-bench/traces/stencil3d-p16-n1e4-custom.sd.bin --require gpu_id",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": false,
+      "name": "present custom field gpu_id is accepted",
+      "output": "{\"tool\":\"decode_bench_micro\",\"mode\":\"require\",\"trace\":\"/home/joshua/lgs-bench/traces/stencil3d-p16-n1e4-custom.sd.bin\",\"field\":\"gpu_id\",\"accepted\":true,\"error\":\"\"}",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid0.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid0.legacy.bin --format legacy --custom-fields /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format legacy rejects: cpu 256 exceeds the 8-bit cpu field",
+      "output": "txt2bin: Legacy cpu exceeds 255",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid0.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid0.self-describing.bin --format self-describing --custom-fields /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: cpu 256 exceeds the 8-bit cpu field",
+      "output": "txt2bin: Legacy cpu exceeds 255",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/base/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid0.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid0.base.bin",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": true,
+      "name": "(upstream txt2bin, informational) cpu 256 exceeds the 8-bit cpu field",
+      "output": "",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid1.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid1.legacy.bin --format legacy --custom-fields /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format legacy rejects: tag 2^32 exceeds the 32-bit tag field",
+      "output": "txt2bin: Legacy tag exceeds uint32_t",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid1.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid1.self-describing.bin --format self-describing --custom-fields /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: tag 2^32 exceeds the 32-bit tag field",
+      "output": "txt2bin: Legacy tag exceeds uint32_t",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/base/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid1.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid1.base.bin",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": true,
+      "name": "(upstream txt2bin, informational) tag 2^32 exceeds the 32-bit tag field",
+      "output": "",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid2.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid2.legacy.bin --format legacy --custom-fields /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format legacy rejects: peer outside num_ranks",
+      "output": "txt2bin: Peer is outside num_ranks",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid2.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid2.self-describing.bin --format self-describing --custom-fields /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/workloads/no_custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: peer outside num_ranks",
+      "output": "txt2bin: Peer is outside num_ranks",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/base/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid2.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid2.base.bin",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": true,
+      "name": "(upstream txt2bin, informational) peer outside num_ranks",
+      "output": "",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid3.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid3.self-describing.bin --format self-describing --custom-fields /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/workloads/custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: custom unsigned value 2^64 exceeds uint64",
+      "output": "txt2bin: Invalid unsigned value for 'gpu_id'",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid4.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid4.self-describing.bin --format self-describing --custom-fields /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/workloads/custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: negative value for an unsigned custom field",
+      "output": "txt2bin: Invalid unsigned value for 'gpu_id'",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/txt2bin -i /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid5.goal -o /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/invalid5.self-describing.bin --format self-describing --custom-fields /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/workloads/custom_fields.toml",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "txt2bin --format self-describing rejects: declared custom field missing on an operation",
+      "output": "txt2bin: Missing custom field 'gpu_id' on operation 'l1'",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/LogGOPSim -f /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/truncated.sd.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "NEW rejects a truncated self-describing trace",
+      "output": "LogGOPSim: Truncated byte buffer",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/LogGOPSim -f /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/garbage.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "NEW rejects an unknown format",
+      "output": "LogGOPSim: Unrecognized schedule format",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/base/LogGOPSim -f /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/savemem-BASE.bin --save-mem",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": false,
+      "name": "BASE --save-mem run on a copy succeeds",
+      "output": "The schedule will be invalid after this simulation!\nLogGP network backend; size: 16 (1 CPUs, 1 NICs); L=2500, o=1500 g=1000, G=6, O=0, P=16, S=65535\nPERFORMANCE: Processes: 16 \t Events: 14592 \t Time: 0 s \t Speed: inf ev/s\nTimes: \nHost 0: 117228480\nHost 1: 117228480\nHost 2: 117228480\nHost 3: 117228480\nHost 4: 117228480\nHost 5: 117228480\nHost 6: 117228480\nHost 7: 117228480\nHost 8: 117228480\nHost 9: 117228480\nHost 10: 117228480\nHost 11: 117228480\nHost 12: 117228480\nHost 13: 117228480\nHost 14: 117228480\nHost 15: 117228480",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/base/LogGOPSim -f /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/savemem-BASE.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "BASE: a trace consumed by --save-mem is rejected afterwards",
+      "output": "This is serialized goal schedule was invalidated by a prior simulation run!",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/LogGOPSim -f /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/savemem-NEW.bin --save-mem",
+      "exit_code": 0,
+      "expected": "success",
+      "informational": false,
+      "name": "NEW --save-mem run on a copy succeeds",
+      "output": "The schedule will be invalid after this simulation!\nLogGP network backend; size: 16 (1 CPUs, 1 NICs); L=2500, o=1500 g=1000, G=6, O=0, P=16, S=65535\nPERFORMANCE: Processes: 16 \t Events: 14592 \t Time: 0 s \t Speed: inf ev/s\nTimes: \nHost 0: 117228480\nHost 1: 117228480\nHost 2: 117228480\nHost 3: 117228480\nHost 4: 117228480\nHost 5: 117228480\nHost 6: 117228480\nHost 7: 117228480\nHost 8: 117228480\nHost 9: 117228480\nHost 10: 117228480\nHost 11: 117228480\nHost 12: 117228480\nHost 13: 117228480\nHost 14: 117228480\nHost 15: 117228480",
+      "passed": true
+    },
+    {
+      "cmd": "/home/joshua/lgs-bench/build/master/LogGOPSim -f /mnt/c/Users/Joshua/Desktop/Programing/DPHPC26-LogGOPSim/bench/results/raw/20261213-130849-DESKTOP-FIJTQDO-dsc-quick/correctness/correctness-rga7ddnw/savemem-NEW.bin",
+      "exit_code": 1,
+      "expected": "failure",
+      "informational": false,
+      "name": "NEW: a trace consumed by --save-mem is rejected afterwards",
+      "output": "LogGOPSim: Schedule was invalidated by a prior simulation run",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+trace,variant,operations,dependencies,smallest_unit,bytes,zstd3_bytes
+atlahs_openmx_32-p32-n1.38822e6-inferred,legacy,1388220,yes,operation,61316802,8882520
+atlahs_openmx_32-p32-n1.38822e6-inferred,v4,1388220,yes,operation,14865754,6368811
+atlahs_openmx_32-p32-n1.38822e6-inferred,arrow,1388220,yes,value,25437330,4497565
+atlahs_openmx_32-p32-n1.38822e6-inferred,arrow-zstd-1k,1388220,yes,record batch of 1024 operations,5503778,
+atlahs_openmx_32-p32-n1.38822e6-inferred,arrow-zstd-64k,1388220,yes,record batch of 65536 operations,4351674,
+atlahs_openmx_32-p32-n1.38822e6-inferred,parquet-64k,1388220,yes,row group of 65536 operations,7063567,
+atlahs_openmx_32-p32-n1.38822e6-inferred,parquet-zstd-1k,1388220,yes,row group of 1024 operations,4515659,
+atlahs_openmx_32-p32-n1.38822e6-inferred,parquet-zstd-64k,1388220,yes,row group of 65536 operations,1622641,
+atlahs_openmx_32-p32-n1.38822e6-inferred,hdf5-1k,1388220,yes,value,31523728,4731037
+atlahs_openmx_32-p32-n1.38822e6-inferred,hdf5-64k,1388220,yes,value,33261888,4649399
+atlahs_openmx_32-p32-n1.38822e6-inferred,hdf5-gzip-1k,1388220,yes,chunk per field of 1024 operations,3091649,
+atlahs_openmx_32-p32-n1.38822e6-inferred,hdf5-gzip-64k,1388220,yes,chunk per field of 65536 operations,1059040,
+atlahs_openmx_32-p32-n1.38822e6-inferred,chakra,1388220,yes,"operation, after skipping the ones before it",53612123,8229391
+atlahs_openmx_32-p32-n1.38822e6-inferred,"otf2 (no dependencies, cpu, nic)",1388220,no,not measured,14873676,2708601
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,legacy,5324230,yes,operation,241872936,40854604
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,v4,5324230,yes,operation,75716060,33783075
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,arrow,5324230,yes,value,135403434,16294948
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,arrow-zstd-1k,5324230,yes,record batch of 1024 operations,26645338,
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,arrow-zstd-64k,5324230,yes,record batch of 65536 operations,15416498,
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,parquet-64k,5324230,yes,row group of 65536 operations,35466872,
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,parquet-zstd-1k,5324230,yes,row group of 1024 operations,24154178,
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,parquet-zstd-64k,5324230,yes,row group of 65536 operations,11764596,
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,hdf5-1k,5324230,yes,value,137539536,16523213
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,hdf5-64k,5324230,yes,value,137637120,16332281
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,hdf5-gzip-1k,5324230,yes,chunk per field of 1024 operations,16862057,
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,hdf5-gzip-64k,5324230,yes,chunk per field of 65536 operations,2863700,
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,chakra,5324230,yes,"operation, after skipping the ones before it",183614273,27408939
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred,"otf2 (no dependencies, cpu, nic)",5324230,no,not measured,68274949,15752462
+stencil3d-p32768-n1e7-inferred,legacy,9797632,yes,operation,453804046,9541906
+stencil3d-p32768-n1e7-inferred,v4,9797632,yes,operation,68977401,13865012
+stencil3d-p32768-n1e7-inferred,arrow,9797632,yes,value,175770218,28322690
+stencil3d-p32768-n1e7-inferred,arrow-zstd-1k,9797632,yes,record batch of 1024 operations,32692402,
+stencil3d-p32768-n1e7-inferred,arrow-zstd-64k,9797632,yes,record batch of 65536 operations,27132890,
+stencil3d-p32768-n1e7-inferred,parquet-64k,9797632,yes,row group of 65536 operations,42511990,
+stencil3d-p32768-n1e7-inferred,parquet-zstd-1k,9797632,yes,row group of 1024 operations,22742325,
+stencil3d-p32768-n1e7-inferred,parquet-zstd-64k,9797632,yes,row group of 65536 operations,6074576,
+stencil3d-p32768-n1e7-inferred,hdf5-1k,9797632,yes,value,208342000,28717002
+stencil3d-p32768-n1e7-inferred,hdf5-64k,9797632,yes,value,205690736,28121322
+stencil3d-p32768-n1e7-inferred,hdf5-gzip-1k,9797632,yes,chunk per field of 1024 operations,12971966,
+stencil3d-p32768-n1e7-inferred,hdf5-gzip-64k,9797632,yes,chunk per field of 65536 operations,1528019,
+stencil3d-p32768-n1e7-inferred,chakra,9797632,yes,"operation, after skipping the ones before it",525432320,51765163
+stencil3d-p32768-n1e7-inferred,"otf2 (no dependencies, cpu, nic)",9797632,no,not measured,113239713,8917478
+alltoall-p64-n1e6-inferred,legacy,999744,yes,operation,46894542,1092849
+alltoall-p64-n1e6-inferred,v4,999744,yes,operation,8485776,921881
+alltoall-p64-n1e6-inferred,arrow,999744,yes,value,16977058,2788741
+alltoall-p64-n1e6-inferred,arrow-zstd-1k,999744,yes,record batch of 1024 operations,3415298,
+alltoall-p64-n1e6-inferred,arrow-zstd-64k,999744,yes,record batch of 65536 operations,2581370,
+alltoall-p64-n1e6-inferred,parquet-64k,999744,yes,row group of 65536 operations,2006158,
+alltoall-p64-n1e6-inferred,parquet-zstd-1k,999744,yes,row group of 1024 operations,2218910,
+alltoall-p64-n1e6-inferred,parquet-zstd-64k,999744,yes,row group of 65536 operations,169293,
+alltoall-p64-n1e6-inferred,hdf5-1k,999744,yes,value,20450864,2855604
+alltoall-p64-n1e6-inferred,hdf5-64k,999744,yes,value,22055232,2788327
+alltoall-p64-n1e6-inferred,hdf5-gzip-1k,999744,yes,chunk per field of 1024 operations,1528648,
+alltoall-p64-n1e6-inferred,hdf5-gzip-64k,999744,yes,chunk per field of 65536 operations,203075,
+alltoall-p64-n1e6-inferred,chakra,999744,yes,"operation, after skipping the ones before it",55606592,4522778
+alltoall-p64-n1e6-inferred,"otf2 (no dependencies, cpu, nic)",999744,no,not measured,10010329,64893
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,legacy,132846,yes,operation,5901828,719128
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,v4,132846,yes,operation,1273911,542524
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,arrow,132846,yes,value,2461018,481870
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,arrow-zstd-1k,132846,yes,record batch of 1024 operations,612458,
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,arrow-zstd-64k,132846,yes,record batch of 65536 operations,471730,
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,parquet-64k,132846,yes,row group of 65536 operations,666187,
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,parquet-zstd-1k,132846,yes,row group of 1024 operations,441468,
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,parquet-zstd-64k,132846,yes,row group of 65536 operations,153472,
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,hdf5-1k,132846,yes,value,2825952,564250
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,hdf5-64k,132846,yes,value,5146944,555982
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,hdf5-gzip-1k,132846,yes,chunk per field of 1024 operations,432732,
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,hdf5-gzip-64k,132846,yes,chunk per field of 65536 operations,195850,
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,chakra,132846,yes,"operation, after skipping the ones before it",4281471,891329
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred,"otf2 (no dependencies, cpu, nic)",132846,no,not measured,1398250,269979
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,legacy,11481690,yes,operation,523239908,79224675
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,v4,11481690,yes,operation,173468226,63495493
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,arrow,11481690,yes,value,293622418,38538951
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,arrow-zstd-1k,11481690,yes,record batch of 1024 operations,58554626,
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,arrow-zstd-64k,11481690,yes,record batch of 65536 operations,50091514,
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,parquet-64k,11481690,yes,row group of 65536 operations,69457842,
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,parquet-zstd-1k,11481690,yes,row group of 1024 operations,48639796,
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,parquet-zstd-64k,11481690,yes,row group of 65536 operations,30802778,
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,hdf5-1k,11481690,yes,value,298150432,39911322
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,hdf5-64k,11481690,yes,value,295864080,39035970
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,hdf5-gzip-1k,11481690,yes,chunk per field of 1024 operations,29210367,
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,hdf5-gzip-64k,11481690,yes,chunk per field of 65536 operations,7868261,
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,chakra,11481690,yes,"operation, after skipping the ones before it",403532540,55961967
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred,"otf2 (no dependencies, cpu, nic)",11481690,no,not measured,148410250,32877392
+atlahs_lulesh_27-p27-n3.88218e6-inferred,legacy,3882181,yes,operation,173353273,31298007
+atlahs_lulesh_27-p27-n3.88218e6-inferred,v4,3882181,yes,operation,43315045,22338664
+atlahs_lulesh_27-p27-n3.88218e6-inferred,arrow,3882181,yes,value,75825410,13208993
+atlahs_lulesh_27-p27-n3.88218e6-inferred,arrow-zstd-1k,3882181,yes,record batch of 1024 operations,15841570,
+atlahs_lulesh_27-p27-n3.88218e6-inferred,arrow-zstd-64k,3882181,yes,record batch of 65536 operations,12130394,
+atlahs_lulesh_27-p27-n3.88218e6-inferred,parquet-64k,3882181,yes,row group of 65536 operations,16660237,
+atlahs_lulesh_27-p27-n3.88218e6-inferred,parquet-zstd-1k,3882181,yes,row group of 1024 operations,11934412,
+atlahs_lulesh_27-p27-n3.88218e6-inferred,parquet-zstd-64k,3882181,yes,row group of 65536 operations,2094535,
+atlahs_lulesh_27-p27-n3.88218e6-inferred,hdf5-1k,3882181,yes,value,92908464,14051098
+atlahs_lulesh_27-p27-n3.88218e6-inferred,hdf5-64k,3882181,yes,value,93559200,13800734
+atlahs_lulesh_27-p27-n3.88218e6-inferred,hdf5-gzip-1k,3882181,yes,chunk per field of 1024 operations,10585442,
+atlahs_lulesh_27-p27-n3.88218e6-inferred,hdf5-gzip-64k,3882181,yes,chunk per field of 65536 operations,3093666,
+atlahs_lulesh_27-p27-n3.88218e6-inferred,chakra,3882181,yes,"operation, after skipping the ones before it",116181782,24841925
+atlahs_lulesh_27-p27-n3.88218e6-inferred,"otf2 (no dependencies, cpu, nic)",3882181,no,not measured,41363377,6729038

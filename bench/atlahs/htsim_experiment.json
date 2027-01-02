@@ -1,0 +1,129 @@
+{
+  "versions": ["upstream-make", "upstream-make-fairpull", "upstream-make-list", "upstream-make-list-fairpull", "5bae646", "c4a4a3f", "53bb414", "ecb83d8-priopull", "ecb83d8", "672b8eb-heap-anyorder", "672b8eb-heap", "672b8eb-priopull", "672b8eb", "f085639"],
+  "pull_queue": {
+    "upstream-make": "PrioPullQueue",
+    "upstream-make-fairpull": "FairPullQueue",
+    "upstream-make-list": "PrioPullQueue",
+    "upstream-make-list-fairpull": "FairPullQueue",
+    "5bae646": "FairPullQueue",
+    "c4a4a3f": "FairPullQueue",
+    "53bb414": "FairPullQueue",
+    "ecb83d8-priopull": "PrioPullQueue",
+    "ecb83d8": "FairPullQueue",
+    "672b8eb-heap-anyorder": "FairPullQueue",
+    "672b8eb-heap": "FairPullQueue",
+    "672b8eb-priopull": "PrioPullQueue",
+    "672b8eb": "FairPullQueue", "f085639": "FairPullQueue"
+  },
+  "without_unmatched_check": ["upstream-make", "upstream-make-fairpull"],
+  "causes": [
+    ["upstream-make", "upstream-make-fairpull", "pull queue, upstream"],
+    ["672b8eb-priopull", "672b8eb", "pull queue, 672b8eb"],
+    ["upstream-make", "upstream-make-list", "matching, PrioPullQueue"],
+    ["upstream-make-fairpull", "upstream-make-list-fairpull", "matching, FairPullQueue"],
+    ["upstream-make-list", "upstream-make-list-fairpull", "pull queue, upstream with list matching"],
+    ["upstream-make-list-fairpull", "5bae646", "rest of 5bae646 (loader and scheduler)"],
+    ["5bae646", "c4a4a3f", "NDP path count"],
+    ["c4a4a3f", "53bb414", "event-list allocator"],
+    ["53bb414", "ecb83d8", "matching index"],
+    ["ecb83d8", "672b8eb", "order of equal times, FairPullQueue"],
+    ["ecb83d8-priopull", "672b8eb-priopull", "order of equal times, PrioPullQueue"],
+    ["ecb83d8", "672b8eb-heap-anyorder", "rest of 672b8eb (uninitialised pointers, empty queue)"],
+    ["672b8eb-heap-anyorder", "672b8eb-heap", "order of equal times alone"],
+    ["672b8eb-heap", "672b8eb", "radix heap"]
+  ],
+  "excluded_versions": {"5459a53": "changes only the trace generator, no htsim code"},
+  "questions": {
+    "tie_order": [["ecb83d8", "672b8eb"], ["ecb83d8-priopull", "672b8eb-priopull"]],
+    "order_alone": [["672b8eb-heap-anyorder", "672b8eb-heap"], ["ecb83d8", "672b8eb-heap-anyorder"]],
+    "pull_queue": [["upstream-make", "upstream-make-fairpull"], ["upstream-make-list", "upstream-make-list-fairpull"], ["672b8eb-priopull", "672b8eb"]],
+    "lost_messages": [["upstream-make", "upstream-make-list"], ["upstream-make-fairpull", "upstream-make-list-fairpull"]],
+    "same_seed": [["5bae646", "c4a4a3f"]],
+    "other_causes": [["upstream-make-list-fairpull", "5bae646"], ["c4a4a3f", "53bb414"], ["53bb414", "ecb83d8"], ["672b8eb-heap", "672b8eb"]],
+    "self_messages": [["upstream-make", "f085639"], ["672b8eb", "f085639"]],
+    "overall": [["upstream-make", "672b8eb"]]
+  },
+  "groups": {
+    "trial": {
+      "note": "The earlier trial: htsim's defaults for link speed and MTU (the topology still sets 200 Gbit/s links).",
+      "args": ["-strat", "ecmp_host", "-paths", "128"],
+      "queues": [1000000],
+      "seeds": [1, 2, 3, 4, 5],
+      "repeat_seeds": [1, 2, 3, 4, 5],
+      "timeout_s": 45,
+      "schedgen": {
+        "patterns": ["allreduce_ring", "dissemination", "linear_alltoall", "binomialtreebcast"],
+        "ranks": {"16": {"topology": "leaf_spine_16_1os.topo", "nodes": 16}},
+        "sizes": [65536]
+      }
+    },
+    "schedgen": {
+      "note": "Parameters of ATLAHS's scripts/run_validation_exp.py (AI). The small queue is our choice, to force trims.",
+      "args": ["-linkspeed", "200000", "-strat", "ecmp_host", "-mtu", "4096", "-paths", "128"],
+      "queues": [1000000, 50000],
+      "seeds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "repeat_seeds": [1],
+      "timeout_s": 300,
+      "schedgen": {
+        "patterns": ["allreduce_ring", "allreduce_recdoub", "binomialtreebcast", "dissemination", "linear_alltoall"],
+        "ranks": {
+          "16": {"topology": "leaf_spine_16_1os.topo", "nodes": 16},
+          "64": {"topology": "leaf_spine_64_1os.topo", "nodes": 64},
+          "256": {"topology": "leaf_spine_1024.topo", "nodes": 1024}
+        },
+        "sizes": [65536, 1048576]
+      },
+      "excluded": {
+        "linear_alltoall-r256-d1048576": "does not finish within 300 s (upstream, seed 1, both queue sizes)",
+        "linear_alltoall-r256-d65536": "left out to keep the total run time short"
+      }
+    },
+    "recorded-ai": {
+      "note": "ATLAHS's recorded AI traces with its validation parameters. ranks: GOAL ranks, which are hosts (each with several GPUs). _rt: tags renumbered below 2^32 (renumber_tags.py).",
+      "args": ["-linkspeed", "200000", "-strat", "ecmp_host", "-mtu", "4096", "-paths", "128"],
+      "queues": [1000000, 50000],
+      "seeds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "repeat_seeds": [1],
+      "timeout_s": 300,
+      "recorded": [
+        {"name": "dlrm_4", "goal": "dlrm_4_rt.goal", "ranks": 4, "topology": "leaf_spine_1024.topo", "nodes": 1024},
+        {"name": "mmada_8", "goal": "mmada_8_rt.goal", "ranks": 2, "topology": "leaf_spine_1024.topo", "nodes": 1024},
+        {"name": "vllm_8", "goal": "vllm_8_rt.goal", "ranks": 2, "topology": "leaf_spine_1024.topo", "nodes": 1024},
+        {"name": "grok_32", "goal": "grok_32.goal", "ranks": 32, "topology": "leaf_spine_1024.topo", "nodes": 1024},
+        {"name": "llama7b_16", "goal": "llama7b_16_rt.goal", "ranks": 4, "topology": "leaf_spine_1024.topo", "nodes": 1024},
+        {"name": "moe8x8b_64", "goal": "moe8x8b_64_rt.goal", "ranks": 16, "topology": "leaf_spine_1024.topo", "nodes": 1024}
+      ],
+      "excluded": {
+        "mmada_8": "the GOAL file has dependency cycles inside its ranks, so it can never complete",
+        "vllm_8": "the GOAL file has dependency cycles inside its ranks, so it can never complete",
+        "grok_32": "left out to keep the total run time short",
+        "llama7b_16": "does not finish within 300 s; left out for run time",
+        "moe8x8b_64": "does not finish within 300 s; left out for run time"
+      }
+    },
+    "recorded-hpc": {
+      "note": "ATLAHS's recorded HPC traces with its HPC parameters; -lgs_o 5000 is left out because htsim_ndp does not take it.",
+      "args": ["-linkspeed", "43000", "-strat", "ecmp_host", "-mtu", "4096", "-paths", "128"],
+      "queues": [1000000, 50000],
+      "seeds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "repeat_seeds": [1],
+      "timeout_s": 300,
+      "recorded": [
+        {"name": "cloverleaf_8", "goal": "cloverleaf_8.goal", "ranks": 8, "topology": "leaf_spine_1024_hpc.topo", "nodes": 1024},
+        {"name": "lammps_64", "goal": "lammps_64.goal", "ranks": 64, "topology": "leaf_spine_1024_hpc.topo", "nodes": 1024},
+        {"name": "openmx_32", "goal": "openmx_32.goal", "ranks": 32, "topology": "leaf_spine_1024_hpc.topo", "nodes": 1024},
+        {"name": "icon_64", "goal": "icon_64.goal", "ranks": 64, "topology": "leaf_spine_1024_hpc.topo", "nodes": 1024},
+        {"name": "hpcg_32", "goal": "hpcg_32.goal", "ranks": 32, "topology": "leaf_spine_1024_hpc.topo", "nodes": 1024},
+        {"name": "lulesh_27", "goal": "lulesh_27.goal", "ranks": 27, "topology": "leaf_spine_1024_hpc.topo", "nodes": 1024},
+        {"name": "milc_32", "goal": "milc_32.goal", "ranks": 32, "topology": "leaf_spine_1024_hpc.topo", "nodes": 1024}
+      ],
+      "excluded": {
+        "lammps_64": "left out to keep the total run time short",
+        "icon_64": "left out to keep the total run time short",
+        "hpcg_32": "left out to keep the total run time short",
+        "lulesh_27": "left out to keep the total run time short",
+        "milc_32": "left out to keep the total run time short"
+      }
+    }
+  }
+}

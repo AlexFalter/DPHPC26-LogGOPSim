@@ -1,0 +1,81 @@
+{
+  "configs": {
+    "BASE": {
+      "detail": "reference",
+      "events": 5769970,
+      "exit_code": 0,
+      "max_time": 117061878784,
+      "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 2.84
+    },
+    "DSC-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 5769970,
+      "exit_code": 0,
+      "max_time": 117061878784,
+      "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 3.2
+    },
+    "LAZY-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 5769970,
+      "exit_code": 0,
+      "max_time": 117061878784,
+      "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 3.38
+    },
+    "MAIN-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 5769970,
+      "exit_code": 0,
+      "max_time": 117061878784,
+      "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 3.18
+    },
+    "MAIN-spec-warm": {
+      "decoder_actual": "jit",
+      "detail": "identical to BASE",
+      "events": 5769970,
+      "exit_code": 0,
+      "max_time": 117061878784,
+      "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 3.02
+    }
+  },
+  "files_key": {
+    "dsc": "2ac1ae74becbe6c20ebfdf9eb1f3c6278d8545a44a4dbc108b151832839d6154",
+    "dsc-offset": "97fc7b4fd84a68c82d9b42822b926e4d6a7a52315521e513e9cd1de5f0beb081",
+    "goal": null,
+    "legacy": "e2ff6c7d6c88fcb14fe33ed9d1dc8430b129cb426f639b38857177a3eabaa0f1",
+    "sd": "e629f4524c1eacf55b51c59c5ffa4c11996909152f84b3156ad667dec5325cf1"
+  },
+  "reference": {
+    "decoder_actual": null,
+    "error": null,
+    "events": 5769970,
+    "exit_code": 0,
+    "expected_decoder": null,
+    "fallback": null,
+    "has_phases": false,
+    "incomplete": false,
+    "max_time": 117061878784,
+    "phase_timing": false,
+    "result_sha256": "f9074a114d61f01ceae009663f2f205518a9afcfd0dcb6d50c08720a2bf61823",
+    "viz_sha256": null,
+    "wall_s": 2.84
+  },
+  "viz_compared": false
+}

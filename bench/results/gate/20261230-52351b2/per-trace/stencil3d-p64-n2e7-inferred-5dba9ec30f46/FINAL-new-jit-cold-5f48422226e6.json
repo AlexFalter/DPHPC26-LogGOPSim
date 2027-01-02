@@ -1,0 +1,12 @@
+{
+  "decoder_actual": "jit",
+  "decoder_switch": null,
+  "detail": "identical to BASE",
+  "events": 29230208,
+  "exit_code": 0,
+  "max_time": 58707045880,
+  "result_sha256": "db1f1c192d178d8d079b4ee9950fee9eb0606a0eef015063901cee4dd221c262",
+  "status": "pass",
+  "viz_sha256": null,
+  "wall_s": 10.77
+}

@@ -1,0 +1,6 @@
+num_ranks 1
+rank 0 {
+l1: calc 1000 cpu 0
+l2: calc 1000 cpu 0
+l2 requires l1
+}

@@ -1,0 +1,20 @@
+{
+ "gpu": "1080ti",
+ "name": "NVIDIA GeForce GTX 1080 Ti",
+ "sm": "61",
+ "cpus": 2,
+ "host": "studgpu-node02.inf.ethz.ch",
+ "machine": "x86_64",
+ "driver_version": "580.196.11",
+ "memory.total": "11264",
+ "pcie.link.gen.max": "3",
+ "pcie.link.width.max": "16",
+ "pcie.link.gen.gpumax": "3",
+ "pcie.link.gen.hostmax": "3",
+ "power.limit": "250.00",
+ "clocks.max.sm": "1911",
+ "clocks.max.memory": "5505",
+ "persistence_mode": "Enabled",
+ "nvcc": "Build cuda_12.9.r12.9/compiler.36037853_0",
+ "cpu": "Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz"
+}

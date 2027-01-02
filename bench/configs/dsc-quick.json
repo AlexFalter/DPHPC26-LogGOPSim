@@ -1,0 +1,23 @@
+{
+  "_doc": "Smoke test of dsc.json (minutes): tiny traces, few repetitions. Not for reportable numbers.",
+  "include": ["builds.json", "configs.json"],
+  "repetitions": {"warmup": 1, "min": 3, "max": 3, "ci_rel": 0.05, "confidence": 0.95},
+  "environment": {"pin": true, "membind": true, "env_padding": true, "noisy_loadavg_per_cpu": 0.5,
+                  "timeout_s": 600, "cache_method": "auto"},
+  "check": {"viz_max_records": 200000, "byte_identity_max_records": 200000},
+  "trace_defaults": {"workload": "stencil3d", "ranks": 16, "records": 1e4, "schema": "inferred"},
+  "experiments": [
+    {"name": "dsc_convert", "kind": "convert",
+     "traces": [{"schema": ["inferred", "custom"]}, {"workload": "atlahs:dlrm_4_rt", "ranks": 4, "records": 16676}],
+     "tools": ["main-sd-t8", "dsc-auto-t8", "dsc-offset-t8", "dsc-parse-once-t8", "dsc-scan-gpu-t8", "dsc-scan-disk-t8",
+               "dsc-auto-t8-m256M", "dsc-legacy-t8"]},
+    {"name": "dsc_e2e", "kind": "e2e",
+     "traces": [{"schema": ["inferred", "custom"]}, {"workload": "atlahs:dlrm_4_rt", "ranks": 4, "records": 16676}],
+     "configs": ["BASE", "MAIN-legacyfile", "MAIN-interp", "MAIN-spec-warm", "DSC-legacyfile", "DSC-interp",
+                 "DSC-spec-warm", "DSC-offset-interp", "DSC-mainfile-interp"],
+     "cache": ["warm"]},
+    {"name": "dsc_micro_dsc", "kind": "micro", "build": "dsc", "file": "dsc",
+     "traces": [{"schema": "custom"}], "variants": ["legacy", "plan", "jit"], "orders": ["seq"], "fields": ["sim"],
+     "cache": ["warm"], "processes": 1, "reps": 3}
+  ]
+}

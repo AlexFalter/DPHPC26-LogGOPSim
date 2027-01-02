@@ -1,0 +1,12 @@
+{
+  "decoder_actual": "legacy",
+  "decoder_switch": null,
+  "detail": "identical to BASE",
+  "events": 4830560,
+  "exit_code": 0,
+  "max_time": 7297605380,
+  "result_sha256": "fb37344e56ade7923ef794bb0068128e3aaf8c1d89b83a3c9df45c5bf284ec4f",
+  "status": "pass",
+  "viz_sha256": null,
+  "wall_s": 1.07
+}

@@ -1,0 +1,9 @@
+num_ranks 2
+rank 0 {
+l1: send 0b to 1 tag 0
+l2: send 0b to 1 tag 1
+}
+rank 1 {
+l1: recv 0b from 0 tag 0
+l2: recv 0b from 0 tag 1
+}

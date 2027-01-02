@@ -1,0 +1,12 @@
+gpu_decode_bench: --transfer direct needs a device with pageable memory access (e.g. GB10)
+not available: stencil3d-p64-n1e7 direct specialized
+gpu_decode_bench: --transfer direct needs a device with pageable memory access (e.g. GB10)
+not available: stencil3d-p64-n1e7 direct generic
+gpu_decode_bench: --transfer direct needs a device with pageable memory access (e.g. GB10)
+not available: llama7b_16_rt direct specialized
+gpu_decode_bench: --transfer direct needs a device with pageable memory access (e.g. GB10)
+not available: llama7b_16_rt direct generic
+gpu_decode_bench: --transfer direct needs a device with pageable memory access (e.g. GB10)
+not available: moe8x8b_64_rt direct specialized
+gpu_decode_bench: --transfer direct needs a device with pageable memory access (e.g. GB10)
+not available: moe8x8b_64_rt direct generic

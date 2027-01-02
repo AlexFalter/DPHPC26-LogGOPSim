@@ -1,0 +1,11 @@
+{
+ "builds": {
+  "base": "76451de16546c7ea39651c183cbc532f4a3457c0",
+  "final": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+  "final-noall": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+  "final-nogroup": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+  "final-noheap": "52351b22750808fc330cbab9d9e541df0f3d56a3"
+ },
+ "valgrind": "valgrind-3.22.0",
+ "command": "bench/instructions/count_instructions.py --builds base,final,final-noall,final-nogroup,final-noheap"
+}

@@ -1,0 +1,193 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "cgroup": "54:misc:/\n53:rdma:/\n52:hugetlb:/\n51:net_prio:/\n50:perf_event:/\n49:net_cls:/\n48:freezer:/\n47:blkio:/\n46:cpuacct:/\n45:cpu:/\n44:cpuset:/\n15:name=systemd:/user.slice/user-1000.slice/user@1000.service/app.slice/app-tmux.slice/tmux-spawn-85b978cd-9569-4810-8d6a-1a6d28426a70.scope\n12:pids:/user.slice/user-1000.slice/user@1000.service\n6:devices:/user.slice\n5:memory:/user.slice/user-1000.slice/user@1000.service\n0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-tmux.slice/tmux-spawn-85b978cd-9569-4810-8d6a-1a6d28426a70.scope",
+  "cgroup_memory_max": null,
+  "cpu_capacity": {
+    "0": null,
+    "1": null,
+    "10": null,
+    "11": null,
+    "12": null,
+    "13": null,
+    "14": null,
+    "15": null,
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": null,
+    "9": null
+  },
+  "cpufreq": {
+    "0": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "1": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "10": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "11": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "12": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "13": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "14": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "15": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "2": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "3": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "4": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "5": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "6": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "7": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "8": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    },
+    "9": {
+      "cpuinfo_max_freq": null,
+      "scaling_cur_freq": null,
+      "scaling_driver": null,
+      "scaling_governor": null,
+      "scaling_max_freq": null,
+      "scaling_min_freq": null
+    }
+  },
+  "cpufreq_boost": null,
+  "date_utc": "2026-12-31T06:22:28Z",
+  "hostname": "DESKTOP-FIJTQDO",
+  "intel_no_turbo": null,
+  "is_root": false,
+  "is_wsl": true,
+  "kernel": "5.15.167.4-microsoft-standard-WSL2",
+  "loadavg": [
+    1.0517578125,
+    1.21142578125,
+    1.5869140625
+  ],
+  "lscpu": "Architecture:                         x86_64\nCPU op-mode(s):                       32-bit, 64-bit\nAddress sizes:                        39 bits physical, 48 bits virtual\nByte Order:                           Little Endian\nCPU(s):                               16\nOn-line CPU(s) list:                  0-15\nVendor ID:                            GenuineIntel\nModel name:                           Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz\nCPU family:                           6\nModel:                                158\nThread(s) per core:                   2\nCore(s) per socket:                   8\nSocket(s):                            1\nStepping:                             12\nBogoMIPS:                             7200.02\nFlags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology cpuid pni pclmulqdq ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single ssbd ibrs ibpb stibp fsgsbase bmi1 hle avx2 smep bmi2 erms invpcid rtm rdseed adx smap clflushopt xsaveopt xsavec xgetbv1 xsaves md_clear flush_l1d arch_capabilities\nHypervisor vendor:                    Microsoft\nVirtualization type:                  full\nL1d cache:                            256 KiB (8 instances)\nL1i cache:                            256 KiB (8 instances)\nL2 cache:                             2 MiB (8 instances)\nL3 cache:                             16 MiB (1 instance)\nVulnerability Gather data sampling:   Unknown: Dependent on hypervisor status\nVulnerability Itlb multihit:          KVM: Mitigation: VMX unsupported\nVulnerability L1tf:                   Not affected\nVulnerability Mds:                    Mitigation; Clear CPU buffers; SMT Host state unknown\nVulnerability Meltdown:               Not affected\nVulnerability Mmio stale data:        Mitigation; Clear CPU buffers; SMT Host state unknown\nVulnerability Reg file data sampling: Not affected\nVulnerability Retbleed:               Mitigation; IBRS\nVulnerability Spec rstack overflow:   Not affected\nVulnerability Spec store bypass:      Mitigation; Speculative Store Bypass disabled via prctl and seccomp\nVulnerability Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:             Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop\nVulnerability Srbds:                  Unknown: Dependent on hypervisor status\nVulnerability Tsx async abort:        Mitigation; Clear CPU buffers; SMT Host state unknown",
+  "mem_total_kb": 16335180,
+  "nproc_online": 16,
+  "numa_nodes": [],
+  "os_release": "PRETTY_NAME=\"Ubuntu 24.04.2 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.2 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+  "perf_event_paranoid": "1",
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "slurm": {},
+  "swap_total_kb": 4194304,
+  "thp_enabled": "[always] madvise never"
+}

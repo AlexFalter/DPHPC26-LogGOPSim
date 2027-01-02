@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "bench/formats/compressibility.py",
+    "atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred",
+    "stencil3d-p4096-n1e7-inferred",
+    "dp_nccl-p64-n1e7-inferred",
+    "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred",
+    "atlahs_grok_32-p32-n4.0616e6-inferred",
+    "atlahs_hpcg_32-p32-n4.09482e6-inferred",
+    "atlahs_vllm_8_rt-p2-n2.31767e6-inferred",
+    "atlahs_mmada_8_rt-p2-n1.91708e6-inferred",
+    "atlahs_openmx_32-p32-n1.38822e6-inferred",
+    "alltoall-p64-n1e6-inferred",
+    "dp_nccl-p16-n1e6-inferred",
+    "allreduce_rd-p64-n1e6-inferred",
+    "pipeline_1f1b-p16-n1e6-inferred",
+    "stencil3d-p64-n1e5-inferred",
+    "--jobs",
+    "1",
+    "--scratch",
+    "/dev/shm"
+  ],
+  "excluded": [],
+  "versions": {
+    "lz4": "*** LZ4 command line interface 64-bits v1.9.4, by Yann Collet ***",
+    "xz": "xz (XZ Utils) 5.4.5 liblzma 5.4.5",
+    "zstd": "*** Zstandard CLI (64-bit) v1.5.5, by Yann Collet ***"
+  },
+  "date_utc": "2026-12-26T20:40:14Z"
+}

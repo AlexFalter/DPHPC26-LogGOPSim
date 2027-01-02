@@ -1,0 +1,59 @@
+{
+  "configs": {
+    "BASE": {
+      "detail": "reference",
+      "events": 1270752,
+      "exit_code": 0,
+      "max_time": 2642848659360,
+      "result_sha256": "d06f217630259dc4a7104f7118aac4164652d899305958cb617e052e07bc6eb0",
+      "status": "pass",
+      "viz_sha256": "e74453675af3566a083129771b28e825793ee4085094749ea9b380e803c9dc5c",
+      "wall_s": 3.04
+    },
+    "DSC-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 1270752,
+      "exit_code": 0,
+      "max_time": 2642848659360,
+      "result_sha256": "d06f217630259dc4a7104f7118aac4164652d899305958cb617e052e07bc6eb0",
+      "status": "pass",
+      "viz_sha256": "e74453675af3566a083129771b28e825793ee4085094749ea9b380e803c9dc5c",
+      "wall_s": 3.08
+    },
+    "MAIN-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE incl. -V timeline",
+      "events": 1270752,
+      "exit_code": 0,
+      "max_time": 2642848659360,
+      "result_sha256": "d06f217630259dc4a7104f7118aac4164652d899305958cb617e052e07bc6eb0",
+      "status": "pass",
+      "viz_sha256": "e74453675af3566a083129771b28e825793ee4085094749ea9b380e803c9dc5c",
+      "wall_s": 3.11
+    }
+  },
+  "files_key": {
+    "dsc": "4c6ea19db2e11368429a1fd3f472baef9ce2c3e5bdd65a051f79e4c1bd478541",
+    "dsc-offset": "2da22a2efb4600c167e7be08efc1a73e0353d5efdbe09e5b1bb4024a6312d725",
+    "goal": null,
+    "legacy": "3e03754122671c9a2efac757842a3e7a42c3e66599b8278b4532708c9f6ecc66",
+    "sd": "9107cf9ce4d5dc1fbfa3c87988be3e6f30a062c64870146abe533c8d88a58335"
+  },
+  "reference": {
+    "decoder_actual": null,
+    "error": null,
+    "events": 1270752,
+    "exit_code": 0,
+    "expected_decoder": null,
+    "fallback": null,
+    "has_phases": false,
+    "incomplete": false,
+    "max_time": 2642848659360,
+    "phase_timing": false,
+    "result_sha256": "d06f217630259dc4a7104f7118aac4164652d899305958cb617e052e07bc6eb0",
+    "viz_sha256": "e74453675af3566a083129771b28e825793ee4085094749ea9b380e803c9dc5c",
+    "wall_s": 3.04
+  },
+  "viz_compared": true
+}

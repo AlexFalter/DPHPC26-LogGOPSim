@@ -1,0 +1,386 @@
+Fourth set of changes to course_report.tex (N20 to N29), after the second review round.
+Part 1 lists the changes; the reasons are in METHOD_NOTES.md under the same numbers.
+Part 2 is the same change as a patch. Undo it from the repository root with: git apply -R bench/paper/method_notes_4.diff
+
+# N20: abstract and motivation (F3, F15, H16, F2)
+- hide it in fields meant for something else, and the file cannot say what its values mean. We replace it
+- with a self-describing format: the header names every field and gives its type, encoding and bit width,
+- producers add fields without changing the format, and a simulator rejects a file that lacks a field it
+- needs. Every field takes only the bits its values need, yet any operation
++ hide it in fields meant for something else, and nothing in the file says so. We replace it with a
++ self-describing format: the header lists every field with its type, encoding and bit width, producers
++ add fields by name without changing the format, and a simulator rejects a file that lacks a field it
++ needs. Each field is only as wide as its values require, yet any operation
+
+- Nothing in the file records such conventions, so a mismatch between producer and simulator silently
+- gives wrong results, as we found in ATLAHS (Section~\ref{sec:atlahs}).
++ Nothing in the file records such conventions or what is missing: as the record has no field for the
++ receiver's GPU, ATLAHS silently used the sender's index (Section~\ref{sec:atlahs}).
+
+- and upstream needs 7.1 minutes to simulate it once.
++ and the original simulator (\emph{upstream}) needs 7.1 minutes to simulate it once, mostly retrying
++ waiting operations.
+
+# N21: encodings and GPU in the contributions (H3, R13, R14, F12)
+- The tool chain has three parts: generators write GOAL text, \tw{txt2bin} converts it once into a binary
+- trace, and every simulation run reads that trace (Figure~\ref{fig:arch} shows our version of the last
+- two). We change all three while keeping GOAL's operations and dependencies:
++ We change the converter \tw{txt2bin}, the trace and the simulator (Figure~\ref{fig:arch}), and keep
++ GOAL's operations and dependencies:
+
+- \item \emph{per-field encodings} (frame of reference, dictionary, renumbering) chosen automatically,
+- with a layout that keeps every record readable by its index; \item a \emph{parallel converter} that
+- infers the layout in passes and scans the text on all CPU cores or the GPU;
++ \item \emph{per-field encodings} (frame of reference or dictionary) chosen automatically, with a layout
++ that keeps every record readable by its index; \item a \emph{parallel converter} that infers the layout
++ in passes and scans the text on all CPU cores;
+
+- \item explicit ATLAHS metadata as custom fields, read by its htsim simulator through the same reader,
+- which also fixes its GPU routing and message matching;
++ \item \emph{ATLAHS metadata as custom fields}, which also fixes its GPU routing and message matching;
+
+- \emph{Renumbering} stores the same index without the list, so it is allowed only for fields
++ \emph{Renumbering}, available on request, stores the same index without the list, so it is allowed only
++ for fields
+
+# N22: grouped retries (H5, R20)
+- Discrete-event simulators usually avoid such polling by letting operations wait at the busy resource; we
+- do the same while keeping upstream's order of attempts exactly. We group a rank's operations that wait
+- for the same resources and give each group
++ An alternative is to let operations wait at the busy resource; we do this while keeping upstream's order
++ of attempts exactly. We group a rank's operations of one kind that wait for the same resources and give
++ each group
+
+- Only the group's earliest member, by time and sequence number, is in the queue; the others are held back
+- in the group and not tried. Whenever that member is taken from the queue, the next one takes its place.
+- Each then fails at most once, so $2k-1$ attempts remain.
++ Only the group's earliest member, by time and sequence number, and any that was earliest when it joined
++ are in the queue; the others are held back in the group and not tried. Once no member in the queue is
++ earlier than the first one held back, that one enters. Unless other groups take the same resource, each
++ then fails at most once, so $2k-1$ attempts remain.
+
+# N23: the eleven fields (H2)
+- Every record holds the same eleven fields at full width, whatever values occur, and has no place for
+- further information.
++ Every record holds the same eleven fields at full width, whatever values occur: type, peer, size, tag,
++ CPU, NIC, the number of prerequisites, and the length and start of its two dependency lists. It has no
++ place for further information.
+
+- the values are an example, and the descriptor's parts are not in file order. Dashed parts are present
+- only for custom or dictionary-encoded fields.}
++ the values are an example, and the descriptor's parts are not in file order. Dashed parts are present
++ only for custom or dictionary-encoded fields; a custom field's ID is the length of its name. Our
++ repository specifies every byte (\tw{doc/binary\_header.md}).}
+
+# N24: ATLAHS (H12, H16, F22, R11)
+- \mypar{ATLAHS}\label{sec:atlahs} ATLAHS's generator for NCCL now writes the local and peer GPU, the
+- stream and the five message-identity components as eight custom fields. htsim reads them by name through
+- the shared reader. This removed two problems of the overloaded encoding. First, upstream delivered every
+- message on the receiving host to the GPU with the \emph{sender's} index instead of the receiver's.
+- Second, the tag joins the five components as decimal digits
++ \mypar{ATLAHS}\label{sec:atlahs} ATLAHS's generator for NCCL, NVIDIA's communication library, now writes
++ eight custom fields: the local and the peer GPU, the stream and the five parts of a message's identity
++ (chunk, channel, sequence number, kind and communicator). ATLAHS's packet-level simulator, htsim, reads
++ them by name through the shared reader. This removed two problems of the old encoding. First, a record
++ has no field for the receiver's GPU, so upstream delivered every message to the GPU with the
++ \emph{sender's} index. Second, the tag joins the five parts as decimal digits
+
+- many tags also exceed 32 bits, which upstream's converter truncates silently; neither caused a wrong
+- match there.
++ many tags also exceed 32 bits, which upstream's converter truncates silently. Neither equal nor
++ truncated tags caused a wrong match there.
+
+- With ties ordered, the radix heap replaces its scheduler's queue. Most of ATLAHS's time, however, goes
+- to htsim's own packet events, kept in a balanced search tree, which now takes its nodes from a pool
+- instead of allocating each one. Prefetching, lazy decoding and grouped retries do not carry over: htsim
+- keeps decoded operations in its queue, and a failed attempt has visible effects.
++ The other simulator changes do not carry over: htsim keeps decoded operations in its queue, and a failed
++ attempt has visible effects.
+
+# N25: lazy decoding is an option; prefetching (H14, F5, R1)
+- \emph{Lazy decoding.} LogGOPSim decremented the dependency counters inside its private mapping of the
+- file, so the operating system copied every page written. Counters now live in one array
++ \emph{Lazy decoding.} LogGOPSim decrements the dependency counters inside its private mapping of the
++ file, so the operating system copies every page written. With the option \tw{-{}-lazy-decoding}, they
++ live in one array
+
+- so a round touches no state of ranks without work.
++ so ranks without work are not touched.
+
+- \emph{Prefetching.} With many ranks, consecutive operations lie far apart in the file. After taking an
+- operation, the simulator asks the processor to load the next one's record, so the load overlaps with the
+- current event. A message waits in its receiver's queue but is a node of its sender's schedule, so its
+- sender's record is the one to load.
++ \emph{Prefetching.} With many ranks, consecutive operations lie far apart in the file. After taking an
++ operation, the simulator asks the processor to load the next one's record, so the load overlaps with the
++ current event.
+
+# N26: what is rejected, and "byte-identical" (R9, F3, H18)
+- thus still carry a tag of 0 that LogGOPSim would match on; its adapter recognizes such traces only by
+- convention, by their field names and that tag. If the converter left out standard fields that no
+- statement gives, a simulator could reject such a file at startup, as it does any file that lacks a field
+- it binds.
++ thus still carry a tag of 0 that LogGOPSim would match on. Its adapter rejects such traces, but
++ recognizes them only by convention, by their field names and that tag. A flag for fields that every
++ reader must understand would solve this in general, as would leaving out standard fields that no
++ statement gives.
+
+- but write byte-identical files, for any thread count.
++ but write byte-identical files, for any thread count, unless a dictionary exceeds the memory limit.
+
+# N27: related work (R8, F13, R19, H19)
+- Chakra~\cite{chakra} and OTF2~\cite{otf2} let producers add typed attributes, but their records vary in
+- size, so an index does not say where a record lies.
++ In Chakra~\cite{chakra}, OTF2~\cite{otf2} and the Common Trace Format~\cite{ctf}, producers can add
++ typed fields, in the last even of any bit width, but records vary in size, so an index does not say
++ where one lies. ScalaTrace~\cite{scalatrace} stores repeated communication as loops, for replay in
++ order.
+
+- and a description from which each reader derives its decoder (details in Section~\ref{sec:method}).
++ and a description from which each reader derives its decoder.
+
+- as query compilers such as HyPer~\cite{hyper} do for query plans; \tw{orc}
++ as HyPer~\cite{hyper} does for query plans and RAW~\cite{raw} for reading raw data files; \tw{orc}
+
+# N28: openings of Sections 2, 3 and 5 (F21)
+- \section{Background}\label{sec:background}
++ \section{Background}\label{sec:background} We introduce GOAL schedules, their simulation and traces.
+
+- We first describe the file, then how it is written and read (Figure~\ref{fig:arch}), then the simulator
+- changes, and the ATLAHS integration.
++ We describe the file, how it is written and read (Figure~\ref{fig:arch}), the simulator changes, and the
++ ATLAHS integration.
+
+- \section{Limitations and future work}\label{sec:limitations}
++ \section{Limitations and future work}\label{sec:limitations} We list what our tool chain cannot do yet,
++ and why.
+
+# N29: three shorter passages (space)
+- htsim includes our reader and the ATLAHS adapter from LogGOPSim's source tree, and LogGOPSim's build
+- compiles and tests htsim, so neither repository builds the integration alone. The reader should become
+- an installed library that ATLAHS uses at a fixed version, with the adapter in ATLAHS's repository.
++ LogGOPSim and htsim need each other's sources, so neither repository builds the integration alone. The
++ reader should become an installed library that ATLAHS uses at a fixed version.
+
+- By default, \tw{txt2bin} chooses the reader itself. It starts with the scan, and each reader falls back
+- to the next when it cannot work: the scan on two statements in one line or on block comments, and
+- parsing once when its temporary file cannot be created or written, for example on a full disk.
++ By default, \tw{txt2bin} starts with the scan, and each reader falls back to the next when it cannot
++ work: the scan on two statements in one line or on block comments, and parsing once when it cannot write
++ to disk.
+
+- The scan expects one statement per line and no block comments. Other valid GOAL text falls back to the
+- parser, which reads each rank sequentially, so a trace with a few large ranks converts on few cores. A
+- scan that understood more of GOAL's syntax would avoid this fallback.
++ Valid GOAL text with block comments or two statements in one line falls back to the parser, which reads
++ each rank sequentially, so a trace with a few large ranks converts on few cores.
+
+diff --git a/report/final-report/course_report.bib b/report/final-report/course_report.bib
+index 8156a6a..149aabd 100644
+--- a/report/final-report/course_report.bib
++++ b/report/final-report/course_report.bib
+@@ -16,14 +16,14 @@
+ @inproceedings{atlahs,
+   author    = {Siyuan Shen and Tommaso Bonato and Zhiyi Hu and Pasquale Jordan and Tiancheng Chen and Torsten Hoefler},
+   title     = {{ATLAHS}: An Application-centric Network Simulator Toolchain for {AI}, {HPC}, and Distributed Storage},
+-  booktitle = {Proc.\ International Conference for High Performance Computing, Networking, Storage and Analysis (SC)},
++  booktitle = {Proc.\ SC},
+   year      = {2025}
+ }
+ 
+ @inproceedings{hoefler-belli,
+   author    = {Torsten Hoefler and Roberto Belli},
+   title     = {Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses when Reporting Performance Results},
+-  booktitle = {Proc.\ International Conference for High Performance Computing, Networking, Storage and Analysis (SC)},
++  booktitle = {Proc.\ SC},
+   year      = {2015}
+ }
+ 
+@@ -41,7 +41,7 @@
+ 
+ @misc{arrow,
+   author       = {{The Apache Software Foundation}},
+-  title        = {Apache {Arrow} Columnar Format, Extension Types},
++  title        = {Apache {Arrow} Columnar Format},
+   howpublished = {\url{https://arrow.apache.org/docs/format/Columnar.html}}
+ }
+ 
+@@ -108,7 +108,7 @@
+ @inproceedings{atlahs-inc,
+   author    = {Wanja St{\"a}mpfli and Mikhail Khalilov and Tommaso Bonato and Timo Schneider and Costantino Fraschetti and Daniele De Sensi and Torsten Hoefler},
+   title     = {Evaluating In-Network Collectives for {AI/ML} Workloads with {ATLAHS}},
+-  booktitle = {Workshops of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC-W)},
++  booktitle = {Proc.\ SC Workshops},
+   pages     = {3483--3493},
+   year      = {2026}
+ }
+@@ -151,3 +151,29 @@
+   title        = {{HDF5}},
+   howpublished = {\url{https://www.hdfgroup.org/solutions/hdf5/}}
+ }
++
++@misc{ctf,
++  author       = {Mathieu Desnoyers},
++  title        = {Common Trace Format ({CTF}) Specification, v1.8.3},
++  howpublished = {\url{https://github.com/efficios/ctf}}
++}
++
++@article{scalatrace,
++  author  = {Michael Noeth and Prasun Ratn and Frank Mueller and Martin Schulz and Bronis R. de Supinski},
++  title   = {{ScalaTrace}: Scalable compression and replay of communication traces for high-performance computing},
++  journal = {Journal of Parallel and Distributed Computing},
++  volume  = {69},
++  number  = {8},
++  pages   = {696--710},
++  year    = {2009}
++}
++
++@article{raw,
++  author  = {Manos Karpathiotakis and Miguel Branco and Ioannis Alagiannis and Anastasia Ailamaki},
++  title   = {Adaptive Query Processing on {RAW} Data},
++  journal = {Proceedings of the VLDB Endowment},
++  volume  = {7},
++  number  = {12},
++  pages   = {1119--1130},
++  year    = {2014}
++}
+diff --git a/report/final-report/course_report.tex b/report/final-report/course_report.tex
+index 2e9c938..3180785 100644
+--- a/report/final-report/course_report.tex
++++ b/report/final-report/course_report.tex
+@@ -42,16 +42,16 @@
+ \maketitle
+ 
+ \begin{abstract}
+-Simulators such as LogGOPSim and ATLAHS predict the performance of parallel applications from GOAL schedules, which a converter turns once into a binary trace that every simulation run then reads. That trace stores eleven fixed-width fields per operation, so tools that need more information hide it in fields meant for something else, and the file cannot say what its values mean. We replace it with a self-describing format: the header names every field and gives its type, encoding and bit width, producers add fields without changing the format, and a simulator rejects a file that lacks a field it needs. Every field takes only the bits its values need, yet any operation can still be read in place by its index. Files are 3.6$\times$ smaller over 13 recorded traces and 5.2$\times$ over 16 generated ones; compressed old files are smaller still, but must be unpacked before use. On eight threads, conversion is 4.1$\times$ faster than before. The format makes simulation 14\% slower over ten recorded traces and 1.5\% over seven generated ones, but our simulator changes, which work with either format, outweigh this: with new files, simulation is 1.15$\times$ and 1.68$\times$ faster than before, and 19$\times$ on a mixture-of-experts model, with unchanged results. A generated trace of $10^8$ operations takes 5.3$\times$ less private memory, and 16$\times$ less with lazy decoding (8.7$\times$ with old files).
++Simulators such as LogGOPSim and ATLAHS predict the performance of parallel applications from GOAL schedules, which a converter turns once into a binary trace that every simulation run then reads. That trace stores eleven fixed-width fields per operation, so tools that need more information hide it in fields meant for something else, and nothing in the file says so. We replace it with a self-describing format: the header lists every field with its type, encoding and bit width, producers add fields by name without changing the format, and a simulator rejects a file that lacks a field it needs. Each field is only as wide as its values require, yet any operation can still be read in place by its index. Files are 3.6$\times$ smaller over 13 recorded traces and 5.2$\times$ over 16 generated ones; compressed old files are smaller still, but must be unpacked before use. On eight threads, conversion is 4.1$\times$ faster than before. The format makes simulation 14\% slower over ten recorded traces and 1.5\% over seven generated ones, but our simulator changes, which work with either format, outweigh this: with new files, simulation is 1.15$\times$ and 1.68$\times$ faster than before, and 19$\times$ on a mixture-of-experts model, with unchanged results. A generated trace of $10^8$ operations takes 5.3$\times$ less private memory, and 16$\times$ less with lazy decoding (8.7$\times$ with old files).
+ \end{abstract}
+ 
+ \section{Introduction}\label{sec:intro}
+ 
+ \mypar{Motivation} LogGOPSim~\cite{loggopsim} simulates parallel applications in the LogGOPS network model. Its input is a GOAL~\cite{goal} schedule per process, written as text and converted once into a binary trace that the simulator memory-maps in every run of a parameter study. ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads, which exposes two limits of the binary trace.
+ 
+-First, each record holds a fixed set of eleven fields. Producers that need more must reuse fields meant for something else: ATLAHS stores an operation's GPU in the NIC field and concatenates five message-identity components into the decimal tag. Nothing in the file records such conventions, so a mismatch between producer and simulator silently gives wrong results, as we found in ATLAHS (Section~\ref{sec:atlahs}). Second, traces grow: training runs record millions of operations per process, yet the original converter is single-threaded and every value occupies its full width. A recorded run of an 8x8B mixture-of-experts model (MoE 8x8B) has 11.5 million operations and takes 523\,MB, and upstream needs 7.1 minutes to simulate it once.
++First, each record holds a fixed set of eleven fields. Producers that need more must reuse fields meant for something else: ATLAHS stores an operation's GPU in the NIC field and concatenates five message-identity components into the decimal tag. Nothing in the file records such conventions or what is missing: as the record has no field for the receiver's GPU, ATLAHS silently used the sender's index (Section~\ref{sec:atlahs}). Second, traces grow: training runs record millions of operations per process, yet the original converter is single-threaded and every value occupies its full width. A recorded run of an 8x8B mixture-of-experts model (MoE 8x8B) has 11.5 million operations and takes 523\,MB, and the original simulator (\emph{upstream}) needs 7.1 minutes to simulate it once, mostly retrying waiting operations.
+ 
+-\mypar{Related work} Chakra~\cite{chakra} and OTF2~\cite{otf2} let producers add typed attributes, but their records vary in size, so an index does not say where a record lies. Parquet~\cite{parquet} packs values into bits, but decodes whole pages; Arrow~\cite{arrow} reads single values in place, but at standard integer widths. We combine bit-packed values, access to any record by its index, and a description from which each reader derives its decoder (details in Section~\ref{sec:method}).
++\mypar{Related work} In Chakra~\cite{chakra}, OTF2~\cite{otf2} and the Common Trace Format~\cite{ctf}, producers can add typed fields, in the last even of any bit width, but records vary in size, so an index does not say where one lies. ScalaTrace~\cite{scalatrace} stores repeated communication as loops, for replay in order. Parquet~\cite{parquet} packs values into bits, but decodes whole pages; Arrow~\cite{arrow} reads single values in place, but at standard integer widths. We combine bit-packed values, access to any record by its index, and a description from which each reader derives its decoder.
+ 
+ \begin{figure*}[t]
+ \centering
+@@ -60,29 +60,31 @@ First, each record holds a fixed set of eleven fields. Producers that need more
+ \label{fig:arch}
+ \end{figure*}
+ 
+-\mypar{Contributions} The tool chain has three parts: generators write GOAL text, \tw{txt2bin} converts it once into a binary trace, and every simulation run reads that trace (Figure~\ref{fig:arch} shows our version of the last two). We change all three while keeping GOAL's operations and dependencies:
++\mypar{Contributions} We change the converter \tw{txt2bin}, the trace and the simulator (Figure~\ref{fig:arch}), and keep GOAL's operations and dependencies:
+ \begin{itemize}\setlength{\itemsep}{0pt}
+ \item a \emph{self-describing, extensible format} whose header describes every field, with producer-defined custom fields and validation before simulation;
+-\item \emph{per-field encodings} (frame of reference, dictionary, renumbering) chosen automatically, with a layout that keeps every record readable by its index;
+-\item a \emph{parallel converter} that infers the layout in passes and scans the text on all CPU cores or the GPU;
++\item \emph{per-field encodings} (frame of reference or dictionary) chosen automatically, with a layout that keeps every record readable by its index;
++\item a \emph{parallel converter} that infers the layout in passes and scans the text on all CPU cores;
+ \item \emph{runtime-specialized decoding}, which starts in an interpreter and switches to code compiled for the opened file;
+ \item \emph{simulator changes that work with either format}: lazy decoding, a radix-heap event queue and grouped retries, none of which changes a simulated event;
+-\item explicit ATLAHS metadata as custom fields, read by its htsim simulator through the same reader, which also fixes its GPU routing and message matching;
++\item \emph{ATLAHS metadata as custom fields}, which also fixes its GPU routing and message matching;
+ \item an \emph{evaluation} on 29 traces that separates the effects of format and simulator, also against other formats.
+ \end{itemize}
+ 
+ 
+ \section{Background}\label{sec:background}
+ 
++We introduce GOAL schedules, their simulation and traces.
++
+ \mypar{GOAL schedules} A schedule describes each rank as a directed acyclic graph of \tw{send}, \tw{recv} and \tw{calc} operations. Within a rank, \tw{requires} makes an operation wait until another one finishes and \tw{irequires} until it starts. Sends and receives are matched by source, tag and order, as in MPI, and a receive may accept ANY source or tag. Each operation may name the CPU and NIC it uses. Generators such as Schedgen~\cite{loggopsim} and ATLAHS~\cite{atlahs} write schedules from collective algorithms or recorded runs.
+ 
+ \mypar{Simulation} LogGOPSim keeps one priority queue of executable operations, ordered by time and seeded with each rank's \emph{roots}, the operations without dependencies~\cite{loggopsim}. Processing an operation charges its CPU and NIC with the LogGOPS costs: latency $L$, CPU overhead $o$ per message and $O$ per byte, and gap $g$ between messages and $G$ per byte; messages above $S$ bytes first wait for the receiver (rendezvous), smaller ones do not (eager); an operation whose resource is busy is put back at the time it becomes free. A node becomes executable when its \emph{dependency counter}, decremented by its prerequisites, reaches zero. Two properties matter for the format: a node is needed only once its counter reaches zero, so nodes are read on demand and must be addressable by index, and the counters are the only values that change.
+ 
+-\mypar{Legacy binary trace} The converter \tw{txt2bin} writes a header, a rank table of start and end offsets, and per rank its roots, fixed 39-byte records and the dependency lists. Every record holds the same eleven fields at full width, whatever values occur, and has no place for further information.
++\mypar{Legacy binary trace} The converter \tw{txt2bin} writes a header, a rank table of start and end offsets, and per rank its roots, fixed 39-byte records and the dependency lists. Every record holds the same eleven fields at full width, whatever values occur: type, peer, size, tag, CPU, NIC, the number of prerequisites, and the length and start of its two dependency lists. It has no place for further information.
+ 
+ \section{Proposed method}\label{sec:method}
+ 
+-We first describe the file, then how it is written and read (Figure~\ref{fig:arch}), then the simulator changes, and the ATLAHS integration.
++We describe the file, how it is written and read (Figure~\ref{fig:arch}), the simulator changes, and the ATLAHS integration.
+ 
+ \mypar{Fields} Besides the \emph{standard fields} of the legacy record, a producer can declare \emph{custom fields} by name and integer type in a configuration file and append them to operations as \tw{name value} pairs, as in \tw{send 1024b to 1 tag 0 gpu\_id 2}. Both kinds are handled alike. Each field is declared once per file, as OTF2~\cite{otf2} does with its definitions, not with every node as in Chakra~\cite{chakra}, so records need not repeat names or types.
+ 
+@@ -91,11 +93,11 @@ We first describe the file, then how it is written and read (Figure~\ref{fig:arc
+ \begin{figure}[t]
+ \centering
+ \resizebox{\columnwidth}{!}{\input{fig-header.tex}}
+-\caption{The header, with one field descriptor enlarged; the values are an example, and the descriptor's parts are not in file order. Dashed parts are present only for custom or dictionary-encoded fields.}
++\caption{The header, with one field descriptor enlarged; the values are an example, and the descriptor's parts are not in file order. Dashed parts are present only for custom or dictionary-encoded fields; a custom field's ID is the length of its name. Our repository specifies every byte (\tw{doc/binary\_header.md}).}
+ \label{fig:format}
+ \end{figure}
+ 
+-\mypar{Field encodings} Each field stores a small code instead of its value, and the converter chooses the encoding per field from the values it has seen. \emph{Frame-of-reference} (FOR) encoding~\cite{for} stores a value minus the field's smallest, in $w_{\mathrm{FOR}}$ bits, just enough for the field's range and, if it occurs, a code for ANY; a constant field takes no bits. \emph{Dictionary} encoding stores the index of the value in a list of the field's $n_{\mathrm{distinct}}$ values, in $w_{\mathrm{index}}$ bits, and keeps the list in the header, each entry FOR-encoded in $w_{\mathrm{entry}}$ bits. It wins for few values far apart: message sizes 8, 4096 and $2^{20}$ take 2 bits instead of 20. \emph{Renumbering} stores the same index without the list, so it is allowed only for fields whose values are merely compared, such as tags and message identifiers, never for sizes. By default (\tw{auto}), a field stored in $n_{\mathrm{records}}$ records gets a dictionary when
++\mypar{Field encodings} Each field stores a small code instead of its value, and the converter chooses the encoding per field from the values it has seen. \emph{Frame-of-reference} (FOR) encoding~\cite{for} stores a value minus the field's smallest, in $w_{\mathrm{FOR}}$ bits, just enough for the field's range and, if it occurs, a code for ANY; a constant field takes no bits. \emph{Dictionary} encoding stores the index of the value in a list of the field's $n_{\mathrm{distinct}}$ values, in $w_{\mathrm{index}}$ bits, and keeps the list in the header, each entry FOR-encoded in $w_{\mathrm{entry}}$ bits. It wins for few values far apart: message sizes 8, 4096 and $2^{20}$ take 2 bits instead of 20. \emph{Renumbering}, available on request, stores the same index without the list, so it is allowed only for fields whose values are merely compared, such as tags and message identifiers, never for sizes. By default (\tw{auto}), a field stored in $n_{\mathrm{records}}$ records gets a dictionary when
+ \begin{equation}
+ \underbrace{n_{\mathrm{records}}\,(w_{\mathrm{FOR}} - w_{\mathrm{index}})}_{\text{saved in the records}} > \underbrace{n_{\mathrm{distinct}}\,w_{\mathrm{entry}} + 8}_{\text{added to the header}} .
+ \end{equation}
+@@ -104,13 +106,13 @@ As records are padded to whole bytes, the saved bits can all become padding, so
+ \mypar{File layout} After the header, the file holds each rank's data: its node records, then its dependency lists (for each node, the nodes released when it finishes and when it starts) and its roots, all as indices within the rank in just enough bits for its node count. A rank table at the end stores only each rank's counts, frame-of-reference encoded like a field, and the reader derives where each rank starts once, when it opens the file. Since all records have the same size, node $i$ of a rank lies at $\mathit{start} + i \cdot \mathit{record\_size}$, as directly addressable as in the legacy format.
+ 
+ 
+-\mypar{Parallel conversion} The layout must be known before the first record is written, so \tw{txt2bin} reads every rank in up to three passes: gathering statistics, collecting exact dictionaries for candidate fields if there are any, and writing. We want every pass to use all cores, whatever the ranks look like. If each thread took whole ranks, a few large ranks would leave the other cores idle, so the passes cut large ranks into tasks of similar size and group small ones. The GOAL text cannot be cut like this, as it does not say how many nodes a rank has, where each node starts, or which node a label names. The ranks must therefore first be read into a structure that can be indexed, which takes memory or disk, and machines differ in both. \tw{txt2bin} has three readers, which differ in the inputs they accept, the memory or disk they need, and how well they parallelize, but write byte-identical files, for any thread count.
++\mypar{Parallel conversion} The layout must be known before the first record is written, so \tw{txt2bin} reads every rank in up to three passes: gathering statistics, collecting exact dictionaries for candidate fields if there are any, and writing. We want every pass to use all cores, whatever the ranks look like. If each thread took whole ranks, a few large ranks would leave the other cores idle, so the passes cut large ranks into tasks of similar size and group small ones. The GOAL text cannot be cut like this, as it does not say how many nodes a rank has, where each node starts, or which node a label names. The ranks must therefore first be read into a structure that can be indexed, which takes memory or disk, and machines differ in both. \tw{txt2bin} has three readers, which differ in the inputs they accept, the memory or disk they need, and how well they parallelize, but write byte-identical files, for any thread count, unless a dictionary exceeds the memory limit.
+ 
+ \mypar{Scanning} The default reader, the \emph{scan}, relies on generators writing one statement per line: it splits the text by line, not by rank, and reads it into one column per field in data-parallel steps, the same kernels on CPU threads and the GPU. Beyond a memory limit, the scan reads the text in windows and appends each window's columns to temporary files; as labels are valid only within their rank, memory then follows the window and the largest rank, not the trace.
+ 
+ \mypar{Parsing} The other two readers use the full GOAL parser, which must read a rank from its start, so parsing uses at most as many cores as there are ranks. \emph{Parsing once} keeps each rank, compactly encoded, in a temporary file, from which the later passes read the ranks in place and split them into tasks; \emph{parsing in every pass} needs neither memory for columns nor disk, but parses the text two or three times.
+ 
+-\mypar{Choosing a reader} By default, \tw{txt2bin} chooses the reader itself. It starts with the scan, and each reader falls back to the next when it cannot work: the scan on two statements in one line or on block comments, and parsing once when its temporary file cannot be created or written, for example on a full disk.
++\mypar{Choosing a reader} By default, \tw{txt2bin} starts with the scan, and each reader falls back to the next when it cannot work: the scan on two statements in one line or on block comments, and parsing once when it cannot write to disk.
+ 
+ \mypar{Reading through adapters} A simulator declares a node structure with the members it needs and binds file fields to them by name, for example in the ATLAHS adapter:
+ \begin{center}\footnotesize
+@@ -121,19 +123,19 @@ As records are padded to whole bytes, the saved bits can all become padding, so
+ \end{center}
+ The base node holds the node's dependencies, which the file stores apart from the fields, and the reader fills it for every simulator; each simulator adds the fields it needs and binds them. At startup the reader checks the bindings against the header; afterwards the scheduler asks for a rank's roots or for node $i$ of a rank, and receives a filled structure. Fields the simulator does not bind are skipped, so one file can serve several simulators. The reader fills the same structure from legacy files, so the simulators keep a single code path.
+ 
+-\mypar{Runtime-specialized decoding} Unpacking fields costs instructions the aligned legacy record did not need. When the file is opened, the reader turns the header and the bindings into a \emph{decode plan}, one entry per bound field. Three \emph{runners} execute it and decode identical values: \tw{plan} interprets it and is ready at once; \tw{jit} generates a C function with every position, mask and base as a constant, compiles it with the system compiler and caches it by layout, as query compilers such as HyPer~\cite{hyper} do for query plans; \tw{orc} builds the same function in memory with LLVM, which compiles faster. Compiling pays off only for runs that outlast it. The default, \tw{auto}, uses a cached decoder from the first record. Otherwise, like HyPer's adaptive execution~\cite{umbra-adaptive}, it decodes with \tw{plan} and switches between two reads once a compiled decoder is ready; it starts compiling in the background at once if the header's operation counts promise a run long enough, a lower bar for \tw{orc}, which cannot be stopped, than for the C compiler, whose process is killed if the run ends first. A short run thus never starts a compiler, and the switch cannot change the simulation.
++\mypar{Runtime-specialized decoding} Unpacking fields costs instructions the aligned legacy record did not need. When the file is opened, the reader turns the header and the bindings into a \emph{decode plan}, one entry per bound field. Three \emph{runners} execute it and decode identical values: \tw{plan} interprets it and is ready at once; \tw{jit} generates a C function with every position, mask and base as a constant, compiles it with the system compiler and caches it by layout, as HyPer~\cite{hyper} does for query plans and RAW~\cite{raw} for reading raw data files; \tw{orc} builds the same function in memory with LLVM, which compiles faster. Compiling pays off only for runs that outlast it. The default, \tw{auto}, uses a cached decoder from the first record. Otherwise, like HyPer's adaptive execution~\cite{umbra-adaptive}, it decodes with \tw{plan} and switches between two reads once a compiled decoder is ready; it starts compiling in the background at once if the header's operation counts promise a run long enough, a lower bar for \tw{orc}, which cannot be stopped, than for the C compiler, whose process is killed if the run ends first. A short run thus never starts a compiler, and the switch cannot change the simulation.
+ 
+ \mypar{Simulator changes} We also optimized LogGOPSim itself. These changes work with legacy files as well, so they are not an effect of the format, and none alters a simulated event.
+ 
+-\emph{Lazy decoding.} LogGOPSim decremented the dependency counters inside its private mapping of the file, so the operating system copied every page written. Counters now live in one array for all ranks, as narrow (1, 2 or 4 bytes) as the header's largest dependency count allows, and the mapping stays read-only and shared between runs. A node is decoded only when it runs, and released nodes go to a single ready list of (rank, index) pairs, so a round touches no state of ranks without work.
++\emph{Lazy decoding.} LogGOPSim decrements the dependency counters inside its private mapping of the file, so the operating system copies every page written. With the option \tw{-{}-lazy-decoding}, they live in one array for all ranks, as narrow (1, 2 or 4 bytes) as the header's largest dependency count allows, and the mapping stays read-only and shared between runs. A node is decoded only when it runs, and released nodes go to a single ready list of (rank, index) pairs, so ranks without work are not touched.
+ 
+-\emph{Prefetching.} With many ranks, consecutive operations lie far apart in the file. After taking an operation, the simulator asks the processor to load the next one's record, so the load overlaps with the current event. A message waits in its receiver's queue but is a node of its sender's schedule, so its sender's record is the one to load.
++\emph{Prefetching.} With many ranks, consecutive operations lie far apart in the file. After taking an operation, the simulator asks the processor to load the next one's record, so the load overlaps with the current event.
+ 
+ \emph{Radix-heap queue.} With many ranks, the binary heap of executable operations outgrew the cache. Keys (time, then a \emph{sequence number} given in insertion order) arrive nearly in order, which a radix heap~\cite{radix-heap} exploits: an operation sits in the bucket of the highest 8-bit digit in which its key differs from the last key taken, and moves only towards lower buckets in sequential passes; the rare operation dated before the last key goes to a small heap served first, which keeps the order exact.
+ 
+-\emph{Grouped retries.} An operation whose CPU or NIC is busy goes back into the queue and is tried again later. When $k$ operations of a rank wait for the same resource, one of them gets it each time it becomes free and all others fail again, so the $i$-th to get it has failed $i-1$ times: about $k^2/2$ attempts. Discrete-event simulators usually avoid such polling by letting operations wait at the busy resource; we do the same while keeping upstream's order of attempts exactly. We group a rank's operations that wait for the same resources and give each group a \emph{floor}, the time these resources are next free. A member cannot succeed before the floor, so it is due at the floor or at its own time, whichever is later; the floor is stored once per group, so raising it changes no member. Only the group's earliest member, by time and sequence number, is in the queue; the others are held back in the group and not tried. Whenever that member is taken from the queue, the next one takes its place. Each then fails at most once, so $2k-1$ attempts remain. This is exact: between two successes no free time changes, so the time at which each waiting operation will succeed is fixed, and holding members back changes neither these times nor the order in which upstream hands out successes.
++\emph{Grouped retries.} An operation whose CPU or NIC is busy goes back into the queue and is tried again later. When $k$ operations of a rank wait for the same resource, one of them gets it each time it becomes free and all others fail again, so the $i$-th to get it has failed $i-1$ times: about $k^2/2$ attempts. An alternative is to let operations wait at the busy resource; we do this while keeping upstream's order of attempts exactly. We group a rank's operations of one kind that wait for the same resources and give each group a \emph{floor}, the time these resources are next free. A member cannot succeed before the floor, so it is due at the floor or at its own time, whichever is later; the floor is stored once per group, so raising it changes no member. Only the group's earliest member, by time and sequence number, and any that was earliest when it joined are in the queue; the others are held back in the group and not tried. Once no member in the queue is earlier than the first one held back, that one enters. Unless other groups take the same resource, each then fails at most once, so $2k-1$ attempts remain. This is exact: between two successes no free time changes, so the time at which each waiting operation will succeed is fixed, and holding members back changes neither these times nor the order in which upstream hands out successes.
+ 
+-\mypar{ATLAHS}\label{sec:atlahs} ATLAHS's generator for NCCL now writes the local and peer GPU, the stream and the five message-identity components as eight custom fields. htsim reads them by name through the shared reader. This removed two problems of the overloaded encoding. First, upstream delivered every message on the receiving host to the GPU with the \emph{sender's} index instead of the receiver's. Second, the tag joins the five components as decimal digits without a fixed width for each, so different messages can get the same tag: \tw{1|02|12345|0|01} and \tw{10|21|2345|0|01} both give \tw{10212345001}. In a recorded Llama trace, many tags also exceed 32 bits, which upstream's converter truncates silently; neither caused a wrong match there. Matching now compares the full identity tuple through an index per rank instead of scanning all posted receives. ATLAHS's GOAL scheduler, a fork of LogGOPSim's, also ordered equal times arbitrarily, by the standard library's heap; breaking ties by sequence number makes its results portable and lets the radix heap be ported exactly. With ties ordered, the radix heap replaces its scheduler's queue. Most of ATLAHS's time, however, goes to htsim's own packet events, kept in a balanced search tree, which now takes its nodes from a pool instead of allocating each one. Prefetching, lazy decoding and grouped retries do not carry over: htsim keeps decoded operations in its queue, and a failed attempt has visible effects. We also fixed an out-of-bounds read in htsim's receiver for the NDP transport protocol, which made some runs non-repeatable.
++\mypar{ATLAHS}\label{sec:atlahs} ATLAHS's generator for NCCL, NVIDIA's communication library, now writes eight custom fields: the local and the peer GPU, the stream and the five parts of a message's identity (chunk, channel, sequence number, kind and communicator). ATLAHS's packet-level simulator, htsim, reads them by name through the shared reader. This removed two problems of the old encoding. First, a record has no field for the receiver's GPU, so upstream delivered every message to the GPU with the \emph{sender's} index. Second, the tag joins the five parts as decimal digits without a fixed width for each, so different messages can get the same tag: \tw{1|02|12345|0|01} and \tw{10|21|2345|0|01} both give \tw{10212345001}. In a recorded Llama trace, many tags also exceed 32 bits, which upstream's converter truncates silently. Neither equal nor truncated tags caused a wrong match there. Matching now compares the full identity tuple through an index per rank instead of scanning all posted receives. ATLAHS's GOAL scheduler, a fork of LogGOPSim's, also ordered equal times arbitrarily, by the standard library's heap; breaking ties by sequence number makes its results portable and lets the radix heap be ported exactly. The other simulator changes do not carry over: htsim keeps decoded operations in its queue, and a failed attempt has visible effects. We also fixed an out-of-bounds read in htsim's receiver for the NDP transport protocol, which made some runs non-repeatable.
+ 
+ \section{Experimental results}\label{sec:exp}
+ 
+@@ -221,17 +223,19 @@ The legacy file takes 39 bytes per operation and 4 per dependency, plus roots, r
+ 
+ \section{Limitations and future work}\label{sec:limitations}
+ 
++We list what our tool chain cannot do yet, and why.
++
+ \mypar{Compression and decoding cost} Packing bits ignores repetition across records, and a few unusual values set the width of a field for the whole file; widths per rank would save more at the cost of a lookup. What the smaller records save in the caches is still to be measured.
+ 
+ \mypar{Upstream behaviours we kept} Two upstream behaviours are likely bugs, but we kept them so that our results stay identical to upstream's: a newly ready operation is dated by when its CPU is next free, not by when its prerequisite finished, so on a rank with several CPUs it can start before that prerequisite ends; and a message's cost is computed as $(s-1)\,G$ in unsigned arithmetic, which underflows for a message of size~0.
+ 
+ \mypar{Simulator performance} The queue still stores whole 64-byte operations, of which only 19 bytes come from the trace. Entries sized by the trace's field widths would move less data, but their layout, and so the scheduler's code, would be known only once the file is opened; the scheduler could be compiled at run time like the decoder. The simulator is also single-threaded.
+ 
+-\mypar{Traces the scan cannot read} The scan expects one statement per line and no block comments. Other valid GOAL text falls back to the parser, which reads each rank sequentially, so a trace with a few large ranks converts on few cores. A scan that understood more of GOAL's syntax would avoid this fallback.
++\mypar{Traces the scan cannot read} Valid GOAL text with block comments or two statements in one line falls back to the parser, which reads each rank sequentially, so a trace with a few large ranks converts on few cores.
+ 
+-\mypar{Standard fields not every simulator needs} We kept the GOAL text format, so every operation has a CPU and a NIC and every message a tag, given or 0 by default, and every file stores them, though not every simulator needs them. ATLAHS's traces, whose messages are identified by custom fields, thus still carry a tag of 0 that LogGOPSim would match on; its adapter recognizes such traces only by convention, by their field names and that tag. If the converter left out standard fields that no statement gives, a simulator could reject such a file at startup, as it does any file that lacks a field it binds.
++\mypar{Standard fields not every simulator needs} We kept the GOAL text format, so every operation has a CPU and a NIC and every message a tag, given or 0 by default, and every file stores them, though not every simulator needs them. ATLAHS's traces, whose messages are identified by custom fields, thus still carry a tag of 0 that LogGOPSim would match on. Its adapter rejects such traces, but recognizes them only by convention, by their field names and that tag. A flag for fields that every reader must understand would solve this in general, as would leaving out standard fields that no statement gives.
+ 
+-\mypar{Building the ATLAHS integration} htsim includes our reader and the ATLAHS adapter from LogGOPSim's source tree, and LogGOPSim's build compiles and tests htsim, so neither repository builds the integration alone. The reader should become an installed library that ATLAHS uses at a fixed version, with the adapter in ATLAHS's repository.
++\mypar{Building the ATLAHS integration} LogGOPSim and htsim need each other's sources, so neither repository builds the integration alone. The reader should become an installed library that ATLAHS uses at a fixed version.
+ 
+ \mypar{New kinds of operations} The format carries any new field, but not a new kind of operation. In-network collectives~\cite{inc-survey}, which NICs or switches reduce or replicate on the way, cannot be written as sends and receives. An extension of ATLAHS that simulates them~\cite{atlahs-inc} overloads the peer and tag fields again and keeps the members of each group in a separate file. Our header could list the kinds of operations a file uses, so that simulators reject unknown ones, and the members of each communicator; everything else would be named fields.
+ 

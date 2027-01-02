@@ -1,0 +1,17 @@
+% campaign: 20261230-123325-DESKTOP-FIJTQDO-paper; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --extra bench/results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-extra --second bench/results/raw/20261231-183023-studgpu-node13-cluster-final --sizes bench/results/sizes --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --gpu-compare bench/results/gpu-compare/1080ti-16046 --gpu-compare bench/results/gpu-compare/5060ti-15966 --gpu-compare bench/results/gpu-compare/2080ti-15965 --gpu-compare bench/results/gpu-compare/2080-local --gpu-compare bench/results/gpu-compare/gb10-16045 --only tab-app-conv --out /home/joshua/lgs-bench-final/app-tabs-5/tab-app-conv
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+ & \multicolumn{2}{c}{1 thread [s]} & \multicolumn{2}{c}{8 threads [s]} & Memory [MB] \\
+ & 19 traces & MoE & 19 traces & MoE & MoE \\
+\midrule
+Upstream & 66.8 & 13.0 & -- & -- & 182 \\
+Upstream, no sync & 64.3 & 12.7 & -- & -- & 182 \\
+Ours, legacy file & 60.4 & 12.9 & 29.6 & 7.50 & 1,521 \\
+Ours, new format & 62.2 & 10.2 & 15.6 & 2.51 & 1,085 \\
+\quad parse once & 104 & 19.9 & 32.5 & 7.45 & 1,439 \\
+\quad parse per pass & 175 & 37.8 & 56.2 & 12.0 & 1,575 \\
+\quad scan to disk & 65.2 & 11.5 & 17.9 & 3.01 & 172 \\
+\quad GPU scan & -- & -- & 22.3 & 2.56 & 922 \\
+\bottomrule
+\end{tabular}}

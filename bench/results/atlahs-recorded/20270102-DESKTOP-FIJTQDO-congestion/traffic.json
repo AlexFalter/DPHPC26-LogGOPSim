@@ -1,0 +1,238 @@
+{
+ "bytes_between_nodes": [
+  {
+   "from": 0,
+   "to": 1,
+   "bytes": 80860999680
+  },
+  {
+   "from": 0,
+   "to": 2,
+   "bytes": 160
+  },
+  {
+   "from": 1,
+   "to": 2,
+   "bytes": 80860999840
+  },
+  {
+   "from": 2,
+   "to": 0,
+   "bytes": 160
+  },
+  {
+   "from": 2,
+   "to": 1,
+   "bytes": 160
+  },
+  {
+   "from": 2,
+   "to": 3,
+   "bytes": 80860999840
+  },
+  {
+   "from": 3,
+   "to": 0,
+   "bytes": 80860999680
+  },
+  {
+   "from": 3,
+   "to": 2,
+   "bytes": 160
+  }
+ ],
+ "bytes_received": [
+  {
+   "encoding": "tags",
+   "node": 0,
+   "gpu": 0,
+   "bytes": 20115407008
+  },
+  {
+   "encoding": "tags",
+   "node": 0,
+   "gpu": 1,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "tags",
+   "node": 0,
+   "gpu": 2,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "tags",
+   "node": 0,
+   "gpu": 3,
+   "bytes": 20248539136
+  },
+  {
+   "encoding": "tags",
+   "node": 1,
+   "gpu": 0,
+   "bytes": 20115407008
+  },
+  {
+   "encoding": "tags",
+   "node": 1,
+   "gpu": 1,
+   "bytes": 20248539136
+  },
+  {
+   "encoding": "tags",
+   "node": 1,
+   "gpu": 2,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "tags",
+   "node": 1,
+   "gpu": 3,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "tags",
+   "node": 2,
+   "gpu": 0,
+   "bytes": 20248539296
+  },
+  {
+   "encoding": "tags",
+   "node": 2,
+   "gpu": 1,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "tags",
+   "node": 2,
+   "gpu": 2,
+   "bytes": 20115406848
+  },
+  {
+   "encoding": "tags",
+   "node": 2,
+   "gpu": 3,
+   "bytes": 20248527168
+  },
+  {
+   "encoding": "tags",
+   "node": 3,
+   "gpu": 0,
+   "bytes": 20248527008
+  },
+  {
+   "encoding": "tags",
+   "node": 3,
+   "gpu": 1,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "tags",
+   "node": 3,
+   "gpu": 2,
+   "bytes": 20248539136
+  },
+  {
+   "encoding": "tags",
+   "node": 3,
+   "gpu": 3,
+   "bytes": 20115406848
+  },
+  {
+   "encoding": "fields",
+   "node": 0,
+   "gpu": 0,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "fields",
+   "node": 0,
+   "gpu": 1,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "fields",
+   "node": 0,
+   "gpu": 2,
+   "bytes": 20115406848
+  },
+  {
+   "encoding": "fields",
+   "node": 0,
+   "gpu": 3,
+   "bytes": 20248539296
+  },
+  {
+   "encoding": "fields",
+   "node": 1,
+   "gpu": 0,
+   "bytes": 20248527008
+  },
+  {
+   "encoding": "fields",
+   "node": 1,
+   "gpu": 1,
+   "bytes": 20115406848
+  },
+  {
+   "encoding": "fields",
+   "node": 1,
+   "gpu": 2,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "fields",
+   "node": 1,
+   "gpu": 3,
+   "bytes": 20248539136
+  },
+  {
+   "encoding": "fields",
+   "node": 2,
+   "gpu": 0,
+   "bytes": 20248539616
+  },
+  {
+   "encoding": "fields",
+   "node": 2,
+   "gpu": 1,
+   "bytes": 20115406848
+  },
+  {
+   "encoding": "fields",
+   "node": 2,
+   "gpu": 2,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "fields",
+   "node": 2,
+   "gpu": 3,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "fields",
+   "node": 3,
+   "gpu": 0,
+   "bytes": 20248526848
+  },
+  {
+   "encoding": "fields",
+   "node": 3,
+   "gpu": 1,
+   "bytes": 20248539136
+  },
+  {
+   "encoding": "fields",
+   "node": 3,
+   "gpu": 2,
+   "bytes": 20115406848
+  },
+  {
+   "encoding": "fields",
+   "node": 3,
+   "gpu": 3,
+   "bytes": 20248527008
+  }
+ ]
+}

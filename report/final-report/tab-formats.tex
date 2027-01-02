@@ -1,0 +1,20 @@
+% campaign: 20261231-234803-DESKTOP-FIJTQDO-formats-access; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --sizes bench/results/sizes --events bench/results/event-counts/20261230-52351b2 --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --formats bench/results/formats/20261231-234803-DESKTOP-FIJTQDO-formats-access --only tab-formats --out /dev/shm/tf1
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & Bytes & \multicolumn{2}{c}{ns per operation} & Mem. \\
+Format & per op. & dep. & random & MB \\
+\midrule
+Legacy & 45.7 & 70 & 117 & 0.43 \\
+Ours, \texttt{jit} & 9.9 & 68 & 107 & 1.4 \\
+Ours, \texttt{plan} & 9.9 & 95 & 138 & 0.94 \\
+Arrow IPC & 20.1 & 109 & 255 & 0.52 \\
+Arrow IPC, zstd & 2.9 & 120 & 1,800 & 102 \\
+Parquet & 4.8 & 143 & 6,400 & 139 \\
+Parquet, zstd & 1.0 & 146 & 7,100 & 140 \\
+HDF5, gzip & 0.4 & 8,900 & 15,000 & 72 \\
+Chakra$^b$ & 43.6 & 126 & 724 & 0.83 \\
+OTF2$^a$ & 11.6 & -- & -- & -- \\
+\bottomrule
+\multicolumn{5}{@{}l}{\rlap{$^a$ Without dependencies, CPU and NIC. $^b$ Only their number.}} \\
+\end{tabular}}

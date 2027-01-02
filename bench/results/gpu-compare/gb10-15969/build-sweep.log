@@ -1,0 +1,22 @@
+/home/jdurrant/DPHPC26-LogGOPSim/bench/gpu/latency_sweep/ReplayGpu.cu(306): error: class "cudaDeviceProp" has no member "clockRate"
+          const double cycles = properties.clockRate * 1e3;
+                                           ^
+
+/home/jdurrant/DPHPC26-LogGOPSim/bench/gpu/latency_sweep/ReplayGpu.cu(307): error: no instance of overloaded function "std::min" matches the argument list
+            argument types are: (double, <error-type>)
+          const auto run_cycles = static_cast<std::uint32_t>(std::min(4e9, 0.5 * cycles / waves));
+                                                             ^
+/usr/include/c++/13/bits/stl_algo.h(5785): note #3327-D: candidate function template "std::min(std::initializer_list<_Tp>, _Compare)" failed deduction
+      min(initializer_list<_Tp> __l, _Compare __comp)
+      ^
+/usr/include/c++/13/bits/stl_algo.h(5775): note #3322-D: number of parameters of function template "std::min(std::initializer_list<_Tp>)" does not match the call
+      min(initializer_list<_Tp> __l)
+      ^
+/usr/include/c++/13/bits/stl_algobase.h(281): note #3322-D: number of parameters of function template "std::min(const _Tp &, const _Tp &, _Compare)" does not match the call
+      min(const _Tp& __a, const _Tp& __b, _Compare __comp)
+      ^
+/usr/include/c++/13/bits/stl_algobase.h(233): note #3327-D: candidate function template "std::min(const _Tp &, const _Tp &)" failed deduction
+      min(const _Tp& __a, const _Tp& __b)
+      ^
+
+2 errors detected in the compilation of "/home/jdurrant/DPHPC26-LogGOPSim/bench/gpu/latency_sweep/ReplayGpu.cu".

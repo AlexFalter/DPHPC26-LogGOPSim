@@ -1,0 +1,13 @@
+% campaign: 20261226-214014-DESKTOP-FIJTQDO-compressibility+20261226-214014-DESKTOP-FIJTQDO-compressibility-1+20261226-214017-DESKTOP-FIJTQDO-compressibility; commit: 294e6898; command: figures.py --campaign bench/results/raw/20261230-123325-DESKTOP-FIJTQDO-paper --sizes bench/results/sizes --events bench/results/event-counts/20261230-52351b2 --atlahs bench/results/atlahs-compare/20261226-DESKTOP-FIJTQDO --formats bench/results/formats/20261231-091328-DESKTOP-FIJTQDO-formats-access --only fig-size,fig-sim,fig-mem,tab-sim,tab-groups,tab-compress,tab-formats --out /dev/shm/figs5-r2h
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+MB & raw & lz4 & zstd-3 & zstd-19 & xz-6 \\
+\midrule
+Legacy & 7,215 & 2,530 & 778 & 350 & 231 \\
+Ours & 1,579 & 1,252 & 681 & 211 & 116 \\
+GOAL text & 11,095 & 3,065 & 1,122 & 581 & 426 \\
+\midrule
+Legacy smaller & 0 & 0 & 7 & 10 & 8 \\
+\bottomrule
+\end{tabular}}

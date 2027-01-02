@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "bench/formats/distances.py",
+    "--config",
+    "bench/configs/dsc.json",
+    "--out",
+    "bench/results/sizes"
+  ],
+  "excluded": []
+}

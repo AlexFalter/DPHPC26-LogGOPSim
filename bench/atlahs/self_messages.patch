@@ -1,0 +1,19 @@
+--- a/sim/htsim-backend/sim/datacenter/logsim-interface.cpp
++++ b/sim/htsim-backend/sim/datacenter/logsim-interface.cpp
+@@ -497,14 +497,8 @@
+             if (elem.host == elem.target && (elem.type == OP_SEND || elem.type == OP_RECV)) {
+               elem.type = OP_LOCOP;
+               elem.size = 1;
+-              // Upstream both queues this copy and executes elem below. The copy is a new queue
+-              // entry, so it takes its own stamp; sharing elem's would make the order of equal
+-              // (time, stamp) entries undefined again.
+-              graph_node_properties copy = elem;
+-#ifdef STRICT_ORDER
+-              copy.ts = aqtime++;
+-#endif
+-              lgs_interface->aq.push(copy);
++              // Executed once, right here. Upstream also queued a copy of it, which released its
++              // dependents a second time: they could start before their other prerequisites.
+             }
+ 
+             // the BIG switch on element type that we just found 

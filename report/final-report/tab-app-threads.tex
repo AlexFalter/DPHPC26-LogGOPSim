@@ -1,0 +1,16 @@
+% campaign: 20261231-212140-DESKTOP-FIJTQDO-paper-threads; commit: 52351b22750808fc330cbab9d9e541df0f3d56a3; command: figures.py --threads bench/results/raw/20261231-212140-DESKTOP-FIJTQDO-paper-threads --only tab-app-threads --out /home/joshua/lgs-bench-final/app-thr-1
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ &  & 1 thread & \multicolumn{3}{c}{Speedup on} & \multicolumn{2}{c}{On 8 threads} \\
+Ranks & Traces & [s] & 2 & 4 & 8 & busy & CPU time \\
+\midrule
+2 to 4 & 4 & 8.65 & 1.6 & 2.6 & 3.8 & 6.4 & 1.7 \\
+8 to 32 & 6 & 19.4 & 1.5 & 2.7 & 3.9 & 6.5 & 1.7 \\
+64 & 8 & 25.3 & 1.5 & 2.6 & 4.1 & 6.4 & 1.6 \\
+32,768 & 1 & 8.63 & 1.6 & 2.9 & 4.5 & 6.4 & 1.4 \\
+\midrule
+All & 19 & 62.0 & 1.5 & 2.7 & 4.0 & 6.4 & 1.6 \\
+MoE 8x8B (16) & 1 & 10.2 & 1.5 & 2.6 & 4.1 & 6.8 & 1.7 \\
+\bottomrule
+\end{tabular}}

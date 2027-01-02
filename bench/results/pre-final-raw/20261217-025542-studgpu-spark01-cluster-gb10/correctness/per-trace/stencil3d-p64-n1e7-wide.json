@@ -1,0 +1,78 @@
+{
+  "configs": {
+    "BASE": {
+      "detail": "reference",
+      "events": 14615104,
+      "exit_code": 0,
+      "max_time": 376873353865566,
+      "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 2.16
+    },
+    "LAZY-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 14615104,
+      "exit_code": 0,
+      "max_time": 376873353865566,
+      "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 2.03
+    },
+    "NEW-interp": {
+      "decoder_actual": "plan",
+      "detail": "identical to BASE",
+      "events": 14615104,
+      "exit_code": 0,
+      "max_time": 376873353865566,
+      "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 2.22
+    },
+    "NEW-spec-warm": {
+      "decoder_actual": "jit",
+      "detail": "identical to BASE",
+      "events": 14615104,
+      "exit_code": 0,
+      "max_time": 376873353865566,
+      "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 2.08
+    },
+    "NEW-tnode": {
+      "decoder_actual": "templated_node",
+      "detail": "identical to BASE",
+      "events": 14615104,
+      "exit_code": 0,
+      "max_time": 376873353865566,
+      "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+      "status": "pass",
+      "viz_sha256": null,
+      "wall_s": 2.1
+    }
+  },
+  "files_key": {
+    "legacy": "6ae89b7a8b822b4f7e493fe400d6884c3738a5dfcf3eab3be1f19a336cbb9fcb",
+    "sd": "cdb61b02d994a575c9d8ef2fa1eb188e53399f659886c4c07817d0424b2b3228"
+  },
+  "reference": {
+    "decoder_actual": null,
+    "error": null,
+    "events": 14615104,
+    "exit_code": 0,
+    "expected_decoder": null,
+    "fallback": null,
+    "has_phases": false,
+    "incomplete": false,
+    "max_time": 376873353865566,
+    "phase_timing": false,
+    "result_sha256": "f721e2c5b99f89f6145b7b78a4b7581f05355cc55dfc013924fdc52cd1469d4e",
+    "viz_sha256": null,
+    "wall_s": 2.16
+  },
+  "viz_compared": false
+}

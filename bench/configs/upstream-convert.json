@@ -1,0 +1,65 @@
+{
+  "_doc": "Upstream's txt2bin (single-threaded, legacy format) against main and the converter branch, which the campaign of 13 Dec left out. Upstream ends with a system-wide sync(); base-legacy-nosync turns it off. ~1 h on 8 cores.",
+  "include": [
+    "builds.json",
+    "configs.json"
+  ],
+  "repetitions": {
+    "warmup": 1,
+    "min": 5,
+    "max": 20,
+    "ci_rel": 0.05,
+    "confidence": 0.95,
+    "caps": [
+      {"min_records": 5000000.0, "min": 3, "max": 8},
+      {"min_records": 30000000.0, "min": 3, "max": 4}
+    ]
+  },
+  "environment": {"pin": true, "membind": true, "env_padding": true, "noisy_loadavg_per_cpu": 0.25, "timeout_s": 3600, "cache_method": "auto"},
+  "check": {"viz_max_records": 1000000, "byte_identity_max_records": 1100000},
+  "trace_defaults": {"workload": "stencil3d", "ranks": 64, "records": 1000000.0, "schema": "inferred"},
+  "experiments": [
+    {
+      "name": "upstream_convert",
+      "kind": "convert",
+      "_doc": "Same traces as dsc_convert.",
+      "traces": [
+        {
+          "records": [
+            1000000.0,
+            10000000.0
+          ]
+        },
+        {"ranks": 32768, "records": 10000000.0},
+        {
+          "schema": [
+            "custom",
+            "wide"
+          ]
+        },
+        {"workload": "alltoall"},
+        {"workload": "dp_nccl", "records": 10000000.0},
+        {"workload": "atlahs:dlrm_4_rt", "ranks": 4, "records": 16676},
+        {"workload": "atlahs:cloverleaf_8", "ranks": 8, "records": 132846},
+        {"workload": "atlahs:lammps_64", "ranks": 64, "records": 1018528},
+        {"workload": "atlahs:openmx_32", "ranks": 32, "records": 1388220},
+        {"workload": "atlahs:mmada_8_rt", "ranks": 2, "records": 1917080},
+        {"workload": "atlahs:vllm_8_rt", "ranks": 2, "records": 2317668},
+        {"workload": "atlahs:icon_64", "ranks": 64, "records": 3098152},
+        {"workload": "atlahs:lulesh_27", "ranks": 27, "records": 3882181},
+        {"workload": "atlahs:grok_32", "ranks": 32, "records": 4061600},
+        {"workload": "atlahs:hpcg_32", "ranks": 32, "records": 4094816},
+        {"workload": "atlahs:llama7b_16_rt", "ranks": 4, "records": 5324230},
+        {"workload": "atlahs:milc_32", "ranks": 32, "records": 10553878},
+        {"workload": "atlahs:moe8x8b_64_rt", "ranks": 16, "records": 11481690}
+      ],
+      "tools": [
+        "base-legacy",
+        "base-legacy-nosync",
+        "main-sd-t8",
+        "dsc-auto-t1",
+        "dsc-auto-t8"
+      ]
+    }
+  ]
+}

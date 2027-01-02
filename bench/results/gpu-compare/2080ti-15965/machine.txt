@@ -1,0 +1,41 @@
+gpu NVIDIA GeForce RTX 2080 Ti (sm_75), 4 CPUs, host studgpu-node13.inf.ethz.ch, job 15965
+commit ad231fa, branch 8173cac
+CUDA /cluster/data/cuda/12.9.1: /cluster/data/cuda/12.9.1/lib64/libnvrtc-builtins.so.12.9.86
+Cuda compilation tools, release 12.9, V12.9.86
+Build cuda_12.9.r12.9/compiler.36037853_0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+cmake version 3.28.3
+Architecture:                            x86_64
+CPU(s):                                  36
+Model name:                              Intel(R) Xeon(R) Gold 6240 CPU @ 2.60GHz
+CPU(s) scaling MHz:                      30%
+CPU max MHz:                             3900.0000
+CPU min MHz:                             1000.0000
+NUMA node(s):                            2
+NUMA node0 CPU(s):                       0-17
+NUMA node1 CPU(s):                       18-35
+               total        used        free      shared  buff/cache   available
+Mem:             376           7         370           0           0         369
+Filesystem                                       Size  Used Avail Use% Mounted on
+/dev/mapper/system-root                           69G   58G  8.8G  87% /tmp
+studgpu-stornfs.inf.ethz.ch:/data/scratch/users  110T  4.4T  106T   4% /scratch/users
+Wed Dec 16 02:10:22 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.70.10              KMD Version: 620.70.10     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 2080 Ti     On  |   00000000:3F:00.0 Off |                  N/A |
+|  0%   38C    P8              1W /  250W |       1MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+

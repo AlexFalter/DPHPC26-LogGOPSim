@@ -1,0 +1,20 @@
+{
+  "decoder_actual": null,
+  "decoder_switch": null,
+  "error": null,
+  "events": 4726048,
+  "exit_code": 0,
+  "expected_decoder": null,
+  "fallback": null,
+  "has_phases": false,
+  "incomplete": false,
+  "jit_cache_note": null,
+  "jit_cache_wanted": null,
+  "max_time": 20806430212,
+  "phase_timing": false,
+  "queue_lines": 0,
+  "result_sha256": "98f392498bb0c0f8ca8d7798a497da5f1872830877a9cf470574032ebf88d4f8",
+  "viz_bytes": null,
+  "viz_sha256": null,
+  "wall_s": 3.79
+}

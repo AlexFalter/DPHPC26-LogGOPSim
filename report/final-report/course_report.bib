@@ -1,14 +1,14 @@
 @inproceedings{goal,
   author    = {Torsten Hoefler and Christian Siebert and Andrew Lumsdaine},
   title     = {Group Operation Assembly Language -- A Flexible Way to Express Collective Communication},
-  booktitle = {Proc.\ 38th International Conference on Parallel Processing (ICPP)},
+  booktitle = {Proc.\ ICPP},
   year      = {2009}
 }
 
 @inproceedings{loggopsim,
   author    = {Torsten Hoefler and Timo Schneider and Andrew Lumsdaine},
   title     = {{LogGOPSim} -- Simulating Large-Scale Applications in the {LogGOPS} Model},
-  booktitle = {Proc.\ 19th ACM International Symposium on High Performance Distributed Computing (HPDC)},
+  booktitle = {Proc.\ HPDC},
   pages     = {597--604},
   year      = {2010}
 }
@@ -16,14 +16,14 @@
 @inproceedings{atlahs,
   author    = {Siyuan Shen and Tommaso Bonato and Zhiyi Hu and Pasquale Jordan and Tiancheng Chen and Torsten Hoefler},
   title     = {{ATLAHS}: An Application-centric Network Simulator Toolchain for {AI}, {HPC}, and Distributed Storage},
-  booktitle = {Proc.\ International Conference for High Performance Computing, Networking, Storage and Analysis (SC)},
+  booktitle = {Proc.\ SC},
   year      = {2025}
 }
 
 @inproceedings{hoefler-belli,
   author    = {Torsten Hoefler and Roberto Belli},
   title     = {Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses when Reporting Performance Results},
-  booktitle = {Proc.\ International Conference for High Performance Computing, Networking, Storage and Analysis (SC)},
+  booktitle = {Proc.\ SC},
   year      = {2015}
 }
 
@@ -41,7 +41,7 @@
 
 @misc{arrow,
   author       = {{The Apache Software Foundation}},
-  title        = {Apache {Arrow} Columnar Format, Extension Types},
+  title        = {Apache {Arrow} Columnar Format},
   howpublished = {\url{https://arrow.apache.org/docs/format/Columnar.html}}
 }
 
@@ -81,7 +81,7 @@
 @inproceedings{umbra-adaptive,
   author    = {Andr{\'e} Kohn and Viktor Leis and Thomas Neumann},
   title     = {Adaptive Execution of Compiled Queries},
-  booktitle = {Proc.\ 34th IEEE International Conference on Data Engineering (ICDE)},
+  booktitle = {Proc.\ ICDE},
   pages     = {197--208},
   year      = {2018}
 }
@@ -106,18 +106,84 @@
 }
 
 @inproceedings{atlahs-inc,
-  author    = {Wanja St{\"a}mpfli and Mikhail Khalilov and Tommaso Bonato and Timo Schneider and Costantino Fraschetti and Daniele De Sensi and Torsten Hoefler},
+  author    = {Wanja St{\"a}mpfli and Mikhail Khalilov and Tommaso Bonato and Timo Schneider and Cristian Fraschetti and Daniele De Sensi and Torsten Hoefler},
   title     = {Evaluating In-Network Collectives for {AI/ML} Workloads with {ATLAHS}},
-  booktitle = {Workshops of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC-W)},
-  pages     = {3483--3493},
+  booktitle = {Proc.\ SC Workshops},
   year      = {2026}
 }
 
-@misc{inc-survey,
-  author       = {Torsten Hoefler and Mikhail Khalilov and others},
-  title        = {In-Network Collective Operations: Game Changer or Challenge for {AI} Workloads?},
-  howpublished = {arXiv:2601.19132},
-  year         = {2026}
+@article{inc-survey,
+  author  = {Torsten Hoefler and Mikhail Khalilov and others},
+  title   = {In-Network Collective Operations: Game Changer or Challenge for {AI} Workloads?},
+  journal = {Computer},
+  volume  = {59},
+  number  = {1},
+  year    = {2026}
+}
+
+@article{ndr,
+  author  = {Greg Eisenhauer and Fabi{\'a}n E. Bustamante and Karsten Schwan},
+  title   = {Native Data Representation: An Efficient Wire Format for High-Performance Distributed Computing},
+  journal = {IEEE Transactions on Parallel and Distributed Systems},
+  volume  = {13},
+  number  = {12},
+  pages   = {1234--1246},
+  year    = {2002}
+}
+
+@inproceedings{for,
+  author    = {Jonathan Goldstein and Raghu Ramakrishnan and Uri Shaft},
+  title     = {Compressing Relations and Indexes},
+  booktitle = {Proc.\ ICDE},
+  pages     = {370--379},
+  year      = {1998}
+}
+
+@inproceedings{datablocks,
+  author    = {Harald Lang and Tobias M{\"u}hlbauer and Florian Funke and Peter A. Boncz and Thomas Neumann and Alfons Kemper},
+  title     = {Data Blocks: Hybrid {OLTP} and {OLAP} on Compressed Storage using both Vectorization and Compilation},
+  booktitle = {Proc.\ SIGMOD},
+  pages     = {311--326},
+  year      = {2016}
+}
+
+@misc{hdf5,
+  author       = {{The HDF Group}},
+  title        = {{HDF5}},
+  howpublished = {\url{https://www.hdfgroup.org/solutions/hdf5/}}
+}
+
+@misc{ctf,
+  author       = {Mathieu Desnoyers},
+  title        = {Common Trace Format ({CTF}) Specification, v1.8.3},
+  howpublished = {\url{https://github.com/efficios/ctf}}
+}
+
+@article{scalatrace,
+  author  = {Michael Noeth and Prasun Ratn and Frank Mueller and Martin Schulz and Bronis R. de Supinski},
+  title   = {{ScalaTrace}: Scalable compression and replay of communication traces for high-performance computing},
+  journal = {Journal of Parallel and Distributed Computing},
+  volume  = {69},
+  number  = {8},
+  pages   = {696--710},
+  year    = {2009}
+}
+
+@article{raw,
+  author  = {Manos Karpathiotakis and Miguel Branco and Ioannis Alagiannis and Anastasia Ailamaki},
+  title   = {Adaptive Query Processing on {RAW} Data},
+  journal = {Proc.\ VLDB Endowment},
+  volume  = {7},
+  number  = {12},
+  pages   = {1119--1130},
+  year    = {2014}
+}
+
+@inproceedings{pfor,
+  author    = {Marcin Zukowski and S{\'a}ndor H{\'e}man and Niels Nes and Peter Boncz},
+  title     = {Super-Scalar {RAM-CPU} Cache Compression},
+  booktitle = {Proc.\ ICDE},
+  year      = {2006}
 }
 
 @misc{mpi,

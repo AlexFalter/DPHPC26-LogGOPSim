@@ -1,0 +1,1030 @@
+{
+  "builds": {
+    "base": {
+      "commit": "76451de16546c7ea39651c183cbc532f4a3457c0",
+      "txt2bin": "/tmp/lgs-bench-20766/work/build/base/txt2bin"
+    },
+    "final": {
+      "commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "txt2bin": "/tmp/lgs-bench-20766/work/build/final/txt2bin"
+    }
+  },
+  "traces": {
+    "alltoall-p64-n1e6-inferred": {
+      "created": "2026-12-31T17:26:36Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 8485776,
+          "name": "alltoall-p64-n1e6-inferred.final.bin",
+          "sha256": "45b79a299f288417019a9d3d7b2d41488c88530d352cdfa023bb93f597b85932"
+        },
+        "legacy": {
+          "bytes": 46894542,
+          "name": "alltoall-p64-n1e6-inferred.legacy.bin",
+          "sha256": "fef121b541dc99c1de5bbf414113ce4f8e54b96fe84e93903db1a49df465a366"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "521b3ed7d693582f08f5eca96560b392fd8f873606852f0ec0ff659afc8de10f",
+      "final_layout": {
+        "dependency_bytes": 3457472,
+        "header_bytes": 29456,
+        "node_bytes": 4998720,
+        "rank_count": 64,
+        "rank_entry_bits": 0,
+        "rank_table_bytes": 0,
+        "record_bits": 40,
+        "root_bytes": 128,
+        "version": 4
+      },
+      "generation": {
+        "edges": 1975680,
+        "generator": "goalgen",
+        "iterations": 123,
+        "params": {
+          "bytes": 4096,
+          "compute": 100000
+        },
+        "ranks": 64,
+        "records": 999744,
+        "schema": "inferred",
+        "seed": 20261112,
+        "workload": "alltoall"
+      },
+      "generator_version": 3,
+      "goal_bytes": 74155680,
+      "spec": {
+        "ranks": 64,
+        "records": 1000000,
+        "schema": "inferred",
+        "workload": "alltoall"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 0.6110766860000041,
+        "txt2bin_base_legacy_s": 1.132577176,
+        "txt2bin_final_s": 0.433431824
+      }
+    },
+    "atlahs_cloverleaf_8-p8-n1.32846e5-inferred": {
+      "created": "2026-12-31T17:26:35Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 1273911,
+          "name": "atlahs_cloverleaf_8-p8-n1.32846e5-inferred.final.bin",
+          "sha256": "ec4b273426649bbafe3e5a7a36f241ea6acc043c55a953cf05ac9dc4d5caf62b"
+        },
+        "legacy": {
+          "bytes": 5901828,
+          "name": "atlahs_cloverleaf_8-p8-n1.32846e5-inferred.legacy.bin",
+          "sha256": "c888ab09acd53aaec671beb594439d3d3995f27535b6c3820a300e90c94226bb"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "ca126c1b54142561ff1cfab473b266c4594af8d067eda4cddecb2cb708b77516",
+      "final_layout": {
+        "dependency_bytes": 327848,
+        "header_bytes": 16100,
+        "node_bytes": 929922,
+        "rank_count": 8,
+        "rank_entry_bits": 25,
+        "rank_table_bytes": 25,
+        "record_bits": 56,
+        "root_bytes": 16,
+        "version": 4
+      },
+      "generation": {
+        "edges": 180149,
+        "generator": "import",
+        "ranks_found": 8,
+        "records": 132846,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/cloverleaf_8.goal",
+        "source_bytes": 7095557
+      },
+      "generator_version": 3,
+      "goal_bytes": 7095557,
+      "spec": {
+        "ranks": 8,
+        "records": 132846,
+        "schema": "inferred",
+        "workload": "atlahs:cloverleaf_8"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 0.23745679299999267,
+        "txt2bin_base_legacy_s": 0.164286394,
+        "txt2bin_final_s": 0.074394343
+      }
+    },
+    "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred": {
+      "created": "2026-12-31T17:26:35Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 171096,
+          "name": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.final.bin",
+          "sha256": "b5d47fc6400569ee32f6155cb0b982f5c498d12b15bc533dcc39a06b1be8813f"
+        },
+        "legacy": {
+          "bytes": 782970,
+          "name": "atlahs_dlrm_4_rt-p4-n1.6676e4-inferred.legacy.bin",
+          "sha256": "2fbddc90ea6dc8becfa82e58577c639df814bfbe4a29a928a11ab338660956d8"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "9f9ceab17aa57e00652f58c0fb5000ae08849a91b18847533b00704da85dde0a",
+      "final_layout": {
+        "dependency_bytes": 53820,
+        "header_bytes": 530,
+        "node_bytes": 116732,
+        "rank_count": 4,
+        "rank_entry_bits": 12,
+        "rank_table_bytes": 6,
+        "record_bits": 56,
+        "root_bytes": 8,
+        "version": 4
+      },
+      "generation": {
+        "edges": 33120,
+        "generator": "import",
+        "ranks_found": 4,
+        "records": 16676,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/dlrm_4_rt.goal",
+        "source_bytes": 1304640
+      },
+      "generator_version": 3,
+      "goal_bytes": 1304640,
+      "spec": {
+        "ranks": 4,
+        "records": 16676,
+        "schema": "inferred",
+        "workload": "atlahs:dlrm_4_rt"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 0.054119302999993124,
+        "txt2bin_base_legacy_s": 0.310104904,
+        "txt2bin_final_s": 0.029711979
+      }
+    },
+    "atlahs_grok_32-p32-n4.0616e6-inferred": {
+      "created": "2026-12-31T17:27:17Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 47506508,
+          "name": "atlahs_grok_32-p32-n4.0616e6-inferred.final.bin",
+          "sha256": "ff6f49dd2991f6a2b8c4a58076359b9da567037029740de82a86c2da744b6466"
+        },
+        "legacy": {
+          "bytes": 178053742,
+          "name": "atlahs_grok_32-p32-n4.0616e6-inferred.legacy.bin",
+          "sha256": "f16ee292b885f00b09fbda1695e0af62d574dbd87211c13101aee67be87ce9a2"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "f9c1fd5d3d72ce275f98cbbf659e32c54bcc4db3d57b21ef9b18edb81a6192b7",
+      "final_layout": {
+        "dependency_bytes": 10439104,
+        "header_bytes": 512660,
+        "node_bytes": 36554400,
+        "rank_count": 32,
+        "rank_entry_bits": 14,
+        "rank_table_bytes": 56,
+        "record_bits": 72,
+        "root_bytes": 288,
+        "version": 4
+      },
+      "generation": {
+        "edges": 4912512,
+        "generator": "import",
+        "ranks_found": 32,
+        "records": 4061600,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/grok_32.goal",
+        "source_bytes": 245245210
+      },
+      "generator_version": 3,
+      "goal_bytes": 245245210,
+      "spec": {
+        "ranks": 32,
+        "records": 4061600,
+        "schema": "inferred",
+        "workload": "atlahs:grok_32"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 5.926985107000007,
+        "txt2bin_base_legacy_s": 4.423102975,
+        "txt2bin_final_s": 1.468181878
+      }
+    },
+    "atlahs_hpcg_32-p32-n4.09482e6-inferred": {
+      "created": "2026-12-31T17:27:30Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 39161091,
+          "name": "atlahs_hpcg_32-p32-n4.09482e6-inferred.final.bin",
+          "sha256": "c6e5f8024faa4623bdd88be8b453fcdfcf15ea17e59c6852221c9de168bf3218"
+        },
+        "legacy": {
+          "bytes": 179020846,
+          "name": "atlahs_hpcg_32-p32-n4.09482e6-inferred.legacy.bin",
+          "sha256": "6f1415e9e722e4d6a01eeac9c1bb018082799fdffbd6af0a266e52755b6ec1bf"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "65c3acb821337a895561daa5ec0eb7995bd29671c3ce12073bf5ca192fb4b7cf",
+      "final_layout": {
+        "dependency_bytes": 10483536,
+        "header_bytes": 13611,
+        "node_bytes": 28663712,
+        "rank_count": 32,
+        "rank_entry_bits": 34,
+        "rank_table_bytes": 136,
+        "record_bits": 56,
+        "root_bytes": 96,
+        "version": 4
+      },
+      "generation": {
+        "edges": 4830528,
+        "generator": "import",
+        "ranks_found": 32,
+        "records": 4094816,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/hpcg_32.goal",
+        "source_bytes": 206467829
+      },
+      "generator_version": 3,
+      "goal_bytes": 206467829,
+      "spec": {
+        "ranks": 32,
+        "records": 4094816,
+        "schema": "inferred",
+        "workload": "atlahs:hpcg_32"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 6.016691880000025,
+        "txt2bin_base_legacy_s": 4.252068736,
+        "txt2bin_final_s": 1.350292002
+      }
+    },
+    "atlahs_icon_64-p64-n3.09815e6-inferred": {
+      "created": "2026-12-31T17:26:54Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 29345705,
+          "name": "atlahs_icon_64-p64-n3.09815e6-inferred.final.bin",
+          "sha256": "da52f4af4003c84246e6887dcdfa5aca842aa9b891edfe96d8e910fb63978e41"
+        },
+        "legacy": {
+          "bytes": 136099126,
+          "name": "atlahs_icon_64-p64-n3.09815e6-inferred.legacy.bin",
+          "sha256": "dc269114f292b47a15aa8b79fb93c195bf02d36aa37b5ba7746b6f399a014160"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "3f51e9b77b9e61b6c46b9a5a1840d1ffe0dce4824b6175505d1f4ac4e9362e7e",
+      "final_layout": {
+        "dependency_bytes": 7634696,
+        "header_bytes": 23577,
+        "node_bytes": 21687064,
+        "rank_count": 64,
+        "rank_entry_bits": 30,
+        "rank_table_bytes": 240,
+        "record_bits": 56,
+        "root_bytes": 128,
+        "version": 4
+      },
+      "generation": {
+        "edges": 3817348,
+        "generator": "import",
+        "ranks_found": 64,
+        "records": 3098152,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/icon_64.goal",
+        "source_bytes": 162627463
+      },
+      "generator_version": 3,
+      "goal_bytes": 162627463,
+      "spec": {
+        "ranks": 64,
+        "records": 3098152,
+        "schema": "inferred",
+        "workload": "atlahs:icon_64"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 4.747487769999992,
+        "txt2bin_base_legacy_s": 2.989375383,
+        "txt2bin_final_s": 1.077579512
+      }
+    },
+    "atlahs_lammps_64-p64-n1.01853e6-inferred": {
+      "created": "2026-12-31T17:26:47Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 9265845,
+          "name": "atlahs_lammps_64-p64-n1.01853e6-inferred.final.bin",
+          "sha256": "eb36ff9a88d2df7547cf036a320e0f2d59b91f64df8862961af390536e77dbcb"
+        },
+        "legacy": {
+          "bytes": 44540846,
+          "name": "atlahs_lammps_64-p64-n1.01853e6-inferred.legacy.bin",
+          "sha256": "83cd75c693170198a44d87180cee9e127b32890482a2ea0297d33170fa1e0ebc"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "e1208c808c167c2ef25b1d6e8f2fd0f795d1f2a5f5bf77bf6390639ec3a653ab",
+      "final_layout": {
+        "dependency_bytes": 2107228,
+        "header_bytes": 28641,
+        "node_bytes": 7129696,
+        "rank_count": 64,
+        "rank_entry_bits": 19,
+        "rank_table_bytes": 152,
+        "record_bits": 56,
+        "root_bytes": 128,
+        "version": 4
+      },
+      "generation": {
+        "edges": 1204112,
+        "generator": "import",
+        "ranks_found": 64,
+        "records": 1018528,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/lammps_64.goal",
+        "source_bytes": 49494448
+      },
+      "generator_version": 3,
+      "goal_bytes": 49494448,
+      "spec": {
+        "ranks": 64,
+        "records": 1018528,
+        "schema": "inferred",
+        "workload": "atlahs:lammps_64"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 1.5097599650000006,
+        "txt2bin_base_legacy_s": 0.92715873,
+        "txt2bin_final_s": 0.375654013
+      }
+    },
+    "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred": {
+      "created": "2026-12-31T17:27:42Z",
+      "experiments": [
+        "simulation",
+        "simulate_memory_limit"
+      ],
+      "files": {
+        "final": {
+          "bytes": 75716060,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.final.bin",
+          "sha256": "c6cef26d9564e5c6f8dbcb7611189d5a0e656d01fb3fb584613a9c1f0de123a0"
+        },
+        "legacy": {
+          "bytes": 241872936,
+          "name": "atlahs_llama7b_16_rt-p4-n5.32423e6-inferred.legacy.bin",
+          "sha256": "e2ff6c7d6c88fcb14fe33ed9d1dc8430b129cb426f639b38857177a3eabaa0f1"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "5b8208e1837b2a2dfd153d4333d2e582ebddd43f6577de6b7cff64f45fe298ca",
+      "final_layout": {
+        "dependency_bytes": 22462022,
+        "header_bytes": 11719,
+        "node_bytes": 53242300,
+        "rank_count": 4,
+        "rank_entry_bits": 13,
+        "rank_table_bytes": 7,
+        "record_bits": 80,
+        "root_bytes": 12,
+        "version": 4
+      },
+      "generation": {
+        "edges": 8556960,
+        "generator": "import",
+        "ranks_found": 4,
+        "records": 5324230,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/llama7b_16_rt.goal",
+        "source_bytes": 378761916
+      },
+      "generator_version": 3,
+      "goal_bytes": 378761916,
+      "spec": {
+        "ranks": 4,
+        "records": 5324230,
+        "schema": "inferred",
+        "workload": "atlahs:llama7b_16_rt"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 9.435224833999996,
+        "txt2bin_base_legacy_s": 7.790159321,
+        "txt2bin_final_s": 2.273645596
+      }
+    },
+    "atlahs_lulesh_27-p27-n3.88218e6-inferred": {
+      "created": "2026-12-31T17:27:04Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 43315045,
+          "name": "atlahs_lulesh_27-p27-n3.88218e6-inferred.final.bin",
+          "sha256": "ec56a3f14a5f64dc9b2dbef98c5958eb7a6906c1d2ae9cd7b88062d7f6fd8e4a"
+        },
+        "legacy": {
+          "bytes": 173353273,
+          "name": "atlahs_lulesh_27-p27-n3.88218e6-inferred.legacy.bin",
+          "sha256": "22d819d70e08937ad44a759de36b3ee740b24332e4b8197896f14a01907797d4"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "3c3ad14085b67dd2e50a8e8e5ef3daeaba400ed5e91e58b83783ee180a0c691e",
+      "final_layout": {
+        "dependency_bytes": 12245767,
+        "header_bytes": 11624,
+        "node_bytes": 31057448,
+        "rank_count": 27,
+        "rank_entry_bits": 37,
+        "rank_table_bytes": 125,
+        "record_bits": 64,
+        "root_bytes": 81,
+        "version": 4
+      },
+      "generation": {
+        "edges": 5486861,
+        "generator": "import",
+        "ranks_found": 27,
+        "records": 3882181,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/lulesh_27.goal",
+        "source_bytes": 221050766
+      },
+      "generator_version": 3,
+      "goal_bytes": 221050766,
+      "spec": {
+        "ranks": 27,
+        "records": 3882181,
+        "schema": "inferred",
+        "workload": "atlahs:lulesh_27"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 6.5779709560000015,
+        "txt2bin_base_legacy_s": 4.546452946,
+        "txt2bin_final_s": 1.557449354
+      }
+    },
+    "atlahs_milc_32-p32-n1.05539e7-inferred": {
+      "created": "2026-12-31T17:29:07Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 116060593,
+          "name": "atlahs_milc_32-p32-n1.05539e7-inferred.final.bin",
+          "sha256": "339c8a53844035d0f5542b3352e66dd2a3161e85095bffe058024cff40029e47"
+        },
+        "legacy": {
+          "bytes": 464839276,
+          "name": "atlahs_milc_32-p32-n1.05539e7-inferred.legacy.bin",
+          "sha256": "f7bb277d9e868121fa33aeccde4edff49a1d286c793d80a605dc1dd1b591b1e1"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "c3915e960ad8dbd00de82e5cc66418b46918bfa7425d176f707cbeee9e7d7e34",
+      "final_layout": {
+        "dependency_bytes": 31609560,
+        "header_bytes": 19817,
+        "node_bytes": 84431024,
+        "rank_count": 32,
+        "rank_entry_bits": 24,
+        "rank_table_bytes": 96,
+        "record_bits": 64,
+        "root_bytes": 96,
+        "version": 4
+      },
+      "generation": {
+        "edges": 13309281,
+        "generator": "import",
+        "ranks_found": 32,
+        "records": 10553878,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/milc_32.goal",
+        "source_bytes": 564114895
+      },
+      "generator_version": 3,
+      "goal_bytes": 564114895,
+      "spec": {
+        "ranks": 32,
+        "records": 10553878,
+        "schema": "inferred",
+        "workload": "atlahs:milc_32"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 16.510240658999976,
+        "txt2bin_base_legacy_s": 12.274914669,
+        "txt2bin_final_s": 3.536443233
+      }
+    },
+    "atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred": {
+      "created": "2026-12-31T17:29:41Z",
+      "experiments": [
+        "simulation_moe"
+      ],
+      "files": {
+        "final": {
+          "bytes": 173468226,
+          "name": "atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred.final.bin",
+          "sha256": "cbca3ea19807c757c73ec7b6329ad14460357d3243941b78fe53c845d52f5ad8"
+        },
+        "legacy": {
+          "bytes": 523239908,
+          "name": "atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred.legacy.bin",
+          "sha256": "80025111db5e0c8a8f524eafc2336895f419e047f48b42630be6143101f230cc"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "4658c4966a43e2f2b15e725dc4625ee49e196df903ed7ae995e26fd3a9519955",
+      "final_layout": {
+        "dependency_bytes": 47158460,
+        "header_bytes": 11058,
+        "node_bytes": 126298590,
+        "rank_count": 16,
+        "rank_entry_bits": 35,
+        "rank_table_bytes": 70,
+        "record_bits": 88,
+        "root_bytes": 48,
+        "version": 4
+      },
+      "generation": {
+        "edges": 18863384,
+        "generator": "import",
+        "ranks_found": 16,
+        "records": 11481690,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/moe8x8b_64_rt.goal",
+        "source_bytes": 817221127
+      },
+      "generator_version": 3,
+      "goal_bytes": 817221127,
+      "spec": {
+        "ranks": 16,
+        "records": 11481690,
+        "schema": "inferred",
+        "workload": "atlahs:moe8x8b_64_rt"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 20.39913682699995,
+        "txt2bin_base_legacy_s": 14.147876952,
+        "txt2bin_final_s": 5.485752778
+      }
+    },
+    "atlahs_openmx_32-p32-n1.38822e6-inferred": {
+      "created": "2026-12-31T17:26:50Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 14865754,
+          "name": "atlahs_openmx_32-p32-n1.38822e6-inferred.final.bin",
+          "sha256": "cc74e6d20d11516d505dabb1d7d7289f80980b8cf45c2958269e87a32d312c9f"
+        },
+        "legacy": {
+          "bytes": 61316802,
+          "name": "atlahs_openmx_32-p32-n1.38822e6-inferred.legacy.bin",
+          "sha256": "546c6c23081ec74e122184d47d2706028829c8b8a14c7dbeb11fc1a8931e61fe"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "434ec6ee9babe0b76084bf27ed4d7f6ce92df7843fb86858f82380733ee35f68",
+      "final_layout": {
+        "dependency_bytes": 3587656,
+        "header_bytes": 172166,
+        "node_bytes": 11105760,
+        "rank_count": 32,
+        "rank_entry_bits": 27,
+        "rank_table_bytes": 108,
+        "record_bits": 64,
+        "root_bytes": 64,
+        "version": 4
+      },
+      "generation": {
+        "edges": 1793828,
+        "generator": "import",
+        "ranks_found": 32,
+        "records": 1388220,
+        "source": "/scratch/users/jdurrant/lgs-cpu/atlahs/openmx_32.goal",
+        "source_bytes": 77747638
+      },
+      "generator_version": 3,
+      "goal_bytes": 77747638,
+      "spec": {
+        "ranks": 32,
+        "records": 1388220,
+        "schema": "inferred",
+        "workload": "atlahs:openmx_32"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 2.1569823879999888,
+        "txt2bin_base_legacy_s": 1.379426103,
+        "txt2bin_final_s": 0.552124658
+      }
+    },
+    "dp_nccl-p64-n1e7-inferred": {
+      "created": "2026-12-31T17:28:02Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 87523635,
+          "name": "dp_nccl-p64-n1e7-inferred.final.bin",
+          "sha256": "7ce07a30b3adfa58822517fb743fb6243e5ef656c5c84cae24cb46d6849d19d8"
+        },
+        "legacy": {
+          "bytes": 439260110,
+          "name": "dp_nccl-p64-n1e7-inferred.legacy.bin",
+          "sha256": "2a4021066db69f4922a88b059d4fd4c8485a49c228534b960b624d868e8e1ce4"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "1bc4424faecdb8963773698855b63b4f97e9f9ff4df102892071dcdbd11c13a1",
+      "final_layout": {
+        "dependency_bytes": 27063360,
+        "header_bytes": 283827,
+        "node_bytes": 60176256,
+        "rank_count": 64,
+        "rank_entry_bits": 0,
+        "rank_table_bytes": 0,
+        "record_bits": 48,
+        "root_bytes": 192,
+        "version": 4
+      },
+      "generation": {
+        "edges": 12028160,
+        "generator": "goalgen",
+        "iterations": 61,
+        "params": {
+          "bucket_bytes": 104857600,
+          "buckets": 4,
+          "bwd": 600000,
+          "channels": 2,
+          "fwd": 300000,
+          "layers": 24,
+          "optimizer": 100000,
+          "reduce": 5000
+        },
+        "ranks": 64,
+        "records": 10029376,
+        "schema": "inferred",
+        "seed": 20261112,
+        "workload": "dp_nccl"
+      },
+      "generator_version": 3,
+      "goal_bytes": 607228804,
+      "spec": {
+        "ranks": 64,
+        "records": 10000000,
+        "schema": "inferred",
+        "workload": "dp_nccl"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 4.252087538000012,
+        "txt2bin_base_legacy_s": 10.627792204,
+        "txt2bin_final_s": 3.666903228
+      }
+    },
+    "stencil3d-p32768-n1e7-inferred": {
+      "created": "2026-12-31T17:28:22Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 68977401,
+          "name": "stencil3d-p32768-n1e7-inferred.final.bin",
+          "sha256": "79ce7066ea25048bb264c259376fe4e95c6f1ccd096dd6d5e3a057d8672a4964"
+        },
+        "legacy": {
+          "bytes": 453804046,
+          "name": "stencil3d-p32768-n1e7-inferred.legacy.bin",
+          "sha256": "5ea176af5dea7786467448064a4a9baac9196d62c07ab95c44898fc4badedf5c"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "3ab8363255a11e5380d0aaac4fa953b70b533c87f8b10f55c5ba01084e9dd492",
+      "final_layout": {
+        "dependency_bytes": 19922944,
+        "header_bytes": 761,
+        "node_bytes": 48988160,
+        "rank_count": 32768,
+        "rank_entry_bits": 0,
+        "rank_table_bytes": 0,
+        "record_bits": 40,
+        "root_bytes": 65536,
+        "version": 4
+      },
+      "generation": {
+        "edges": 17694720,
+        "generator": "goalgen",
+        "iterations": 23,
+        "params": {
+          "compute": 50000,
+          "halo_x": 32768,
+          "halo_y": 32768,
+          "halo_z": 131072
+        },
+        "ranks": 32768,
+        "records": 9797632,
+        "schema": "inferred",
+        "seed": 20261112,
+        "workload": "stencil3d"
+      },
+      "generator_version": 3,
+      "goal_bytes": 645171891,
+      "spec": {
+        "ranks": 32768,
+        "records": 10000000,
+        "schema": "inferred",
+        "workload": "stencil3d"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 4.996106260999994,
+        "txt2bin_base_legacy_s": 10.272858458,
+        "txt2bin_final_s": 3.869243808
+      }
+    },
+    "stencil3d-p64-n1e6-custom": {
+      "created": "2026-12-31T17:26:38Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 9260002,
+          "name": "stencil3d-p64-n1e6-custom.final.bin",
+          "sha256": "eed3875e1725b0a4ccea728abc9814f1029a5c08e65249165f0d3b240cae72e0"
+        },
+        "legacy": {
+          "bytes": 46386318,
+          "name": "stencil3d-p64-n1e6-custom.legacy.bin",
+          "sha256": "8ded600c97487600373e67470dc47805489102d2ddbc1af90185c9c6543a103b"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "18ac48934a25201dbab9ba8b67433926130c25eab46e87532c86d10a8bb3862a",
+      "final_layout": {
+        "dependency_bytes": 3229632,
+        "header_bytes": 29858,
+        "node_bytes": 6000384,
+        "rank_count": 64,
+        "rank_entry_bits": 0,
+        "rank_table_bytes": 0,
+        "record_bits": 48,
+        "root_bytes": 128,
+        "version": 4
+      },
+      "generation": {
+        "edges": 1845504,
+        "generator": "goalgen",
+        "iterations": 1202,
+        "params": {
+          "compute": 50000,
+          "halo_x": 32768,
+          "halo_y": 32768,
+          "halo_z": 131072
+        },
+        "ranks": 64,
+        "records": 1000064,
+        "schema": "custom",
+        "seed": 20261112,
+        "workload": "stencil3d"
+      },
+      "generator_version": 3,
+      "goal_bytes": 130205268,
+      "plain_goal_bytes": 71663060,
+      "spec": {
+        "ranks": 64,
+        "records": 1000000,
+        "schema": "custom",
+        "workload": "stencil3d"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 1.3973356679999966,
+        "txt2bin_base_legacy_s": 1.447600275,
+        "txt2bin_final_s": 0.637060089
+      }
+    },
+    "stencil3d-p64-n1e6-inferred": {
+      "created": "2026-12-31T17:26:42Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 8259760,
+          "name": "stencil3d-p64-n1e6-inferred.final.bin",
+          "sha256": "734446bb2570cbdb96f06a7ba741c3b4c7c1f9844ea90fe2320510cb9ed12993"
+        },
+        "legacy": {
+          "bytes": 46386318,
+          "name": "stencil3d-p64-n1e6-inferred.legacy.bin",
+          "sha256": "8ded600c97487600373e67470dc47805489102d2ddbc1af90185c9c6543a103b"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "b8a23eac2291e48b85520323b9e7f358428be43a75ae2aea7dac0672aac45ec3",
+      "final_layout": {
+        "dependency_bytes": 3229632,
+        "header_bytes": 29680,
+        "node_bytes": 5000320,
+        "rank_count": 64,
+        "rank_entry_bits": 0,
+        "rank_table_bytes": 0,
+        "record_bits": 40,
+        "root_bytes": 128,
+        "version": 4
+      },
+      "generation": {
+        "edges": 1845504,
+        "generator": "goalgen",
+        "iterations": 1202,
+        "params": {
+          "compute": 50000,
+          "halo_x": 32768,
+          "halo_y": 32768,
+          "halo_z": 131072
+        },
+        "ranks": 64,
+        "records": 1000064,
+        "schema": "inferred",
+        "seed": 20261112,
+        "workload": "stencil3d"
+      },
+      "generator_version": 3,
+      "goal_bytes": 71663060,
+      "spec": {
+        "ranks": 64,
+        "records": 1000000,
+        "schema": "inferred",
+        "workload": "stencil3d"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 0.5835967809999971,
+        "txt2bin_base_legacy_s": 1.158605455,
+        "txt2bin_final_s": 0.44300961
+      }
+    },
+    "stencil3d-p64-n1e6-wide": {
+      "created": "2026-12-31T17:26:44Z",
+      "experiments": [
+        "simulation"
+      ],
+      "files": {
+        "final": {
+          "bytes": 13709622,
+          "name": "stencil3d-p64-n1e6-wide.final.bin",
+          "sha256": "4c58c3b9858c8025558dcda3a49c5460c7c73b91e3391a044e74c710a23272e3"
+        },
+        "legacy": {
+          "bytes": 46386318,
+          "name": "stencil3d-p64-n1e6-wide.legacy.bin",
+          "sha256": "4900b0ae15b0351fa5de28a0373eea7cd8c21fd3145ed50cfa484d1067d1db78"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "4543a130c2ecbbb8080d7bcec9a6c84d4106454751c37e117b20670daa74ee65",
+      "final_layout": {
+        "dependency_bytes": 3229632,
+        "header_bytes": 479222,
+        "node_bytes": 10000640,
+        "rank_count": 64,
+        "rank_entry_bits": 0,
+        "rank_table_bytes": 0,
+        "record_bits": 80,
+        "root_bytes": 128,
+        "version": 4
+      },
+      "generation": {
+        "edges": 1845504,
+        "generator": "goalgen",
+        "iterations": 1202,
+        "params": {
+          "compute": 50000,
+          "halo_x": 32768,
+          "halo_y": 32768,
+          "halo_z": 131072
+        },
+        "ranks": 64,
+        "records": 1000064,
+        "schema": "wide",
+        "seed": 20261112,
+        "workload": "stencil3d"
+      },
+      "generator_version": 3,
+      "goal_bytes": 96414950,
+      "spec": {
+        "ranks": 64,
+        "records": 1000000,
+        "schema": "wide",
+        "workload": "stencil3d"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 1.1081233409999953,
+        "txt2bin_base_legacy_s": 1.276719914,
+        "txt2bin_final_s": 0.554969761
+      }
+    },
+    "stencil3d-p64-n1e7-inferred": {
+      "created": "2026-12-31T17:28:43Z",
+      "experiments": [
+        "simulation",
+        "simulate_memory_limit"
+      ],
+      "files": {
+        "final": {
+          "bytes": 91906630,
+          "name": "stencil3d-p64-n1e7-inferred.final.bin",
+          "sha256": "a81f6df6f9a3c676ea6440baf0ee1991f67a36a57e84caeec064381d10b1a1c6"
+        },
+        "legacy": {
+          "bytes": 463835982,
+          "name": "stencil3d-p64-n1e7-inferred.legacy.bin",
+          "sha256": "9b80ae83006fac17425f93779801ab53f3a2b86989e6a1cb3ec35dee5e965921"
+        }
+      },
+      "final_commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+      "final_header_sha256": "4830bb90082114a8ec981dc55ca3f703ff5c2b211039a827739cfe302c2c139b",
+      "final_layout": {
+        "dependency_bytes": 41535936,
+        "header_bytes": 371462,
+        "node_bytes": 49999040,
+        "rank_count": 64,
+        "rank_entry_bits": 0,
+        "rank_table_bytes": 0,
+        "record_bits": 40,
+        "root_bytes": 192,
+        "version": 4
+      },
+      "generation": {
+        "edges": 18460416,
+        "generator": "goalgen",
+        "iterations": 12019,
+        "params": {
+          "compute": 50000,
+          "halo_x": 32768,
+          "halo_y": 32768,
+          "halo_z": 131072
+        },
+        "ranks": 64,
+        "records": 9999808,
+        "schema": "inferred",
+        "seed": 20261112,
+        "workload": "stencil3d"
+      },
+      "generator_version": 3,
+      "goal_bytes": 763620252,
+      "spec": {
+        "ranks": 64,
+        "records": 10000000,
+        "schema": "inferred",
+        "workload": "stencil3d"
+      },
+      "status": "ok",
+      "times": {
+        "generate_s": 5.191166414999998,
+        "txt2bin_base_legacy_s": 13.451389967,
+        "txt2bin_final_s": 3.913608291
+      }
+    }
+  },
+  "updated": "2026-12-31T17:30:23Z"
+}

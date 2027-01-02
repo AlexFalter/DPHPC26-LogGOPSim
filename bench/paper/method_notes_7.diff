@@ -1,0 +1,73 @@
+Seventh set of changes to course_report.tex and course_report.bib (N43 to N45), after the fifth review round.
+Part 1 lists the changes; the reasons are in METHOD_NOTES.md under the same numbers.
+Part 2 is the same change as a patch. Undo it from the repository root with: git apply -R bench/paper/method_notes_7.diff
+
+# N43: related work, CTF records need not differ in size
+- but records vary in size, so an index does not say where one lies.
++ but records may differ in size, so an index does not say where one lies.
+
+# N44: limitations, a known remedy for the few unusual values
+- widths per rank would save more at the cost of a lookup.
++ widths per rank or exceptions as in PFOR~\cite{pfor} would save more, but cost a lookup.
++ new reference: Zukowski et al., Super-Scalar RAM-CPU Cache Compression, ICDE 2006
+
+# N45: reference [21] has appeared
+- arXiv:2601.19132, 2026
++ Computer 59(1), 2026
+
+diff --git a/report/final-report/course_report.bib b/report/final-report/course_report.bib
+index fc0e7a2..09fa123 100644
+--- a/report/final-report/course_report.bib
++++ b/report/final-report/course_report.bib
+@@ -112,11 +112,13 @@
+   year      = {2026}
+ }
+ 
+-@misc{inc-survey,
+-  author       = {Torsten Hoefler and Mikhail Khalilov and others},
+-  title        = {In-Network Collective Operations: Game Changer or Challenge for {AI} Workloads?},
+-  howpublished = {arXiv:2601.19132},
+-  year         = {2026}
++@article{inc-survey,
++  author  = {Torsten Hoefler and Mikhail Khalilov and others},
++  title   = {In-Network Collective Operations: Game Changer or Challenge for {AI} Workloads?},
++  journal = {Computer},
++  volume  = {59},
++  number  = {1},
++  year    = {2026}
+ }
+ 
+ @article{ndr,
+@@ -176,3 +178,10 @@
+   pages   = {1119--1130},
+   year    = {2014}
+ }
++
++@inproceedings{pfor,
++  author    = {Marcin Zukowski and S{\'a}ndor H{\'e}man and Niels Nes and Peter Boncz},
++  title     = {Super-Scalar {RAM-CPU} Cache Compression},
++  booktitle = {Proc.\ ICDE},
++  year      = {2006}
++}
+diff --git a/report/final-report/course_report.tex b/report/final-report/course_report.tex
+index 0c81036..ac77f93 100644
+--- a/report/final-report/course_report.tex
++++ b/report/final-report/course_report.tex
+@@ -51,7 +51,7 @@ Simulators such as LogGOPSim and ATLAHS predict the performance of parallel appl
+ 
+ First, each record holds a fixed set of eleven fields. Producers that need more must reuse fields meant for something else: ATLAHS stores an operation's GPU in the NIC field and concatenates five message-identity components into the decimal tag. Nothing in the file records such conventions or what is missing: as the record has no field for the receiver's GPU, ATLAHS silently used the sender's index (Section~\ref{sec:atlahs}). Second, traces grow: our recorded AI runs have up to 1.3 million operations per process, yet the original converter is single-threaded and every value occupies its full width. A recorded run of an 8x8B mixture-of-experts model (MoE 8x8B) has 11.5 million operations and takes 523\,MB. The original simulator (\emph{upstream}) has its own limit: a run takes 7.1 minutes, mostly for retries.
+ 
+-\mypar{Related work} In Chakra~\cite{chakra}, OTF2~\cite{otf2} and the Common Trace Format (CTF)~\cite{ctf}, producers can add typed fields, in CTF even of any bit width, but records vary in size, so an index does not say where one lies. ScalaTrace~\cite{scalatrace} stores repeated communication as loops, for replay in order. Parquet~\cite{parquet} packs values into bits, but decodes whole pages; Arrow~\cite{arrow} reads single values in place, but at standard integer widths. We combine bit-packed values, access to any record by its index, and a description from which each reader derives its decoder.
++\mypar{Related work} In Chakra~\cite{chakra}, OTF2~\cite{otf2} and the Common Trace Format (CTF)~\cite{ctf}, producers can add typed fields, in CTF even of any bit width, but records may differ in size, so an index does not say where one lies. ScalaTrace~\cite{scalatrace} stores repeated communication as loops, for replay in order. Parquet~\cite{parquet} packs values into bits, but decodes whole pages; Arrow~\cite{arrow} reads single values in place, but at standard integer widths. We combine bit-packed values, access to any record by its index, and a description from which each reader derives its decoder.
+ 
+ \begin{figure*}[t]
+ \centering
+@@ -225,7 +225,7 @@ The legacy file takes 39 bytes per operation and 4 per dependency, plus roots, r
+ 
+ We list what our tool chain cannot do yet, and why.
+ 
+-\mypar{Compression and decoding cost} Packing bits ignores repetition across records, and a few unusual values set the width of a field for the whole file; widths per rank would save more at the cost of a lookup.
++\mypar{Compression and decoding cost} Packing bits ignores repetition across records, and a few unusual values set the width of a field for the whole file; widths per rank or exceptions as in PFOR~\cite{pfor} would save more, but cost a lookup.
+ 
+ \mypar{Upstream behaviours we kept} Four upstream behaviours are likely bugs, but we kept them so that our results stay identical to upstream's: a newly ready operation is dated by when its CPU is next free, not by when its prerequisite finished, so on a rank with several CPUs it can start before that prerequisite ends; some costs are charged to the other side's CPU and NIC numbers; and a message's cost is computed as $(s-1)\,G$ in unsigned arithmetic, which underflows for a message of size~0.
+ 

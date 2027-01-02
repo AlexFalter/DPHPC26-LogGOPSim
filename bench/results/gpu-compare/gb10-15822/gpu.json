@@ -1,0 +1,20 @@
+{
+ "gpu": "gb10",
+ "name": "NVIDIA GB10",
+ "sm": "121",
+ "cpus": 20,
+ "host": "studgpu-spark01.inf.ethz.ch",
+ "machine": "aarch64",
+ "driver_version": "580.196.11",
+ "memory.total": "[N/A]",
+ "pcie.link.gen.max": "1",
+ "pcie.link.width.max": "16",
+ "pcie.link.gen.gpumax": "5",
+ "pcie.link.gen.hostmax": "5",
+ "power.limit": "[N/A]",
+ "clocks.max.sm": "3003",
+ "clocks.max.memory": "[N/A]",
+ "persistence_mode": "Enabled",
+ "nvcc": "Build cuda_13.5.r13.5/compiler.39514324_0",
+ "cpu": "Cortex-X925 + Cortex-A725"
+}

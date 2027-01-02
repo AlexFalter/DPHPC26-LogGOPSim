@@ -1,0 +1,56 @@
+{"topology": "leaf_spine_16_2os", "input": "fields", "seed": 1, "status": "ok", "exit_code": 0, "finish_ns": 2752853443, "host_finish_ns": [2752767705, 2752853442, 2752853443, 2752771086], "wall_s": 416.2}
+{"topology": "leaf_spine_16_2os", "input": "tags", "seed": 1, "status": "ok", "exit_code": 0, "finish_ns": 2744761148, "host_finish_ns": [2744761148, 2744689950, 2744473842, 2744761147], "wall_s": 418.3}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 1, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 577.6}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 1, "status": "ok", "exit_code": 0, "finish_ns": 4404607588, "host_finish_ns": [4404303260, 4404607587, 4404607588, 4404469414], "wall_s": 775.4}
+{"topology": "leaf_spine_16_2os", "input": "tags", "seed": 2, "status": "ok", "exit_code": 0, "finish_ns": 2713572364, "host_finish_ns": [2713572364, 2713468877, 2713341363, 2713572363], "wall_s": 398.2}
+{"topology": "leaf_spine_16_2os", "input": "fields", "seed": 2, "status": "ok", "exit_code": 0, "finish_ns": 2747856731, "host_finish_ns": [2747803240, 2747856730, 2747856731, 2747856718], "wall_s": 407.6}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 2, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 623.5}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 2, "status": "ok", "exit_code": 0, "finish_ns": 4373169728, "host_finish_ns": [4372720826, 4373169727, 4373169728, 4372954006], "wall_s": 716.0}
+{"topology": "leaf_spine_16_2os", "input": "tags", "seed": 3, "status": "ok", "exit_code": 0, "finish_ns": 2741973472, "host_finish_ns": [2741973471, 2741973472, 2741813277, 2741813315], "wall_s": 423.3}
+{"topology": "leaf_spine_16_2os", "input": "fields", "seed": 3, "status": "ok", "exit_code": 0, "finish_ns": 2747841749, "host_finish_ns": [2747793069, 2747841443, 2747841748, 2747841749], "wall_s": 407.7}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 3, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 702.9}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 3, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 934.2}
+{"topology": "leaf_spine_16_2os", "input": "tags", "seed": 4, "status": "ok", "exit_code": 0, "finish_ns": 2755332685, "host_finish_ns": [2755332684, 2755332685, 2755279287, 2755119099], "wall_s": 606.6}
+{"topology": "leaf_spine_16_2os", "input": "fields", "seed": 4, "status": "ok", "exit_code": 0, "finish_ns": 2741233335, "host_finish_ns": [2741233335, 2741179937, 2740876826, 2741233334], "wall_s": 395.8}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 4, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 900.5}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 4, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 988.3}
+{"topology": "leaf_spine_16_2os", "input": "tags", "seed": 5, "status": "ok", "exit_code": 0, "finish_ns": 2732338942, "host_finish_ns": [2732338941, 2732338942, 2732338939, 2732232144], "wall_s": 468.5}
+{"topology": "leaf_spine_16_2os", "input": "fields", "seed": 5, "status": "ok", "exit_code": 0, "finish_ns": 2738388166, "host_finish_ns": [2738388166, 2738388153, 2738120714, 2738388165], "wall_s": 412.5}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 5, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 842.6}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 5, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 916.6}
+{"topology": "leaf_spine_16_2os", "input": "tags", "seed": 6, "status": "ok", "exit_code": 0, "finish_ns": 2745959537, "host_finish_ns": [2745959536, 2745959537, 2745888420, 2745956941], "wall_s": 485.2}
+{"topology": "leaf_spine_16_2os", "input": "fields", "seed": 6, "status": "ok", "exit_code": 0, "finish_ns": 2744480716, "host_finish_ns": [2744480715, 2744480716, 2744480703, 2744338074], "wall_s": 400.3}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 6, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 771.4}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 6, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 883.4}
+{"topology": "leaf_spine_16_2os", "input": "tags", "seed": 7, "status": "ok", "exit_code": 0, "finish_ns": 2745763887, "host_finish_ns": [2745512587, 2745763886, 2745763887, 2745763874], "wall_s": 514.6}
+{"topology": "leaf_spine_16_2os", "input": "fields", "seed": 7, "status": "ok", "exit_code": 0, "finish_ns": 2747913829, "host_finish_ns": [2747913829, 2747913826, 2747777753, 2747913828], "wall_s": 401.9}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 7, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 751.2}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 7, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 832.2}
+{"topology": "leaf_spine_16_2os", "input": "tags", "seed": 8, "status": "ok", "exit_code": 0, "finish_ns": 2742376780, "host_finish_ns": [2742376780, 2742374936, 2742348957, 2742376779], "wall_s": 484.3}
+{"topology": "leaf_spine_16_2os", "input": "fields", "seed": 8, "status": "ok", "exit_code": 0, "finish_ns": 2746692542, "host_finish_ns": [2746692541, 2746692542, 2746692529, 2746639050], "wall_s": 408.7}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 8, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 785.0}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 8, "status": "ok", "exit_code": 0, "finish_ns": 4282806512, "host_finish_ns": [4282564546, 4282783019, 4282806511, 4282806512], "wall_s": 783.5}
+{"topology": "leaf_spine_16_2os", "input": "tags", "seed": 9, "status": "ok", "exit_code": 0, "finish_ns": 2752818792, "host_finish_ns": [2752800553, 2752818791, 2752818792, 2752818787], "wall_s": 420.1}
+{"topology": "leaf_spine_16_2os", "input": "fields", "seed": 9, "status": "ok", "exit_code": 0, "finish_ns": 2736006217, "host_finish_ns": [2736006216, 2736006217, 2736006204, 2735934896], "wall_s": 411.4}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 9, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 758.3}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 9, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 838.5}
+{"topology": "leaf_spine_16_2os", "input": "tags", "seed": 10, "status": "ok", "exit_code": 0, "finish_ns": 2738683667, "host_finish_ns": [2738683666, 2738683667, 2738630269, 2738220811], "wall_s": 483.1}
+{"topology": "leaf_spine_16_2os", "input": "fields", "seed": 10, "status": "ok", "exit_code": 0, "finish_ns": 2748728353, "host_finish_ns": [2748657020, 2748728352, 2748728353, 2748728341], "wall_s": 418.2}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 10, "status": "incomplete", "exit_code": -9, "finish_ns": null, "host_finish_ns": [], "wall_s": 792.6}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 10, "status": "ok", "exit_code": 0, "finish_ns": 4429150084, "host_finish_ns": [4428752517, 4429150083, 4429150084, 4429061087], "wall_s": 775.6}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 1, "status": "ok", "exit_code": 0, "finish_ns": 4346952535, "host_finish_ns": [4346952534, 4346952535, 4346911770, 4346838034], "wall_s": 573.0}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 2, "status": "ok", "exit_code": 0, "finish_ns": 4407435154, "host_finish_ns": [4407413565, 4407434163, 4407435153, 4407435154], "wall_s": 581.8}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 3, "status": "ok", "exit_code": 0, "finish_ns": 4428694700, "host_finish_ns": [4428694699, 4428694700, 4428605703, 4428477589], "wall_s": 591.5}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 3, "status": "ok", "exit_code": 0, "finish_ns": 4471149316, "host_finish_ns": [4471149314, 4471149316, 4470928930, 4471104631], "wall_s": 609.6}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 4, "status": "ok", "exit_code": 0, "finish_ns": 4322830149, "host_finish_ns": [4322722473, 4322830148, 4322830149, 4322824689], "wall_s": 587.9}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 4, "status": "ok", "exit_code": 0, "finish_ns": 4402468344, "host_finish_ns": [4402308057, 4402468343, 4402468344, 4402361548], "wall_s": 587.3}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 5, "status": "ok", "exit_code": 0, "finish_ns": 4375543702, "host_finish_ns": [4375543702, 4375288291, 4375426116, 4375543701], "wall_s": 579.2}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 5, "status": "ok", "exit_code": 0, "finish_ns": 4405440365, "host_finish_ns": [4405413360, 4405440364, 4405440365, 4405440361], "wall_s": 584.3}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 6, "status": "ok", "exit_code": 0, "finish_ns": 4425580946, "host_finish_ns": [4425328732, 4425580945, 4425580946, 4425438551], "wall_s": 593.3}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 6, "status": "ok", "exit_code": 0, "finish_ns": 4427919370, "host_finish_ns": [4427919369, 4427919370, 4427848184, 4427758395], "wall_s": 588.5}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 7, "status": "ok", "exit_code": 0, "finish_ns": 4416969200, "host_finish_ns": [4416969199, 4416969200, 4416416139, 4416942437], "wall_s": 588.4}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 7, "status": "ok", "exit_code": 0, "finish_ns": 4422954679, "host_finish_ns": [4422954679, 4422948834, 4422935889, 4422954677], "wall_s": 607.9}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 8, "status": "ok", "exit_code": 0, "finish_ns": 4374936228, "host_finish_ns": [4374902228, 4374936226, 4374936228, 4374902226], "wall_s": 578.0}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 9, "status": "ok", "exit_code": 0, "finish_ns": 4406277804, "host_finish_ns": [4406277804, 4406271909, 4406086053, 4406277802], "wall_s": 591.5}
+{"topology": "leaf_spine_16_4os", "input": "fields", "seed": 9, "status": "ok", "exit_code": 0, "finish_ns": 4383314051, "host_finish_ns": [4383314049, 4383314051, 4383291293, 4383248271], "wall_s": 578.8}
+{"topology": "leaf_spine_16_4os", "input": "tags", "seed": 10, "status": "ok", "exit_code": 0, "finish_ns": 4346908363, "host_finish_ns": [4346908361, 4346908363, 4346526699, 4346893543], "wall_s": 577.1}

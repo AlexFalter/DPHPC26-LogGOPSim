@@ -1,0 +1,33 @@
+# Output of LogGOPSim with count_retries.patch, 16 December 2026, one run per trace (the counts are deterministic), self-describing files.
+# Copied from the terminal log of that day; the simulator is from before the radix heap and grouped retries.
+allreduce_rd-p64-n1e6-inferred: RETRIES events popped 1315200, of them put back: calc 0 send 0 msg 0; longest event queue 128
+allreduce_ring-p256-n1e7-inferred: RETRIES events popped 14173696, of them put back: calc 0 send 0 msg 0; longest event queue 512
+allreduce_ring-p64-n1e6-inferred: RETRIES events popped 1386112, of them put back: calc 0 send 0 msg 0; longest event queue 128
+alltoall-p64-n1e6-inferred: RETRIES events popped 32243712, of them put back: calc 0 send 30748032 msg 0; longest event queue 8064
+atlahs_cloverleaf_8-p8-n1.32846e5-inferred: RETRIES events popped 200811, of them put back: calc 7652 send 2790 msg 27892; longest event queue 32
+atlahs_dlrm_4_rt-p4-n1.6676e4-inferred: RETRIES events popped 2851022, of them put back: calc 260114 send 2520802 msg 47214; longest event queue 8192
+atlahs_grok_32-p32-n4.0616e6-inferred: RETRIES events popped 28176787, of them put back: calc 1898574 send 18588627 msg 2963538; longest event queue 17496
+atlahs_hpcg_32-p32-n4.09482e6-inferred: RETRIES events popped 6103544, of them put back: calc 222442 send 149470 msg 901072; longest event queue 192
+atlahs_icon_64-p64-n3.09815e6-inferred: RETRIES events popped 4854137, of them put back: calc 216085 send 131524 msg 685148; longest event queue 350
+atlahs_lammps_64-p64-n1.01853e6-inferred: RETRIES events popped 1319074, of them put back: calc 25145 send 20842 msg 66351; longest event queue 610
+atlahs_llama7b_16_rt-p4-n5.32423e6-inferred: RETRIES events popped 21463439, of them put back: calc 8220855 send 6247514 msg 1225100; longest event queue 2432
+atlahs_lulesh_27-p27-n3.88218e6-inferred: RETRIES events popped 5921122, of them put back: calc 255755 send 167974 msg 946821; longest event queue 104
+atlahs_milc_32-p32-n1.05539e7-inferred: RETRIES events popped 14350049, of them put back: calc 499523 send 389112 msg 1383381; longest event queue 192
+atlahs_moe8x8b_64_rt-p16-n1.14817e7-inferred: RETRIES events popped 3568964568, of them put back: calc 2389169530 send 984547585 msg 182746983; longest event queue 148423
+atlahs_openmx_32-p32-n1.38822e6-inferred: RETRIES events popped 2207266, of them put back: calc 34627 send 143758 msg 246327; longest event queue 253
+dp_nccl-p16-n1e6-inferred: RETRIES events popped 6412800, of them put back: calc 276480 send 4561920 msg 208896; longest event queue 176
+dp_nccl-p64-n1e7-inferred: RETRIES events popped 70268096, of them put back: calc 2201856 send 52071552 msg 2030080; longest event queue 704
+moe_alltoall-p32-n1e6-inferred: RETRIES events popped 13269124, of them put back: calc 16964 send 10469530 msg 1282726; longest event queue 1984
+pipeline_1f1b-p16-n1e6-inferred: RETRIES events popped 1505112, of them put back: calc 43617 send 112623 msg 78120; longest event queue 30
+pipeline_1f1b-p64-n1e7-inferred: RETRIES events popped 14031732, of them put back: calc 174196 send 346764 msg 330484; longest event queue 65
+schedgen linear_alltoall, 256 ranks: RETRIES events popped 25002240, of them put back: calc 0 send 8290560 msg 16515840; longest event queue 130560
+stencil3d-p16-n1e5-inferred: RETRIES events popped 377104, of them put back: calc 0 send 230880 msg 0; longest event queue 192
+stencil3d-p32768-n1e7-inferred: RETRIES events popped 36929536, of them put back: calc 0 send 22609920 msg 0; longest event queue 393216
+stencil3d-p4096-n1e7-inferred: RETRIES events popped 37732352, of them put back: calc 0 send 23101440 msg 0; longest event queue 49152
+stencil3d-p512-n1e7-inferred: RETRIES events popped 37682176, of them put back: calc 0 send 23070720 msg 0; longest event queue 6144
+stencil3d-p64-n1e5-inferred: RETRIES events popped 376320, of them put back: calc 0 send 230400 msg 0; longest event queue 768
+stencil3d-p64-n1e6-inferred: RETRIES events popped 3769472, of them put back: calc 0 send 2307840 msg 0; longest event queue 768
+stencil3d-p64-n1e7-inferred: RETRIES events popped 37691584, of them put back: calc 0 send 23076480 msg 0; longest event queue 768
+stencil3d-p64-n2e6-inferred: RETRIES events popped 7538944, of them put back: calc 0 send 4615680 msg 0; longest event queue 768
+stencil3d-p64-n5e6-inferred: RETRIES events popped 18847360, of them put back: calc 0 send 11539200 msg 0; longest event queue 768
+stencil3d-p8-n1e7-inferred: RETRIES events popped 37692368, of them put back: calc 0 send 23076960 msg 0; longest event queue 96
