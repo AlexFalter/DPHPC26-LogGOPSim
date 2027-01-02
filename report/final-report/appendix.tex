@@ -1,7 +1,7 @@
 % Appendix of course_report.tex: results per trace, the ablation, and the details behind the answers of the evaluation.
 % The tables tab-app-*.tex are generated from the raw data (bench/paper/rebuild.sh).
 \makeatletter
-\twocolumn[{\centering\def\@captype{table}%
+\twocolumn[{\centering{\bfseries APPENDIX\par}\vspace{3mm}\def\@captype{table}%
 \input{tab-app-traces.tex}
 \caption{Every trace: why it is in the set, file sizes, simulation time and peak private memory (i9, files in the page cache). Medians of at least 6 runs, 95\% CIs of the times within 5.0\%. Blank: not timed.}
 \label{tab:app-traces}

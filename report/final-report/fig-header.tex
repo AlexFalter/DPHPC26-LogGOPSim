@@ -8,23 +8,22 @@
 % The field descriptor, enlarged.
 \node[font=\footnotesize\bfseries,anchor=south west,inner sep=1pt] at (0,0.5mm) {Field descriptor \normalfont(example: \tw{tag}, values 0--7)};
 \foreach \x/\w/\t/\val/\s/\c in {
-    0/15/Kind/{0 = standard}/1\,B/green!15,
-    15/15/Type/{1 = unsigned}/1\,B/green!15,
-    30/16/Encoding/{0 = FOR}/1\,B/blue!8,
-    46/12/Width/{3 bits}/1\,B/blue!8,
-    58/14/Wildcard/{0 = no ANY}/1\,B/blue!8,
-    72/14/Field ID/{4 = tag}/4\,B/orange!20} {
+    0/14/Kind/{0 = standard}/1\,B/green!15,
+    14/15/Type/{1 = unsigned}/1\,B/green!15,
+    29/12/Width/{3 bits}/1\,B/blue!8,
+    41/14/Wildcard/{0 = no ANY}/1\,B/blue!8,
+    55/15/Position/{bit 23}/8\,B/blue!8,
+    70/16/Base/{smallest: 0}/8\,B/blue!8} {
   \node[dcell,fill=\c,minimum width=\w mm] at (\x mm,0) {\t\\[-1pt]{\scriptsize\val}\\[-1pt]{\scriptsize\color{black!55}\s}};
 }
-\foreach \x/\w/\t/\val/\s in {
-    0/19/Position/{bit 23}/8\,B,
-    19/17/Base/{smallest: 0}/8\,B,
-    36/22/Max.\ code/{largest $-$ base: 7}/8\,B} {
-  \node[dcell,minimum width=\w mm] at (\x mm,-12mm) {\t\\[-1pt]{\scriptsize\val}\\[-1pt]{\scriptsize\color{black!55}\s}};
+\foreach \x/\w/\t/\val/\s/\c in {
+    0/22/Max.\ code/{largest $-$ base: 7}/8\,B/blue!8,
+    22/22/{ID\,/\,name length}/{4 = tag}/4\,B/orange!20,
+    44/14/Encoding/{0 = FOR}/1\,B/blue!8} {
+  \node[dcell,fill=\c,minimum width=\w mm] at (\x mm,-12mm) {\t\\[-1pt]{\scriptsize\val}\\[-1pt]{\scriptsize\color{black!55}\s}};
 }
 \node[opt,minimum width=14mm] at (58mm,-12mm) {Name\\[-1pt]{\scriptsize custom}\\[-1pt]{\scriptsize only}};
 \node[opt,minimum width=14mm] at (72mm,-12mm) {Dictionary\\[-1pt]{\scriptsize dictionary}\\[-1pt]{\scriptsize only}};
-% The header, in file order.
 \begin{scope}[yshift=-36mm]
 \node[cell,fill=green!15,minimum width=26mm] (prefix) at (0,0) {Fixed prefix\\{\scriptsize magic, version, sizes,}\\[-2pt]{\scriptsize counts, table offset: 57\,B}};
 \node[cell,minimum width=14mm,fill=blue!8] (f1) at (26mm,0) {Field 1};
