@@ -237,3 +237,22 @@ docstring says what it needs. Result (1 Jan 2027, 52351b2, fork f085639,
   match the same 475,452 pairs (`../results/atlahs-recorded/20270101-DESKTOP-FIJTQDO-integration-test`).
 
 Each simulation needs up to 5.4 GB of memory and about 3 minutes, so `--jobs 2` is the most for 16 GB.
+
+### The same run with fewer links between the switches
+
+`recorded_congestion.py` repeats the simulations of both files on the two other networks that ATLAHS ships for 16 GPUs, with 2
+and 1 uplinks instead of 4 per switch with 4 GPUs. Both networks were chosen before the first run. Result
+(`../results/atlahs-recorded/20270102-DESKTOP-FIJTQDO-congestion`, medians and ranges of 10 seeds, ms):
+
+| Uplinks | tag | fields | seeds (tag) | seeds (fields) | fields end later |
+|---|---|---|---|---|---|
+| 2 | 2,743.57 | 2,747.27 | 2,713.57 to 2,755.33 | 2,736.01 to 2,752.85 | 7 of 10 seeds |
+| 1 | 4,405.44 | 4,403.95 | 4,322.83 to 4,428.69 | 4,282.81 to 4,471.15 | 6 of 10 seeds |
+
+- **Why the encoding does not matter here** (`traffic.json`): the simulator puts GPU g of node n at place 4n+g, so a node's four GPUs
+  share one switch. A message to the wrong GPU of the right node crosses the same switches: with either encoding, each of the four
+  pairs of nodes that talk to each other exchanges 80.86 GB, and each GPU receives 20.1 to 20.2 GB. A network with fewer uplinks
+  therefore cannot show a difference for this run; one whose GPUs differ in load or switch could.
+- The links of these two networks also have 1,000 ns latency instead of 1, so compare the encodings on one network, not the networks.
+- On the network with 1 uplink, a simulation needs up to 14 GB. The first attempt ran two at once on 16 GB, and Linux killed 16 of the
+  20 (exit code -9 in `runs.jsonl`); they were repeated one at a time. No run was left out for its result.

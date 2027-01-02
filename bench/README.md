@@ -535,7 +535,7 @@ sections above and the README of each directory say what it needs:
 | converter on 1 to 8 threads | `run.py --config bench/configs/paper-threads.json`, `scaling/shared_hardware.py` | `raw/20261231-212140-...-paper-threads`, `scaling/` |
 | second machine, memory limits | `cluster/submit.sh ACCOUNT 2080ti cluster-final` | `raw/20261231-183023-...-cluster-final` |
 | other formats, whole traces in dependency order | `formats/formats_access.py --long-records 1000000000` | `formats/20261231-234803-...` |
-| ATLAHS's fields on a recording | `atlahs/recorded_fields.py` | `atlahs-recorded/` |
+| ATLAHS's fields on a recording, also with fewer links between the switches | `atlahs/recorded_fields.py`, `atlahs/recorded_congestion.py` | `atlahs-recorded/` |
 | creating the file on a GPU (older code, `8173cac`) | `cluster/submit_gpu_compare.sh ACCOUNT GPU` | `gpu-compare/` |
 
 Figures and tables: `paper/figures.py` (one `.tex` per item, and `preview.pdf`); `\input` them into the report.

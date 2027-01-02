@@ -275,12 +275,16 @@ def recorded(path, name):
 
 def congestion(d):
     """atlahs/recorded_congestion.py: the finishing times per topology and encoding; later: seeds whose run with fields ends later."""
-    runs = jsonl(d / "runs.jsonl")
-    if any(r["status"] != "ok" for r in runs):
-        raise Bad(f"{d.name}: a run did not complete")
-    time = {(r["topology"], r["input"], r["seed"]): r["finish_ns"] for r in runs}
-    if len(time) != len(runs):
-        raise Bad(f"{d.name}: a case was run twice")
+    runs, time = jsonl(d / "runs.jsonl"), {}
+    for r in runs:
+        case = (r["topology"], r["input"], r["seed"])
+        if time.get(case) is not None:
+            raise Bad(f"{d.name}: a case was run twice")
+        if r["status"] != "ok" and r["exit_code"] >= 0:
+            raise Bad(f"{d.name}: a run did not complete")
+        time[case] = r["finish_ns"]  # None: killed from outside (out of memory), must have been repeated
+    if None in time.values():
+        raise Bad(f"{d.name}: a killed run was not repeated")
     out = []
     for topology, encoding in sorted({k[:2] for k in time}):
         of = {seed: t for (a, b, seed), t in time.items() if (a, b) == (topology, encoding)}
@@ -288,6 +292,12 @@ def congestion(d):
                     "median_ns": statistics.median(of.values()), "max_ns": max(of.values()),
                     "later": sum(t > time[topology, "tags", seed] for seed, t in of.items())})
     return out
+
+
+def traffic(d):
+    """atlahs/recorded_congestion.py: bytes between each pair of nodes (encoding: both) and received by each GPU."""
+    t = json.loads((d / "traffic.json").read_text())
+    return [{"encoding": "both", "node": r["to"], "bytes": r["bytes"]} for r in t["bytes_between_nodes"]] + t["bytes_received"]
 
 
 def gpu_convert(d):
@@ -405,6 +415,8 @@ class Raw:
             return recorded(d / "result.json", name)
         if name == "congestion":
             return congestion(d)
+        if name == "traffic":
+            return traffic(d)
         if name == "gpu_convert":
             return [r for c in campaigns for r in gpu_convert(self.directory(c))]
         if name == "gate":

@@ -1,0 +1,11 @@
+{
+ "first": "20270101-010132-DESKTOP-FIJTQDO-recorded-fields",
+ "recording": "Llama7B_N4_GPU16_TP1_PP1_DP16_BS32",
+ "commit": "52351b22750808fc330cbab9d9e541df0f3d56a3",
+ "fork": "f085639219991768f5082444eaafe18023334602",
+ "sha256": {
+  "htsim_ndp": "456061265eea0a287690386edd8856be93ab9533b60005729775b7cf5b99768a",
+  "leaf_spine_16_2os": "ad5ec8e4421b73de4366a673080b44ebe13c28403ad521a9b221c1a3d3aca04c",
+  "leaf_spine_16_4os": "de1723b0a07d7c541e0c9c15bb9391f265026c5bf0b430f2fcd82278a3862c9a"
+ }
+}
