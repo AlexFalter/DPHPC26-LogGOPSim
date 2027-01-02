@@ -63,6 +63,8 @@ Standard IDs are explicitly assigned to `FieldId` in `FieldIdentity.hpp`. These 
 | 5 | cpu | 11 | sDepIx |
 | 6 | nic | | |
 
+`type` holds 1 for a send, 2 for a receive and 3 for a calculation (`OperationType` in `FieldIdentity.hpp`).
+
 A node's start dependents follow its finish dependents in the rank's dependency array, so `sDepIx` (11) always equals `depIx + nDep`. txt2bin therefore does not store it, and readers derive it when the field is absent; files that store it (earlier ones, or written by other tools) are read with the stored value.
 
 ## API

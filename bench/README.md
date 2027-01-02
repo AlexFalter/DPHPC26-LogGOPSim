@@ -470,7 +470,10 @@ the campaign in the paper is `results/raw/20261231-131441-DESKTOP-FIJTQDO-paper-
 (table `convert_totals`; in the paper: `results/raw/20261231-212140-DESKTOP-FIJTQDO-paper-threads`): 1.5, 2.7 and 4.0 times
 faster than one thread. `scaling/shared_hardware.py` is its control: eight independent conversions at once, each on its own core,
 take 31 to 35% longer than one alone, so eight threads could reach about 6.0x on this processor, not 8x
-(`results/scaling/20261231-DESKTOP-FIJTQDO-shared-hardware`, 4 traces, 6 runs each). The rest of the loss was not measured apart.
+(`results/scaling/20261231-DESKTOP-FIJTQDO-shared-hardware`, 4 traces, 6 runs each).
+`configs/paper-threads-wait.json` (about 20 min) asks how much of the CPU time is waiting, as g++'s OpenMP threads spin before they sleep:
+with `OMP_WAIT_POLICY=passive`, 8 threads use 1.5% less CPU time and take as long
+(`results/raw/20270102-021246-DESKTOP-FIJTQDO-paper-threads-wait`). The rest of the loss was not measured apart.
 
 `configs/cluster-final.json` repeats the simulations on a second machine and runs two traces under enforced memory
 limits (table `memory_budget`; a limit counts file pages, too). The campaign in the paper is
@@ -533,6 +536,7 @@ sections above and the README of each directory say what it needs:
 |---|---|---|
 | upstream as C++23, `865cfc6`, MoE 8x8B without grouped retries | `bench/build.sh --builds base-cxx23,final-readbits`, `run.py --config bench/configs/paper-extra.json` | `raw/20261231-131441-...-paper-extra` |
 | converter on 1 to 8 threads | `run.py --config bench/configs/paper-threads.json`, `scaling/shared_hardware.py` | `raw/20261231-212140-...-paper-threads`, `scaling/` |
+| the same with threads that sleep instead of spinning | `run.py --config bench/configs/paper-threads-wait.json` | `raw/20270102-021246-...-paper-threads-wait` |
 | second machine, memory limits | `cluster/submit.sh ACCOUNT 2080ti cluster-final` | `raw/20261231-183023-...-cluster-final` |
 | other formats, whole traces in dependency order | `formats/formats_access.py --long-records 1000000000` | `formats/20261231-234803-...` |
 | ATLAHS's fields on a recording, also with fewer links between the switches | `atlahs/recorded_fields.py`, `atlahs/recorded_congestion.py` | `atlahs-recorded/` |

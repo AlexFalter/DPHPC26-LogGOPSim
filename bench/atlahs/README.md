@@ -8,6 +8,7 @@
 | `htsim_compare.sh` | Builds htsim of upstream ATLAHS and of each commit of the fork. |
 | `htsim_compare.py`, `htsim_experiment.json` | Runs them on the same traces and seeds; summarises. |
 | `recorded_fields.py` | A recorded Llama 7B with ATLAHS's eight custom fields against the same trace with the decimal tag. |
+| `recorded_congestion.py` | The same two files on networks with fewer links between the switches. |
 
 ## htsim: does the fork change simulated results, and why?
 
