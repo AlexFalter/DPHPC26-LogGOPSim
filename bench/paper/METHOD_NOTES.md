@@ -1078,3 +1078,25 @@ Some entries said "Proc. SC" or "Proc. ICDE", others spelled the venue out. Now 
 **Applied (d4e7aff), last contribution bullet of the introduction**, so that abstract and introduction stay on page 1.
 - Old: "an evaluation on 29 traces that separates format and simulator, compares formats and tests ATLAHS."
 - New: "an evaluation that separates format and simulator."
+
+# After the tenth review round (2 January, N59 to N63, all applied)
+
+**N59, limitations, upstream behaviours we kept: what the underflow does.** A reader could not tell why size 0 matters.
+- Old: "which underflows for a message of size~0."
+- New: "which underflows for a message of size~0 and can then lower a floor."
+
+**N60, limitations, new kinds of operations: shorter.** Only to save a line.
+- Old: "everything else would be named fields."
+- New: "all else would be named fields."
+
+**N61, limitations, the paragraph on traces the scan cannot read moved to Appendix E.** The space goes to results; the text is unchanged.
+- Old: "\mypar{Traces the scan cannot read} Valid GOAL text with block comments or two statements in one line falls back to the parser, which reads each rank sequentially, so a trace with a few large ranks converts on few cores."
+- New: "(now in Appendix E)"
+
+**N62, limitations, the paragraph on building the ATLAHS integration removed.** It is about the build, not about the format or a result; the space goes to results.
+- Old: "\mypar{Building the ATLAHS integration} LogGOPSim and htsim need each other's sources, so neither repository builds the integration alone. The reader should become an installed library that ATLAHS uses at a fixed version."
+- New: "(removed)"
+
+**N63, conclusions, one sentence more.** Two of the contributions, parallel conversion and the compiled decoder, had no result there. Also, "one byte per operation" now names its source, "of a Llama run", as in the abstract.
+- Old: "(nothing)"
+- New: "Conversion is 4.1$\times$ faster on eight threads; compiling the decoder saves only 4\%."

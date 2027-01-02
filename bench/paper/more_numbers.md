@@ -24,12 +24,15 @@ formula of each. "Ours" is commit 52351b2, MB means 10^6 bytes.
 ## Memory
 
 - The versions killed at 128 MiB ran 3 times.
+- On the recorded traces, lazy decoding needs 6.1 times less private memory than upstream with new files and 5.7 times less with legacy files.
 
 ## Conversion and decoding
 
 - Limited to 256 MB, our converter needs 192 MB for the stencil with 5·10⁷ operations, upstream's 179 MB.
+- Limited to 256 MB, upstream, with `sync()`, converts the stencil with 5·10⁷ operations in 58.4 s.
 - Limited to 256 MB, our converter writes a 10\% larger file.
 - Eight conversions at once each take 31 to 35\% longer than one alone.
+- With threads that sleep instead of spinning, the conversion on 8 threads takes 1.00 times as long.
 - `jit` compiles for 0.2 s at 10⁶ operations and for 0.5 s at 2·10⁷.
 - Over 17 traces, `auto` takes 26.3 s and `plan` 27.4 s.
 - With an empty cache, `orc` beats `plan` on stencils from 10⁶ operations, `jit` not even at 2·10⁷.
@@ -39,3 +42,4 @@ formula of each. "Ours" is commit 52351b2, MB means 10^6 bytes.
 - In the 25 cases with our median outside the range of upstream's seeds, it is 44\% shorter to 10\% longer than upstream's.
 - In an example, upstream ATLAHS starts an operation that waits for a send to its own rank after 1,355 instead of 1,000,000 ns.
 - Built as C++23, the fork takes another pull queue in htsim's NDP receiver. With the same message matching, this moves no median outside the range of upstream's seeds.
+- In the recorded Llama 7B run with 4 uplinks per switch, the finishing time differs by up to 0.10\% between seeds.
