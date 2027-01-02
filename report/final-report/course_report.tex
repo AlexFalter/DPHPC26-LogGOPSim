@@ -39,42 +39,46 @@
 \name{Joshua Durrant, Alexander Falter, Samuel Garcin, Mykhaylo Gershman}
 \address{Department of Computer Science\\ ETH Z\"urich\\Z\"urich, Switzerland}
 
+% The same space around floats as in the appendix.
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}\setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}
+
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Simulators such as LogGOPSim and ATLAHS predict the performance of parallel applications from GOAL schedules, which are converted once into a binary trace that every simulation reads. This trace has eleven fixed-width fields per operation, so tools that need more information overload existing fields, and nothing in the file says so. We replace it with a self-describing format: the header lists every field with its type, encoding and bit width, producers add fields by name without changing the format, and a simulator rejects a file that lacks a field it needs. Each field is only as wide as its values require, yet any operation can be read in place by its index. Files are 3.6$\times$ smaller over 13 recorded traces and 5.2$\times$ over 16 generated ones. On eight threads, conversion is 4.1$\times$ faster. The format makes simulation slower: on two machines, by 14 to 21\% in total over recorded traces and 1.5 to 5.2\% over generated ones. Our simulator and C++23 outweigh this except on HPC applications: with new files, simulation is 1.15 to 1.18$\times$ faster than before on recorded traces, 1.58 to 1.68$\times$ on generated ones and 19 to 20$\times$ on a mixture-of-experts model, by grouped retries. On recorded traces, private memory shrinks 2.9$\times$ (all resident: 1.5$\times$); lazy decoding saves more, with either format. LogGOPSim's results stay the same; ATLAHS's change, as we order simultaneous events.
+Simulators such as LogGOPSim and ATLAHS predict the performance of parallel applications from GOAL schedules, which are converted once into a binary trace that every simulation reads. It has eleven fixed-width fields per operation, so tools that need more overload existing ones, and nothing in the file says so. We replace it with a self-describing format: the header lists every field with its type, encoding and bit width, producers add fields by name without changing the format, and a simulator rejects a file that lacks a field it needs. Each field is only as wide as its values require, yet any operation can be read in place by its index. Files are 3.6$\times$ smaller over 13 recorded traces and 5.2$\times$ over 16 generated ones. On eight threads, conversion is 4.1$\times$ faster. The format makes simulation slower: on two machines, by 14 to 21\% in total over recorded traces and 1.5 to 5.2\% over generated ones. Our simulator and C++23 outweigh this except on HPC applications: with new files, simulation is 1.15 to 1.18$\times$ faster than before on recorded traces, 1.58 to 1.68$\times$ on generated ones and 19 to 20$\times$ on a mixture-of-experts model, by grouped retries. On recorded traces, private memory shrinks 2.9$\times$ (all resident: 1.5$\times$); lazy decoding saves more, with either format. LogGOPSim's results stay the same; ATLAHS's change, as we order simultaneous events.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
-Parallel application simulation allows us to reason about the performance of a parallel program. One such simulator is LogGOPSim, which simulates a program under the LogGOPS model~\cite{loggopsim}. To do so, it takes GOAL~\cite{goal} traces as input, converts them into a fixed binary format and runs the simulation. Building on this tool chain, ATLAHS~\cite{atlahs} is used to simulate AI, HPC and storage workloads.
+Simulators allow us to reason about the performance of parallel programs without running them on a large machine. One such simulator is LogGOPSim~\cite{loggopsim}, which predicts how long a program takes under the LogGOPS model. It takes GOAL~\cite{goal} traces as input, converts them into a fixed binary format and simulates them. ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage workloads.
 
-The binary format of LogGOPSim poses several limitations: A fixed binary format does not allow for additional fields to be stored. ATLAHS, e.g., stores the GPU of an operation in the NIC field and the components of the message identity in the tag field of a binary trace. Nothing in the file records this convention, making it error-prone and difficult to debug in case of a mismatch between producer and simulator. A further limitation is the size of the fields: each field has a fixed size that is often unnecessarily big. With runs reaching hundreds of millions of operations, this is wasteful memory usage.
+The fixed binary format of LogGOPSim poses several limitations. It does not allow for additional fields to be stored. ATLAHS, e.g., stores the GPU of an operation in the NIC field and the components of the message identity in the tag field of a binary trace. Nothing in the file records this convention, making it error-prone and difficult to debug in case of a mismatch between producer and simulator. A further limitation is the size of the fields: each field has a fixed size that is often unnecessarily big. With runs reaching hundreds of millions of operations, this wastes a lot of memory.
 
-In this report, we address these and further limitations of LogGOPSim and present:
+In this report, we address these and further limitations of the original LogGOPSim (\emph{upstream}) and present:
 \begin{itemize}\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
 \item a \emph{self-describing, extensible format} that allows defining custom fields, with validation before simulation,
 \item \emph{per-field encodings} chosen automatically during conversion,
-\item a \emph{parallel converter} that infers the layout and utilizes either all CPU cores or the GPU,
-\item a \emph{JIT-compiled decoder}, specialized at runtime to the layout of the opened file, with an interpreter as fallback for short runs,
-\item \emph{simulator optimizations}: lazy decoding, which reduces memory usage, a radix-heap event queue and grouped retries, all without changing any simulated event,
+\item a \emph{parallel converter} that infers the layout and uses all CPU cores,
+\item \emph{reader and simulator optimizations}: a decoder compiled for the opened file, lazy decoding, which reduces memory usage, a radix-heap event queue and grouped retries, all without changing any simulated event,
 \item explicit ATLAHS metadata as custom fields.
 \end{itemize}
 Figure~\ref{fig:arch} gives an overview of the resulting tool chain.
 
-\mypar{Related work} OTF2~\cite{otf2} is a trace format for parallel programs that records the events of each process and stores shared definitions, such as names, only once. Chakra~\cite{chakra} represents AI workloads as graphs of compute, memory and communication operations, whose nodes can carry additional typed attributes. Avro~\cite{avro} is a general serialization format that stores the schema of the data in the file, so a reader can check it against the schema it expects. Parquet~\cite{parquet} stores tables by column and compresses each column with encodings such as bit packing and dictionaries. Database systems compile each query to machine code at runtime~\cite{hyper}, and can start in an interpreter and switch once the compiled code is ready~\cite{umbra-adaptive}. In contrast to these works, we combine these ideas in a format for simulation: GOAL traces that describe themselves and are compressed, yet keep every record directly addressable by its index, and a decoder compiled for each file.
+\mypar{Related work} OTF2~\cite{otf2} is a trace format for parallel programs that records the events of each process and stores shared definitions, such as names, only once. Chakra~\cite{chakra} represents AI workloads as graphs of compute, memory and communication operations that can carry additional typed attributes. Avro~\cite{avro} is a general serialization format that stores the schema of the data in the file, so a reader can check it against the schema it expects. Parquet~\cite{parquet} stores tables by column and compresses each column with encodings such as bit packing and dictionaries. Database systems compile each query to machine code at runtime~\cite{hyper}, and can start in an interpreter and switch once the compiled code is ready~\cite{umbra-adaptive}. In contrast, we combine these ideas for simulation: GOAL traces that describe themselves and are compressed, yet keep every record addressable by its index.
 
 \begin{figure*}[t]
 \centering
-\resizebox{0.85\textwidth}{!}{\input{fig-design.tex}}
+\resizebox{0.78\textwidth}{!}{\input{fig-design.tex}}
 \caption{Our tool chain. \tw{txt2bin} reads the GOAL text once, infers a layout in passes over all ranks and writes a self-describing file. Each simulator reads it through its own reader and adapter, with a decoder specialized to the file.}
 \label{fig:arch}
 \end{figure*}
 
 
+\newpage % keeps the heading from ending page 1
 \section{Background}\label{sec:background}
 
-\mypar{GOAL schedules} A schedule describes each rank as a directed acyclic graph whose nodes are \tw{send}, \tw{recv} and \tw{calc} operations. Within a rank, \tw{requires} makes an operation wait until another one finishes and \tw{irequires} until it starts. Sends and receives are matched by source, tag and order, as in the Message Passing Interface (MPI)~\cite{mpi}. As there, a receive may give the wildcard ANY instead of a source or tag, which matches every value. Each operation may name the CPU and NIC it uses. In this example, rank~0 computes for 500 time units and then sends 1024 bytes to rank~1:
+\mypar{GOAL schedules} A schedule describes each rank as a directed acyclic graph whose nodes are \tw{send}, \tw{recv} and \tw{calc} operations. Within a rank, \tw{requires} makes an operation wait until another one finishes and \tw{irequires} until it starts. Sends and receives are matched by source, tag and order, as in the Message Passing Interface (MPI)~\cite{mpi}, and a receive may give the wildcard ANY as source or tag, which matches every value. Each operation may name the CPU and NIC it uses. In this example, rank~0 computes for 500 time units and then sends 1024 bytes to rank~1:
 \begin{center}\footnotesize
 \begin{tabular}{@{}l@{\hspace{1em}}l@{}}
 \tw{rank 0 \char`\{} & \tw{rank 1 \char`\{}\\
@@ -84,41 +88,13 @@ Figure~\ref{fig:arch} gives an overview of the resulting tool chain.
 \tw{\char`\}} &
 \end{tabular}
 \end{center}
-Generators such as Schedgen~\cite{loggopsim} and ATLAHS~\cite{atlahs} write schedules from collective algorithms or recorded runs.
+Schedgen~\cite{loggopsim} generates such schedules for collective algorithms and recorded runs.
 
-\mypar{LogGOPS model} The model~\cite{loggopsim} describes the cost of a message of $s$ bytes with six parameters. Sending or receiving occupies the CPU for the overhead $o$ plus $O$ per byte, and the NIC for the gap $g$ plus $G$ per byte. The latency $L$ is the time a message travels through the network. Messages of up to $S$ bytes are sent \emph{eagerly}: the send completes without waiting for the receiver. Larger messages use the \emph{rendezvous} protocol, where the send completes only once the matching receive has been posted.
+\mypar{LogGOPS model} The model~\cite{loggopsim} describes the cost of a message of $s$ bytes with six parameters. Sending or receiving occupies the CPU for the overhead $o$ plus $O$ per byte, and the NIC for the gap $g$ plus $G$ per byte. The latency $L$ is the time a message travels through the network. Messages of up to $S$ bytes are sent \emph{eagerly}, without waiting for the receiver; the send of a larger message (\emph{rendezvous}) completes only once the matching receive has been posted.
 
-\mypar{Simulation} LogGOPSim simulates all ranks with a single queue of operations that are ready to run, and always processes the one with the earliest time next~\cite{loggopsim}. At the start, the queue holds each rank's \emph{roots}, i.e., the operations that depend on no other. Processing an operation charges its CPU and NIC with the LogGOPS costs. An operation whose resource is busy is put back into the queue at the time the resource becomes free. An operation becomes ready and enters the queue when its \emph{dependency counter}, decremented by its prerequisites, reaches zero. Two properties matter for the format. First, a node is needed only once its counter reaches zero, so nodes are read on demand and must be addressable by index. Second, the counters are the only values that change.
+\mypar{Simulation} LogGOPSim keeps the operations of all ranks that are ready to run in a single queue and always processes the earliest one next~\cite{loggopsim}. At the start, the queue holds each rank's \emph{roots}, i.e., the operations that depend on no other. Processing an operation charges its CPU and NIC with the LogGOPS costs; if one of them is busy, the operation is put back at the time it becomes free. An operation becomes ready and enters the queue when its \emph{dependency counter}, decremented by its prerequisites, reaches zero. Two properties matter for the format: nodes are read only when their counter reaches zero, so they must be addressable by index, and the counters are the only values that change.
 
-\mypar{ATLAHS} ATLAHS~\cite{atlahs} converts recorded AI, HPC and storage workloads into GOAL schedules. Besides the LogGOPS model, it can simulate them with htsim, a packet-level network simulator: a GOAL scheduler derived from LogGOPSim's decides when an operation starts, and htsim simulates the packets of each message. LogGOPSim and ATLAHS read the same binary trace format.
-
-\mypar{Legacy binary trace} The converter \tw{txt2bin} writes a header, a rank table of start and end offsets, and per rank its roots, fixed 39-byte records and the dependency lists. Every record holds the same eleven fields at full width (Table~\ref{tab:legacy}), whatever values occur, and has no place for further information.
-
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llr}
-\toprule
-\textbf{Field} & \textbf{Meaning} & \textbf{Bytes} \\
-\midrule
-type & send, receive or calculation & 1 \\
-peer & destination or source rank & 4 \\
-size & message bytes or computation time & 8 \\
-tag & message tag & 4 \\
-cpu, nic & resources the operation uses & 1 + 1 \\
-\midrule
-dependency count & prerequisites still to wait for & 4 \\
-finish list & count and start of the nodes & 4 + 4 \\
-& released when it finishes & \\
-start list & count and start of the nodes & 4 + 4 \\
-& released when it starts & \\
-\midrule
-\textbf{Total} & & \textbf{39} \\
-\bottomrule
-\end{tabular}
-\caption{The eleven fields of a legacy record.}
-\label{tab:legacy}
-\end{table}
+\mypar{Legacy binary trace} The converter \tw{txt2bin} writes a header, a rank table of start and end offsets, and per rank its roots, fixed 39-byte records and the dependency lists. Every record holds the same eleven fields at full width, whatever values occur: size (8 bytes), type, CPU and NIC (1 byte each), and peer, tag, the number of prerequisites, and the length and start of its two dependency lists (4 bytes each). It has no place for further information.
 
 \section{Proposed method}\label{sec:method}
 
@@ -179,7 +155,7 @@ The base node holds the node's dependencies, which the file stores apart from th
 
 \mypar{Setup} \emph{Upstream} is LogGOPSim before this project (commit \tw{76451de}), \emph{ours} is commit \tw{52351b2} of \url{https://github.com/AlexFalter/DPHPC26-LogGOPSim} with timers around its phases; the branch \tw{final-submission} holds all scripts and raw data. The appendix gives the results per trace and the details behind our answers. Both are built with g++ 13.3 and \tw{-O2}, upstream as C++11 and ours as C++23, their defaults; \tw{auto} compiles with \tw{orc} (LLVM 18). We compare \emph{upstream}; \emph{ours, legacy file}; and \emph{ours, new format}, decoded with \tw{auto} from an empty cache, so that compiling counts; \emph{lazy} marks lazy decoding, which is off by default. MB means $10^6$ bytes. We measure on an Intel Core i9-9900K (8 cores, 3.6\,GHz nominal, 256\,KB L2 per core, 16\,MB L3), 32\,GB DDR4-3200 (16\,GB for Linux), an NVMe SSD and Ubuntu 24.04 (kernel 5.15) in a virtual machine (WSL2 on Windows~10), and repeat the simulations on a cluster node with native Linux (\emph{Xeon}: Intel Xeon Gold 6240, 4 of 36 cores). All simulations use LogGOPSim's defaults: $L=2500$, $o=1500$ and $g=1000$\,ns, $G=6$ (1.3\,Gbit/s) and $O=0$\,ns/B, $S=65535$\,B.
 
-\mypar{Traces} ATLAHS~\cite{atlahs} recorded 13 of our 29 traces from AI and HPC applications; 16 are generated and change one property at a time (Table~\ref{tab:groups}; each trace: Table~\ref{tab:app-traces}); the stencil is a periodic 3D halo exchange with six neighbors. We time 18 traces; two cannot complete, and the nine others differ from a timed one in one property. Some tests use other stencil lengths ($10^4$ to $10^8$). We renumber recorded tags above 32 bits, keeping order.
+\mypar{Traces} ATLAHS~\cite{atlahs} recorded 13 of our 29 traces from AI and HPC applications; 16 are generated and change one property at a time (Table~\ref{tab:groups}; each trace: Table~\ref{tab:app-traces}); the stencil is a periodic 3D halo exchange with six neighbors. A recorded 8x8B mixture-of-experts run (MoE 8x8B) has 11.5 million operations and takes 523\,MB; upstream needs 7.1 minutes for it. We time 18 traces; two cannot complete, and the nine others differ from a timed one in one property. Some tests use other stencil lengths ($10^4$ to $10^8$). We renumber recorded tags above 32 bits, keeping order.
 
 \mypar{Method} We follow Hoefler and Belli~\cite{hoefler-belli}. We take the wall time of whole processes, on the monotonic clock without NTP adjustment; each simulation is pinned to two physical cores, so that \tw{auto} compiles on a free one, and each thread of the converter to one. Versions alternate after one warm-up run (none for upstream on MoE 8x8B), with the trace in the page cache unless we say ``from disk''. We report the median of at least 6 runs (3 for MoE 8x8B on the Xeon and in repetitions, that is, later campaigns, and under a memory limit) with a distribution-free 95\% confidence interval (totals: bootstrap), and stop once it lies within $\pm$5\% of the median or after 8 to 20 runs, by trace size. We give totals, never averages of ratios, separately for the ten recorded and seven generated traces, and keep MoE 8x8B apart, as it would dominate them. Memory is peak \emph{private} (anonymous) memory, sampled every 20\,ms, without the mapped file's pages.
 
@@ -265,21 +241,19 @@ The base node holds the node's dependencies, which the file stores apart from th
 
 \section{Limitations and future work}\label{sec:limitations}
 
-We list what our tool chain cannot do yet, and why.
-
 \mypar{Compression and decoding cost} Packing bits ignores repetition across records, and a few unusual values set the width of a field for the whole file; widths per rank or exceptions as in PFOR~\cite{pfor} would save more, but cost a lookup.
 
-\mypar{Upstream behaviours we kept} Some upstream behaviours are likely bugs, but we kept them so that our results stay identical to upstream's: a newly ready operation is dated by when its CPU is next free, not by when its prerequisite finished, so on a rank with several CPUs it can start before that prerequisite ends; some costs are charged to the other side's CPU and NIC numbers; and a message's cost is computed as $(s-1)\,G$ in unsigned arithmetic, which underflows for a message of size~0 and can then lower a floor.
+\mypar{Upstream behaviours we kept} Fixing some of upstream's bugs (Appendix~\ref{app:bugs}) would change simulated times, so we kept them to stay identical, as well as some costs charged to the other side's CPU and NIC numbers.
 
 \mypar{Simulator performance} The queue still stores whole 64-byte operations, of which only 19 bytes come from the trace. Entries sized by the trace's field widths would move less data, but their layout, and so the scheduler's code, would be known only once the file is opened; the scheduler could be compiled at run time like the decoder. The simulator is also single-threaded.
 
 \mypar{Standard fields not every simulator needs} We kept the GOAL text format, so every operation has a CPU and a NIC and every message a tag, given or 0 by default, and every file stores them, though not every simulator needs them. ATLAHS's traces, whose messages are identified by custom fields, thus still carry a tag of 0 that LogGOPSim would match on. LogGOPSim rejects such traces, but recognizes them only by convention, by their field names and that tag. A flag for fields that every reader must understand would solve this in general, as would leaving out standard fields that no statement gives.
 
-\mypar{New kinds of operations} The format carries any new field, but not a new kind of operation. In-network collectives~\cite{inc-survey}, which NICs or switches reduce or replicate on the way, cannot be written as sends and receives. An extension of ATLAHS that simulates them~\cite{atlahs-inc} overloads the peer and tag fields again and keeps the members of each group in a separate file. Our header could list the kinds of operations a file uses, so that simulators reject unknown ones, and the members of each communicator; all else would be named fields.
+\mypar{New kinds of operations} The format carries any new field, but not a new kind of operation. In-network collectives~\cite{inc-survey}, which NICs or switches reduce or replicate on the way, cannot be written as sends and receives. An extension of ATLAHS that simulates them~\cite{atlahs-inc} overloads the peer and tag fields again and keeps the members of each group in a separate file. Our header could list the kinds of operations a file uses, so that simulators reject unknown ones, and the members of each communicator.
 
 \section{Conclusions}\label{sec:conclusions}
 
-A fixed binary format ages badly: tools that need more than its fields hold overload them, and nothing notices when producer and simulator disagree. A trace can describe itself and still be compact and readable in place. Recorded traces are 3.6$\times$ smaller, replacing ATLAHS's packed tag by eight fields costs one byte per operation of a Llama run, and a simulator refuses files that lack what it needs. Conversion is 4.1$\times$ faster on eight threads; compiling the decoder saves only 4\%.
+A fixed binary format ages badly: tools that need more than its fields hold overload them, and nothing notices when producer and simulator disagree. Recorded traces are 3.6$\times$ smaller, replacing ATLAHS's packed tag by eight fields costs one byte per operation of a Llama run, and a simulator refuses files that lack what it needs. Conversion is 4.1$\times$ faster on eight threads; compiling the decoder saves only 4\%.
 
 We expected smaller files to speed up simulation, but on recorded traces the new format costs 14 to 21\% time. Smaller records save memory: in our simulator, 3.1$\times$ against legacy files over ten recorded traces and 5.4$\times$ at $10^8$ operations, but with lazy decoding only 1.07$\times$ and 1.9$\times$, mostly from narrower counters. Grouped retries work with either format and pay off where many operations wait: with new files, we are 19$\times$ faster than upstream on MoE 8x8B, but no faster on HPC applications. For storage, a compressor matters more than the format; for memory, lazy decoding does. The value of the format is that a compact file describes itself and is still readable in place.
 

@@ -107,3 +107,39 @@ Eight runs of Llama 7B at once need 1,666\,MB and 3.2\,s with upstream, 538\,MB 
 \mypar{Event order} It matters most for broadcast and alltoall (Table~\ref{tab:app-atlahs}). For dissemination and the allreduces, it stays within the seeds' range (dissemination: up to 61\% of the median).
 
 \mypar{New fields} We repeat the Llama~7B run of Section~\ref{sec:exp} (reductions take no time) on networks with 2 and 1 instead of 4 uplinks per switch with 4 GPUs (and 1,000 instead of 1\,ns latency per link). None of them can tell the encodings apart: a message to the wrong GPU of a node crosses the same switches, and each GPU gets 20.1 to 20.2\,GB with both. The run takes 2.744\,s (tag) and 2.747\,s (fields; medians of 10 seeds) with 2 uplinks, 4.405 and 4.404\,s with 1, while seeds differ by up to 1.5 and 4.3\%. Runs whose GPUs differ in load or switch are untested.
+
+\section{Bug reports}\label{app:bugs}
+
+Explicit fields, our tests and an audit of the simulator uncovered seven bugs in upstream: two in ATLAHS's htsim and five in LogGOPSim. Table~\ref{tab:app-bugs} shows small traces that trigger the latter.
+
+\begin{table}[!htb]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rlrr}
+\toprule
+\textbf{Bug} & \textbf{Trace} & \textbf{Reported} & \textbf{Correct} \\
+\midrule
+3 & 8\,B message, 100,000\,B receive & 100,000 & 1,700 \\
+4 & 15 sends and 15 receives ready at once & 103,350 & 99,654 \\
+5 & 100\,ns on CPU 1 after 5,000\,ns on CPU 0 & 5,000 & 5,100 \\
+6 & two operations that require each other & 5,000 & error \\
+7 & 0\,B message & 5,494 & 5,500 \\
+\bottomrule
+\end{tabular}
+\caption{Finishing time [ns] of the affected rank in upstream LogGOPSim with default parameters.}
+\label{tab:app-bugs}
+\end{table}
+
+\mypar{Bug 1: different messages get the same tag (htsim)} ATLAHS joins five message identifiers as decimal digits into one tag, so different messages can get the same tag (Section~\ref{sec:atlahs}), and a receive could silently match the wrong send. \emph{Fix:} store the identifiers in separate fields and compare all five.
+
+\mypar{Bug 2: messages reach the wrong GPU (htsim)} The sender's GPU index is used at both ends, so a message from GPU~0 to GPU~2 of another node arrives at its GPU~0. \emph{Fix:} add the receiver's GPU as a field, \tw{peer\_gpu\_id}, and deliver to it.
+
+\mypar{Bug 3: the wrong size selects the protocol} When a receive finds its message already waiting, LogGOPSim chooses between eager and rendezvous by the size of the \emph{receive}, whereas the sender chose by the size of the message. If a small message meets a receive larger than $S$, the send, already complete, completes a second time, its clock moves to the time of the match, and a dependency counter can underflow without an error. MPI allows such receives, and Schedgen writes them for recorded runs. \emph{Fix:} use the size of the message on both sides.
+
+\mypar{Bug 4: the order of ready operations is arbitrary} Operations that become ready together are sorted by type only, with \tw{std::sort}, which need not keep the order of equal elements. In libstdc++, it does not for more than 16 elements. Receives with the same source and tag are then posted out of order and match the wrong messages: Schedgen's \tw{allreduce\_ring} on 16 ranks and \tw{allreduce\_recdoub} on 1,024 ranks deadlock. \emph{Fix:} \tw{std::stable\_sort}, with which both complete.
+
+\mypar{Bug 5: a dependent on another CPU starts too early} A computation or eager send is marked done when it starts, and the operations it releases start when \emph{their} CPU is free. On the same CPU, this is when the prerequisite ends; on another CPU, it can be earlier, even time~0. \emph{Fix:} pass the end time of each operation to its dependents, keep the latest one per operation next to its dependency counter (8 bytes), and start no operation before it. Results with one CPU per rank stay the same.
+
+\mypar{Bug 6: operations in a cycle never run} Operations that wait for each other never become ready. At the end, the simulator only checks that no messages are left, so it prints finishing times as if the run were complete. Two of the 13 recorded traces, vLLM and MMaDA, contain such cycles. \emph{Fix:} count the executed operations and report an error if some never ran.
+
+\mypar{Bug 7: sizes and times wrap around} Sizes are unsigned, so for a message of 0 bytes $(s-1)\,G$ wraps around to $-G$, and the message costs less than one of 1 byte; it can also lower the floor of a group of waiting operations (Section~\ref{sec:method}). Clocks are not checked either: a \tw{calc} of 18,446,744,073,709,551,000 followed by one of 1,000 ends at time 384. \emph{Fix:} charge no bytes beyond the first for an empty message, and report an error when a clock would overflow.
