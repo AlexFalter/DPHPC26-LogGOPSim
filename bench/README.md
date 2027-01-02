@@ -2,7 +2,7 @@
 
 This directory benchmarks every feature branch of the project against the unmodified upstream
 LogGOPSim, following Hoefler & Belli, *Scientific Benchmarking of Parallel Computing Systems*
-(SC'15). The task is specified in [`TASK.md`](../TASK.md). Where TASK.md and the code disagree,
+(SC'15). The task was specified in `TASK.md`, which is not part of this branch. Where TASK.md and the code disagree,
 the code wins; see [Discrepancies](#discrepancies-between-taskmd-and-the-code).
 
 ```sh
