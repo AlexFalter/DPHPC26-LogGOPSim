@@ -62,7 +62,7 @@ optimizations of the simulator and C++23 more than compensate for this, except o
 in total, simulation is 1.15 to 1.18$\times$ faster than before, and 19 to 20$\times$ on a
 mixture-of-experts model.
 LogGOPSim's results stay the same.
-ATLAHS's change, as we order simultaneous events.
+ATLAHS's results change because we process simultaneous events in a defined order.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -76,7 +76,7 @@ ATLAHS~\cite{atlahs} builds on this tool chain to simulate AI, HPC and storage w
 
 The fixed binary format of LogGOPSim poses several limitations.
 It does not allow for additional fields to be stored.
-ATLAHS, e.g., stores the GPU of an operation in the NIC field and the components of the message
+For example, ATLAHS stores the GPU of an operation in the NIC field and the components of the message
 identity in the tag field of a binary trace.
 Nothing in the file records this convention, making it error-prone and difficult to debug in case of
 a mismatch between producer and simulator.
@@ -135,7 +135,7 @@ Sends and receives are matched by source, tag and order, as in the Message Passi
 (MPI)~\cite{mpi}, and a receive may give the wildcard ANY as source or tag, which matches every
 value.
 Each operation may name the CPU and NIC it uses.
-In this example, rank~0 computes for 500 time units and then sends 1024 bytes to rank~1:
+In this example, rank~0 computes for 500 time units and then sends 1,024 bytes to rank~1:
 \begin{center}\footnotesize
 \begin{tabular}{@{}l@{\hspace{1em}}l@{}}
 \tw{rank 0 \char`\{} & \tw{rank 1 \char`\{}\\
@@ -216,7 +216,8 @@ constant field takes no bits.
 \emph{Dictionary} encoding stores the index of the value in a list of the field's
 $n_{\mathrm{distinct}}$ values, in $w_{\mathrm{index}}$ bits, and keeps the list in the header, each
 entry FOR-encoded in $w_{\mathrm{entry}}$ bits.
-It wins for few values far apart: message sizes 8, 4096 and $2^{20}$ take 2 bits instead of 20.
+It pays off when a field has few values far apart: message sizes 8, $2^{12}$ and $2^{20}$ take 2 bits
+instead of 20.
 \emph{Renumbering}, available on request, stores the same index without the list, so it is allowed
 only for fields whose values are merely compared, such as tags and message identifiers, never for
 sizes.
@@ -313,7 +314,7 @@ run never starts one.
 On a single core, compiling takes time from the simulation instead.
 
 \mypar{Simulator changes} We also optimized LogGOPSim itself.
-They work with legacy files as well, so they are not an effect of the format, and none alters a
+These optimizations work with legacy files as well, so they are not an effect of the format, and none alters a
 simulated event.
 
 \emph{Lazy decoding.} LogGOPSim decrements the dependency counters inside its private mapping of the
@@ -332,7 +333,7 @@ with the current event.
 cache.
 Keys (time, then a \emph{sequence number} given in insertion order) arrive nearly in order, which a
 radix heap~\cite{radix-heap} exploits: an operation's bucket is given by the highest 8-bit digit in
-which its key differs from the last key taken, and that digit's value; it moves only towards lower
+which its key differs from the last key taken, and that digit's value; it moves only toward lower
 buckets, in sequential passes; the rare operation dated before the last key goes to a small heap
 served first, which keeps the order exact.
 
@@ -390,13 +391,13 @@ Both are built with g++ 13.3 and \tw{-O2}, upstream as C++11 and ours as C++23, 
 We compare \emph{upstream}; \emph{ours, legacy file}; and \emph{ours, new format}, decoded with
 \tw{auto} from an empty cache, so that compiling counts; \emph{lazy} marks lazy decoding, which is
 off by default.
-MB means $10^6$ bytes.
-We measure on an Intel Core i9-9900K (8 cores, 3.6\,GHz nominal, 256\,KB L2 per core, 16\,MB L3),
-32\,GB DDR4-3200 (16\,GB for Linux), an NVMe SSD and Ubuntu 24.04 (kernel 5.15) in a virtual machine
+MB means $10^6$ bytes, MiB $2^{20}$.
+We measure on an Intel Core i9-9900K (8 cores, 3.6\,GHz nominal, 256\,KiB L2 per core, 16\,MiB L3),
+32\,GiB DDR4-3200 (16\,GiB for Linux), an NVMe SSD and Ubuntu 24.04 (kernel 5.15) in a virtual machine
 (WSL2 on Windows~10), and repeat the simulations on a cluster node with native Linux (\emph{Xeon}:
 Intel Xeon Gold 6240, 4 of 36 cores).
-All simulations use LogGOPSim's defaults: $L=2500$, $o=1500$ and $g=1000$\,ns, $G=6$ (1.3\,Gbit/s)
-and $O=0$\,ns/B, $S=65535$\,B.
+All simulations use LogGOPSim's defaults: $L=2{,}500$, $o=1{,}500$ and $g=1{,}000$\,ns, $G=6$ (1.3\,Gbit/s)
+and $O=0$\,ns/B, $S=65{,}535$\,B.
 
 \mypar{Traces} ATLAHS~\cite{atlahs} recorded 13 of our 29 traces from AI and HPC applications; 16
 are generated and change one property at a time (Table~\ref{tab:groups}; each trace:
@@ -488,11 +489,11 @@ Ours saves memory, 143 instead of 454\,MB per run, files included (lazy: 100 ins
 gives access to single operations: a simulator follows dependencies, not the file's order, and must
 unpack at least a block of a compressed file first.
 Read from \tw{zstd} blocks (two kept per rank) in dependency order, the legacy file takes 0.12 to
-0.94\,\textmu s per operation on six traces, ours, uncompressed, 0.05 to 0.09.
+0.94\,\textmu s per operation on six traces; our uncompressed file takes 0.05 to 0.09.
 
 \myq{How do existing formats compare?} Compressed, they are far smaller, but slower to read one
 operation at a time (Table~\ref{tab:formats}).
-The stencil, with 46\% of the operations, favours us there.
+The stencil, with 46\% of the operations, favors us there.
 Over the other five traces, in dependency order, legacy files take 40\,ns per operation, ours 51 and
 uncompressed Arrow, twice our size, 50; compressed Arrow and Parquet take $1.4\times$ and
 $1.9\times$ as long as ours and must keep all unpacked blocks in memory.
@@ -524,9 +525,9 @@ longer than the legacy file on the recorded traces (95\% CI 13.1 to 15.2\%) and 
 2.0\%) on the generated ones (Table~\ref{tab:sim}), from 5\% less on the stencil with 32,768 ranks
 to 33\% more on CloverLeaf.
 Five of the seven generated traces take 14 to 22\% longer, but the two longest dominate the total.
-On the Xeon, it is 20.8\% and 5.2\%.
-Lazy decoding helps the legacy file more, so that the format costs 25\% and 12\% (Xeon: 20\% and
-6\%); from disk, it costs less, as less is read (Appendix~\ref{app:time}).
+On the Xeon, the overhead is 20.8\% on recorded traces and 5.2\% on generated ones.
+Lazy decoding helps the legacy file more, so that the format costs 25\% on recorded and 12\% on generated
+traces (Xeon: 20\% and 6\%); from disk, it costs less, as less is read (Appendix~\ref{app:time}).
 Of the 38\,ns per operation behind the 13.7\%, 10 go into checking all dependency indices when the
 file is opened, reading a record takes about 10 more, and the rest is unexplained.
 Loading an index with one memory access (\tw{865cfc6}, not submitted) lowers the cost from 15.4 to
@@ -536,8 +537,8 @@ Loading an index with one memory access (\tw{865cfc6}, not submitted) lowers the
 With the new format, ours is $1.15\times$ faster than upstream over the recorded traces,
 $1.68\times$ over the generated ones and $19.1\times$ on MoE 8x8B; with the legacy file, it is
 faster still ($1.31\times$, $1.70\times$ and $19.8\times$).
-The seven HPC traces gain nothing with the new format ($0.99\times$, down to $0.86\times$).
 The Xeon agrees ($1.18\times$, $1.58\times$ and $19.9\times$).
+The seven HPC traces gain nothing with the new format ($0.99\times$, down to $0.86\times$).
 Part of the gain is the newer C++ standard: against upstream built as C++23, ours is $1.10\times$
 (HPC: $0.93\times$), $1.65\times$ and $19.2\times$ faster.
 
@@ -581,7 +582,7 @@ system copy their pages, 39 bytes per operation in the legacy file, 6 in ours.
 Lazy decoding counts elsewhere and saves more than the format: it needs 448\,MB with the legacy file
 and 237\,MB with ours, whose header allows 1-byte instead of 4-byte counters.
 Over the ten recorded traces, the peaks sum to 1,306\,MB with upstream, 1,394 with ours and legacy
-files, and 450 with new files; lazy decoding needs 229 and 215. There, legacy files with lazy
+files, and 450 with new files; lazy decoding needs 229 with legacy and 215 with new files. There, legacy files with lazy
 decoding also beat our default in time: 8.21 instead of 10.63\,s (Table~\ref{tab:sim}).
 All resident memory, with mapped files, shrinks only $1.5\times$, from 1,527 to 1,040\,MB, as
 \tw{auto} loads LLVM, 50\,MB per run; with \tw{plan}, it is 512\,MB, $3.0\times$ less
@@ -602,15 +603,16 @@ Medians of at least 6 runs, 95\% CIs.}
 
 \myq{What does conversion cost?} On eight threads, a quarter of upstream's time: over 19 traces
 (MMaDA, vLLM and the timed ones except MoE 8x8B), ours takes 15.6\,s, $4.1\times$ less than
-upstream's 64.3\,s without \tw{sync()}, which ours omits, partly because it writes less (legacy
-files: 29.6\,s).
+upstream's 64.3\,s.
+Neither time includes \tw{sync()}, which ours omits and we disabled in upstream.
+Part of the gain is that ours writes less: for legacy files, it takes 29.6\,s, with \tw{sync()}.
 One thread gains nothing (62.2\,s).
 In a repetition, 2, 4 and 8 threads are $1.5\times$, $2.7\times$ and $4.0\times$ faster than one.
 Of the eight, 6.4 are busy on average, and the work takes $1.6\times$ the CPU time, partly as the
 cores share the processor: eight separate conversions at once reach only $6\times$ (four traces;
 Appendix~\ref{app:conv}).
-It costs memory: MoE 8x8B takes 2.5 instead of upstream's 12.7\,s, but 1,085 instead of 182\,MB.
-Limited to 256\,MB, it converts $5\cdot10^7$ operations through disk in 13.5\,s.
+The speedup costs memory: MoE 8x8B takes 2.5 instead of upstream's 12.7\,s, but 1,085 instead of 182\,MB.
+Limited to 256\,MiB, ours converts $5\cdot10^7$ operations through disk in 13.5\,s.
 Scanning on a GPU (RTX~2080) does not beat eight threads (22.3\,s); an earlier prototype that runs
 there entirely does (three traces, Appendix~\ref{app:conv}).
 
@@ -635,7 +637,7 @@ Second, in 25 of the 36 other cases, our median lies outside the range of upstre
 Changing only our fork's event order separates the seeds' ranges in 24 of 60 cases: it makes
 broadcast 5.3 to 47.3\% and alltoall 11.9 to 24.3\% shorter, and DLRM 10.0\% longer; CloverLeaf
 changes by 0.0007\%.
-Upstream uses heap order, ours insertion order; neither is right.
+Upstream uses heap order, ours insertion order; neither is uniquely correct.
 
 \myq{What if a rank sends to itself?} Upstream ATLAHS then releases waiting operations twice, thus
 too early and without an error.
@@ -648,7 +650,7 @@ within 0.0041\% of upstream's time.
 unusual values set the width of a field for the whole file; widths per rank or exceptions as in
 PFOR~\cite{pfor} would save more, but cost a lookup.
 
-\mypar{Upstream behaviours we kept} Fixing bugs 4, 5 and 7 of upstream (Appendix~\ref{app:bugs}) would change simulated times, so we kept them to stay identical, as well as some costs charged to the
+\mypar{Upstream behaviors we kept} Fixing bugs 4, 5 and 7 of upstream (Appendix~\ref{app:bugs}) would change simulated times, so we kept them to stay identical, as well as some costs charged to the
 other side's CPU and NIC numbers.
 
 \mypar{Simulator performance} The queue still stores whole 64-byte operations, of which only 19

@@ -20,7 +20,7 @@ Table~\ref{tab:app-traces} gives the results of all 29 traces and what each adds
 
 \mypar{Our encoding} The eight new fields of Section~\ref{sec:exp} take 31 bits per operation, ATLAHS's packed tag with CPU and NIC 25; the GOAL text, which names each field on each line, grows from 358 to 953\,MB. Without dictionaries, which \tw{auto} always chooses for the message size, the 29 files would take 2,039\,MB instead of 1,579. Padding costs 1\% of what is saved. At the empirical entropy of each field, an operation would take 7.3 instead of 10.0 bytes.
 
-\mypar{Compressed legacy files} On Llama 7B, unpacking the \tw{zstd -3} legacy file into memory and simulating it takes 1.69\,s, using our file directly 1.78\,s, with overlapping CIs; eight simulations in a row that share the unpacked file take 12.0 against 14.1\,s. For single operations, we compress the legacy file in blocks and read it in dependency order, a topological order in which the ranks take turns. Each rank keeps its two latest blocks unpacked; we take the best of four block sizes (4 to 256\,KB) per trace, but only 4\,KB for the stencil with 32,768 ranks, as larger ones would need over 1\,GB.
+\mypar{Compressed legacy files} On Llama 7B, unpacking the \tw{zstd -3} legacy file into memory and simulating it takes 1.69\,s, using our file directly 1.78\,s, with overlapping CIs; eight simulations in a row that share the unpacked file take 12.0 against 14.1\,s. For single operations, we compress the legacy file in blocks and read it in dependency order, a topological order in which the ranks take turns. Each rank keeps its two latest blocks unpacked; we take the best of four block sizes (4 to 256\,KiB) per trace, but only 4\,KiB for the stencil with 32,768 ranks, as larger ones would need over 1\,GB.
 
 \mypar{Reading without the stencil} In dependency order, legacy files, ours, Arrow (compressed) and Parquet (compressed) take 40, 51, 50 (71) and 91 (96)\,ns per operation over five traces of Table~\ref{tab:formats}, but 107, 88, 181 (179) and 206 (206)\,ns on the stencil with 32,768 ranks (46\% of the operations).
 
@@ -66,7 +66,7 @@ Eight runs of Llama 7B at once need 1,666\,MB and 3.2\,s with upstream, 538\,MB 
 \begin{table}[!htb]
 \centering
 \input{tab-app-conv.tex}
-\caption{Conversion time and peak private memory (on 8 threads; upstream: 1) by way of reading the text. \emph{Parse}: with the GOAL parser, once or in every pass; \emph{GPU scan}: on an RTX~2080. 95\% CIs of totals: within 1.0\%.}
+\caption{Conversion time and peak private memory (on 8 threads; upstream: 1). \emph{GPU scan}: on an RTX~2080. Our legacy writer calls \tw{sync()}. 95\% CIs of totals: within 1.0\%.}
 \label{tab:app-conv}
 \end{table}
 
@@ -81,7 +81,7 @@ Eight runs of Llama 7B at once need 1,666\,MB and 3.2\,s with upstream, 538\,MB 
 \label{tab:app-threads}
 \end{table}
 
-\myq{Where do eight threads lose?} Not on large ranks: traces with 2 to 4 ranks get $3.8\times$ faster, those with 64 ranks $4.1\times$ (Table~\ref{tab:app-threads}). Short traces gain less: DLRM $1.1\times$, CloverLeaf $2.2\times$. On average, 6.4 of the eight are busy, and the work takes $1.6\times$ the CPU time of one (two threads: $1.25\times$). Little of that is waiting: if threads sleep instead of spinning, it falls by 1.5\%. About half comes from sharing the processor: beside seven others, a conversion takes 31 to 35\% longer (four traces); the rest is open.
+\myq{Why only $4\times$ on eight threads?} Not because of large ranks: traces with 2 to 4 ranks get $3.8\times$ faster, those with 64 ranks $4.1\times$ (Table~\ref{tab:app-threads}). Short traces gain less: DLRM $1.1\times$, CloverLeaf $2.2\times$. On average, 6.4 of the eight are busy, and the work takes $1.6\times$ the CPU time of one (two threads: $1.25\times$). Little of that is waiting: if threads sleep instead of spinning, it falls by 1.5\%. About half comes from sharing the processor: beside seven others, a conversion takes 31 to 35\% longer (four traces); the rest is open.
 
 \balance % the last page
 \myq{Can a GPU create the file?} Yes, and faster than a few CPU threads. The submitted converter only scans the text there; a prototype does everything, with byte-identical files, in 3.3 to 4.7\,s on all four PCIe cards (Table~\ref{tab:app-gpu}), $1.9\times$ faster than 8 CPU threads and $5.4\times$ faster than 2 slower ones. On the GB10, whose CPU and GPU share memory, it loses to 20 CPU threads, unless the CPU touches the text first.

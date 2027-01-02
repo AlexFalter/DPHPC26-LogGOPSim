@@ -28,9 +28,9 @@ formula of each. "Ours" is commit 52351b2, MB means 10^6 bytes.
 
 ## Conversion and decoding
 
-- Limited to 256 MB, our converter needs 192 MB for the stencil with 5·10⁷ operations, upstream's 179 MB.
-- Limited to 256 MB, upstream, with `sync()`, converts the stencil with 5·10⁷ operations in 58.4 s.
-- Limited to 256 MB, our converter writes a 10\% larger file.
+- Limited to 256 MiB, our converter needs 192 MB for the stencil with 5·10⁷ operations, upstream's 179 MB.
+- Limited to 256 MiB, upstream, with `sync()`, converts the stencil with 5·10⁷ operations in 58.4 s.
+- Limited to 256 MiB, our converter writes a 10\% larger file.
 - Eight conversions at once each take 31 to 35\% longer than one alone.
 - With threads that sleep instead of spinning, the conversion on 8 threads takes 1.00 times as long.
 - `jit` compiles for 0.2 s at 10⁶ operations and for 0.5 s at 2·10⁷.
